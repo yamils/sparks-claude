@@ -57,8 +57,8 @@ export const WORLD8_LEVELS: LevelData[] = [
     title: T('a', 'a'), intro: T('a', 'a'),
     goals: [{ type: 'lampOn' }, { type: 'inBasket', target: 'crate' }],
     parts: [
-      { t: 'rope', x: 1030, y: 60, a: 300, w: 200, lock: true }, { t: 'steelball', x: 1203, y: 160 },
-      { t: 'seesaw', x: 650, y: 700, lock: true }, { t: 'plank', x: 720, y: 478, w: 80, lock: true }, { t: 'button', x: 720, y: 500, a: 180, lock: true },
+      { t: 'rope', x: 920, y: 60, a: 330, w: 240, lock: true }, { t: 'steelball', x: 1040, y: 268 },
+      { t: 'seesaw', x: 780, y: 700, lock: true }, { t: 'plank', x: 840, y: 478, w: 80, lock: true }, { t: 'button', x: 840, y: 500, a: 180, lock: true },
       
       { t: 'conveyor', x: 250, y: 300, w: 320, f: true, off: true, lock: true }, { t: 'crate', x: 330, y: 259 },
       { ...B, x: 300, y: 740 }, { t: 'lamp', x: 900, y: 732, lock: true },
@@ -66,7 +66,7 @@ export const WORLD8_LEVELS: LevelData[] = [
     inventory: { scissors: 1, ball: 1, plank: 2, fan: 1 },
     hint: T('a', 'a'),
     concept: { title: T('a', 'a'), text: T('a', 'a'), home: T('a', 'a') },
-    solution: [{ t: 'scissors', x: 1038, y: 220 }, { t: 'ball', x: 580, y: 590 }, { t: 'plank', x: 110, y: 520, a: 30, w: 200 }],
+    solution: [{ t: 'scissors', x: 912, y: 200 }, { t: 'ball', x: 690, y: 590 }, { t: 'plank', x: 110, y: 520, a: 30, w: 200 }],
   },
 ];
 
