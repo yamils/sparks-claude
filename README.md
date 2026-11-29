@@ -24,6 +24,7 @@ Pensado para chicos de 7 a 12 años, idealmente jugando con un adulto. Bilingüe
 - **Medalla de solución elegante** 🏅 por resolver un nivel con tan pocas piezas como la solución de referencia, para quien quiere más desafío.
 - **Editor de niveles** con objetivos, inventario, prueba y **códigos para compartir** (`CHISPA1:…`).
 - **3 estrellas por nivel**: completar + 2 chispas opcionales.
+- **Cuaderno del inventor**: álbum de experimentos que se revelan al ganar, logros (incluidos algunos secretos), rangos de inventor y accesorios para personalizar a Chispa.
 - Funciona en navegador, tablet y celular (mouse y táctil). Es una **PWA instalable** y funciona **sin conexión**.
 - **Privacidad total**: sin cuentas, sin publicidad y sin red. El progreso se guarda en el dispositivo.
 - Sonido y música **sintetizados** en el navegador: no hay audio de terceros que licenciar.

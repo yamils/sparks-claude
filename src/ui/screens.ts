@@ -12,6 +12,8 @@ import { chispa, personalize } from '../chispa';
 import { isExpert, playerName, resetProgress, save, setStars, store } from '../storage';
 import { decodeLevel, encodeLevel } from '../share';
 import { TitleDemo } from './titleDemo';
+import { checkAchievements, rank, track, unseenCount, type Achievement } from '../achievements';
+import { notebookScreen, type NotebookTab } from './notebook';
 import { confirmBox, h, icon, modal, toast } from './dom';
 
 const app = () => document.getElementById('app')!;
@@ -133,6 +135,9 @@ export function titleScreen() {
   if (!store().profile.onboarded) return onboardingScreen(1);
   const next = nextToPlay();
   const name = playerName();
+  checkAchievements(true);
+  const unseen = unseenCount();
+  const r = rank();
   const canvas = h('canvas', { class: 'title-demo', 'aria-hidden': 'true' }) as HTMLCanvasElement;
   const el = h('main', { class: 'screen title' },
     canvas,
@@ -147,6 +152,9 @@ export function titleScreen() {
               h('span', {}, `▶  ${T('continue')}`), h('small', { class: 'sub' }, `${levelLabel(next)} · ${L(next.title)}`))
           : null,
         h('button', { class: `btn big ${next ? '' : 'primary'}`, onclick: () => worldsScreen() }, `🗺️  ${T('worlds')}`),
+        h('button', { class: 'btn notebook-btn', onclick: () => notebookScreen(mount, () => titleScreen()) },
+          `📒 ${T('notebookShort')}`, unseen ? h('span', { class: 'dot', 'aria-label': String(unseen) }, String(unseen)) : null,
+          h('small', { class: 'rank-mini' }, `${r.icon} ${L(r.name)}`)),
         h('div', { class: 'menu-row' },
           h('button', { class: 'btn', onclick: () => sandboxScreen() }, `🛠️ ${T('sandbox')}`),
           h('button', { class: 'btn', onclick: () => myLevelsScreen() }, `✏️ ${T('editor')}`))),
@@ -229,12 +237,19 @@ export function playLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
     onWin: (stars) => {
       const tries = opts.custom ? runs : store().tries[lv.id] ?? runs;
       const worldWasDone = !opts.custom && levelsOfWorld(lv.world).every(done);
+      const wasDone = done(lv);
+      const rBefore = rank().i;
       if (!opts.custom) setStars(lv.id, stars);
       const worldNowDone = !opts.custom && !worldWasDone && levelsOfWorld(lv.world).every(done);
       const par = lv.solution?.length ?? 0;
       const elegant = !opts.custom && par > 0 && g.partsUsed <= par;
       if (elegant) { store().elegant[lv.id] = true; save(); }
-      winModal(lv, stars, g, opts.custom ? null : nextLevel(lv), back, !!opts.testing, tries, worldNowDone, elegant ? par : 0, par);
+      if (opts.custom && !opts.testing) track('imported', 1);
+      const firstExperiment = !opts.custom && !wasDone;
+      const badges = checkAchievements(true);
+      const rAfter = rank();
+      winModal(lv, stars, g, opts.custom ? null : nextLevel(lv), back, !!opts.testing, tries, worldNowDone, elegant ? par : 0, par,
+        { experiment: firstExperiment, badges, rankUp: rAfter.i > rBefore ? `${rAfter.icon} ${L(rAfter.name)}` : '' });
     },
   });
   mount(g.el);
@@ -247,11 +262,18 @@ function nextLevel(lv: LevelData): LevelData | null {
   return LEVELS[i + 1] ?? null;
 }
 
-function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | null, back: () => void, testing: boolean, tries: number, worldDone: boolean, elegantPar = 0, par = 0) {
+function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | null, back: () => void, testing: boolean, tries: number, worldDone: boolean, elegantPar = 0, par = 0, unlocks: { experiment: boolean; badges: Achievement[]; rankUp: string } = { experiment: false, badges: [], rankUp: '' }) {
   let close = () => {};
-  const brief = BRIEFS[lv.id];
   const praise = testing ? T('testPassed') : chispa('win');
   const sub = testing ? '' : tries <= 1 ? chispa('winFast') : tries >= 5 ? chispa('winPersist') : '';
+  const goNotebook = (tab: NotebookTab) => { close(); notebookScreen(mount, () => (next ? levelsScreen(lv.world) : worldsScreen()), tab); };
+  const rewards = h('div', { class: 'rewards' },
+    unlocks.experiment ? h('button', { class: 'reward exp', onclick: () => goNotebook('experiments') },
+      h('span', { class: 'r-icon' }, '🧪'), h('span', {}, h('small', {}, T('newExperiment')), h('strong', {}, L(lv.concept.title)))) : null,
+    ...unlocks.badges.map((a) => h('button', { class: `reward badge-r ${a.tier}`, onclick: () => goNotebook('badges') },
+      h('span', { class: 'r-icon' }, a.icon), h('span', {}, h('small', {}, T('badgeUnlocked')), h('strong', {}, L(a.name))))),
+    unlocks.rankUp ? h('button', { class: 'reward rank-r', onclick: () => goNotebook('chispa') },
+      h('span', { class: 'r-icon' }, '⬆️'), h('span', {}, h('small', {}, T('rankUp')), h('strong', {}, unlocks.rankUp))) : null);
   const box = h('div', { class: 'win' },
     h('div', { class: 'win-head' },
       h('div', { class: 'mascot', html: chispaSVG(90, 'wow') }),
@@ -260,13 +282,10 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
         starsRow(stars),
         sub ? h('p', { class: 'win-sub' }, sub) : null)),
     worldDone ? h('div', { class: 'world-done' }, `🎉 ${chispa('worldDone')}`) : null,
-    elegantPar ? h('div', { class: 'elegant' }, T('elegant', { n: String(elegantPar) })) : (!testing && par && !store().elegant[lv.id] ? h('p', { class: 'more-stars' }, T('elegantGoal', { n: String(par) })) : null),
-    lv.concept && L(lv.concept.title) ? h('section', { class: 'concept' },
-      h('h3', {}, `💡 ${T('whatHappened')} ${L(lv.concept.title)}`),
-      h('p', {}, L(lv.concept.text)),
-      brief ? h('div', { class: 'fact' }, h('strong', {}, `🤯 ${T('didYouKnow')} `), L(brief.fact)) : null,
-      h('div', { class: 'home' }, h('strong', {}, `🏠 ${T('tryAtHome')}: `), L(lv.concept.home))) : null,
-    stars < 3 && !testing ? h('p', { class: 'more-stars' }, `⭐ ${T('moreStars')}`) : null,
+    elegantPar ? h('div', { class: 'elegant' }, T('elegant', { n: String(elegantPar) })) : null,
+    !testing && L(lv.concept.title) ? h('p', { class: 'learned' }, `💡 ${T('youLearned')}: `, h('strong', {}, L(lv.concept.title))) : null,
+    rewards.childElementCount ? rewards : null,
+    !testing && stars < 3 ? h('p', { class: 'more-stars' }, `⭐ ${T('moreStars')}`) : (!testing && par && !elegantPar && !store().elegant[lv.id] ? h('p', { class: 'more-stars' }, T('elegantGoal', { n: String(par) })) : null),
     h('div', { class: 'row' },
       h('button', { class: 'btn ghost', onclick: () => { close(); back(); } }, testing ? T('back') : T('levels')),
       h('button', { class: 'btn', onclick: () => { close(); g.replay(); } }, `🔁 ${T('watchAgain')}`),
@@ -336,6 +355,7 @@ export function customToLevel(c: CustomLevel): LevelData {
 
 function shareLevel(c: CustomLevel) {
   const code = encodeLevel(c);
+  track('shared', 1);
   navigator.clipboard?.writeText(code).then(() => toast(T('copied'), 3500), () => showCode(code));
   if (!navigator.clipboard) showCode(code);
 }
@@ -380,7 +400,7 @@ export function editorScreen(existing?: CustomLevel) {
     name,
     h('button', { class: 'btn icon', title: T('goals'), 'aria-label': T('goals'), html: '🎯', onclick: () => goalsPanel() }),
     h('button', { class: 'btn icon', title: T('inventory'), 'aria-label': T('inventory'), html: '🧰', onclick: () => inventoryPanel() }),
-    h('button', { class: 'btn', onclick: () => { persist(); toast(T('saved'), 1200); } }, h('span', { html: icon('save') }), ` ${T('save')}`),
+    h('button', { class: 'btn', onclick: () => { persist(); toast(T('saved'), 1200); track('created', 1); } }, h('span', { html: icon('save') }), ` ${T('save')}`),
     h('button', { class: 'btn primary', onclick: () => {
       if (!c.goals.length) { toast(T('needGoal')); return; }
       persist();

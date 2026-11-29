@@ -20,6 +20,16 @@ export interface SaveData {
   tries: Record<string, number>;
   /** levels solved with no more parts than the reference solution */
   elegant: Record<string, boolean>;
+  /** achievement id -> unlock time */
+  achievements: Record<string, number>;
+  /** notebook items already opened (to show "new!" badges): 'x:<level>' or 'a:<achievement>' */
+  seen: Record<string, boolean>;
+  /** home experiments the family marked as done */
+  tried: Record<string, boolean>;
+  /** counters for achievements (max per run or totals) */
+  stats: Record<string, number>;
+  /** Chispa's look, unlocked as rewards */
+  look: { color: string; hat: string };
 }
 
 export type PlayMode = 'explorer' | 'expert';
@@ -29,7 +39,7 @@ const KEY = 'chispa.save.v1';
 
 function defaults(): SaveData {
   const nav = typeof navigator !== 'undefined' ? navigator.language : 'es';
-  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, profile: { name: '', mode: 'explorer', onboarded: false } };
+  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, profile: { name: '', mode: 'explorer', onboarded: false } };
 }
 
 let data: SaveData = defaults();
@@ -40,7 +50,7 @@ export function load(): SaveData {
     if (raw) {
       const d = defaults();
       const loaded = JSON.parse(raw);
-      data = { ...d, ...loaded, profile: { ...d.profile, ...(loaded.profile ?? {}) } };
+      data = { ...d, ...loaded, profile: { ...d.profile, ...(loaded.profile ?? {}) }, look: { ...d.look, ...(loaded.look ?? {}) } };
     }
   } catch { /* private mode or blocked storage: play without saving */ }
   return data;
@@ -64,5 +74,10 @@ export function resetProgress() {
   data.drafts = {};
   data.tries = {};
   data.elegant = {};
+  data.achievements = {};
+  data.seen = {};
+  data.tried = {};
+  data.stats = {};
+  data.look = { color: 'orange', hat: 'none' };
   save();
 }

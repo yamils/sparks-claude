@@ -9,6 +9,7 @@ import { Renderer } from './render/renderer';
 import { h, icon, toast } from './ui/dom';
 import type { Brief } from './levels/briefs';
 import { chispa, personalize } from './chispa';
+import { track } from './achievements';
 
 export type Mode = 'puzzle' | 'sandbox' | 'editor';
 
@@ -83,6 +84,9 @@ export class GameView {
   private tries = 0;
   private briefEl: HTMLElement | null = null;
   private now = 0;
+  private runPops = 0;
+  private runBoings = 0;
+  private runDominoes = 0;
   gravity: number;
   air: number;
 
@@ -120,8 +124,8 @@ export class GameView {
       return b;
     };
     controls.append(
-      toggle('slow', T('slowmo'), () => this.slow, (v) => (this.slow = v)),
-      toggle('trail', T('trails'), () => this.trails, (v) => { this.trails = v; if (!v) this.r.resetFx(); }),
+      toggle('slow', T('slowmo'), () => this.slow, (v) => { this.slow = v; if (v) track('slowmo', 1, 'max'); }),
+      toggle('trail', T('trails'), () => this.trails, (v) => { this.trails = v; if (!v) this.r.resetFx(); else track('trails', 1, 'max'); }),
       ...(o.mode !== 'puzzle' ? [toggle('arrow', T('arrows'), () => this.arrows, (v) => (this.arrows = v))] : []),
     );
     if (o.mode !== 'puzzle') controls.append(this.gravityPicker(), this.airPicker());
@@ -283,6 +287,9 @@ export class GameView {
     this.bubble.classList.add('hidden');
     this.ghosts = [];
     this.tries = this.o.onRun?.() ?? this.tries + 1;
+    this.runPops = 0; this.runBoings = 0; this.runDominoes = 0;
+    if (this.gravity < 0.5) track('lowgrav', 1, 'max');
+    if (this.air === 0) track('vacuum', 1, 'max');
     this.r.resetFx();
     this.rebuild();
     this.running = true;
@@ -318,7 +325,15 @@ export class GameView {
       let n = 0;
       while (this.acc >= 1 && n < 10) { this.sim.step(); this.acc -= 1; n++; }
       if (this.acc > 10) this.acc = 0;
-      for (const e of this.sim.fx) { audio.fx(e); this.r.fx(e); }
+      for (const e of this.sim.fx) {
+        audio.fx(e); this.r.fx(e);
+        if (e.kind === 'pop' && ++this.runPops === 3) track('popsRun', 3, 'max');
+        if (e.kind === 'boing' && ++this.runBoings === 5) track('boingsRun', 5, 'max');
+      }
+      if (this.sim.steps % 60 === 0) {
+        const fallen = this.sim.parts.filter((p) => p.type === 'domino' && Math.abs(Math.sin(p.main.angle)) > 0.5).length;
+        if (fallen >= 20 && this.runDominoes < 20) { this.runDominoes = fallen; track('dominoRun', fallen, 'max'); }
+      }
       this.sim.fx.length = 0;
       if (this.sim.steps % 12 === 0) this.renderGoals();
       if (this.sim.won && !this.won) {

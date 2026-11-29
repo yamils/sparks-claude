@@ -472,7 +472,20 @@ export function drawSeesaw(c: C, p: Placement, beamAngle: number, beamPos?: { x:
 }
 
 /** The friendly inventor mascot, Chispa (original character). */
-export function chispaSVG(size = 120, mood: 'happy' | 'wow' = 'happy') {
+/** Chispa's current look (body color + accessory), set from the player's saved choice. */
+export const chispaLook = { color: '#ff8c42', hat: 'none' };
+
+const HATS: Record<string, string> = {
+  none: '',
+  cap: `<path d="M30 48 Q60 22 90 48 Z" fill="#ef476f" stroke="#2d2347" stroke-width="3.5" stroke-linejoin="round"/><path d="M84 46 Q104 44 108 52 Q96 54 86 51 Z" fill="#ef476f" stroke="#2d2347" stroke-width="3"/><circle cx="60" cy="31" r="3.5" fill="#ffd60a" stroke="#2d2347" stroke-width="2"/>`,
+  goggles: `<rect x="24" y="44" width="72" height="8" rx="4" fill="#5b5f97" stroke="#2d2347" stroke-width="2.5"/><circle cx="44" cy="45" r="9" fill="#bde0fe" stroke="#2d2347" stroke-width="3"/><circle cx="76" cy="45" r="9" fill="#bde0fe" stroke="#2d2347" stroke-width="3"/><circle cx="41" cy="42" r="2.5" fill="#fff"/><circle cx="73" cy="42" r="2.5" fill="#fff"/>`,
+  bow: `<path d="M84 46 L72 38 L72 54 Z M84 46 L96 38 L96 54 Z" fill="#ff6fae" stroke="#2d2347" stroke-width="3" stroke-linejoin="round"/><circle cx="84" cy="46" r="4.5" fill="#ffd60a" stroke="#2d2347" stroke-width="2.5"/>`,
+  helmet: `<circle cx="60" cy="74" r="50" fill="rgba(189,224,254,.28)" stroke="#2d2347" stroke-width="3.5"/><path d="M28 50 Q40 32 60 30" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>`,
+  propeller: `<path d="M34 46 Q60 26 86 46 Z" fill="#06d6a0" stroke="#2d2347" stroke-width="3.5" stroke-linejoin="round"/><rect x="58" y="22" width="4" height="12" fill="#8d99ae" stroke="#2d2347" stroke-width="1.5"/><ellipse cx="48" cy="22" rx="12" ry="4" fill="#ffd166" stroke="#2d2347" stroke-width="2.5"/><ellipse cx="72" cy="22" rx="12" ry="4" fill="#ef476f" stroke="#2d2347" stroke-width="2.5"/>`,
+  crown: `<path d="M36 46 L38 26 L50 38 L60 22 L70 38 L82 26 L84 46 Z" fill="#ffd60a" stroke="#2d2347" stroke-width="3.5" stroke-linejoin="round"/><circle cx="60" cy="36" r="3.5" fill="#ef476f"/><circle cx="46" cy="40" r="2.5" fill="#2ec4b6"/><circle cx="74" cy="40" r="2.5" fill="#2ec4b6"/>`,
+};
+
+export function chispaSVG(size = 120, mood: 'happy' | 'wow' = 'happy', look = chispaLook) {
   const mouth = mood === 'wow'
     ? '<ellipse cx="60" cy="80" rx="7" ry="8" fill="#2d2347"/>'
     : '<path d="M48 76 Q60 90 72 76" stroke="#2d2347" stroke-width="4" fill="none" stroke-linecap="round"/>';
@@ -481,7 +494,7 @@ export function chispaSVG(size = 120, mood: 'happy' | 'wow' = 'happy') {
   <circle cx="60" cy="4" r="0" />
   <rect x="56" y="34" width="8" height="10" rx="3" fill="#8d99ae" stroke="#2d2347" stroke-width="3"/>
   <ellipse cx="60" cy="118" rx="30" ry="6" fill="rgba(45,35,71,.15)"/>
-  <rect x="22" y="42" width="76" height="66" rx="30" fill="#ff8c42" stroke="#2d2347" stroke-width="4"/>
+  <rect x="22" y="42" width="76" height="66" rx="30" fill="${look.color}" stroke="#2d2347" stroke-width="4"/>
   <rect x="30" y="52" width="60" height="38" rx="18" fill="#fff8ec" stroke="#2d2347" stroke-width="3"/>
   <circle cx="47" cy="68" r="10" fill="#fff" stroke="#2d2347" stroke-width="3"/>
   <circle cx="73" cy="68" r="10" fill="#fff" stroke="#2d2347" stroke-width="3"/>
@@ -492,10 +505,11 @@ export function chispaSVG(size = 120, mood: 'happy' | 'wow' = 'happy') {
   <rect x="38" y="57" width="20" height="3" rx="1.5" fill="#2d2347" opacity=".0"/>
   ${mouth}
   <circle cx="36" cy="82" r="4" fill="#ff7ab8" opacity=".6"/><circle cx="84" cy="82" r="4" fill="#ff7ab8" opacity=".6"/>
-  <rect x="10" y="66" width="14" height="22" rx="7" fill="#ff8c42" stroke="#2d2347" stroke-width="3"/>
-  <rect x="96" y="58" width="14" height="22" rx="7" fill="#ff8c42" stroke="#2d2347" stroke-width="3" transform="rotate(-25 103 69)"/>
+  <rect x="10" y="66" width="14" height="22" rx="7" fill="${look.color}" stroke="#2d2347" stroke-width="3"/>
+  <rect x="96" y="58" width="14" height="22" rx="7" fill="${look.color}" stroke="#2d2347" stroke-width="3" transform="rotate(-25 103 69)"/>
   <rect x="40" y="96" width="40" height="8" rx="4" fill="#2ec4b6" stroke="#2d2347" stroke-width="2.5"/>
   <circle cx="60" cy="100" r="2" fill="#ffd60a"/>
+  ${HATS[look.hat] ?? ''}
 </svg>`;
 }
 
