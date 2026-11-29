@@ -44,14 +44,14 @@ export function modal(content: HTMLElement, opts: { onClose?: () => void; dismis
   return close;
 }
 
-export function confirmBox(msg: string, yes: string, no: string): Promise<boolean> {
+export function confirmBox(msg: string, yes: string, no: string, yesClass = 'danger'): Promise<boolean> {
   return new Promise((res) => {
     let close = () => {};
     const box = h('div', { class: 'confirm' },
       h('p', {}, msg),
       h('div', { class: 'row' },
         h('button', { class: 'btn ghost', onclick: () => { close(); res(false); } }, no),
-        h('button', { class: 'btn danger', onclick: () => { close(); res(true); } }, yes)));
+        h('button', { class: `btn ${yesClass}`, onclick: () => { close(); res(true); } }, yes)));
     close = modal(box, { onClose: () => res(false) });
   });
 }

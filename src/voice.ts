@@ -48,3 +48,6 @@ export function speak(text: string, force = false) {
 }
 
 export function stopSpeaking() { synth?.cancel(); }
+
+// Chispa stops talking as soon as the player leaves the app
+if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) stopSpeaking(); });

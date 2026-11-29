@@ -7,7 +7,7 @@ import { save, store } from './storage';
  *  - competence: visible progress bars and tiers (bronze → gold)
  *  - collection: an album of experiments and badges to complete
  *  - surprise: a few secret badges discovered by playing around
- *  - self-expression: cosmetic rewards for Chispa
+ *  - self-expression: every badge adds stars to spend in the shop (see shop.ts)
  *  - effort is celebrated as much as skill ("I didn't give up")
  * Deliberately NOT included: daily streaks, timers, loss of progress,
  * leaderboards against other kids or anything paid.
@@ -64,11 +64,12 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'creator', icon: '✏️', tier: 'bronze', name: { es: 'Diseñador de niveles', en: 'Level designer' }, desc: { es: 'Creá y guardá tu propio nivel.', en: 'Create and save your own level.' }, progress: () => p(stat('created'), 1) },
   { id: 'sharer', icon: '🔗', tier: 'bronze', name: { es: 'Compartir es inventar', en: 'Sharing is inventing' }, desc: { es: 'Compartí el código de un nivel tuyo.', en: 'Share the code of one of your levels.' }, progress: () => p(stat('shared'), 1) },
   { id: 'guest', icon: '🎁', tier: 'bronze', name: { es: 'Nivel de regalo', en: 'Gift level' }, desc: { es: 'Jugá un nivel que te compartieron.', en: 'Play a level someone shared with you.' }, progress: () => p(stat('imported'), 1) },
-  { id: 'slowmo', icon: '🐢', tier: 'bronze', name: { es: 'Ojo de científico', en: 'Scientist’s eye' }, desc: { es: 'Mirá un invento en cámara lenta.', en: 'Watch a invention in slow motion.' }, progress: () => p(stat('slowmo'), 1) },
+  { id: 'slowmo', icon: '🐢', tier: 'bronze', name: { es: 'Ojo de científico', en: 'Scientist’s eye' }, desc: { es: 'Mirá un invento en cámara lenta.', en: 'Watch an invention in slow motion.' }, progress: () => p(stat('slowmo'), 1) },
+  { id: 'fastfwd', icon: '🚀', tier: 'bronze', name: { es: '¡A toda máquina!', en: 'Full speed!' }, desc: { es: 'Mirá un invento a velocidad ×2.', en: 'Watch an invention at ×2 speed.' }, progress: () => p(stat('fastfwd'), 1) },
   { id: 'trails', icon: '〰️', tier: 'bronze', name: { es: 'Rastreador', en: 'Tracker' }, desc: { es: 'Activá el rastro para ver una trayectoria.', en: 'Turn on trails to see a trajectory.' }, progress: () => p(stat('trails'), 1) },
   // secret badges: found by experimenting
-  { id: 'astronaut', icon: '🧑‍🚀', tier: 'special', secret: true, name: { es: 'Astronauta', en: 'Astronaut' }, desc: { es: 'Probaste un invento con la gravedad de la Luna o del espacio.', en: 'You ran a invention with Moon or space gravity.' }, progress: () => p(stat('lowgrav'), 1) },
-  { id: 'vacuum', icon: '🫙', tier: 'special', secret: true, name: { es: 'Sin aire', en: 'No air' }, desc: { es: 'Hiciste funcionar un invento en el vacío.', en: 'You ran a invention in a vacuum.' }, progress: () => p(stat('vacuum'), 1) },
+  { id: 'astronaut', icon: '🧑‍🚀', tier: 'special', secret: true, name: { es: 'Astronauta', en: 'Astronaut' }, desc: { es: 'Probaste un invento con la gravedad de la Luna o del espacio.', en: 'You ran an invention with Moon or space gravity.' }, progress: () => p(stat('lowgrav'), 1) },
+  { id: 'vacuum', icon: '🫙', tier: 'special', secret: true, name: { es: 'Sin aire', en: 'No air' }, desc: { es: 'Hiciste funcionar un invento en el vacío.', en: 'You ran an invention in a vacuum.' }, progress: () => p(stat('vacuum'), 1) },
   { id: 'party', icon: '🎈', tier: 'special', secret: true, name: { es: 'Fiesta de globos', en: 'Balloon party' }, desc: { es: 'Reventaste 3 globos en una sola corrida.', en: 'You popped 3 balloons in a single run.' }, progress: () => p(stat('popsRun'), 3) },
   { id: 'boing', icon: '🦘', tier: 'special', secret: true, name: { es: 'Superrebote', en: 'Super bounce' }, desc: { es: '5 rebotes en trampolín en una sola corrida.', en: '5 trampoline bounces in a single run.' }, progress: () => p(stat('boingsRun'), 5) },
   { id: 'domino20', icon: '🀱', tier: 'special', secret: true, name: { es: 'Efecto dominó', en: 'Domino effect' }, desc: { es: 'Tiraste 20 dominós en una sola corrida.', en: 'You toppled 20 dominoes in a single run.' }, progress: () => p(stat('dominoRun'), 20) },
@@ -95,30 +96,6 @@ export function rank(x = xp()) {
   while (i + 1 < RANKS.length && x >= RANKS[i + 1].xp) i++;
   const next = RANKS[i + 1];
   return { i, ...RANKS[i], next, frac: next ? (x - RANKS[i].xp) / (next.xp - RANKS[i].xp) : 1 };
-}
-
-// ------------------------------------------------------------------ cosmetics
-export interface Cosmetic { id: string; kind: 'color' | 'hat'; label: LStr; need: { rank?: number; ach?: string } }
-export const COLORS: Record<string, string> = { orange: '#ff8c42', teal: '#2ec4b6', purple: '#8e7dff', lime: '#7bc96f', pink: '#ff6fae', gold: '#ffc300' };
-export const COSMETICS: Cosmetic[] = [
-  { id: 'orange', kind: 'color', label: { es: 'Naranja', en: 'Orange' }, need: {} },
-  { id: 'teal', kind: 'color', label: { es: 'Turquesa', en: 'Teal' }, need: { rank: 1 } },
-  { id: 'purple', kind: 'color', label: { es: 'Violeta', en: 'Purple' }, need: { rank: 2 } },
-  { id: 'lime', kind: 'color', label: { es: 'Lima', en: 'Lime' }, need: { ach: 'world2' } },
-  { id: 'pink', kind: 'color', label: { es: 'Chicle', en: 'Bubblegum' }, need: { ach: 'party' } },
-  { id: 'gold', kind: 'color', label: { es: 'Dorado', en: 'Gold' }, need: { rank: 4 } },
-  { id: 'none', kind: 'hat', label: { es: 'Nada', en: 'None' }, need: {} },
-  { id: 'cap', kind: 'hat', label: { es: 'Gorra', en: 'Cap' }, need: { ach: 'stars10' } },
-  { id: 'goggles', kind: 'hat', label: { es: 'Antiparras', en: 'Goggles' }, need: { ach: 'home1' } },
-  { id: 'bow', kind: 'hat', label: { es: 'Moño', en: 'Bow' }, need: { ach: 'firsttry3' } },
-  { id: 'helmet', kind: 'hat', label: { es: 'Casco espacial', en: 'Space helmet' }, need: { ach: 'astronaut' } },
-  { id: 'propeller', kind: 'hat', label: { es: 'Gorro hélice', en: 'Propeller hat' }, need: { rank: 3 } },
-  { id: 'crown', kind: 'hat', label: { es: 'Corona', en: 'Crown' }, need: { ach: 'world6' } },
-];
-export function cosmeticUnlocked(c: Cosmetic) {
-  if (c.need.rank !== undefined && rank().i < c.need.rank) return false;
-  if (c.need.ach && !S().achievements[c.need.ach]) return false;
-  return true;
 }
 
 // ------------------------------------------------------------------ tracking

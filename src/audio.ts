@@ -26,7 +26,24 @@ class Audio {
       this.musicGain.gain.value = 0.16;
       this.musicGain.connect(this.master);
     }
+    if (this.away) return;
     if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.setMusic(this.musicOn);
+  }
+
+  /** Leaving the app (other tab, other window or app, screen off) silences everything. */
+  private away = false;
+  pause() {
+    if (this.away) return;
+    this.away = true;
+    clearInterval(this.musicTimer);
+    if (this.ctx && this.ctx.state === 'running') this.ctx.suspend();
+  }
+  resume() {
+    if (!this.away) return;
+    this.away = false;
+    if (!this.ctx) return;
+    this.ctx.resume();
     this.setMusic(this.musicOn);
   }
 
@@ -120,7 +137,7 @@ class Audio {
   setMusic(on: boolean) {
     this.musicOn = on;
     clearInterval(this.musicTimer);
-    if (!on || !this.ctx) return;
+    if (!on || !this.ctx || this.away) return;
     this.nextBar = this.ctx.currentTime + 0.1;
     this.musicTimer = window.setInterval(() => this.schedule(), 200);
   }
@@ -150,3 +167,14 @@ class Audio {
 }
 
 export const audio = new Audio();
+
+if (typeof window !== 'undefined') {
+  const away = () => document.hidden || !document.hasFocus();
+  const check = () => (away() ? audio.pause() : audio.resume());
+  document.addEventListener('visibilitychange', check);
+  window.addEventListener('blur', () => audio.pause());
+  window.addEventListener('focus', check);
+  window.addEventListener('pagehide', () => audio.pause());
+  window.addEventListener('pageshow', check);
+}
+if (import.meta.env?.DEV && typeof window !== 'undefined') (window as any).__audio = audio;

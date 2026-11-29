@@ -49,7 +49,9 @@ En Android Studio:
 >
 > • 35 niveles en 7 mundos, más un tutorial guiado
 > • Una historia narrada por Chispa, con su voz
-> • Cuaderno de inventos: experimentos para hacer en casa, logros y accesorios para Chispa
+> • Cuaderno de inventos: experimentos para hacer en casa y logros
+> • Tienda de estrellas: cambiá las estrellas que ganás por colores y accesorios para Chispa y por variantes de las piezas (sin plata de verdad)
+> • Mirá tus inventos en cámara lenta o a velocidad ×1,5 y ×2
 > • Taller libre y editor para crear y compartir tus propios niveles
 > • Varios jugadores en el mismo dispositivo
 > • Funciona sin conexión

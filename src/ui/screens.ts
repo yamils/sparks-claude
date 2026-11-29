@@ -16,8 +16,9 @@ import { TitleDemo } from './titleDemo';
 import { showScene, showScenes } from './story';
 import { PIECES, SCENES } from '../story';
 import { speak, stopSpeaking, voiceAvailable } from '../voice';
-import { COLORS, checkAchievements, rank, track, unseenCount, type Achievement } from '../achievements';
+import { checkAchievements, rank, track, unseenCount, type Achievement } from '../achievements';
 import { applyLook, notebookScreen, type NotebookTab } from './notebook';
+import { COLORS, earned, wallet } from '../shop';
 import { confirmBox, h, icon, modal, toast } from './dom';
 import { fitPanel, pager } from './fit';
 
@@ -230,7 +231,7 @@ export function titleScreen() {
         h('button', { class: `btn big ${next ? '' : 'primary'}`, onclick: () => worldsScreen() }, `🗺️  ${T('worlds')}`),
         h('button', { class: 'btn notebook-btn', onclick: () => notebookScreen(mount, () => titleScreen()) },
           `📒 ${T('notebookShort')}`, unseen ? h('span', { class: 'dot', 'aria-label': String(unseen) }, String(unseen)) : null,
-          h('small', { class: 'rank-mini' }, `${r.icon} ${L(r.name)}`)),
+          h('small', { class: 'rank-mini' }, `${r.icon} ${L(r.name)} · ⭐ ${wallet()}`)),
         h('div', { class: 'menu-row' },
           h('button', { class: 'btn', onclick: () => sandboxScreen() }, `🛠️ ${T('sandbox')}`),
           h('button', { class: 'btn', onclick: () => myLevelsScreen() }, `✏️ ${T('editor')}`))),
@@ -340,6 +341,7 @@ function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: () => 
       const worldWasDone = !opts.custom && levelsOfWorld(lv.world).every(done);
       const wasDone = done(lv);
       const rBefore = rank().i;
+      const walletBefore = earned();
       if (!opts.custom) setStars(lv.id, stars);
       const worldNowDone = !opts.custom && !worldWasDone && levelsOfWorld(lv.world).every(done);
       const par = lv.solution?.length ?? 0;
@@ -349,8 +351,9 @@ function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: () => 
       const firstExperiment = !opts.custom && !wasDone;
       const badges = checkAchievements(true);
       const rAfter = rank();
+      const gained = earned() - walletBefore;
       winModal(lv, stars, g, opts.custom ? null : nextLevel(lv), back, !!opts.testing, tries, worldNowDone, elegant ? par : 0, par,
-        { experiment: firstExperiment, badges, rankUp: rAfter.i > rBefore ? `${rAfter.icon} ${L(rAfter.name)}` : '' },
+        { experiment: firstExperiment, badges, rankUp: rAfter.i > rBefore ? `${rAfter.icon} ${L(rAfter.name)}` : '', gained },
         worldNowDone && SCENES[`w${lv.world}-out`] ? `w${lv.world}-out` : '');
     },
   });
@@ -364,7 +367,7 @@ function nextLevel(lv: LevelData): LevelData | null {
   return LEVELS[i + 1] ?? null;
 }
 
-function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | null, back: () => void, testing: boolean, tries: number, worldDone: boolean, elegantPar = 0, par = 0, unlocks: { experiment: boolean; badges: Achievement[]; rankUp: string } = { experiment: false, badges: [], rankUp: '' }, outro = '') {
+function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | null, back: () => void, testing: boolean, tries: number, worldDone: boolean, elegantPar = 0, par = 0, unlocks: { experiment: boolean; badges: Achievement[]; rankUp: string; gained?: number } = { experiment: false, badges: [], rankUp: '' }, outro = '') {
   let closeModal = () => {};
   // when a world is completed, its story scene plays before leaving the win screen
   const close = () => { closeModal(); };
@@ -377,8 +380,10 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
       h('span', { class: 'r-icon' }, '🧪'), h('span', {}, h('small', {}, T('newExperiment')), h('strong', {}, L(lv.concept.title)))) : null,
     ...unlocks.badges.map((a) => h('button', { class: `reward badge-r ${a.tier}`, onclick: () => goNotebook('badges') },
       h('span', { class: 'r-icon' }, a.icon), h('span', {}, h('small', {}, T('badgeUnlocked')), h('strong', {}, L(a.name))))),
-    unlocks.rankUp ? h('button', { class: 'reward rank-r', onclick: () => goNotebook('chispa') },
-      h('span', { class: 'r-icon' }, '⬆️'), h('span', {}, h('small', {}, T('rankUp')), h('strong', {}, unlocks.rankUp))) : null);
+    unlocks.rankUp ? h('button', { class: 'reward rank-r', onclick: () => goNotebook('badges') },
+      h('span', { class: 'r-icon' }, '⬆️'), h('span', {}, h('small', {}, T('rankUp')), h('strong', {}, unlocks.rankUp))) : null,
+    unlocks.gained ? h('button', { class: 'reward stars-r', onclick: () => goNotebook('chispa') },
+      h('span', { class: 'r-icon' }, '🛍️'), h('span', {}, h('small', {}, T('starsEarned', { n: String(unlocks.gained) })), h('strong', {}, `⭐ ${wallet()} · ${T('shop')}`))) : null);
   const box = h('div', { class: 'win' },
     h('div', { class: 'win-head' },
       h('div', { class: 'mascot', html: chispaSVG(90, 'wow') }),

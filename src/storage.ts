@@ -30,6 +30,10 @@ export interface SaveData {
   stats: Record<string, number>;
   /** Chispa's look, unlocked as rewards */
   look: { color: string; hat: string };
+  /** star shop: items bought, stars spent, chosen object variants (part type -> skin id) */
+  owned: Record<string, boolean>;
+  spent: number;
+  skins: Record<string, string>;
   /** how parts are manipulated on the board */
   controls: 'menu' | 'gestures';
   /** the guided tutorial has been completed (required before world 1) */
@@ -52,7 +56,7 @@ const keyOf = (id: string) => `chispa.save.v1:${id}`;
 
 function defaults(): SaveData {
   const nav = typeof navigator !== 'undefined' ? navigator.language : 'es';
-  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, controls: 'menu', tutorialDone: false, voice: true, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
+  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: true, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
 }
 
 let data: SaveData = defaults();
@@ -67,6 +71,8 @@ function parse(raw: string | null): SaveData {
   out.profile.mode = 'explorer';
   // players from before the tutorial existed who already won levels don't have to redo it
   if (!loaded.tutorialDone && Object.keys(out.stars).length) out.tutorialDone = true;
+  // before the star shop, looks were free rewards: whatever the player wears stays theirs
+  if (!loaded.owned) out.owned = { [`color:${out.look.color}`]: true, [`hat:${out.look.hat}`]: true };
   return out;
 }
 
@@ -150,5 +156,8 @@ export function resetProgress() {
   data.tried = {};
   data.stats = {};
   data.look = { color: 'orange', hat: 'none' };
+  data.owned = {};
+  data.spent = 0;
+  data.skins = {};
   save();
 }

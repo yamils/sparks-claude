@@ -46,6 +46,8 @@ export function drawPart(c: C, p: Placement, pose: Pose, t: number, inst?: PartI
   c.lineJoin = 'round';
   c.lineCap = 'round';
   const on = inst ? inst.on : !p.off;
+  const skin = partSkins[p.t];
+  if (skin && drawSkin(c, p, skin, pose, t, inst)) { c.restore(); return; }
 
   switch (p.t) {
     case 'ball': {
@@ -522,6 +524,190 @@ export function star(c: C, x: number, y: number, R: number, r: number, n: number
   c.closePath();
 }
 
+/** Cosmetic part variants bought in the star shop (part type -> skin id). Same shape, same physics. */
+export const partSkins: Record<string, string> = {};
+
+const RAINBOW = ['#ef476f', '#ff9f1c', '#ffd60a', '#06d6a0', '#4cc9f0', '#8e7dff'];
+function rainbow(c: C, x0: number, y0: number, x1: number, y1: number) {
+  const g = c.createLinearGradient(x0, y0, x1, y1);
+  RAINBOW.forEach((col, i) => g.addColorStop(i / (RAINBOW.length - 1), col));
+  return g;
+}
+function ink(c: C, lw = 3) { c.lineWidth = lw; c.strokeStyle = INK; c.stroke(); }
+
+/** Returns false when the variant is unknown, so the classic art is drawn instead. */
+function drawSkin(c: C, p: Placement, skin: string, pose: Pose, t: number, inst?: PartInstance): boolean {
+  switch (`${p.t}:${skin}`) {
+    case 'ball:soccer': {
+      circle(c, 0, 0, 22); fillStroke(c, '#fdfdfd');
+      c.fillStyle = INK;
+      const pent = (x: number, y: number, r: number, rot: number) => {
+        c.beginPath();
+        for (let i = 0; i < 5; i++) { const a = rot + (i / 5) * Math.PI * 2; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+        c.closePath(); c.fill();
+      };
+      c.save(); circle(c, 0, 0, 22); c.clip();
+      pent(0, 0, 7.5, -Math.PI / 2);
+      for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i / 5) * Math.PI * 2; pent(Math.cos(a) * 20, Math.sin(a) * 20, 7, a + Math.PI / 2); }
+      c.restore();
+      circle(c, 0, 0, 22); ink(c);
+      shine(c, -8, -10, 6, 3.5, 0.6);
+      return true;
+    }
+    case 'ball:basket': {
+      circle(c, 0, 0, 22);
+      const g = c.createRadialGradient(-7, -8, 3, 0, 0, 24); g.addColorStop(0, '#ffb26b'); g.addColorStop(1, '#e8730c');
+      fillStroke(c, g);
+      c.save(); circle(c, 0, 0, 22); c.clip();
+      c.strokeStyle = INK; c.lineWidth = 2.2;
+      c.beginPath(); c.moveTo(-22, 0); c.lineTo(22, 0); c.moveTo(0, -22); c.lineTo(0, 22); c.stroke();
+      c.beginPath(); c.arc(-30, 0, 22, -1, 1); c.stroke();
+      c.beginPath(); c.arc(30, 0, 22, Math.PI - 1, Math.PI + 1); c.stroke();
+      c.restore();
+      circle(c, 0, 0, 22); ink(c);
+      shine(c, -8, -10, 6, 3.5, 0.45);
+      return true;
+    }
+    case 'ball:tennis': {
+      circle(c, 0, 0, 22);
+      const g = c.createRadialGradient(-7, -8, 3, 0, 0, 24); g.addColorStop(0, '#f4ff8a'); g.addColorStop(1, '#b5d60f');
+      fillStroke(c, g);
+      c.save(); circle(c, 0, 0, 22); c.clip();
+      c.strokeStyle = '#fff'; c.lineWidth = 3.5;
+      c.beginPath(); c.arc(-26, 0, 18, -1.2, 1.2); c.stroke();
+      c.beginPath(); c.arc(26, 0, 18, Math.PI - 1.2, Math.PI + 1.2); c.stroke();
+      c.restore();
+      circle(c, 0, 0, 22); ink(c);
+      return true;
+    }
+    case 'ball:planet': {
+      circle(c, 0, 0, 22);
+      const g = c.createRadialGradient(-7, -8, 3, 0, 0, 24); g.addColorStop(0, '#8fd3ff'); g.addColorStop(1, '#1d6fb8');
+      fillStroke(c, g);
+      c.save(); circle(c, 0, 0, 22); c.clip();
+      c.fillStyle = '#5cc46a';
+      c.beginPath(); c.ellipse(-8, -6, 9, 6, 0.5, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(10, 9, 8, 5, -0.4, 0, Math.PI * 2); c.fill();
+      c.beginPath(); c.ellipse(9, -13, 4, 3, 0, 0, Math.PI * 2); c.fill();
+      c.restore();
+      circle(c, 0, 0, 22); ink(c);
+      shine(c, -8, -10, 6, 3.5, 0.5);
+      return true;
+    }
+    case 'steelball:gold': {
+      circle(c, 0, 0, 20);
+      const g = c.createRadialGradient(-7, -8, 2, 0, 0, 22); g.addColorStop(0, '#fff6c2'); g.addColorStop(0.4, '#ffd23f'); g.addColorStop(1, '#b8860b');
+      fillStroke(c, g);
+      shine(c, -7, -8, 5, 3, 0.9);
+      // a twinkle
+      const tw = 0.5 + 0.5 * Math.sin(t * 4 + p.x);
+      c.save(); c.rotate(-pose.angle); c.globalAlpha = tw; c.fillStyle = '#fff';
+      c.beginPath(); c.moveTo(9, -14); c.lineTo(11, -9); c.lineTo(16, -7); c.lineTo(11, -5); c.lineTo(9, 0); c.lineTo(7, -5); c.lineTo(2, -7); c.lineTo(7, -9); c.closePath(); c.fill();
+      c.restore();
+      return true;
+    }
+    case 'steelball:marble': {
+      circle(c, 0, 0, 20);
+      const g = c.createRadialGradient(-6, -7, 2, 0, 0, 22); g.addColorStop(0, '#e9fbff'); g.addColorStop(1, '#7fd1e8');
+      fillStroke(c, g);
+      c.strokeStyle = '#ef476f'; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(-14, 8); c.bezierCurveTo(-6, -8, 4, 12, 14, -6); c.stroke();
+      c.strokeStyle = '#ffd60a'; c.lineWidth = 3;
+      c.beginPath(); c.moveTo(-12, -6); c.bezierCurveTo(-2, 4, 6, -10, 12, 6); c.stroke();
+      circle(c, 0, 0, 20); ink(c);
+      shine(c, -7, -8, 5, 3, 0.9);
+      return true;
+    }
+    case 'balloon:dots':
+    case 'balloon:rainbow': {
+      c.rotate(-pose.angle);
+      const wob = Math.sin(t * 3 + p.x) * 4;
+      c.beginPath(); c.moveTo(0, 28); c.bezierCurveTo(wob, 40, -wob, 50, wob * 0.5, 62);
+      c.strokeStyle = INK; c.lineWidth = 2; c.stroke();
+      const body = () => { c.beginPath(); c.ellipse(0, -2, 25, 29, 0, 0, Math.PI * 2); };
+      const fill = skin === 'rainbow' ? rainbow(c, -25, -30, 25, 26) : '#4cc9f0';
+      body(); fillStroke(c, fill);
+      if (skin === 'dots') {
+        c.save(); body(); c.clip(); c.fillStyle = '#fff';
+        for (const [x, y] of [[-12, -14], [8, -18], [14, 2], [-4, 4], [-16, 10], [6, 18], [-2, -28]]) { circle(c, x, y, 4); c.fill(); }
+        c.restore(); body(); ink(c);
+      }
+      c.beginPath(); c.moveTo(-5, 30); c.lineTo(5, 30); c.lineTo(0, 24); c.closePath();
+      fillStroke(c, skin === 'rainbow' ? '#8e7dff' : '#4cc9f0', 2);
+      shine(c, -9, -12, 6, 9, 0.5);
+      return true;
+    }
+    case 'crate:chest': {
+      rr(c, -28, -20, 56, 48, 5); fillStroke(c, '#a0522d');
+      // lid
+      c.beginPath(); c.moveTo(-28, -8); c.lineTo(-28, -16); c.quadraticCurveTo(0, -36, 28, -16); c.lineTo(28, -8); c.closePath(); fillStroke(c, '#c0703a');
+      c.fillStyle = '#ffd23f';
+      for (const x of [-20, 16]) { c.fillRect(x, -26, 5, 54); }
+      rr(c, -28, -10, 56, 6, 2); fillStroke(c, '#ffd23f', 2);
+      rr(c, -6, -8, 12, 12, 3); fillStroke(c, '#ffd23f', 2);
+      circle(c, 0, -1, 2); c.fillStyle = INK; c.fill();
+      rr(c, -28, -20, 56, 48, 5); ink(c);
+      return true;
+    }
+    case 'crate:gift': {
+      rr(c, -28, -28, 56, 56, 5); fillStroke(c, '#ef476f');
+      c.fillStyle = '#ffd60a';
+      c.fillRect(-5, -28, 10, 56); c.fillRect(-28, -5, 56, 10);
+      rr(c, -28, -28, 56, 56, 5); ink(c);
+      c.beginPath(); c.moveTo(0, -28); c.bezierCurveTo(-18, -44, -24, -26, 0, -28); c.moveTo(0, -28); c.bezierCurveTo(18, -44, 24, -26, 0, -28);
+      fillStroke(c, '#ffd60a', 2.5);
+      return true;
+    }
+    case 'domino:candy':
+    case 'domino:night': {
+      const cols = ['#ff6fae', '#4cc9f0', '#06d6a0', '#ffd60a', '#8e7dff'];
+      const body = skin === 'night' ? '#2d2347' : cols[((inst?.id ?? 0) + Math.round(p.x / 10)) % cols.length];
+      rr(c, -7, -35, 14, 70, 4); fillStroke(c, body, 2.5);
+      c.fillStyle = skin === 'night' ? '#fdf6e3' : '#fff';
+      c.fillRect(-5, -1, 10, 2);
+      for (const y of [-24, -12, 12, 24]) { circle(c, 0, y, 2.4); c.fill(); }
+      if (skin === 'candy') shine(c, -3, -20, 1.5, 9, 0.5);
+      return true;
+    }
+    case 'plank:metal':
+    case 'plank:rainbow': {
+      const w = p.w ?? 200;
+      rr(c, -w / 2, -9, w, 18, 6);
+      let fill: CanvasGradient;
+      if (skin === 'rainbow') fill = rainbow(c, -w / 2, 0, w / 2, 0);
+      else { fill = c.createLinearGradient(0, -9, 0, 9); fill.addColorStop(0, '#e3e9f0'); fill.addColorStop(0.5, '#aab6c4'); fill.addColorStop(1, '#7d8a9b'); }
+      fillStroke(c, fill);
+      if (skin === 'metal') {
+        for (let x = -w / 2 + 10; x <= w / 2 - 10; x += Math.max(30, (w - 20) / Math.max(1, Math.round((w - 20) / 40)))) {
+          circle(c, x, 0, 2.4); c.fillStyle = '#5b6575'; c.fill();
+        }
+        shine(c, 0, -5, w / 3, 1.5, 0.5);
+      } else {
+        shine(c, -w / 4, -4, w / 5, 2, 0.4);
+      }
+      return true;
+    }
+    case 'trampoline:pink':
+    case 'trampoline:jungle': {
+      const [base, top, spring] = skin === 'pink' ? ['#c9184a', '#ff8fab', '#ffe5ec'] : ['#386641', '#a7c957', '#f2e8cf'];
+      const sq = inst?.s.squash ?? 0;
+      rr(c, -50, 0, 100, 18, 6); fillStroke(c, base);
+      c.strokeStyle = spring; c.lineWidth = 3;
+      const y0 = -10 + sq * 6;
+      for (const sx of [-30, 0, 30]) {
+        c.beginPath(); c.moveTo(sx, 0);
+        for (let i = 1; i <= 4; i++) c.lineTo(sx + (i % 2 ? 6 : -6), (y0 * i) / 4);
+        c.stroke();
+      }
+      rr(c, -48, y0 - 7, 96, 12, 6); fillStroke(c, top);
+      if (skin === 'jungle') { c.fillStyle = '#386641'; for (const x of [-30, -10, 10, 30]) { c.beginPath(); c.ellipse(x, y0 - 1, 5, 2.5, 0.4, 0, Math.PI * 2); c.fill(); } }
+      shine(c, -24, y0 - 3, 14, 2, 0.5);
+      return true;
+    }
+  }
+  return false;
+}
+
 /** The seesaw has two pieces with different frames: fulcrum (fixed) + beam (rotating). */
 export function drawSeesaw(c: C, p: Placement, beamAngle: number, beamPos?: { x: number; y: number }) {
   c.save();
@@ -556,6 +742,8 @@ const HATS: Record<string, string> = {
   bow: `<path d="M84 46 L72 38 L72 54 Z M84 46 L96 38 L96 54 Z" fill="#ff6fae" stroke="#2d2347" stroke-width="3" stroke-linejoin="round"/><circle cx="84" cy="46" r="4.5" fill="#ffd60a" stroke="#2d2347" stroke-width="2.5"/>`,
   helmet: `<circle cx="60" cy="74" r="50" fill="rgba(189,224,254,.28)" stroke="#2d2347" stroke-width="3.5"/><path d="M28 50 Q40 32 60 30" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".8"/>`,
   propeller: `<path d="M34 46 Q60 26 86 46 Z" fill="#06d6a0" stroke="#2d2347" stroke-width="3.5" stroke-linejoin="round"/><rect x="58" y="22" width="4" height="12" fill="#8d99ae" stroke="#2d2347" stroke-width="1.5"/><ellipse cx="48" cy="22" rx="12" ry="4" fill="#ffd166" stroke="#2d2347" stroke-width="2.5"/><ellipse cx="72" cy="22" rx="12" ry="4" fill="#ef476f" stroke="#2d2347" stroke-width="2.5"/>`,
+  wizard: `<path d="M34 48 L58 6 L86 48 Z" fill="#5b5f97" stroke="#2d2347" stroke-width="3.5" stroke-linejoin="round"/><path d="M28 48 Q60 56 92 48" stroke="#2d2347" stroke-width="4" fill="none"/><path d="M52 30 l2 5 5 1 -4 3 1 5 -4 -3 -4 3 1 -5 -4 -3 5 -1z" fill="#ffd60a"/><circle cx="70" cy="38" r="2.5" fill="#ffd60a"/><circle cx="60" cy="18" r="2" fill="#ffd60a"/>`,
+  headphones: `<path d="M24 66 Q24 30 60 30 Q96 30 96 66" stroke="#2d2347" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M24 66 Q24 30 60 30 Q96 30 96 66" stroke="#ef476f" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="12" y="56" width="16" height="24" rx="7" fill="#ef476f" stroke="#2d2347" stroke-width="3"/><rect x="92" y="56" width="16" height="24" rx="7" fill="#ef476f" stroke="#2d2347" stroke-width="3"/>`,
   crown: `<path d="M36 46 L38 26 L50 38 L60 22 L70 38 L82 26 L84 46 Z" fill="#ffd60a" stroke="#2d2347" stroke-width="3.5" stroke-linejoin="round"/><circle cx="60" cy="36" r="3.5" fill="#ef476f"/><circle cx="46" cy="40" r="2.5" fill="#2ec4b6"/><circle cx="74" cy="40" r="2.5" fill="#2ec4b6"/>`,
 };
 

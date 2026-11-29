@@ -70,7 +70,7 @@ export class GameView {
   private raf = 0;
   private last = 0;
   private acc = 0;
-  private slow = false;
+  private speed = 1;
   private trails = false;
   private arrows = false;
   private restFrames = 0;
@@ -132,7 +132,7 @@ export class GameView {
       return b;
     };
     controls.append(
-      toggle('slow', T('slowmo'), () => this.slow, (v) => { this.slow = v; if (v) track('slowmo', 1, 'max'); }),
+      this.speedButton(),
       toggle('trail', T('trails'), () => this.trails, (v) => { this.trails = v; if (!v) this.r.resetFx(); else track('trails', 1, 'max'); }),
       ...(o.mode !== 'puzzle' ? [toggle('arrow', T('arrows'), () => this.arrows, (v) => (this.arrows = v))] : []),
     );
@@ -338,6 +338,23 @@ export class GameView {
     this.el.classList.remove('running');
   }
 
+  /** Playback speed: cycles slow motion → normal → ×1.5 → ×2 (physics is unchanged, only how fast we watch it) */
+  private speedButton() {
+    const SPEEDS = [1, 1.5, 2, 0.3];
+    const label = () => (this.speed === 0.3 ? '🐢 ×0,3' : this.speed === 1 ? '⏩ ×1' : this.speed === 1.5 ? '🐇 ×1,5' : '🚀 ×2').replace(',', T('decimal'));
+    const b = h('button', { class: 'btn speed tog', title: T('speed'), 'aria-label': `${T('speed')}: ${label()}` }, label());
+    b.addEventListener('click', () => {
+      audio.ui('click');
+      this.speed = SPEEDS[(SPEEDS.indexOf(this.speed) + 1) % SPEEDS.length];
+      if (this.speed === 0.3) track('slowmo', 1, 'max');
+      if (this.speed === 2) track('fastfwd', 1, 'max');
+      b.textContent = label();
+      b.setAttribute('aria-label', `${T('speed')}: ${label()}`);
+      b.classList.toggle('on', this.speed !== 1);
+    });
+    return b;
+  }
+
   private updatePlayBtn() {
     this.playBtn.innerHTML = this.running ? `${icon('stop')}<span>${T('stop')}</span>` : `${icon('play')}<span>${T('start')}</span>`;
     this.playBtn.classList.toggle('stopping', this.running);
@@ -349,10 +366,10 @@ export class GameView {
     this.now = now / 1000;
     this.last = now;
     if (this.running) {
-      this.acc += dt * STEPS_PER_SEC * (this.slow ? 0.3 : 1);
+      this.acc += dt * STEPS_PER_SEC * this.speed;
       let n = 0;
-      while (this.acc >= 1 && n < 10) { this.sim.step(); this.acc -= 1; n++; }
-      if (this.acc > 10) this.acc = 0;
+      while (this.acc >= 1 && n < 20) { this.sim.step(); this.acc -= 1; n++; }
+      if (this.acc > 20) this.acc = 0;
       for (const e of this.sim.fx) {
         audio.fx(e); this.r.fx(e);
         if (e.kind === 'spark') this.flyStar(e.x, e.y);
