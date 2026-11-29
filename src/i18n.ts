@@ -190,7 +190,7 @@ const S = {
   autoGhost: { es: '¡Cuántos intentos! Eso es ser {inv}. Te muestro una pieza fantasma como pista.', en: 'So many tries! That\u2019s what an {inv} does. Here\u2019s a ghost part as a clue.' },
   recordIt: { es: 'Grabar', en: 'Record' },
   yourInvention: { es: 'Tu invento en video', en: 'Your invention on video' },
-  videoPrivacy: { es: 'El video queda en este dispositivo. Solo se comparte si vos lo decidís.', en: 'The video stays on this device. It\u2019s only shared if you choose to.' },
+  videoPrivacy: { es: 'El video no se guarda: se borra al cerrar esta ventana. Si lo querés, tocá Guardar video.', en: 'The video isn\u2019t stored: it\u2019s deleted when you close this window. If you want it, tap Save video.' },
   saveVideo: { es: 'Guardar video', en: 'Save video' },
   shareVideo: { es: 'Compartir', en: 'Share' },
   shareText: { es: '¡Mirá el invento que armé!', en: 'Look at the invention I built!' },

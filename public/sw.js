@@ -1,18 +1,27 @@
 // Offline-first service worker.
 // On install it downloads the whole game (page, code, styles, icons), so the app
-// works without internet after the very first visit. Later visits refresh the cache
-// in the background, so updates arrive the next time the app opens online.
-const CACHE = 'chispa-v3';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
+// works without internet after the very first visit. The cache only ever holds the
+// CURRENT version: old code bundles are deleted on each update, and pages are stored
+// once (not once per URL), so the installed app doesn't grow over time.
+const CACHE = 'chispa-v4';
+const SHELL = ['./', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './privacidad.html'];
+const PAGE = new URL('./', self.location).href;
+
+async function currentAssets() {
+  const html = await (await fetch('./index.html', { cache: 'no-store' })).text();
+  return [...html.matchAll(/(?:src|href)="(\.?\/?assets\/[^"]+)"/g)].map((m) => new URL(m[1], self.location).href);
+}
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     await cache.addAll(SHELL);
-    // the built page references hashed bundles (assets/index-XXXX.js/css): cache them too
-    const html = await (await fetch('./index.html', { cache: 'no-store' })).text();
-    const assets = [...html.matchAll(/(?:src|href)="(\.?\/?assets\/[^"]+)"/g)].map((m) => m[1]);
+    const assets = await currentAssets();
     await cache.addAll(assets);
+    // drop bundles from previous versions
+    for (const req of await cache.keys()) {
+      if (req.url.includes('/assets/') && !assets.includes(req.url)) await cache.delete(req);
+    }
   })());
   self.skipWaiting();
 });
@@ -24,13 +33,18 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return;
+  const isPage = req.mode === 'navigate';
+  // every page URL (e.g. ?level=…) shares ONE cached copy of the app page
+  const key = isPage ? PAGE : req.url;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    // opening the app (any URL, e.g. ?level=…) offline falls back to the cached page
-    const hit = (await cache.match(req, { ignoreVary: true, ignoreSearch: req.mode === 'navigate' })) || (req.mode === 'navigate' ? await cache.match('./') : undefined);
+    const hit = await cache.match(key, { ignoreVary: true, ignoreSearch: isPage });
     const net = fetch(req).then((res) => {
-      if (res.ok) cache.put(req, res.clone());
+      // only the app itself is cached (page, bundles, icons); nothing else is stored
+      const cacheable = res.ok && (isPage || url.pathname.includes('/assets/') || SHELL.some((s) => url.href === new URL(s, self.location).href));
+      if (cacheable) cache.put(key, res.clone());
       return res;
     }).catch(() => hit);
     return hit || net;

@@ -6,6 +6,7 @@ import { levelById } from './levels';
 import { playLevel, titleScreen } from './ui/screens';
 import { applyLook, celebrate } from './ui/notebook';
 import { onUnlock } from './achievements';
+import { playIntro } from './ui/intro';
 
 const s = load();
 setLang(s.lang);
@@ -19,10 +20,14 @@ onUnlock(celebrate);
 const params = new URLSearchParams(location.search);
 const id = params.get('level');
 const lv = id ? levelById(id) : undefined;
-if (lv) {
-  if (params.get('solution')) store().drafts[lv.id] = lv.solution ?? [];
-  playLevel(lv);
-} else titleScreen();
+const start = () => {
+  if (lv) {
+    if (params.get('solution')) store().drafts[lv.id] = lv.solution ?? [];
+    playLevel(lv);
+  } else titleScreen();
+};
+// the opening animation plays once per launch (not for deep links used by tests)
+if (lv) start(); else playIntro(start);
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));

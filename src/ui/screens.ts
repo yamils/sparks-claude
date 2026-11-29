@@ -211,8 +211,10 @@ export function titleScreen() {
   const unseen = unseenCount();
   const r = rank();
   const canvas = h('canvas', { class: 'title-demo', 'aria-hidden': 'true' }) as HTMLCanvasElement;
+  const sparkles = h('div', { class: 'sparkles', 'aria-hidden': 'true' },
+    ...Array.from({ length: 14 }, (_, i) => h('span', { style: { left: `${(i * 71) % 100}%`, animationDelay: `${(i * 0.7) % 6}s`, animationDuration: `${6 + (i % 4)}s` } })));
   const el = h('main', { class: 'screen title' },
-    canvas,
+    canvas, sparkles,
     h('div', { class: 'title-panel' },
       h('button', { class: 'player-chip', onclick: () => playersModal(), 'aria-label': T('whoPlays') },
         h('span', { html: chispaSVG(30) }), h('span', {}, name || T('noName')), h('span', { class: 'swap' }, '⇄')),
@@ -401,20 +403,33 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
 }
 
 /** Shows the recorded video with Share (if the device supports it) and Save. */
+/**
+ * Shows the recorded video. It lives only in memory while this window is open:
+ * nothing is written to the device unless the user taps "Save video" (or shares it).
+ */
 function videoModal(blob: Blob, title: string) {
   const ext = blob.type.includes('mp4') ? 'mp4' : 'webm';
   const name = `${T('appName')} - ${title}.${ext}`.replace(/[\\/:*?"<>|]/g, '');
-  const url = URL.createObjectURL(blob);
-  const file = new File([blob], name, { type: blob.type });
+  let url = URL.createObjectURL(blob);
+  let file: File | null = new File([blob], name, { type: blob.type });
   const canShare = !!navigator.canShare?.({ files: [file] });
+  const video = h('video', { src: url, controls: true, autoplay: true, loop: true, muted: true, playsinline: true, class: 'rec-video' }) as HTMLVideoElement;
   const box = h('div', { class: 'panel video' },
     h('h3', {}, `🎬 ${T('yourInvention')}`),
-    h('video', { src: url, controls: true, autoplay: true, loop: true, muted: true, playsinline: true, class: 'rec-video' }),
+    video,
     h('p', { class: 'privacy' }, `🔒 ${T('videoPrivacy')}`),
     h('div', { class: 'row end' },
       h('a', { class: 'btn', href: url, download: name }, `💾 ${T('saveVideo')}`),
-      canShare ? h('button', { class: 'btn primary', onclick: () => navigator.share({ files: [file], title: T('appName'), text: T('shareText') }).catch(() => {}) }, `📤 ${T('shareVideo')}`) : null));
-  modal(box, { onClose: () => setTimeout(() => URL.revokeObjectURL(url), 1000) });
+      canShare ? h('button', { class: 'btn primary', onclick: () => file && navigator.share({ files: [file], title: T('appName'), text: T('shareText') }).catch(() => {}) }, `📤 ${T('shareVideo')}`) : null));
+  modal(box, { onClose: () => {
+    // free the video right away: it was never stored
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+    URL.revokeObjectURL(url);
+    url = '';
+    file = null;
+  } });
 }
 
 function levelUnlockedOrWorlds(lv: LevelData) {

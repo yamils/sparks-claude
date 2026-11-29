@@ -12,7 +12,12 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Attrs = 
     else if (k.startsWith('on') && typeof v === 'function') {
       const ev = k.slice(2).toLowerCase();
       el.addEventListener(ev, ev === 'click' ? (e: Event) => { audio.unlock(); audio.ui('click'); v(e); } : v);
-    } else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+    } else if (k === 'style' && typeof v === 'object') {
+      // CSS custom properties (--x) need setProperty; Object.assign silently ignores them
+      for (const [sk, sv] of Object.entries(v)) {
+        if (sk.startsWith('--')) el.style.setProperty(sk, String(sv)); else (el.style as any)[sk] = sv;
+      }
+    }
     else el.setAttribute(k, v === true ? '' : String(v));
   }
   for (const c of children) if (c !== null && c !== undefined && c !== false) el.append(c);

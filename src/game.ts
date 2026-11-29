@@ -355,6 +355,7 @@ export class GameView {
       if (this.acc > 10) this.acc = 0;
       for (const e of this.sim.fx) {
         audio.fx(e); this.r.fx(e);
+        if (e.kind === 'spark') this.flyStar(e.x, e.y);
         if (e.kind === 'pop' && ++this.runPops === 3) track('popsRun', 3, 'max');
         if (e.kind === 'boing' && ++this.runBoings === 5) track('boingsRun', 5, 'max');
       }
@@ -420,6 +421,25 @@ export class GameView {
     this.coachEl.classList.remove('hidden');
     speak(L(this.gestureMode ? st.gestures : st.menu));
     ({ toolbox: this.toolbox, play: this.playBtn, board: this.canvas })[st.target].classList.add('coach-hl');
+  }
+
+  /** a collected spark flies from the board to the star counter in the header */
+  private flyStar(bx: number, by: number) {
+    if (store().a11y.calm) return;
+    const target = this.goalsEl.querySelector('.goal.sparks') as HTMLElement | null;
+    if (!target) return;
+    const cr = this.canvas.getBoundingClientRect();
+    const from = this.r.toScreen(bx, by);
+    const to = target.getBoundingClientRect();
+    const st = h('div', { class: 'fly-star' }, '⭐');
+    st.style.left = `${cr.left + from.x}px`;
+    st.style.top = `${cr.top + from.y}px`;
+    document.body.append(st);
+    requestAnimationFrame(() => {
+      st.style.transform = `translate(${to.left + to.width / 2 - cr.left - from.x}px, ${to.top + to.height / 2 - cr.top - from.y}px) scale(.6)`;
+      st.style.opacity = '0.2';
+    });
+    setTimeout(() => { st.remove(); target.classList.add('bump'); setTimeout(() => target.classList.remove('bump'), 400); }, 750);
   }
 
   /** what the player should look at: the thing to move and where it must go */

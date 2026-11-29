@@ -48,6 +48,10 @@ export class Renderer {
   private particles: Particle[] = [];
   private trails = new Map<number, { x: number; y: number }[]>();
   private shake = 0;
+  /** per-object squash & stretch after impacts: id -> state */
+  private squash = new Map<number, { vx: number; vy: number; amt: number; dir: number }>();
+  private ambient: { x: number; y: number; vx: number; vy: number; s: number; ph: number }[] = [];
+  private ambientTheme = -1;
 
   constructor(public canvas: HTMLCanvasElement, public theme = 0) {
     this.c = canvas.getContext('2d')!;
@@ -77,6 +81,7 @@ export class Renderer {
   invalidate() { this.bgTheme = -1; }
 
   resetFx() {
+    this.squash.clear();
     this.particles = [];
     this.trails.clear();
     this.shake = 0;
@@ -208,7 +213,9 @@ export class Renderer {
     c.clip();
 
     if (ov.grid && !running) this.drawGrid();
+    if (!renderPrefs.calm && !ov.thumb) this.drawAmbient(t);
     if (ov.trails) this.drawTrails(sim, running);
+    if (running && !renderPrefs.calm) { this.updateSquash(sim); this.drawSpeedLines(sim); }
 
     // draw order: goals & static first, then dynamic
     const order = [...sim.parts].sort((a, b) => Number(CATALOG[a.type].dynamic) - Number(CATALOG[b.type].dynamic));
@@ -302,7 +309,87 @@ export class Renderer {
     const pose = meta.dynamic
       ? { x: inst.main.position.x, y: inst.main.position.y, angle: inst.s.rot ?? inst.main.angle }
       : { x: p.x, y: p.y, angle: deg(p.a) };
+    const sq = this.squash.get(inst.id);
+    if (sq && sq.amt > 0.01) {
+      // squash along the impact direction, stretch across it
+      const c = this.c;
+      c.save();
+      c.translate(pose.x, pose.y); c.rotate(sq.dir); c.scale(1 - sq.amt, 1 + sq.amt * 0.8); c.rotate(-sq.dir); c.translate(-pose.x, -pose.y);
+      drawPart(c, p, pose, t, inst);
+      c.restore();
+      return;
+    }
     drawPart(this.c, p, pose, t, inst);
+  }
+
+  private updateSquash(sim: Simulation) {
+    for (const inst of sim.parts) {
+      if (!inst.alive || (inst.type !== 'ball' && inst.type !== 'balloon' && inst.type !== 'steelball')) continue;
+      const v = inst.main.velocity;
+      const st = this.squash.get(inst.id) ?? { vx: v.x, vy: v.y, amt: 0, dir: 0 };
+      const dvx = v.x - st.vx, dvy = v.y - st.vy, dv = Math.hypot(dvx, dvy);
+      if (dv > 2.5) { st.amt = Math.min(inst.type === 'steelball' ? 0.08 : 0.32, dv * 0.03); st.dir = Math.atan2(dvy, dvx); }
+      st.amt *= 0.82;
+      st.vx = v.x; st.vy = v.y;
+      this.squash.set(inst.id, st);
+    }
+  }
+
+  /** a few streaks behind fast-moving things */
+  private drawSpeedLines(sim: Simulation) {
+    const c = this.c;
+    c.save();
+    c.lineCap = 'round';
+    for (const inst of sim.parts) {
+      if (!inst.alive || !CATALOG[inst.type].dynamic) continue;
+      const v = inst.main.velocity, sp = Math.hypot(v.x, v.y);
+      if (sp < 8) continue;
+      const ux = v.x / sp, uy = v.y / sp, px = -uy, py = ux;
+      const p = inst.main.position;
+      c.strokeStyle = `rgba(255,255,255,${Math.min(0.75, (sp - 8) / 10)})`;
+      c.lineWidth = 3;
+      for (const k of [-12, 0, 12]) {
+        const sx = p.x - ux * 26 + px * k, sy = p.y - uy * 26 + py * k;
+        c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx - ux * (14 + sp * 1.6), sy - uy * (14 + sp * 1.6)); c.stroke();
+      }
+    }
+    c.restore();
+  }
+
+  /** gentle themed particles: petals, bubbles, gusts, steam, confetti, sparkles */
+  private drawAmbient(t: number) {
+    const th = THEMES[this.theme] ?? THEMES[0];
+    if (this.ambientTheme !== this.theme) {
+      this.ambientTheme = this.theme;
+      const rnd = mulberry(this.theme * 77 + 3);
+      this.ambient = Array.from({ length: 16 }, () => ({ x: rnd() * BOARD_W, y: rnd() * FLOOR_Y, vx: 0, vy: 0, s: 0.6 + rnd() * 0.8, ph: rnd() * 6.28 }));
+    }
+    const c = this.c;
+    c.save();
+    for (const a of this.ambient) {
+      const sway = Math.sin(t * 1.3 + a.ph);
+      switch (th.deco) {
+        case 'garden': a.x += 0.5 + sway * 0.4; a.y += 0.45 * a.s; break;
+        case 'toys': case 'fair': a.x += sway * 0.5; a.y += 0.6 * a.s; break;
+        case 'wind': a.x += 3.2 * a.s; a.y += sway * 0.3; break;
+        case 'factory': a.x += sway * 0.3; a.y -= 0.45 * a.s; break;
+        case 'sea': a.x += sway * 0.3; a.y -= 0.6 * a.s; break;
+        default: a.x += sway * 0.2; a.y -= 0.15; break;
+      }
+      if (a.x > BOARD_W + 20) a.x = -20; if (a.x < -20) a.x = BOARD_W + 20;
+      if (a.y > FLOOR_Y) a.y = -10; if (a.y < -10) a.y = FLOOR_Y;
+      c.globalAlpha = 0.55;
+      switch (th.deco) {
+        case 'garden': c.fillStyle = a.ph > 3 ? '#ffafcc' : '#a7c957'; c.beginPath(); c.ellipse(a.x, a.y, 6 * a.s, 3 * a.s, t + a.ph, 0, 7); c.fill(); break;
+        case 'toys': c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(a.x, a.y, 8 * a.s, 0, 7); c.stroke(); break;
+        case 'wind': c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(a.x, a.y); c.quadraticCurveTo(a.x + 20, a.y - 6, a.x + 46 * a.s, a.y); c.stroke(); break;
+        case 'factory': c.fillStyle = '#fff'; c.globalAlpha = 0.3; c.beginPath(); c.arc(a.x, a.y, 12 * a.s, 0, 7); c.fill(); break;
+        case 'fair': c.fillStyle = ['#ffd166', '#06d6a0', '#118ab2', '#ef476f'][Math.floor(a.ph) % 4]; c.save(); c.translate(a.x, a.y); c.rotate(t * 2 + a.ph); c.fillRect(-4, -2, 8, 4); c.restore(); break;
+        case 'sea': c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(a.x, a.y, 5 * a.s, 0, 7); c.stroke(); break;
+        default: c.fillStyle = '#fff'; star(c, a.x, a.y, 4 * a.s, 1.6 * a.s, 4); c.fill();
+      }
+    }
+    c.restore();
   }
 
   private drawRays(sim: Simulation, t: number) {

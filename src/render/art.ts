@@ -564,23 +564,25 @@ export function chispaSVG(size = 120, mood: 'happy' | 'wow' = 'happy', look = ch
     ? '<ellipse cx="60" cy="80" rx="7" ry="8" fill="#2d2347"/>'
     : '<path d="M48 76 Q60 90 72 76" stroke="#2d2347" stroke-width="4" fill="none" stroke-linecap="round"/>';
   return `<svg class="chispa" width="${size}" height="${size}" viewBox="0 0 120 130" aria-hidden="true">
-  <path d="M60 4 L52 22 L62 22 L56 36" stroke="#ffb703" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <path class="ch-bolt" d="M60 4 L52 22 L62 22 L56 36" stroke="#ffb703" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
   <circle cx="60" cy="4" r="0" />
   <rect x="56" y="34" width="8" height="10" rx="3" fill="#8d99ae" stroke="#2d2347" stroke-width="3"/>
   <ellipse cx="60" cy="118" rx="30" ry="6" fill="rgba(45,35,71,.15)"/>
   <rect x="22" y="42" width="76" height="66" rx="30" fill="${look.color}" stroke="#2d2347" stroke-width="4"/>
   <rect x="30" y="52" width="60" height="38" rx="18" fill="#fff8ec" stroke="#2d2347" stroke-width="3"/>
+  <g class="ch-eyes">
   <circle cx="47" cy="68" r="10" fill="#fff" stroke="#2d2347" stroke-width="3"/>
   <circle cx="73" cy="68" r="10" fill="#fff" stroke="#2d2347" stroke-width="3"/>
   <circle cx="49" cy="69" r="4.5" fill="#2d2347"/><circle cx="75" cy="69" r="4.5" fill="#2d2347"/>
   <circle cx="50.5" cy="67" r="1.5" fill="#fff"/><circle cx="76.5" cy="67" r="1.5" fill="#fff"/>
+  </g>
   <path d="M36 52 Q47 44 58 52" stroke="#2d2347" stroke-width="3" fill="none"/>
   <path d="M38 64 L56 62 M64 62 L84 64" stroke="#6b4f2a" stroke-width="0"/>
   <rect x="38" y="57" width="20" height="3" rx="1.5" fill="#2d2347" opacity=".0"/>
   ${mouth}
   <circle cx="36" cy="82" r="4" fill="#ff7ab8" opacity=".6"/><circle cx="84" cy="82" r="4" fill="#ff7ab8" opacity=".6"/>
   <rect x="10" y="66" width="14" height="22" rx="7" fill="${look.color}" stroke="#2d2347" stroke-width="3"/>
-  <rect x="96" y="58" width="14" height="22" rx="7" fill="${look.color}" stroke="#2d2347" stroke-width="3" transform="rotate(-25 103 69)"/>
+  <rect class="ch-arm" x="96" y="58" width="14" height="22" rx="7" fill="${look.color}" stroke="#2d2347" stroke-width="3" transform="rotate(-25 103 69)"/>
   <rect x="40" y="96" width="40" height="8" rx="4" fill="#2ec4b6" stroke="#2d2347" stroke-width="2.5"/>
   <circle cx="60" cy="100" r="2" fill="#ffd60a"/>
   ${HATS[look.hat] ?? ''}
