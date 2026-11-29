@@ -73,4 +73,28 @@ describe('physics behaves like the concepts we teach', () => {
     for (let i = 0; i < 60; i++) air.step();
     expect(air.parts[0].main.position.y).toBeLessThan(air.parts[1].main.position.y - 30);
   });
+  it('in water, wood and rubber float while steel sinks (density)', () => {
+    const s = run([{ t: 'water', x: 640, y: 702, w: 400 }, { t: 'crate', x: 520, y: 400 }, { t: 'steelball', x: 640, y: 400 }, { t: 'ball', x: 760, y: 400 }], 600);
+    expect(s.parts[1].main.position.y).toBeLessThan(660);
+    expect(s.parts[3].main.position.y).toBeLessThan(660);
+    expect(s.parts[2].main.position.y).toBeGreaterThan(740);
+  });
+  it('meshed gears alternate direction and bigger gears turn slower', () => {
+    const s = run([{ t: 'motor', x: 400, y: 400 }, { t: 'gear', x: 490, y: 400, w: 50 }, { t: 'gear', x: 600, y: 400, w: 60 }], 120);
+    const [m, g1, g2] = s.parts.map((p) => p.main.angularVelocity);
+    expect(Math.sign(m)).toBe(-Math.sign(g1));
+    expect(Math.sign(g1)).toBe(-Math.sign(g2));
+    expect(Math.abs(g1)).toBeCloseTo(Math.abs(m) * 40 / 50, 3);
+  });
+  it('like magnetic poles repel and opposite poles attract', () => {
+    const bar = (f: boolean) => run([{ t: 'plank', x: 620, y: 420, w: 280 }, { t: 'barmagnet', x: 620, y: 398 }, { t: 'magnet', x: 520, y: 380, a: 90, f }], 120).parts[1].main.position.x;
+    expect(bar(true)).toBeGreaterThan(660);
+    expect(bar(false)).toBeLessThan(600);
+  });
+  it('light reflects off mirrors and a lit solar panel switches devices on', () => {
+    const s = new Simulation({ goals: [{ type: 'lampOn' }], parts: [{ t: 'flashlight', x: 100, y: 300 }, { t: 'mirror', x: 600, y: 300, a: 45 }, { t: 'solar', x: 600, y: 700 }, { t: 'lamp', x: 1000, y: 732 }] });
+    expect(s.rays[0].length).toBe(3); // the beam is visible while building, before running
+    for (let i = 0; i < 10; i++) s.step();
+    expect(s.goalStatus()[0]).toBe(true);
+  });
 });

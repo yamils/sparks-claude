@@ -31,6 +31,7 @@ export const THEMES = [
   { sky: ['#ffe2b8', '#fff5e6'], ground: '#c98d5a', ground2: '#a96f3f', frame: '#7a4f2c', deco: 'factory' },
   { sky: ['#2b4a7a', '#3d6098'], ground: '#25395c', ground2: '#1c2d4a', frame: '#16233b', deco: 'blueprint' },
   { sky: ['#ffb4a2', '#ffe5d9'], ground: '#e76f51', ground2: '#c65a3f', frame: '#7d2e3c', deco: 'fair' },
+  { sky: ['#a9def9', '#e4f6fb'], ground: '#d4a373', ground2: '#b5835a', frame: '#1d4e5f', deco: 'sea' },
 ];
 
 export class Renderer {
@@ -146,6 +147,18 @@ export class Renderer {
         for (let x = 0; x < BOARD_W; x += 36) { c.fillStyle = ['#ffd166', '#06d6a0', '#118ab2', '#ef476f'][(x / 36) % 4]; c.beginPath(); c.moveTo(x, 40 + Math.sin(x / 90) * 10); c.lineTo(x + 30, 40 + Math.sin((x + 30) / 90) * 10); c.lineTo(x + 15, 66 + Math.sin(x / 90) * 10); c.closePath(); c.fill(); }
         c.globalAlpha = 1;
       }
+      if (th.deco === 'sea') {
+        // sea on the horizon and a lighthouse
+        c.fillStyle = 'rgba(0,150,199,.35)';
+        c.fillRect(0, FLOOR_Y - 150, BOARD_W, 150);
+        c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 3;
+        for (let y = FLOOR_Y - 140; y < FLOOR_Y; y += 34) { c.beginPath(); for (let x = 0; x <= BOARD_W; x += 20) c.lineTo(x, y + Math.sin(x / 40 + y) * 4); c.stroke(); }
+        c.globalAlpha = 0.3;
+        c.fillStyle = '#fff'; c.beginPath(); c.moveTo(1130, FLOOR_Y - 150); c.lineTo(1150, FLOOR_Y - 420); c.lineTo(1190, FLOOR_Y - 420); c.lineTo(1210, FLOOR_Y - 150); c.closePath(); c.fill();
+        c.fillStyle = '#e63946'; for (let k = 0; k < 3; k++) c.fillRect(1138 + k * 4, FLOOR_Y - 220 - k * 80, 64 - k * 8, 24);
+        c.fillStyle = '#ffd166'; c.fillRect(1146, FLOOR_Y - 460, 48, 40);
+        c.globalAlpha = 1;
+      }
       if (th.deco === 'factory') {
         c.fillStyle = 'rgba(169,111,63,.18)';
         for (let x = 20; x < BOARD_W; x += 140 + rnd() * 80) {
@@ -195,10 +208,14 @@ export class Renderer {
 
     // draw order: goals & static first, then dynamic
     const order = [...sim.parts].sort((a, b) => Number(CATALOG[a.type].dynamic) - Number(CATALOG[b.type].dynamic));
+    this.drawRays(sim, t);
     for (const inst of order) {
       if (!inst.alive && inst.type !== 'rope') continue;
+      if (inst.type === 'water') continue;
       this.drawInstance(inst, t);
     }
+    // water on top, so floating and sunken things look like they're in it
+    for (const inst of sim.parts) if (inst.type === 'water') this.drawInstance(inst, t);
     if (ov.highlight) for (const p of ov.highlight) this.ring(p, t);
     if (ov.ghosts) for (const p of ov.ghosts) this.ghost(p, t);
     if (ov.editorLocks) for (const inst of sim.parts) if (inst.p.lock) this.lockBadge(inst.p);
@@ -261,6 +278,7 @@ export class Renderer {
   private drawInstance(inst: PartInstance, t: number) {
     const p = inst.p;
     if (p.t === 'seesaw') return drawSeesaw(this.c, p, inst.main.angle, inst.main.position);
+    if (p.t === 'gear' || p.t === 'motor') return drawPart(this.c, p, { x: p.x, y: p.y, angle: inst.main.angle }, t, inst);
     if (inst.tie) {
       const tie = inst.tie;
       const ends = tie.bodies.map((b, i) => {
@@ -280,6 +298,23 @@ export class Renderer {
       ? { x: inst.main.position.x, y: inst.main.position.y, angle: inst.s.rot ?? inst.main.angle }
       : { x: p.x, y: p.y, angle: deg(p.a) };
     drawPart(this.c, p, pose, t, inst);
+  }
+
+  private drawRays(sim: Simulation, t: number) {
+    const c = this.c;
+    if (!sim.rays.length) return;
+    c.save();
+    c.lineCap = 'round';
+    for (const pts of sim.rays) {
+      for (const [w, col] of [[14, 'rgba(255,214,10,.25)'], [6, 'rgba(255,230,120,.8)'], [2, '#fffbe6']] as const) {
+        c.lineWidth = w + (w === 14 ? Math.sin(t * 6) * 2 : 0);
+        c.strokeStyle = col;
+        c.beginPath();
+        pts.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y)));
+        c.stroke();
+      }
+    }
+    c.restore();
   }
 
   private ring(p: Placement, t: number) {
@@ -406,6 +441,7 @@ export class Renderer {
       }
     };
     switch (e.kind) {
+      case 'splash': add(12, ['#90e0ef', '#fff', '#48cae4'], 'dot', 3.5, 5); break;
       case 'snip': add(8, ['#d4a373', '#fff'], 'dot', 3, 4); break;
       case 'launch': add(16, ['#ffb703', '#fb8500', '#fff3b0'], 'dot', 4, 6); this.shake = 4; break;
       case 'flame': add(2, ['#ffb703', '#adb5bd'], 'dot', 1.2, 7); break;

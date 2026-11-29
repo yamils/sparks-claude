@@ -34,6 +34,12 @@ export interface SaveData {
   controls: 'menu' | 'gestures';
   /** the guided tutorial has been completed (required before world 1) */
   tutorialDone: boolean;
+  /** Chispa reads texts out loud */
+  voice: boolean;
+  /** story scenes already shown */
+  scenes: Record<string, boolean>;
+  /** accessibility: colour-blind friendly cues, larger buttons, calmer motion */
+  a11y: { colorblind: boolean; big: boolean; calm: boolean };
 }
 
 export type PlayMode = 'explorer' | 'expert';
@@ -46,7 +52,7 @@ const keyOf = (id: string) => `chispa.save.v1:${id}`;
 
 function defaults(): SaveData {
   const nav = typeof navigator !== 'undefined' ? navigator.language : 'es';
-  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, controls: 'menu', tutorialDone: false, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
+  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, controls: 'menu', tutorialDone: false, voice: true, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
 }
 
 let data: SaveData = defaults();
@@ -56,7 +62,7 @@ function parse(raw: string | null): SaveData {
   const d = defaults();
   if (!raw) return d;
   const loaded = JSON.parse(raw);
-  const out: SaveData = { ...d, ...loaded, profile: { ...d.profile, ...(loaded.profile ?? {}) }, look: { ...d.look, ...(loaded.look ?? {}) } };
+  const out: SaveData = { ...d, ...loaded, profile: { ...d.profile, ...(loaded.profile ?? {}) }, look: { ...d.look, ...(loaded.look ?? {}) }, a11y: { ...d.a11y, ...(loaded.a11y ?? {}) } };
   // the fast-track mode is paused while it gets calibrated: everyone plays the guided path
   out.profile.mode = 'explorer';
   // players from before the tutorial existed who already won levels don't have to redo it
@@ -104,7 +110,7 @@ export function switchPlayer(id: string) {
 /** New player: keeps this device's language, sound and controls preferences. */
 export function createPlayer() {
   save();
-  const prefs = { lang: data.lang, sound: data.sound, music: data.music, controls: data.controls };
+  const prefs = { lang: data.lang, sound: data.sound, music: data.music, controls: data.controls, voice: data.voice, a11y: { ...data.a11y } };
   let n = index.ids.length + 1;
   while (index.ids.includes(`p${n}`)) n++;
   const id = `p${n}`;

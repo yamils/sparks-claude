@@ -18,7 +18,8 @@ export const WORLDS: World[] = [
   { n: 3, name: { es: 'El Taller del Viento', en: 'The Wind Workshop' }, topic: { es: 'Aire, imanes y fuerzas', en: 'Air, magnets and forces' }, color: '#4fb3bf', emoji: '🌬️', theme: 2 },
   { n: 4, name: { es: 'La Fábrica', en: 'The Factory' }, topic: { es: 'Palancas y reacciones en cadena', en: 'Levers and chain reactions' }, color: '#e08e45', emoji: '⚙️', theme: 3 },
   { n: 5, name: { es: 'La Feria', en: 'The Fair' }, topic: { es: 'Cuerdas, poleas, péndulos y cohetes', en: 'Ropes, pulleys, pendulums and rockets' }, color: '#d1495b', emoji: '🎡', theme: 5 },
-  { n: 6, name: { es: 'El Laboratorio', en: 'The Lab' }, topic: { es: 'Otros planetas y inventos combinados', en: 'Other planets and combined inventions' }, color: '#3d4a8f', emoji: '🧪', theme: 4, challenge: true },
+  { n: 6, name: { es: 'El Faro', en: 'The Lighthouse' }, topic: { es: 'Agua, engranajes, polos y luz', en: 'Water, gears, poles and light' }, color: '#1d7a8c', emoji: '🗼', theme: 6 },
+  { n: 7, name: { es: 'El Laboratorio', en: 'The Lab' }, topic: { es: 'Otros planetas y inventos combinados', en: 'Other planets and combined inventions' }, color: '#3d4a8f', emoji: '🧪', theme: 4, challenge: true },
 ];
 
 const B = { t: 'basket' as const };
@@ -429,9 +430,99 @@ export const LEVELS: LevelData[] = [
     },
     solution: [{ t: 'scissors', x: 420, y: 230, a: 315 }, { t: 'plank', x: 920, y: 360, a: 60, w: 400 }],
   },
-  // ======================================================== WORLD 6: challenges (for experts and grown-ups)
+  // ======================================================== WORLD 6: the lighthouse (water, gears, magnetic poles, light)
   {
-    id: 'w6-1', world: 6, gravity: 0.17,
+    id: 'w6-1', world: 6,
+    title: { es: '¿Flota o se hunde?', en: 'Float or sink?' },
+    intro: { es: 'El botón del faro está en el fondo del agua. ¿Qué cosa podés tirar para que llegue hasta abajo?', en: 'The lighthouse button is at the bottom of the water. What could you drop so it reaches the bottom?' },
+    goals: [{ type: 'lampOn' }],
+    parts: [{ t: 'water', x: 700, y: 702, w: 320, lock: true }, { t: 'button', x: 700, y: 760, lock: true }, { t: 'lamp', x: 1100, y: 732, lock: true }, S(700, 300), S(700, 560)],
+    inventory: { ball: 1, crate: 1, steelball: 1 },
+    hint: { es: 'Solo se hunde lo que es más denso que el agua. ¿Cuál de las tres cosas es la más densa?', en: 'Only what’s denser than water sinks. Which of the three is the densest?' },
+    concept: {
+      title: { es: 'Flotar o hundirse', en: 'Floating or sinking' },
+      text: { es: 'El agua empuja hacia arriba a todo lo que se mete en ella. Si el objeto es menos denso que el agua (como la madera o la goma), ese empuje gana y flota. El acero es mucho más denso, así que se hunde.', en: 'Water pushes up on everything that goes into it. If an object is less dense than water (like wood or rubber), that push wins and it floats. Steel is much denser, so it sinks.' },
+      home: { es: 'Llená un balde y probá: una manzana, una moneda, una llave, un corcho. Antes de soltar cada cosa, adivinen si flota.', en: 'Fill a bucket and test: an apple, a coin, a key, a cork. Before dropping each one, guess if it floats.' },
+    },
+    solution: [{ t: 'steelball', x: 700, y: 300 }],
+  },
+  {
+    id: 'w6-2', world: 6,
+    title: { es: 'Transmisión', en: 'Transmission' },
+    intro: { es: 'El motor gira, pero no llega a la paleta. ¡Falta un engranaje en el medio!', en: 'The motor spins, but it doesn’t reach the paddle. A gear is missing in the middle!' },
+    goals: [{ type: 'inBasket', target: 'ball' }],
+    parts: [
+      { t: 'motor', x: 300, y: 500, lock: true }, { t: 'gear', x: 510, y: 500, w: 50, a: 90, lock: true },
+      { t: 'plank', x: 695, y: 509, w: 180, lock: true }, { t: 'ball', x: 610, y: 478 },
+      { ...B, x: 890, y: 740 }, { t: 'wall', x: 970, y: 620, w: 240, a: 90, lock: true }, S(740, 470), S(860, 640),
+    ],
+    inventory: { gear: 1 },
+    hint: { es: 'El engranaje nuevo tiene que tocar al motor y a la paleta al mismo tiempo. Probá distintos tamaños.', en: 'The new gear has to touch both the motor and the paddle gear. Try different sizes.' },
+    concept: {
+      title: { es: 'Engranajes', en: 'Gears' },
+      text: { es: 'Los dientes de un engranaje empujan a los del otro, así que giran en sentidos contrarios. Si el engranaje es más grande, gira más despacio pero con más fuerza. Las bicicletas usan esta idea con sus cambios.', en: 'One gear’s teeth push the other’s, so they turn in opposite directions. A bigger gear turns slower but with more force. Bicycles use this idea with their gears.' },
+      home: { es: 'Mirá los cambios de una bicicleta: ¿qué pasa con los pedales cuando ponés el plato grande o el chico?', en: 'Look at a bike’s gears: what happens to the pedals with the big or the small gear?' },
+    },
+    solution: [{ t: 'gear', x: 400, y: 500, w: 60 }],
+  },
+  {
+    id: 'w6-3', world: 6,
+    title: { es: 'Polos opuestos', en: 'Opposite poles' },
+    intro: { es: 'Este imán de barra tiene un lado norte (rojo) y un lado sur (azul). ¿Lo empujamos sin tocarlo?', en: 'This bar magnet has a north side (red) and a south side (blue). Shall we push it without touching it?' },
+    goals: [{ type: 'inBasket', target: 'barmagnet' }],
+    parts: [
+      { t: 'plank', x: 620, y: 420, w: 280, lock: true }, { t: 'barmagnet', x: 620, y: 398 },
+      { ...B, x: 900, y: 740 }, { t: 'wall', x: 980, y: 620, w: 240, a: 90, lock: true }, S(800, 470), S(900, 620),
+    ],
+    inventory: { magnet: 1 },
+    hint: { es: 'Poné el imán a la izquierda de la barra. Si la atrae en vez de empujarla, tocá "Dar vuelta" para cambiarle el polo.', en: 'Put the magnet to the left of the bar. If it pulls instead of pushing, tap "Flip" to change its pole.' },
+    concept: {
+      title: { es: 'Los polos de un imán', en: 'Magnetic poles' },
+      text: { es: 'Todo imán tiene dos polos: norte y sur. Dos polos iguales se empujan y dos polos distintos se atraen, aunque no se toquen. Por eso los imanes a veces "se escapan" cuando los acercás.', en: 'Every magnet has two poles: north and south. Like poles push each other away and opposite poles attract, even without touching. That’s why magnets sometimes "run away" when you bring them close.' },
+      home: { es: 'Con dos imanes de heladera, probá acercarlos por distintos lados. ¿Cuándo se pegan y cuándo se empujan?', en: 'With two fridge magnets, bring them together from different sides. When do they stick, and when do they push?' },
+    },
+    solution: [{ t: 'magnet', x: 480, y: 300, a: 180, f: true }],
+  },
+  {
+    id: 'w6-4', world: 6,
+    title: { es: 'Rayo de luz', en: 'Light beam' },
+    intro: { es: 'La linterna está prendida, pero la luz no llega al panel solar. ¡Hay una pared en el medio!', en: 'The flashlight is on, but the light doesn’t reach the solar panel. There’s a wall in the way!' },
+    goals: [{ type: 'lampOn' }],
+    parts: [{ t: 'flashlight', x: 110, y: 300, lock: true }, { t: 'wall', x: 640, y: 450, w: 640, a: 90, lock: true }, { t: 'solar', x: 1100, y: 80, a: 90, lock: true }, { t: 'lamp', x: 1180, y: 732, lock: true }],
+    inventory: { mirror: 2 },
+    hint: { es: 'Como un periscopio: un espejo manda la luz para arriba y otro, arriba de todo, la manda por encima de la pared hasta el panel.', en: 'Like a periscope: one mirror sends the light up and another, at the top, sends it over the wall to the panel.' },
+    concept: {
+      title: { es: 'La reflexión de la luz', en: 'Reflection of light' },
+      text: { es: 'La luz viaja en línea recta. Cuando choca con un espejo rebota, y sale con el mismo ángulo con que llegó. Los periscopios de los submarinos usan dos espejos para ver por arriba del agua.', en: 'Light travels in straight lines. When it hits a mirror it bounces off at the same angle it arrived. Submarine periscopes use two mirrors to see above the water.' },
+      home: { es: 'De noche, con una linterna y un espejo de mano, intentá iluminar un juguete que está a la vuelta de un mueble.', en: 'At night, with a flashlight and a hand mirror, try to light up a toy hidden around a piece of furniture.' },
+    },
+    solution: [{ t: 'mirror', x: 400, y: 300, a: 315 }, { t: 'mirror', x: 400, y: 80, a: 315 }],
+  },
+  {
+    id: 'w6-5', world: 6,
+    title: { es: 'El faro se enciende', en: 'The lighthouse lights up' },
+    intro: { es: 'La gran prueba del faro: luz, electricidad y engranajes, todo junto. ¡El pueblo te está mirando, {n}!', en: 'The lighthouse’s great test: light, electricity and gears, all together. The town is watching, {n}!' },
+    goals: [{ type: 'inBasket', target: 'ball' }, { type: 'lampOn' }],
+    parts: [
+      { t: 'flashlight', x: 110, y: 160, lock: true }, { t: 'solar', x: 1100, y: 70, a: 90, lock: true },
+      { t: 'motor', x: 300, y: 500, off: true, lock: true }, { t: 'gear', x: 510, y: 500, w: 50, a: 90, lock: true },
+      { t: 'plank', x: 695, y: 509, w: 180, lock: true }, { t: 'ball', x: 610, y: 478 },
+      { ...B, x: 890, y: 740 }, { t: 'wall', x: 970, y: 620, w: 240, a: 90, lock: true }, { t: 'lamp', x: 1200, y: 732, lock: true },
+      { t: 'wall', x: 640, y: 150, w: 120, a: 90, lock: true },
+      S(740, 470), S(860, 640),
+    ],
+    inventory: { mirror: 2, gear: 1, plank: 1 },
+    hint: { es: 'La luz tiene que esquivar el bloque y llegar al panel solar, que prende el motor. ¿Y el motor cómo llega a la paleta?', en: 'The light has to get around the block and reach the solar panel, which starts the motor. And how does the motor reach the paddle?' },
+    concept: {
+      title: { es: 'Energía de la luz', en: 'Energy from light' },
+      text: { es: 'El panel solar convirtió la luz en electricidad, la electricidad hizo girar el motor y los engranajes llevaron ese giro hasta la paleta. ¡La luz terminó moviendo una pelota!', en: 'The solar panel turned light into electricity, electricity spun the motor and the gears carried that spin to the paddle. Light ended up moving a ball!' },
+      home: { es: 'Buscá una calculadora o una lucecita de jardín con panel solar y tapá el panel con la mano. ¿Qué pasa?', en: 'Find a calculator or a garden light with a solar panel and cover the panel with your hand. What happens?' },
+    },
+    solution: [{ t: 'mirror', x: 410, y: 170, a: 315 }, { t: 'mirror', x: 400, y: 70, a: 315 }, { t: 'gear', x: 400, y: 500, w: 60 }],
+  },
+  // ======================================================== WORLD 7: challenges (for experts and grown-ups)
+  {
+    id: 'w7-1', world: 7, gravity: 0.17,
     title: { es: 'Paseo lunar', en: 'Moonwalk' },
     intro: { es: '¡Estamos en la Luna, {n}! Acá todo pesa seis veces menos. Ojo: los saltos se vuelven enormes.', en: 'We’re on the Moon, {n}! Everything weighs six times less here. Careful: jumps get huge.' },
     goals: [{ type: 'inBasket', target: 'ball' }],
@@ -446,7 +537,7 @@ export const LEVELS: LevelData[] = [
     solution: [{ t: 'trampoline', x: 120, y: 330, a: 15 }],
   },
   {
-    id: 'w6-2', world: 6,
+    id: 'w7-2', world: 7,
     title: { es: 'Cada cual a su canasta', en: 'Each to its basket' },
     intro: { es: 'Dos bolas, dos caminos muy distintos. Algunas piezas de la caja no te van a servir: ¡elegí bien!', en: 'Two balls, two very different paths. Some parts in the box won’t help: choose wisely!' },
     goals: [{ type: 'inBasket', target: 'steelball' }, { type: 'inBasket', target: 'ball' }],
@@ -465,7 +556,7 @@ export const LEVELS: LevelData[] = [
     solution: [{ t: 'plank', x: 370, y: 400, a: 15, w: 240 }, { t: 'magnet', x: 730, y: 470, a: 0 }, { t: 'trampoline', x: 970, y: 320, a: 330 }],
   },
   {
-    id: 'w6-3', world: 6,
+    id: 'w7-3', world: 7,
     title: { es: 'La caja eléctrica', en: 'The electric crate' },
     intro: { es: 'Una caja que cae, un botón lejos, un ventilador apagado y un globo… ¿Cómo se conecta todo?', en: 'A falling crate, a faraway button, a switched-off fan and a balloon… How does it all connect?' },
     goals: [{ type: 'popBalloons' }, { type: 'lampOn' }],
@@ -484,7 +575,7 @@ export const LEVELS: LevelData[] = [
     solution: [{ t: 'conveyor', x: 340, y: 430, w: 480 }, { t: 'plank', x: 700, y: 640, a: 30, w: 280 }],
   },
   {
-    id: 'w6-4', world: 6, gravity: 2.5,
+    id: 'w7-4', world: 7, gravity: 2.5,
     title: { es: 'Gravedad de Júpiter', en: 'Jupiter gravity' },
     intro: { es: 'Bienvenido a Júpiter{n,}: acá todo pesa dos veces y media más. Los saltos son cortitos y las caídas, rapidísimas.', en: 'Welcome to Jupiter{n,}: everything weighs two and a half times more here. Jumps are short and falls are lightning fast.' },
     goals: [{ type: 'inBasket', target: 'ball' }],
@@ -499,7 +590,7 @@ export const LEVELS: LevelData[] = [
     solution: [{ t: 'trampoline', x: 100, y: 550, a: 30 }, { t: 'trampoline', x: 540, y: 670, a: 0 }],
   },
   {
-    id: 'w6-5', world: 6,
+    id: 'w7-5', world: 7,
     title: { es: 'El invento imposible', en: 'The impossible invention' },
     intro: { es: 'El desafío final del laboratorio, {n}: tres metas a la vez. ¡Pensá el invento de atrás para adelante!', en: 'The lab’s final challenge, {n}: three goals at once. Plan the invention backwards!' },
     goals: [{ type: 'lampOn' }, { type: 'popBalloons' }, { type: 'inBasket', target: 'crate' }],

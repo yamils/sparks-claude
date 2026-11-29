@@ -161,30 +161,60 @@ export const BRIEFS: Record<string, Brief> = {
     diff: 4,
   },
   'w6-1': {
+    idea: { es: 'En el agua, lo menos denso que el agua flota y lo más denso se hunde.', en: 'In water, things less dense than water float and denser things sink.' },
+    ask: { es: '¿Cuál de las tres cosas va a llegar al fondo?', en: 'Which of the three things will reach the bottom?' },
+    fact: { es: 'Los barcos gigantes de acero flotan porque por dentro están llenos de aire: en total son menos densos que el agua.', en: 'Huge steel ships float because they\u2019re full of air inside: overall they\u2019re less dense than water.' },
+    diff: 1,
+  },
+  'w6-2': {
+    idea: { es: 'Los engranajes que se tocan giran al revés. Cada uno empuja al siguiente con sus dientes.', en: 'Touching gears turn in opposite directions. Each one pushes the next with its teeth.' },
+    ask: { es: 'Si el motor gira para un lado, ¿para dónde gira la paleta?', en: 'If the motor turns one way, which way does the paddle turn?' },
+    fact: { es: 'Un reloj de agujas tiene engranajes adentro: uno hace que la aguja de los minutos gire 12 veces más rápido que la de las horas.', en: 'A clock with hands has gears inside: one makes the minute hand turn 12 times faster than the hour hand.' },
+    diff: 2,
+  },
+  'w6-3': {
+    idea: { es: 'Polos iguales se empujan; polos distintos se atraen.', en: 'Like poles push apart; opposite poles attract.' },
+    ask: { es: '¿Qué polo tiene que mirar hacia la barra para empujarla?', en: 'Which pole has to face the bar to push it?' },
+    fact: { es: 'Algunos trenes súper rápidos flotan sobre las vías gracias a imanes que se empujan. ¡No tocan los rieles!', en: 'Some super-fast trains float above the track thanks to magnets pushing apart. They never touch the rails!' },
+    diff: 3,
+  },
+  'w6-4': {
+    idea: { es: 'La luz va en línea recta y rebota en los espejos con el mismo ángulo con que llega.', en: 'Light goes in straight lines and bounces off mirrors at the same angle it arrives.' },
+    ask: { es: 'Si el espejo está inclinado a 45°, ¿hacia dónde sale la luz?', en: 'If the mirror is tilted at 45°, which way does the light go?' },
+    fact: { es: 'La luz del Sol tarda unos 8 minutos en llegar a la Tierra, ¡viajando a 300.000 kilómetros por segundo!', en: 'Sunlight takes about 8 minutes to reach Earth, travelling at 300,000 kilometres per second!' },
+    diff: 3,
+  },
+  'w6-5': {
+    idea: { es: 'La luz puede volverse electricidad, y la electricidad, movimiento.', en: 'Light can become electricity, and electricity can become motion.' },
+    ask: { es: '¿Cuál es el primer paso de esta cadena: la luz, el motor o la pelota?', en: 'What\u2019s the first step of this chain: the light, the motor or the ball?' },
+    fact: { es: 'Los faros de verdad usan lentes enormes para que su luz se vea a más de 30 kilómetros en el mar.', en: 'Real lighthouses use huge lenses so their light can be seen more than 30 kilometres out at sea.' },
+    diff: 4,
+  },
+  'w7-1': {
     idea: { es: 'En la Luna la gravedad es 6 veces más débil: todo cae despacio y vuela lejos.', en: 'On the Moon gravity is 6 times weaker: everything falls slowly and flies far.' },
     ask: { es: '¿Vas a necesitar un salto más fuerte o más suave que en la Tierra?', en: 'Will you need a stronger or a gentler jump than on Earth?' },
     fact: { es: 'En la Luna podrías saltar unos 3 metros de alto. ¡Pero el traje espacial pesa casi lo mismo que vos!', en: 'On the Moon you could jump about 3 meters high. But the spacesuit weighs almost as much as you do!' },
     diff: 4,
   },
-  'w6-2': {
+  'w7-2': {
     idea: { es: 'Cada material responde a fuerzas distintas. Y no todas las piezas de la caja sirven.', en: 'Each material responds to different forces. And not every part in the box is useful.' },
     ask: { es: '¿Qué pieza vas a dejar sin usar? ¿Por qué?', en: 'Which part will you leave unused? Why?' },
     fact: { es: 'En los centros de reciclaje usan imanes gigantes para separar las latas de acero de las de aluminio.', en: 'Recycling centers use giant magnets to separate steel cans from aluminum ones.' },
     diff: 4,
   },
-  'w6-3': {
+  'w7-3': {
     idea: { es: 'La energía pasa de una forma a otra: caída, arrastre, electricidad, viento.', en: 'Energy passes from one form to another: falling, dragging, electricity, wind.' },
     ask: { es: '¿Qué tiene que tocar el botón? ¿Puede llegar rodando?', en: 'What has to touch the button? Can it roll there?' },
     fact: { es: 'Una represa hace lo mismo: el agua cae, mueve una turbina y la turbina genera la electricidad de tu casa.', en: 'A dam does the same: water falls, spins a turbine and the turbine makes the electricity for your home.' },
     diff: 4,
   },
-  'w6-4': {
+  'w7-4': {
     idea: { es: 'Con gravedad fuerte los saltos son cortos: vas a necesitar más impulso o más pasos.', en: 'With strong gravity jumps are short: you’ll need more push or more steps.' },
     ask: { es: '¿Llega la pelota al estante con un solo rebote?', en: 'Can the ball reach the shelf with just one bounce?' },
     fact: { es: 'Júpiter es tan grande que dentro entrarían más de 1.300 planetas Tierra.', en: 'Jupiter is so big that more than 1,300 Earths would fit inside it.' },
     diff: 5,
   },
-  'w6-5': {
+  'w7-5': {
     idea: { es: 'Buscá la acción que dispara todo lo demás. A veces un solo paso resuelve tres problemas.', en: 'Find the action that triggers everything else. Sometimes one step solves three problems.' },
     ask: { es: '¿Qué tienen en común el ventilador, la cinta y la lámpara?', en: 'What do the fan, the belt and the lamp have in common?' },
     fact: { es: 'Las grandes inventos en cadena de los concursos se planifican al revés: primero el final, después cada paso hacia atrás.', en: 'The big contest chain inventions are planned in reverse: the ending first, then each step backwards.' },

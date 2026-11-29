@@ -302,7 +302,8 @@ export function drawPart(c: C, p: Placement, pose: Pose, t: number, inst?: PartI
       c.beginPath();
       c.moveTo(-25, 25); c.lineTo(-25, -2); c.arc(0, -2, 25, Math.PI, 0); c.lineTo(25, 25);
       c.lineTo(11, 25); c.lineTo(11, -2); c.arc(0, -2, 11, 0, Math.PI, true); c.lineTo(-11, 25); c.closePath();
-      fillStroke(c, on ? '#e63946' : '#9aa5b1');
+      fillStroke(c, on ? (p.f ? '#3a86ff' : '#e63946') : '#9aa5b1');
+      c.save(); c.rotate(-pose.angle); c.fillStyle = '#fff'; c.font = 'bold 14px system-ui'; c.textAlign = 'center'; c.fillText(p.f ? 'S' : 'N', 0, -8); c.restore();
       rr(c, -25, 13, 14, 12, 2); fillStroke(c, '#dfe7f0', 2.5);
       rr(c, 11, 13, 14, 12, 2); fillStroke(c, '#dfe7f0', 2.5);
       shine(c, -12, -16, 7, 3, 0.4);
@@ -418,6 +419,79 @@ export function drawPart(c: C, p: Placement, pose: Pose, t: number, inst?: PartI
       c.beginPath();
       for (let x = -14; x < 18; x += 6) { c.moveTo(x, 0); c.lineTo(x + 4, -6); c.moveTo(x, 0); c.lineTo(x + 4, 5); }
       c.stroke();
+      break;
+    }
+    case 'water': {
+      const w = p.w ?? 240;
+      const g = c.createLinearGradient(0, -70, 0, 70);
+      g.addColorStop(0, 'rgba(72,202,228,.55)');
+      g.addColorStop(1, 'rgba(0,119,182,.7)');
+      c.fillStyle = g;
+      c.beginPath();
+      c.moveTo(-w / 2, -66);
+      for (let x = -w / 2; x <= w / 2; x += 10) c.lineTo(x, -66 + Math.sin(x / 18 + t * 3) * 3);
+      c.lineTo(w / 2, 70); c.lineTo(-w / 2, 70); c.closePath();
+      c.fill();
+      c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2.5;
+      c.beginPath();
+      for (let x = -w / 2; x <= w / 2; x += 10) { const y = -66 + Math.sin(x / 18 + t * 3) * 3; if (x === -w / 2) c.moveTo(x, y); else c.lineTo(x, y); }
+      c.stroke();
+      // tank walls
+      c.strokeStyle = INK; c.lineWidth = 4;
+      c.beginPath(); c.moveTo(-w / 2, -76); c.lineTo(-w / 2, 70); c.lineTo(w / 2, 70); c.lineTo(w / 2, -76); c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.35)';
+      for (let i = 0; i < 4; i++) { const bx = -w / 2 + ((i * 73 + t * 20) % w), by = 50 - ((t * 30 + i * 37) % 110); circle(c, bx, by, 3); c.fill(); }
+      break;
+    }
+    case 'gear':
+    case 'motor': {
+      const r = p.t === 'motor' ? 40 : p.w ?? 50;
+      if (p.t === 'motor') { c.save(); c.rotate(-pose.angle); rr(c, -34, -34, 68, 68, 12); fillStroke(c, on ? '#5b5f97' : '#9aa5b1'); c.restore(); }
+      const teeth = Math.max(8, Math.round(r / 6));
+      c.beginPath();
+      for (let i = 0; i < teeth * 2; i++) {
+        const a0 = (i / (teeth * 2)) * Math.PI * 2;
+        const rad = i % 2 ? r - 2 : r + 6;
+        c.lineTo(Math.cos(a0) * rad, Math.sin(a0) * rad);
+        c.lineTo(Math.cos(a0 + Math.PI / teeth) * rad, Math.sin(a0 + Math.PI / teeth) * rad);
+      }
+      c.closePath();
+      fillStroke(c, p.t === 'motor' ? '#ffd166' : '#e9c46a');
+      circle(c, 0, 0, r * 0.55); fillStroke(c, '#f4a261', 2.5);
+      if (p.t === 'gear') { rr(c, r * 0.4, -6, r - r * 0.4 + 38, 12, 5); fillStroke(c, '#ef476f', 2.5); }
+      circle(c, 0, 0, 7); fillStroke(c, '#5b5f97', 2.5);
+      if (p.t === 'motor') { c.rotate(-pose.angle); c.fillStyle = on ? '#06d6a0' : '#ef476f'; circle(c, 22, -22, 5); c.fill(); }
+      break;
+    }
+    case 'barmagnet': {
+      rr(c, -32, -11, 32, 22, 6); fillStroke(c, '#ef476f');
+      rr(c, 0, -11, 32, 22, 6); fillStroke(c, '#3a86ff');
+      c.fillStyle = '#fff'; c.font = 'bold 15px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(p.f ? 'N' : 'S', -16, 1); c.fillText(p.f ? 'S' : 'N', 16, 1);
+      break;
+    }
+    case 'flashlight': {
+      rr(c, -28, -12, 40, 24, 8); fillStroke(c, '#3d405b');
+      c.beginPath(); c.moveTo(12, -12); c.lineTo(28, -16); c.lineTo(28, 16); c.lineTo(12, 12); c.closePath(); fillStroke(c, '#8d99ae');
+      rr(c, -16, -6, 10, 12, 3); fillStroke(c, on ? '#06d6a0' : '#ef476f', 2);
+      c.fillStyle = on ? '#fff3b0' : '#cbd5e1'; c.fillRect(25, -13, 4, 26);
+      break;
+    }
+    case 'mirror': {
+      rr(c, -50, -4, 100, 8, 3);
+      const g = c.createLinearGradient(-50, 0, 50, 0);
+      g.addColorStop(0, '#e0f2fe'); g.addColorStop(0.5, '#ffffff'); g.addColorStop(1, '#bae6fd');
+      fillStroke(c, g, 2.5);
+      c.strokeStyle = '#8d99ae'; c.lineWidth = 3; c.beginPath(); c.moveTo(-50, 6); c.lineTo(50, 6); c.stroke();
+      break;
+    }
+    case 'solar': {
+      const lit = inst?.s.lit;
+      rr(c, -36, -10, 72, 20, 4); fillStroke(c, lit ? '#4cc9f0' : '#1d3557');
+      c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 1.5; c.beginPath();
+      for (let x = -24; x < 36; x += 12) { c.moveTo(x, -10); c.lineTo(x, 10); }
+      c.moveTo(-36, 0); c.lineTo(36, 0); c.stroke();
+      if (lit) { c.fillStyle = '#ffd60a'; star(c, 0, -20, 8, 3.5, 5); c.fill(); }
       break;
     }
     case 'spark': {

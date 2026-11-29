@@ -6,7 +6,8 @@ export type PartType =
   | 'plank' | 'wall' | 'seesaw' | 'trampoline' | 'cactus'
   | 'fan' | 'conveyor' | 'magnet' | 'button' | 'lamp'
   | 'basket' | 'spark'
-  | 'rope' | 'pulley' | 'scissors' | 'rocket' | 'feather';
+  | 'rope' | 'pulley' | 'scissors' | 'rocket' | 'feather'
+  | 'water' | 'gear' | 'motor' | 'barmagnet' | 'flashlight' | 'mirror' | 'solar';
 
 /**
  * A part placed on the board. Kept deliberately compact because levels are

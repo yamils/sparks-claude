@@ -177,6 +177,13 @@ const S = {
   iAmO: { es: 'Soy inventor', en: 'Inventor' },
   iAmA: { es: 'Soy inventora', en: 'Inventor' },
   howCallYou: { es: '¿Cómo te digo?', en: 'What should I call you?' },
+  storyGo: { es: '¡Vamos!', en: 'Let’s go!' },
+  pieceFound: { es: '¡Pieza del Gran Invento!', en: 'Great Invention piece!' },
+  skip: { es: 'Saltar', en: 'Skip' },
+  listen: { es: 'Escuchar', en: 'Listen' },
+  story: { es: 'Historia', en: 'Story' },
+  greatInvention: { es: 'Gran Invento', en: 'Great Invention' },
+  voice: { es: 'Voz de Chispa', en: 'Spark’s voice' },
   install: { es: 'Instalar app', en: 'Install app' },
   of: { es: 'de', en: 'of' },
 } satisfies Record<string, LStr>;

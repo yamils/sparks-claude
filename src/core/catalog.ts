@@ -136,7 +136,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     size: (p) => ({ w: p.w ?? 240, h: 26 }),
   }),
   magnet: M({
-    type: 'magnet', short: { es: 'Imán', en: 'Magnet' }, category: 'machine', dynamic: false, rotStep: 90, flippable: false, switchable: true,
+    type: 'magnet', short: { es: 'Imán', en: 'Magnet' }, category: 'machine', dynamic: false, rotStep: 90, flippable: true, switchable: true,
     name: { es: 'Imán', en: 'Magnet' },
     fact: {
       es: 'El imán atrae al acero sin tocarlo. Cuanto más cerca, más fuerte tira.',
@@ -227,10 +227,76 @@ export const CATALOG: Record<PartType, PartMeta> = {
     },
     size: () => ({ w: 46, h: 16 }),
   }),
+  water: M({
+    type: 'water', short: { es: 'Agua', en: 'Water' }, category: 'structure', dynamic: false, rotStep: 0, flippable: false, ghost: true,
+    resizable: { min: 120, max: 480, step: 40, def: 240 },
+    name: { es: 'Pileta de agua', en: 'Water tank' },
+    fact: {
+      es: 'Lo que es menos denso que el agua flota; lo que es más denso, se hunde. ¡No depende de si es grande o chico!',
+      en: 'Things less dense than water float; denser things sink. It doesn\u2019t depend on being big or small!',
+    },
+    size: (p) => ({ w: p.w ?? 240, h: 140 }),
+  }),
+  gear: M({
+    type: 'gear', short: { es: 'Engranaje', en: 'Gear' }, category: 'machine', dynamic: false, rotStep: 0, flippable: false, ghost: true,
+    resizable: { min: 30, max: 90, step: 10, def: 50 },
+    name: { es: 'Engranaje con paleta', en: 'Gear with paddle' },
+    fact: {
+      es: 'Si se tocan, los engranajes giran al revés uno del otro. El grande gira más despacio que el chico.',
+      en: 'Touching gears turn in opposite directions. The big one turns slower than the small one.',
+    },
+    size: (p) => ({ w: (p.w ?? 50) * 2 + 8, h: (p.w ?? 50) * 2 + 8 }),
+  }),
+  motor: M({
+    type: 'motor', short: { es: 'Motor', en: 'Motor' }, category: 'machine', dynamic: false, rotStep: 0, flippable: true, switchable: true, ghost: true,
+    name: { es: 'Motor con engranaje', en: 'Motor gear' },
+    fact: {
+      es: 'El motor convierte electricidad en giro. Sus dientes empujan a los engranajes que toca.',
+      en: 'A motor turns electricity into spinning. Its teeth push the gears it touches.',
+    },
+    size: () => ({ w: 92, h: 92 }),
+  }),
+  barmagnet: M({
+    type: 'barmagnet', short: { es: 'Imán barra', en: 'Bar magnet' }, category: 'object', dynamic: true, rotStep: 0, flippable: true,
+    name: { es: 'Imán de barra', en: 'Bar magnet' },
+    fact: {
+      es: 'Tiene polo norte (rojo) y polo sur (azul). Los polos iguales se empujan y los distintos se atraen.',
+      en: 'It has a north pole (red) and a south pole (blue). Like poles push apart, opposite poles attract.',
+    },
+    size: () => ({ w: 64, h: 24 }),
+  }),
+  flashlight: M({
+    type: 'flashlight', short: { es: 'Linterna', en: 'Flashlight' }, category: 'machine', dynamic: false, rotStep: 15, flippable: false, switchable: true,
+    name: { es: 'Linterna', en: 'Flashlight' },
+    fact: {
+      es: 'La luz viaja en línea recta, rapidísimo. Si encuentra un espejo, rebota.',
+      en: 'Light travels in straight lines, super fast. When it meets a mirror, it bounces.',
+    },
+    size: () => ({ w: 60, h: 34 }),
+  }),
+  mirror: M({
+    type: 'mirror', short: { es: 'Espejo', en: 'Mirror' }, category: 'structure', dynamic: false, rotStep: 15, flippable: false,
+    name: { es: 'Espejo', en: 'Mirror' },
+    fact: {
+      es: 'La luz rebota en el espejo con el mismo ángulo con que llega, como una pelota contra la pared.',
+      en: 'Light bounces off a mirror at the same angle it arrives, like a ball against a wall.',
+    },
+    size: () => ({ w: 100, h: 10 }),
+  }),
+  solar: M({
+    type: 'solar', short: { es: 'Panel solar', en: 'Solar panel' }, category: 'machine', dynamic: false, rotStep: 90, flippable: false,
+    name: { es: 'Panel solar', en: 'Solar panel' },
+    fact: {
+      es: 'Convierte la luz en electricidad: cuando lo ilumina un rayo, enciende los aparatos apagados.',
+      en: 'It turns light into electricity: when a beam hits it, it switches on the devices that are off.',
+    },
+    size: () => ({ w: 72, h: 22 }),
+  }),
 };
 
 export const TOOLBOX_ORDER: PartType[] = [
-  'ball', 'steelball', 'balloon', 'crate', 'domino', 'feather', 'rocket',
+  'ball', 'steelball', 'balloon', 'crate', 'domino', 'feather', 'rocket', 'barmagnet',
   'plank', 'wall', 'trampoline', 'seesaw', 'rope', 'pulley', 'scissors', 'conveyor', 'fan', 'magnet',
+  'water', 'gear', 'motor', 'flashlight', 'mirror', 'solar',
   'cactus', 'button', 'lamp', 'basket', 'spark',
 ];

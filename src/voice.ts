@@ -1,0 +1,50 @@
+import { getLang } from './i18n';
+import { store } from './storage';
+
+/**
+ * Chispa's voice: the device's own speech synthesis (works offline, nothing is
+ * sent anywhere). Great for kids who are still learning to read fast.
+ */
+const synth: SpeechSynthesis | undefined = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
+let voices: SpeechSynthesisVoice[] = [];
+const loadVoices = () => { voices = synth?.getVoices() ?? []; };
+loadVoices();
+synth?.addEventListener?.('voiceschanged', loadVoices);
+
+export const voiceAvailable = () => !!synth;
+export const voiceOn = () => !!synth && store().voice;
+
+function pickVoice(lang: string) {
+  const prefs = lang === 'es' ? ['es-AR', 'es-419', 'es-US', 'es-MX', 'es'] : ['en-GB', 'en-US', 'en'];
+  for (const p of prefs) {
+    const v = voices.find((x) => x.lang.replace('_', '-').startsWith(p));
+    if (v) return v;
+  }
+  return undefined;
+}
+
+/** strips emoji and symbols that speech engines read out loud ("rocket", "light bulb"…) */
+function clean(text: string) {
+  return text
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}\u{2190}-\u{21FF}\u{2B00}-\u{2BFF}]/gu, '')
+    .replace(/[↺↻＋⭐]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function speak(text: string, force = false) {
+  if (!synth || (!force && !voiceOn())) return;
+  const t = clean(text);
+  if (!t) return;
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  const lang = getLang();
+  u.lang = lang === 'es' ? 'es-AR' : 'en-US';
+  const v = pickVoice(lang);
+  if (v) u.voice = v;
+  u.rate = 1;
+  u.pitch = 1.25; // a little higher: Chispa is a small robot
+  synth.speak(u);
+}
+
+export function stopSpeaking() { synth?.cancel(); }

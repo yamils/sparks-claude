@@ -17,7 +17,7 @@ export const DEG = Math.PI / 180;
 export type Material = 'rubber' | 'steel' | 'wood' | 'stone' | 'balloon' | 'metal' | 'plant' | 'spring';
 
 export interface FxEvent {
-  kind: 'hit' | 'pop' | 'boing' | 'press' | 'spark' | 'switch' | 'win' | 'snip' | 'launch' | 'flame';
+  kind: 'hit' | 'pop' | 'boing' | 'press' | 'spark' | 'switch' | 'win' | 'snip' | 'launch' | 'flame' | 'splash';
   x: number;
   y: number;
   power?: number;
@@ -75,6 +75,10 @@ export function extraOf(b: MBody): Extra | undefined {
 }
 
 const GROUP_SEQ = { n: -1 };
+/** gears overlap their neighbours' teeth: they never collide with each other */
+const GEAR_GROUP = -99999;
+/** water density (crate 0.0018 and rubber 0.0012 float, steel 0.008 sinks) */
+const WATER = 0.003;
 /** physical constants that were tuned with scripts/ (kept together for clarity) */
 export const TUNE = { domF: 0.15, domFS: 0.8, domR: 0.02, slop: 0.05, domAssist: 1.0 };
 const vel = (b: MBody): { x: number; y: number } => (Body as any).getVelocity(b);
@@ -109,6 +113,8 @@ export class Simulation {
     this.addBounds();
     spec.parts.forEach((p, i) => this.addPart(p, i));
     this.resolveTies();
+    this.linkGears();
+    this.traceRays(false); // show where the light goes while building
     // air resistance scales with air density (vacuum = no drag at all)
     for (const b of this.dynamic) b.frictionAir *= this.air;
     Events.on(this.engine, 'beforeUpdate', () => this.beforeUpdate());
@@ -239,6 +245,39 @@ export class Simulation {
         break;
       case 'feather':
         inst.main = add(Bodies.rectangle(p.x, p.y, 44, 10, { density: 0.0004, friction: 0.4, frictionAir: 0.11, restitution: 0.05, chamfer: { radius: 5 } }), 'balloon');
+        break;
+      case 'water': {
+        const w = p.w ?? 240;
+        inst.main = add(Bodies.rectangle(p.x, p.y, w, 140, { isStatic: true, isSensor: true, collisionFilter: { mask: 0 } }), 'metal');
+        break;
+      }
+      case 'gear':
+      case 'motor': {
+        const r = p.t === 'motor' ? 40 : p.w ?? 50;
+        const rim = Bodies.circle(p.x, p.y, r, {});
+        const parts = [rim];
+        // a gear carries a paddle that can hit things; the motor is just a driving gear
+        if (p.t === 'gear') parts.push(Bodies.rectangle(p.x + (r + 38) / 2, p.y, r + 38, 12, {}));
+        const body = add(Body.create({ parts, density: 0.002, friction: 0.4, restitution: 0.3, frictionAir: 0.02, collisionFilter: { group: GEAR_GROUP } }), 'metal', 'gear');
+        const pin = Constraint.create({ bodyA: body, pointA: { x: p.x - body.position.x, y: p.y - body.position.y }, pointB: { x: p.x, y: p.y }, length: 0, stiffness: 1 });
+        Composite.add(this.engine.world, pin);
+        // the paddle starts where the placement says (gears are rotated by their angle, not by the menu)
+        if (a) (Body as any).rotate(body, a, { x: p.x, y: p.y });
+        inst.main = body;
+        inst.s.r = r;
+        break;
+      }
+      case 'barmagnet':
+        inst.main = add(Bodies.rectangle(p.x, p.y, 64, 22, { density: 0.003, friction: 0, frictionStatic: 0, frictionAir: 0.01, restitution: 0.1, angle: a, chamfer: { radius: 6 } }), 'metal');
+        break;
+      case 'flashlight':
+        inst.main = add(Bodies.rectangle(p.x, p.y, 56, 30, { isStatic: true, angle: a, chamfer: { radius: 6 } }), 'metal', 'flashlight');
+        break;
+      case 'mirror':
+        inst.main = add(Bodies.rectangle(p.x, p.y, 100, 8, { isStatic: true, angle: a, friction: 0.3 }), 'metal', 'mirror');
+        break;
+      case 'solar':
+        inst.main = add(Bodies.rectangle(p.x, p.y, 72, 20, { isStatic: true, angle: a }), 'metal', 'solar');
         break;
       case 'spark':
         inst.main = add(Bodies.circle(p.x, p.y, 17, { isStatic: true, isSensor: true }), 'metal');
@@ -395,8 +434,39 @@ export class Simulation {
           b.torque += Math.sin(t * 2.3 + inst.id) * 0.00002 * this.air;
           break;
         }
+        case 'water': {
+          const w = inst.p.w ?? 240, top = inst.p.y - 70, bot = inst.p.y + 70;
+          for (const b of dyn) {
+            if (Math.abs(b.position.x - inst.p.x) > w / 2 || b.position.y > bot + 20 || b.bounds.max.y < top) continue;
+            const hgt = Math.max(1, b.bounds.max.y - b.bounds.min.y);
+            const frac = Math.max(0, Math.min(1, (b.bounds.max.y - top) / hgt));
+            if (!(b.plugin as any).wet && frac > 0.2) { (b.plugin as any).wet = 1; this.fx.push({ kind: 'splash', x: b.position.x, y: top }); }
+            // Archimedes: the water pushes up with the weight of the water moved aside
+            this.push(b, 0, -this.gravity * (WATER / b.density) * frac);
+            if (frac > 0) Body.setVelocity(b, { x: b.velocity.x * (1 - 0.03 * frac), y: b.velocity.y * (1 - 0.05 * frac) });
+          }
+          break;
+        }
         case 'magnet': {
           if (!inst.on) break;
+          // bar magnets: like poles repel, opposite poles attract (force applied at each pole)
+          const pole = inst.p.f ? -1 : 1;
+          for (const b of dyn) {
+            if (extraOf(b)?.inst.type !== 'barmagnet') continue;
+            const bm = extraOf(b)!.inst;
+            // net force of both poles applied at the centre: the bar slides instead of tipping over
+            let fx = 0, fy = 0;
+            for (const [lx, sign] of [[24, bm.p.f ? -1 : 1], [-24, bm.p.f ? 1 : -1]] as const) {
+              const ex = b.position.x + Math.cos(b.angle) * lx, ey = b.position.y + Math.sin(b.angle) * lx;
+              const dx = inst.main.position.x - ex, dy = inst.main.position.y - ey;
+              const d = Math.max(30, Math.hypot(dx, dy));
+              if (d > 360) continue;
+              const g = Math.min(4, 30000 / (d * d)) * (sign === pole ? -1 : 1);
+              const f = g * b.mass * this.engine.gravity.scale;
+              fx += (dx / d) * f; fy += (dy / d) * f;
+            }
+            b.force.x += fx; b.force.y += fy;
+          }
           for (const b of dyn) {
             if (extraOf(b)?.inst.type !== 'steelball') continue;
             const dx = inst.main.position.x - b.position.x;
@@ -470,6 +540,8 @@ export class Simulation {
         }
       }
     }
+    this.driveGears();
+    if (this.steps % 2 === 0) this.traceRays(true);
     // ropes & pulleys, then scissors cut any rope segment touching their blades
     for (const inst of this.parts) if (inst.alive && inst.tie) this.solveTie(inst.tie);
     for (const sc of this.parts) {
@@ -509,6 +581,78 @@ export class Simulation {
     inst.s.popped = 1;
     Composite.remove(this.engine.world, inst.main);
     this.fx.push({ kind: 'pop', x: inst.main.position.x, y: inst.main.position.y });
+  }
+
+  // ---------------------------------------------------------------- gears
+  private gearLinks = new Map<PartInstance, PartInstance[]>();
+  private linkGears() {
+    const gears = this.parts.filter((p) => p.type === 'gear' || p.type === 'motor');
+    for (const g of gears) this.gearLinks.set(g, gears.filter((o) => o !== g && Math.abs(Math.hypot(o.p.x - g.p.x, o.p.y - g.p.y) - (o.s.r + g.s.r)) <= 14));
+  }
+  /** a running motor turns every gear it touches, alternating direction, slower for bigger gears */
+  private driveGears() {
+    const seen = new Set<PartInstance>();
+    for (const m of this.parts) {
+      if (m.type !== 'motor' || !m.on) continue;
+      const queue: [PartInstance, number][] = [[m, (m.p.f ? -1 : 1) * 0.07]];
+      while (queue.length) {
+        const [g, w] = queue.shift()!;
+        if (seen.has(g)) continue;
+        seen.add(g);
+        Body.setAngularVelocity(g.main, w);
+        for (const o of this.gearLinks.get(g) ?? []) if (!seen.has(o)) queue.push([o, (-w * g.s.r) / o.s.r]);
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- light
+  /** light beams: straight lines that bounce off mirrors; a solar panel hit switches devices on */
+  rays: { x: number; y: number }[][] = [];
+  private traceRays(live: boolean) {
+    this.rays = [];
+    const bodies = Composite.allBodies(this.engine.world).filter((b) => !b.isSensor);
+    for (const fl of this.parts) {
+      if (fl.type !== 'flashlight' || !fl.on) continue;
+      const ang = fl.main.angle;
+      let o = { x: fl.main.position.x + Math.cos(ang) * 30, y: fl.main.position.y + Math.sin(ang) * 30 };
+      let d = { x: Math.cos(ang), y: Math.sin(ang) };
+      const pts = [o];
+      for (let bounce = 0; bounce < 8; bounce++) {
+        let best = 2400, hit: { b: MBody; n: { x: number; y: number } } | null = null;
+        for (const b of bodies) {
+          if (b === fl.main) continue;
+          for (const part of b.parts.length > 1 ? b.parts.slice(1) : b.parts) {
+            const vs = part.vertices;
+            for (let i = 0; i < vs.length; i++) {
+              const a1 = vs[i], a2 = vs[(i + 1) % vs.length];
+              const t = raySeg(o, d, a1, a2);
+              if (t !== null && t > 0.5 && t < best) {
+                best = t;
+                const ex = a2.x - a1.x, ey = a2.y - a1.y, len = Math.hypot(ex, ey) || 1;
+                hit = { b, n: { x: -ey / len, y: ex / len } };
+              }
+            }
+          }
+        }
+        const end = { x: o.x + d.x * best, y: o.y + d.y * best };
+        pts.push(end);
+        if (!hit) break;
+        const ex = extraOf(hit.b);
+        if (ex?.role === 'mirror') {
+          const dot = d.x * hit.n.x + d.y * hit.n.y;
+          d = { x: d.x - 2 * dot * hit.n.x, y: d.y - 2 * dot * hit.n.y };
+          o = { x: end.x + d.x * 0.6, y: end.y + d.y * 0.6 };
+          continue;
+        }
+        if (ex?.role === 'solar' && live && !ex.inst.s.lit) {
+          ex.inst.s.lit = 1;
+          this.fx.push({ kind: 'switch', x: end.x, y: end.y });
+          this.activateDevices();
+        }
+        break;
+      }
+      this.rays.push(pts);
+    }
   }
 
   activateDevices() {
@@ -603,6 +747,16 @@ export class Simulation {
 }
 
 /** Runs a simulation headlessly. Used by tests and level validation. */
+/** distance along the ray (o + t·d) to segment a–b, or null */
+function raySeg(o: { x: number; y: number }, d: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }) {
+  const ex = b.x - a.x, ey = b.y - a.y;
+  const den = d.x * ey - d.y * ex;
+  if (Math.abs(den) < 1e-9) return null;
+  const t = ((a.x - o.x) * ey - (a.y - o.y) * ex) / den;
+  const u = ((a.x - o.x) * d.y - (a.y - o.y) * d.x) / den;
+  return u >= 0 && u <= 1 && t > 0 ? t : null;
+}
+
 function segDist(p: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }) {
   const vx = b.x - a.x, vy = b.y - a.y;
   const t = Math.max(0, Math.min(1, ((p.x - a.x) * vx + (p.y - a.y) * vy) / (vx * vx + vy * vy || 1)));

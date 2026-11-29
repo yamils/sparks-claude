@@ -10,8 +10,8 @@ const wins = (parts: Placement[], lv: (typeof LEVELS)[number]) => runHeadless({ 
 const filled = (s: LStr) => s.es.trim().length > 0 && s.en.trim().length > 0;
 
 describe('level catalogue', () => {
-  it('has 6 worlds (the last one for experts) with 5 levels each and unique ids', () => {
-    expect(WORLDS).toHaveLength(6);
+  it('has 7 worlds (the last one for experts) with 5 levels each and unique ids', () => {
+    expect(WORLDS).toHaveLength(7);
     expect(WORLDS[WORLDS.length - 1].challenge).toBe(true);
     for (const w of WORLDS) expect(LEVELS.filter((l) => l.world === w.n)).toHaveLength(5);
     expect(new Set(LEVELS.map((l) => l.id)).size).toBe(LEVELS.length);
