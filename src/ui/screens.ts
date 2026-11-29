@@ -6,14 +6,15 @@ import { GameView, goalText, partIcon } from '../game';
 import { L, NOUN, T, getLang, setLang } from '../i18n';
 import { LEVELS, WORLDS, levelsOfWorld } from '../levels';
 import { BRIEFS } from '../levels/briefs';
+import { TUTORIAL, TUTORIAL_STEPS } from '../levels/tutorial';
 import { chispaSVG } from '../render/art';
 import { Renderer } from '../render/renderer';
 import { chispa, personalize } from '../chispa';
-import { isExpert, playerName, resetProgress, save, setStars, store } from '../storage';
+import { createPlayer, deletePlayer, isExpert, listPlayers, playerName, resetProgress, save, setStars, store, switchPlayer } from '../storage';
 import { decodeLevel, encodeLevel } from '../share';
 import { TitleDemo } from './titleDemo';
-import { checkAchievements, rank, track, unseenCount, type Achievement } from '../achievements';
-import { notebookScreen, type NotebookTab } from './notebook';
+import { COLORS, checkAchievements, rank, track, unseenCount, type Achievement } from '../achievements';
+import { applyLook, notebookScreen, type NotebookTab } from './notebook';
 import { confirmBox, h, icon, modal, toast } from './dom';
 import { fitPanel, pager } from './fit';
 
@@ -42,6 +43,7 @@ export function worldStars(w: number) {
 }
 const done = (lv: LevelData) => (store().stars[lv.id] ?? 0) > 0;
 function worldUnlocked(w: number) {
+  if (!store().tutorialDone) return false;
   if (w === 1 || isExpert()) return true;
   return levelsOfWorld(w - 1).every(done);
 }
@@ -54,7 +56,26 @@ function levelUnlocked(lv: LevelData) {
 export const levelLabel = (lv: LevelData) => `${lv.world}-${levelsOfWorld(lv.world).indexOf(lv) + 1}`;
 /** the first unfinished level, for the "Continue" button */
 function nextToPlay(): LevelData | null {
+  if (!store().tutorialDone) return TUTORIAL;
   return LEVELS.find((l) => !done(l) && levelUnlocked(l)) ?? null;
+}
+
+export function playTutorial() {
+  playLevel(TUTORIAL, { tutorial: true });
+}
+
+/** Tapping a level already won: replay from scratch or keep the saved machine. */
+function openLevel(lv: LevelData) {
+  const hasDraft = ((store().drafts[lv.id] as unknown[] | undefined) ?? []).length > 0;
+  if (!done(lv) || !hasDraft) return playLevel(lv);
+  let close = () => {};
+  const box = h('div', { class: 'panel replay' },
+    h('h3', {}, `${levelLabel(lv)} · ${L(lv.title)}`),
+    h('p', {}, `🏆 ${T('replayTitle')}`, ' ', starsRow(store().stars[lv.id] ?? 0)),
+    h('div', { class: 'row end' },
+      h('button', { class: 'btn', onclick: () => { close(); playLevel(lv); } }, `🛠️ ${T('replayKeep')}`),
+      h('button', { class: 'btn primary', onclick: () => { close(); store().drafts[lv.id] = []; save(); playLevel(lv); } }, `🔁 ${T('replayFresh')}`)));
+  close = modal(box);
 }
 
 // ------------------------------------------------------------------ thumbnails
@@ -69,7 +90,7 @@ export function levelThumb(lv: LevelData, w = 240): HTMLImageElement {
     const cv = document.createElement('canvas');
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = w * dpr; cv.height = Math.round((w / 1.6) * dpr);
-    const r = new Renderer(cv, WORLDS.find((x) => x.n === lv.world)?.theme ?? 4);
+    const r = new Renderer(cv, WORLDS.find((x) => x.n === lv.world)?.theme ?? 0);
     r.dpr = dpr; r.scale = w / 1280; r.ox = 0; r.oy = 0;
     const sim = new Simulation({ parts: lv.parts, goals: lv.goals, gravity: lv.gravity, air: lv.air });
     r.draw(sim, 0, { thumb: true }, false);
@@ -86,7 +107,7 @@ export function onboardingScreen(step = 1) {
   const s = store();
   if (step === 1) {
     const input = h('input', { class: 'nameinput', maxlength: 18, value: s.profile.name, placeholder: T('namePlaceholder'), 'aria-label': T('yourName'), autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'next' }) as HTMLInputElement;
-    const go = () => { s.profile.name = input.value.trim().slice(0, 18); save(); onboardingScreen(2); };
+    const go = () => { s.profile.name = input.value.trim().slice(0, 18); save(); finishOnboarding(); };
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
     const el = h('main', { class: 'screen onboard' },
       h('div', { class: 'lang-switch' },
@@ -97,7 +118,7 @@ export function onboardingScreen(step = 1) {
         input,
         h('p', { class: 'privacy' }, `🔒 ${T('namePrivacy')}`),
         h('div', { class: 'row center' },
-          h('button', { class: 'btn ghost', onclick: () => { s.profile.name = ''; save(); onboardingScreen(2); } }, T('skipName')),
+          h('button', { class: 'btn ghost', onclick: () => { s.profile.name = ''; save(); finishOnboarding(); } }, T('skipName')),
           h('button', { class: 'btn big primary', onclick: go }, `${T('next')} ▶`))));
     mount(el);
     fitPanel(el.querySelector('.ob-card') as HTMLElement);
@@ -134,6 +155,48 @@ export function onboardingScreen(step = 1) {
 }
 
 // ------------------------------------------------------------------ title
+/** After the name: straight to the guided tutorial (the fast track is paused for now). */
+function finishOnboarding() {
+  const s = store();
+  s.profile.mode = 'explorer';
+  s.profile.onboarded = true;
+  save();
+  playTutorial();
+}
+
+/** Re-applies the current player's preferences after switching profiles. */
+function enterPlayer() {
+  const s = store();
+  setLang(s.lang);
+  audio.soundOn = s.sound;
+  audio.setMusic(s.music);
+  applyLook();
+  titleScreen();
+}
+
+export function playersModal() {
+  let close = () => {};
+  const list = h('div', { class: 'players' });
+  for (const pl of listPlayers()) {
+    list.append(h('div', { class: `player ${pl.current ? 'on' : ''}` },
+      h('button', { class: 'player-pick', onclick: () => { close(); switchPlayer(pl.id); enterPlayer(); } },
+        h('span', { class: 'pmascot', html: chispaSVG(52, 'happy', { color: COLORS[pl.look.color] ?? COLORS.orange, hat: pl.look.hat }) }),
+        h('span', { class: 'pname' }, pl.name || T('noName')),
+        h('span', { class: 'pstars' }, `⭐ ${pl.stars}`),
+        pl.current ? h('span', { class: 'pnow' }, T('playingNow')) : null),
+      listPlayers().length > 1 ? h('button', { class: 'btn icon tiny danger', 'aria-label': T('delete'), title: T('delete'), html: icon('trash'), onclick: async () => {
+        close();
+        if (await confirmBox(T('confirmDeletePlayer', { n: pl.name || T('noName') }), T('delete'), T('back'))) { deletePlayer(pl.id); enterPlayer(); }
+        else playersModal();
+      } }) : null));
+  }
+  const box = h('div', { class: 'panel' },
+    h('h3', {}, `👥 ${T('whoPlays')}`),
+    list,
+    h('div', { class: 'row end' }, h('button', { class: 'btn primary', onclick: () => { close(); createPlayer(); onboardingScreen(1); } }, `➕ ${T('newPlayer')}`)));
+  close = modal(box);
+}
+
 export function titleScreen() {
   if (!store().profile.onboarded) return onboardingScreen(1);
   const next = nextToPlay();
@@ -145,14 +208,16 @@ export function titleScreen() {
   const el = h('main', { class: 'screen title' },
     canvas,
     h('div', { class: 'title-panel' },
+      h('button', { class: 'player-chip', onclick: () => playersModal(), 'aria-label': T('whoPlays') },
+        h('span', { html: chispaSVG(30) }), h('span', {}, name || T('noName')), h('span', { class: 'swap' }, '⇄')),
       h('div', { class: 'title-hero' },
         h('div', { class: 'mascot big', html: chispaSVG(130) }),
         h('h1', {}, T('appName')),
         h('p', { class: 'tagline' }, name ? chispa('hello') : T('tagline'))),
       h('nav', { class: 'menu' },
         next
-          ? h('button', { class: 'btn big primary', onclick: () => playLevel(next) },
-              h('span', {}, `▶  ${T('continue')}`), h('small', { class: 'sub' }, `${levelLabel(next)} · ${L(next.title)}`))
+          ? h('button', { class: 'btn big primary', onclick: () => (next === TUTORIAL ? playTutorial() : playLevel(next)) },
+              h('span', {}, `▶  ${T('continue')}`), h('small', { class: 'sub' }, next === TUTORIAL ? `🎓 ${T('tutorial')}` : `${levelLabel(next)} · ${L(next.title)}`))
           : null,
         h('button', { class: `btn big ${next ? '' : 'primary'}`, onclick: () => worldsScreen() }, `🗺️  ${T('worlds')}`),
         h('button', { class: 'btn notebook-btn', onclick: () => notebookScreen(mount, () => titleScreen()) },
@@ -176,11 +241,17 @@ export function worldsScreen() {
   const total = LEVELS.length * 3;
   const got = LEVELS.reduce((a, l) => a + (store().stars[l.id] ?? 0), 0);
   const grid = h('div', { class: 'worlds' });
+  grid.append(h('button', { class: `world tutorial-card ${store().tutorialDone ? 'done' : 'next'}`, style: { '--wc': '#ffb703' }, onclick: () => playTutorial() },
+    h('div', { class: 'wart' }, levelThumb(TUTORIAL, 300)),
+    h('div', { class: 'wbody' },
+      h('div', { class: 'wnum' }, `🎓 ${T('tutorial')}`),
+      h('div', { class: 'wname' }, T('tutorialCard')),
+      h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, store().tutorialDone ? '✅' : '▶')))));
   for (const w of WORLDS) {
     const open = worldUnlocked(w.n);
     const levels = levelsOfWorld(w.n);
     const finished = levels.filter(done).length;
-    const card = h('button', { class: `world ${open ? '' : 'locked'} ${w.challenge ? 'challenge' : ''}`, style: { '--wc': w.color }, onclick: () => (open ? levelsScreen(w.n) : toast(personalize(T('locked')))) },
+    const card = h('button', { class: `world ${open ? '' : 'locked'} ${w.challenge ? 'challenge' : ''}`, style: { '--wc': w.color }, onclick: () => (open ? levelsScreen(w.n) : toast(personalize(store().tutorialDone ? T('locked') : T('tutorialFirst')))) },
       h('div', { class: 'wart' }, levelThumb(levels[levels.length - 1], 300), open ? null : h('div', { class: 'wlock' }, '🔒')),
       h('div', { class: 'wbody' },
         h('div', { class: 'wnum' }, w.challenge ? `${w.emoji} ${T('challenges')}` : `${w.emoji} ${T('world')} ${w.n}`),
@@ -192,7 +263,7 @@ export function worldsScreen() {
   }
   mount(h('main', { class: 'screen' },
     topbar(T('worlds'), () => titleScreen(), h('div', { class: 'pill' }, h('span', { html: icon('star') }), ` ${got} / ${total}`)),
-    pager([...grid.children] as HTMLElement[], 'worlds', { startAt: Math.max(0, WORLDS.findIndex((w) => worldUnlocked(w.n) && levelsOfWorld(w.n).some((l) => !done(l)))) })));
+    pager([...grid.children] as HTMLElement[], 'worlds', { startAt: store().tutorialDone ? 1 + Math.max(0, WORLDS.findIndex((w) => worldUnlocked(w.n) && levelsOfWorld(w.n).some((l) => !done(l)))) : 0 })));
 }
 
 function topbar(title: string, back: () => void, right?: HTMLElement) {
@@ -208,7 +279,7 @@ export function levelsScreen(w: number) {
   levelsOfWorld(w).forEach((lv, i) => {
     const open = levelUnlocked(lv);
     const isNext = open && !done(lv);
-    grid.append(h('button', { class: `lvl ${open ? '' : 'locked'} ${isNext ? 'next' : ''}`, style: { '--wc': world.color }, onclick: () => (open ? playLevel(lv) : toast(T('locked'))) },
+    grid.append(h('button', { class: `lvl ${open ? '' : 'locked'} ${isNext ? 'next' : ''}`, style: { '--wc': world.color }, onclick: () => (open ? openLevel(lv) : toast(T('locked'))) },
       h('div', { class: 'lthumb' }, levelThumb(lv, 220), h('div', { class: 'lnum' }, open ? String(i + 1) : '🔒')),
       h('div', { class: 'lname' }, L(lv.title)),
       h('div', { class: 'lmeta' }, starsRow(store().stars[lv.id] ?? 0), store().elegant[lv.id] ? h('span', { class: 'medal', title: '🏅' }, '🏅') : null, BRIEFS[lv.id] ? gearsRow(BRIEFS[lv.id].diff) : null)));
@@ -220,16 +291,17 @@ export function levelsScreen(w: number) {
 }
 
 // ------------------------------------------------------------------ play
-export function playLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: () => void; testing?: boolean } = {}) {
+export function playLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: () => void; testing?: boolean; tutorial?: boolean } = {}) {
   const draftKey = opts.custom ? `c:${opts.custom.id}` : lv.id;
   const draft = opts.testing ? [] : (store().drafts[draftKey] as any[] | undefined);
-  const back = opts.onBack ?? (() => (opts.custom ? myLevelsScreen() : levelsScreen(lv.world)));
+  const back = opts.onBack ?? (() => (opts.tutorial ? titleScreen() : opts.custom ? myLevelsScreen() : levelsScreen(lv.world)));
   let runs = 0;
   const g = new GameView({
     mode: 'puzzle', level: lv, theme: opts.custom ? 4 : WORLDS.find((w) => w.n === lv.world)?.theme ?? 0, draft,
-    title: opts.custom ? opts.custom.name : `${levelLabel(lv)} · ${L(lv.title)}`,
-    levelLabel: opts.custom ? '' : levelLabel(lv),
-    brief: opts.custom ? undefined : BRIEFS[lv.id],
+    title: opts.custom ? opts.custom.name : opts.tutorial ? `🎓 ${L(lv.title)}` : `${levelLabel(lv)} · ${L(lv.title)}`,
+    levelLabel: opts.custom || opts.tutorial ? '' : levelLabel(lv),
+    brief: opts.custom || opts.tutorial ? undefined : BRIEFS[lv.id],
+    coach: opts.tutorial ? TUTORIAL_STEPS : undefined,
     expert: isExpert(),
     onExit: back,
     onRun: () => {
@@ -239,6 +311,12 @@ export function playLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
     },
     onChange: (mine) => { if (!opts.testing) { store().drafts[draftKey] = mine; save(); } },
     onWin: (stars) => {
+      if (opts.tutorial) {
+        const first = !store().tutorialDone;
+        store().tutorialDone = true; save();
+        winModal(lv, stars, g, first ? LEVELS[0] : null, () => worldsScreen(), false, runs, false);
+        return;
+      }
       const tries = opts.custom ? runs : store().tries[lv.id] ?? runs;
       const worldWasDone = !opts.custom && levelsOfWorld(lv.world).every(done);
       const wasDone = done(lv);
@@ -480,8 +558,7 @@ export function settingsModal() {
       inp.addEventListener('change', () => { s.profile.name = inp.value.trim().slice(0, 18); save(); });
       return h('div', { class: 'setting' }, h('span', {}, T('yourName')), inp);
     })(),
-    seg(T('playMode'), [['explorer', `🧭 ${T('modeExplorer')}`], ['expert', `🚀 ${T('modeExpert')}`]], s.profile.mode, (v) => { s.profile.mode = v as any; save(); rerender(); }),
-    seg(T('controls'), [['menu', `🔘 ${T('controlsMenu')}`], ['gestures', `✌️ ${T('controlsGestures')}`]], s.controls, (v) => { s.controls = v as any; save(); }),
+    seg(T('controls'), [['menu', `🔘 ${T('controlsMenu')}`], ['gestures', `🤏🏻 ${T('controlsGestures')}`]], s.controls, (v) => { s.controls = v as any; save(); }),
     h('p', { class: 'setting-help' }, T('controlsHelp')),
     seg(T('language'), [['es', 'Español'], ['en', 'English']], getLang(), (v) => { s.lang = v as any; setLang(s.lang); save(); rerender(); }),
     seg(T('sound'), [['1', T('on')], ['0', T('off')]], s.sound ? '1' : '0', (v) => { s.sound = v === '1'; audio.soundOn = s.sound; save(); }),

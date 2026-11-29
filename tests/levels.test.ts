@@ -79,3 +79,18 @@ describe.each(LEVELS.map((l) => [l.id, l] as const))('level %s', (_id, lv) => {
     expect(ok / Math.max(1, total)).toBeGreaterThanOrEqual(0.5);
   });
 });
+
+describe('tutorial', () => {
+  it('cannot be won without placing the plank, and a flat plank never wins', async () => {
+    const { TUTORIAL } = await import('../src/levels/tutorial');
+    expect(wins(TUTORIAL.parts, TUTORIAL)).toBe(false);
+    expect(wins([...TUTORIAL.parts, { ...TUTORIAL.solution![0], a: 0 }], TUTORIAL)).toBe(false);
+  });
+  it('is solvable and very forgiving with the reference solution (±20 px)', async () => {
+    const { TUTORIAL } = await import('../src/levels/tutorial');
+    let ok = 0;
+    const shifts = [[0, 0], [-20, 0], [20, 0], [0, -20], [0, 20]];
+    for (const [dx, dy] of shifts) if (wins([...TUTORIAL.parts, { ...TUTORIAL.solution![0], x: TUTORIAL.solution![0].x + dx, y: TUTORIAL.solution![0].y + dy }], TUTORIAL)) ok++;
+    expect(ok).toBe(shifts.length);
+  });
+});

@@ -11,7 +11,8 @@ import type { Brief } from './levels/briefs';
 import { chispa, personalize } from './chispa';
 import { track } from './achievements';
 import { fitPanel } from './ui/fit';
-import { store } from './storage';
+import { save, store } from './storage';
+import type { TUTORIAL_STEPS } from './levels/tutorial';
 
 export type Mode = 'puzzle' | 'sandbox' | 'editor';
 
@@ -35,6 +36,8 @@ export interface GameOptions {
   expert?: boolean;
   /** called on every run; returns how many runs the player has made on this level */
   onRun?: () => number;
+  /** guided tutorial steps (only for the tutorial level) */
+  coach?: typeof TUTORIAL_STEPS;
 }
 
 const SNAP = 10;
@@ -86,6 +89,8 @@ export class GameView {
   private tries = 0;
   private briefEl: HTMLElement | null = null;
   private now = 0;
+  private coachEl!: HTMLElement;
+  private coachIdx = -1;
   private runPops = 0;
   private runBoings = 0;
   private runDominoes = 0;
@@ -132,9 +137,20 @@ export class GameView {
     );
     if (o.mode !== 'puzzle') controls.append(this.gravityPicker(), this.airPicker());
     if (o.mode === 'puzzle') controls.append(h('button', { class: 'btn icon', title: T('clearAll'), 'aria-label': T('clearAll'), html: icon('reset'), onclick: () => this.clearMine() }));
-    controls.append(this.playBtn);
+    // always-visible switch between the floating menu and two-finger gestures
+    const gestureBox = h('input', { type: 'checkbox', checked: this.gestureMode, 'aria-label': T('controlsGestures') }) as HTMLInputElement;
+    gestureBox.addEventListener('change', () => {
+      store().controls = gestureBox.checked ? 'gestures' : 'menu';
+      save();
+      audio.ui('click');
+      this.renderActionBar();
+      this.renderCoach();
+      if (gestureBox.checked && !store().stats.gestureTip) { store().stats.gestureTip = 1; this.say(T('gestureTip'), 9000); }
+    });
+    controls.append(h('label', { class: 'gesture-toggle', title: T('controlsHelp') }, gestureBox, h('span', {}, `🤏🏻 ${T('twoFingers')}`)), this.playBtn);
 
-    const stage = h('div', { class: 'stage' }, this.canvas, this.actionBar, this.bubble);
+    this.coachEl = h('div', { class: 'coach hidden', role: 'status', 'aria-live': 'polite' });
+    const stage = h('div', { class: 'stage' }, this.canvas, this.actionBar, this.bubble, this.coachEl);
     this.stageEl = stage;
     const rotate = h('div', { class: 'rotate-hint', role: 'status' }, h('div', { class: 'mascot', html: chispaSVG(110) }), h('p', {}, `🔄 ${T('rotatePhone')}`),
       h('button', { class: 'btn ghost', onclick: () => this.exit() }, `◀ ${T('back')}`));
@@ -353,6 +369,7 @@ export class GameView {
       }
       this.checkStuck();
     }
+    if (this.o.coach) this.advanceCoach();
     this.r.draw(this.sim, now / 1000, {
       selected: this.running ? null : this.selected,
       invalid: this.invalid,
@@ -365,6 +382,40 @@ export class GameView {
       highlight: !this.running && !this.briefEl && this.now < this.highlightUntil ? this.goalTargets() : undefined,
     }, this.running);
     this.raf = requestAnimationFrame((t) => this.frame(t));
+  }
+
+  // ------------------------------------------------------------ tutorial coach
+  private coachDone(id: string): boolean {
+    const tilted = (p: Placement) => (p.a ?? 0) % 180 !== 0;
+    switch (id) {
+      case 'place': return this.mine.length > 0;
+      case 'rotate': return this.mine.some(tilted);
+      case 'stretch': return this.mine.some((p) => (p.w ?? 200) > 200);
+      case 'position': return this.mine.some((p) => tilted(p) && Math.abs(p.x - 260) < 170 && p.y > 220 && p.y < 640);
+      case 'play': return this.running;
+      case 'watch': return this.won;
+    }
+    return false;
+  }
+
+  private advanceCoach() {
+    const steps = this.o.coach!;
+    let i = Math.max(0, this.coachIdx);
+    while (i < steps.length && this.coachDone(steps[i].id)) i++;
+    if (i !== this.coachIdx) { if (i > this.coachIdx && this.coachIdx >= 0) audio.ui('pick'); this.coachIdx = i; this.renderCoach(); }
+  }
+
+  renderCoach() {
+    const steps = this.o.coach;
+    if (!steps) return;
+    for (const el of [this.toolbox, this.playBtn, this.canvas]) el.classList.remove('coach-hl');
+    const st = steps[this.coachIdx];
+    if (!st) { this.coachEl.classList.add('hidden'); return; }
+    this.coachEl.innerHTML = '';
+    this.coachEl.append(h('div', { class: 'mascot', html: chispaSVG(46) }),
+      h('div', {}, h('div', { class: 'coach-step' }, T('stepOf', { a: String(this.coachIdx + 1), b: String(steps.length) })), h('p', {}, L(this.gestureMode ? st.gestures : st.menu))));
+    this.coachEl.classList.remove('hidden');
+    ({ toolbox: this.toolbox, play: this.playBtn, board: this.canvas })[st.target].classList.add('coach-hl');
   }
 
   /** what the player should look at: the thing to move and where it must go */

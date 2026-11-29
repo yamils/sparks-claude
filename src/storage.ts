@@ -32,34 +32,96 @@ export interface SaveData {
   look: { color: string; hat: string };
   /** how parts are manipulated on the board */
   controls: 'menu' | 'gestures';
+  /** the guided tutorial has been completed (required before world 1) */
+  tutorialDone: boolean;
 }
 
 export type PlayMode = 'explorer' | 'expert';
 export interface Profile { name: string; mode: PlayMode; onboarded: boolean }
 
-const KEY = 'chispa.save.v1';
+/** legacy single-player save (migrated to player "p1") */
+const LEGACY_KEY = 'chispa.save.v1';
+const PLAYERS_KEY = 'chispa.players.v1';
+const keyOf = (id: string) => `chispa.save.v1:${id}`;
 
 function defaults(): SaveData {
   const nav = typeof navigator !== 'undefined' ? navigator.language : 'es';
-  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, controls: 'menu', profile: { name: '', mode: 'explorer', onboarded: false } };
+  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, controls: 'menu', tutorialDone: false, profile: { name: '', mode: 'explorer', onboarded: false } };
 }
 
 let data: SaveData = defaults();
+let index: { current: string; ids: string[] } = { current: 'p1', ids: ['p1'] };
+
+function parse(raw: string | null): SaveData {
+  const d = defaults();
+  if (!raw) return d;
+  const loaded = JSON.parse(raw);
+  const out: SaveData = { ...d, ...loaded, profile: { ...d.profile, ...(loaded.profile ?? {}) }, look: { ...d.look, ...(loaded.look ?? {}) } };
+  // the fast-track mode is paused while it gets calibrated: everyone plays the guided path
+  out.profile.mode = 'explorer';
+  // players from before the tutorial existed who already won levels don't have to redo it
+  if (!loaded.tutorialDone && Object.keys(out.stars).length) out.tutorialDone = true;
+  return out;
+}
 
 export function load(): SaveData {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const d = defaults();
-      const loaded = JSON.parse(raw);
-      data = { ...d, ...loaded, profile: { ...d.profile, ...(loaded.profile ?? {}) }, look: { ...d.look, ...(loaded.look ?? {}) } };
+    const rawIndex = localStorage.getItem(PLAYERS_KEY);
+    if (rawIndex) index = JSON.parse(rawIndex);
+    else {
+      // first run with profiles: the existing save (if any) becomes player 1
+      index = { current: 'p1', ids: ['p1'] };
+      const legacy = localStorage.getItem(LEGACY_KEY);
+      if (legacy) localStorage.setItem(keyOf('p1'), legacy);
+      localStorage.setItem(PLAYERS_KEY, JSON.stringify(index));
     }
+    data = parse(localStorage.getItem(keyOf(index.current)));
   } catch { /* private mode or blocked storage: play without saving */ }
   return data;
 }
 
 export function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* ignore */ }
+  try { localStorage.setItem(keyOf(index.current), JSON.stringify(data)); } catch { /* ignore */ }
+}
+
+// ------------------------------------------------------------------ players
+export interface PlayerCard { id: string; name: string; stars: number; look: SaveData['look']; current: boolean }
+
+export function listPlayers(): PlayerCard[] {
+  return index.ids.map((id) => {
+    let d: SaveData;
+    try { d = id === index.current ? data : parse(localStorage.getItem(keyOf(id))); } catch { d = defaults(); }
+    return { id, name: d.profile.name || '', stars: Object.values(d.stars).reduce((a, b) => a + b, 0), look: d.look, current: id === index.current };
+  });
+}
+
+export function switchPlayer(id: string) {
+  save();
+  index.current = id;
+  try { localStorage.setItem(PLAYERS_KEY, JSON.stringify(index)); data = parse(localStorage.getItem(keyOf(id))); } catch { data = defaults(); }
+}
+
+/** New player: keeps this device's language, sound and controls preferences. */
+export function createPlayer() {
+  save();
+  const prefs = { lang: data.lang, sound: data.sound, music: data.music, controls: data.controls };
+  let n = index.ids.length + 1;
+  while (index.ids.includes(`p${n}`)) n++;
+  const id = `p${n}`;
+  index.ids.push(id);
+  index.current = id;
+  data = { ...defaults(), ...prefs };
+  try { localStorage.setItem(PLAYERS_KEY, JSON.stringify(index)); } catch { /* ignore */ }
+  save();
+  return id;
+}
+
+export function deletePlayer(id: string) {
+  if (index.ids.length <= 1) return;
+  index.ids = index.ids.filter((x) => x !== id);
+  try { localStorage.removeItem(keyOf(id)); } catch { /* ignore */ }
+  if (index.current === id) switchPlayer(index.ids[0]);
+  try { localStorage.setItem(PLAYERS_KEY, JSON.stringify(index)); } catch { /* ignore */ }
 }
 
 export const store = () => data;
@@ -68,7 +130,8 @@ export function setStars(id: string, stars: number) {
   if ((data.stars[id] ?? 0) < stars) { data.stars[id] = stars; save(); }
 }
 
-export const isExpert = () => data.profile.mode === 'expert';
+/** fast track is paused for now (kept in code for when it is calibrated) */
+export const isExpert = () => false;
 export const playerName = () => data.profile.name.trim();
 
 export function resetProgress() {
