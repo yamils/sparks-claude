@@ -10,7 +10,7 @@ import { h, icon, toast } from './ui/dom';
 import type { Brief } from './levels/briefs';
 import { chispa, personalize } from './chispa';
 import { track } from './achievements';
-import { speak } from './voice';
+import { speak, stopSpeaking, voiceAvailable } from './voice';
 import { CLUES } from './levels/clues';
 import { fitPanel } from './ui/fit';
 import { save, store } from './storage';
@@ -152,7 +152,17 @@ export class GameView {
       this.renderCoach();
       if (gestureBox.checked && !store().stats.gestureTip) { store().stats.gestureTip = 1; this.say(T('gestureTip'), 9000); }
     });
-    controls.append(h('label', { class: 'gesture-toggle', title: T('controlsHelp') }, gestureBox, h('span', {}, `🤏🏻 ${T('twoFingers')}`)), this.playBtn);
+    // always-visible switch for Chispa reading texts out loud (off by default)
+    const voiceBox = h('input', { type: 'checkbox', checked: store().voice, 'aria-label': T('voice') }) as HTMLInputElement;
+    voiceBox.addEventListener('change', () => {
+      store().voice = voiceBox.checked;
+      save();
+      audio.ui('click');
+      if (voiceBox.checked) speak(T('voiceHello'), true); else stopSpeaking();
+    });
+    controls.append(
+      ...(voiceAvailable() ? [h('label', { class: 'gesture-toggle voice-toggle', title: T('voice') }, voiceBox, h('span', {}, `🗣️ ${T('voiceShort')}`))] : []),
+      h('label', { class: 'gesture-toggle', title: T('controlsHelp') }, gestureBox, h('span', {}, `🤏🏻 ${T('twoFingers')}`)), this.playBtn);
 
     this.coachEl = h('div', { class: 'coach hidden', role: 'status', 'aria-live': 'polite' });
     const stage = h('div', { class: 'stage' }, this.canvas, this.actionBar, this.bubble, this.coachEl);
@@ -162,7 +172,7 @@ export class GameView {
     this.el = h('div', { class: `game mode-${o.mode}` }, header, stage, h('footer', { class: 'gamefoot' }, this.toolbox, controls), rotate);
 
     this.bindPointer(stage);
-    this.ro = new ResizeObserver(() => { this.r.resize(); this.placeActionBar(); });
+    this.ro = new ResizeObserver(() => { this.r.resize(); this.placeActionBar(); if (this.o.coach) this.placeCoach(); });
     this.ro.observe(this.canvas);
     this.keyHandler = this.keyHandler.bind(this);
     window.addEventListener('keydown', this.keyHandler);
@@ -484,6 +494,41 @@ export class GameView {
     this.coachEl.classList.remove('hidden');
     speak(L(this.gestureMode ? st.gestures : st.menu));
     ({ toolbox: this.toolbox, play: this.playBtn, board: this.canvas })[st.target].classList.add('coach-hl');
+    requestAnimationFrame(() => this.placeCoach());
+  }
+
+  /** Puts the coach card in the corner of the stage where it hides the fewest parts (never the ball). */
+  private placeCoach() {
+    const el = this.coachEl;
+    if (el.classList.contains('hidden')) return;
+    const sr = this.stageEl.getBoundingClientRect(), cr = this.canvas.getBoundingClientRect();
+    const m = 8;
+    // wide screens with free space beside the board: use that side column, nothing gets covered
+    const side = Math.max(cr.left - sr.left + this.r.ox, sr.right - (cr.left + this.r.toScreen(BOARD_W, 0).x));
+    el.style.width = '';
+    if (side >= 170) {
+      el.style.width = `${side - 2 * m}px`;
+      const leftSide = cr.left - sr.left + this.r.ox >= side - 1;
+      el.style.left = `${leftSide ? m : sr.width - side + m}px`;
+      el.style.top = `${m}px`;
+      el.classList.add('side');
+      return;
+    }
+    el.classList.remove('side');
+    const w = el.offsetWidth, hh = el.offsetHeight;
+    const pts = this.all.filter((p) => p.t !== 'spark').map((p) => {
+      const q = this.r.toScreen(p.x, p.y);
+      return { x: q.x + cr.left - sr.left, y: q.y + cr.top - sr.top, r: 50 * this.r.scale, w: CATALOG[p.t].dynamic ? 10 : 1 };
+    });
+    const spots = [[sr.width - w - m, m], [m, m], [sr.width - w - m, sr.height - hh - m], [m, sr.height - hh - m]];
+    let best = spots[0], bestScore = Infinity;
+    for (const [x, y] of spots) {
+      let score = 0;
+      for (const p of pts) if (p.x + p.r > x && p.x - p.r < x + w && p.y + p.r > y && p.y - p.r < y + hh) score += p.w;
+      if (score < bestScore) { bestScore = score; best = [x, y]; }
+    }
+    el.style.left = `${Math.max(m, best[0])}px`;
+    el.style.top = `${Math.max(m, best[1])}px`;
   }
 
   /** a collected spark flies from the board to the star counter in the header */

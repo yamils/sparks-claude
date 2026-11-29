@@ -209,6 +209,7 @@ const S = {
   story: { es: 'Historia', en: 'Story' },
   greatInvention: { es: 'Gran Invento', en: 'Great Invention' },
   voice: { es: 'Voz de Chispa', en: 'Spark’s voice' },
+  voiceShort: { es: 'Voz', en: 'Voice' },
   voiceHello: { es: '¡Hola! Así suena mi voz.', en: 'Hi! This is what my voice sounds like.' },
   storyLocked: { es: 'Seguí jugando para descubrirla', en: 'Keep playing to discover it' },
   storyIntro: { es: 'La historia de Chispa y el Gran Invento. Tocá una escena para volver a verla.', en: 'The story of Spark and the Great Invention. Tap a scene to watch it again.' },
