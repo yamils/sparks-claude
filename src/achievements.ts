@@ -39,7 +39,11 @@ const STAR_TIERS: [number, Tier, LStr][] = [
   [90, 'special', { es: 'Galaxia completa', en: 'Whole galaxy' }],
 ];
 
-export const ACHIEVEMENTS: Achievement[] = [
+/** the level editor is paused for now: its badges are hidden until it comes back */
+export const EDITOR_ENABLED = false;
+const EDITOR_BADGES = ['creator', 'sharer', 'guest'];
+
+export const ACHIEVEMENTS: Achievement[] = ([] as Achievement[]).concat([
   ...STAR_TIERS.map(([n, tier, name]) => ({
     id: `stars${n}`, icon: '⭐', tier, name,
     desc: { es: `Juntá ${n} estrellas.`, en: `Collect ${n} stars.` },
@@ -73,7 +77,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'party', icon: '🎈', tier: 'special', secret: true, name: { es: 'Fiesta de globos', en: 'Balloon party' }, desc: { es: 'Reventaste 3 globos en una sola corrida.', en: 'You popped 3 balloons in a single run.' }, progress: () => p(stat('popsRun'), 3) },
   { id: 'boing', icon: '🦘', tier: 'special', secret: true, name: { es: 'Superrebote', en: 'Super bounce' }, desc: { es: '5 rebotes en trampolín en una sola corrida.', en: '5 trampoline bounces in a single run.' }, progress: () => p(stat('boingsRun'), 5) },
   { id: 'domino20', icon: '🀱', tier: 'special', secret: true, name: { es: 'Efecto dominó', en: 'Domino effect' }, desc: { es: 'Tiraste 20 dominós en una sola corrida.', en: 'You toppled 20 dominoes in a single run.' }, progress: () => p(stat('dominoRun'), 20) },
-];
+]).filter((a) => EDITOR_ENABLED || !EDITOR_BADGES.includes(a.id));
 
 // ------------------------------------------------------------------ ranks & XP
 export const RANKS: { xp: number; icon: string; name: LStr }[] = [

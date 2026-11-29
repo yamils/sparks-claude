@@ -234,7 +234,8 @@ export function titleScreen() {
           h('small', { class: 'rank-mini' }, `${r.icon} ${L(r.name)} · ⭐ ${wallet()}`)),
         h('div', { class: 'menu-row' },
           h('button', { class: 'btn', onclick: () => sandboxScreen() }, `🛠️ ${T('sandbox')}`),
-          h('button', { class: 'btn', onclick: () => myLevelsScreen() }, `✏️ ${T('editor')}`))),
+          // the level editor is paused for now (myLevelsScreen stays in the code); the shop takes its place
+          h('button', { class: 'btn', onclick: () => notebookScreen(mount, () => titleScreen(), 'chispa') }, `🛍️ ${T('shop')}`))),
       h('div', { class: 'title-foot' },
         h('button', { class: 'btn ghost', onclick: () => settingsModal() }, `⚙️ ${T('settings')}`),
         h('button', { class: 'btn ghost', onclick: () => familiesModal() }, `👪 ${T('families')}`))),
@@ -627,8 +628,6 @@ export function settingsModal(tab = 0) {
       ...(voiceAvailable() ? [onOff(T('voice'), s.voice, (v) => { s.voice = v; save(); if (v) speak(T('voiceHello'), true); })] : []),
     ]],
     [T('tabGame'), () => [
-      seg(T('controls'), [['menu', `🔘 ${T('controlsMenu')}`], ['gestures', `🤏🏻 ${T('controlsGestures')}`]], s.controls, (v) => { s.controls = v as any; save(); }),
-      h('p', { class: 'setting-help' }, T('controlsHelp')),
       h('div', { class: 'setting' }, h('span', {}, ''), h('button', { class: 'btn small danger', onclick: async () => {
         close();
         if (await confirmBox(T('confirmReset'), T('resetProgress'), T('back'))) { resetProgress(); rerender(); }
