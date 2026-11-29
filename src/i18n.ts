@@ -154,6 +154,7 @@ const S = {
   newExperiment: { es: 'Nuevo experimento en tu cuaderno', en: 'New experiment in your notebook' },
   rankUp: { es: '¡Subiste de rango! Ahora sos', en: 'Rank up! You are now' },
   seeNotebook: { es: 'Ver cuaderno', en: 'Open notebook' },
+  rotatePhone: { es: 'Girá el celular para jugar: ¡las máquinas necesitan espacio!', en: 'Turn your phone sideways to play: machines need room!' },
   install: { es: 'Instalar app', en: 'Install app' },
   of: { es: 'de', en: 'of' },
 } satisfies Record<string, LStr>;

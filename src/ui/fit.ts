@@ -1,0 +1,107 @@
+import { h } from './dom';
+
+/**
+ * Screen-fitting helpers. The rule for every screen: everything fits on the
+ * screen with no page scrolling. Panels shrink to fit; long lists are split
+ * into pages navigated with big buttons (easy for kids, no scroll gestures).
+ */
+
+const fitted = new Set<HTMLElement>();
+let fitQueued = false;
+
+/** Shrinks `el` (with CSS zoom) just enough to fit inside its available box. */
+export function fitPanel(el: HTMLElement, opts: { min?: number; margin?: number; reserve?: number } = {}) {
+  (el as any)._fit = opts;
+  fitted.add(el);
+  requestAnimationFrame(() => applyFit(el));
+}
+
+function applyFit(el: HTMLElement) {
+  if (!el.isConnected) { fitted.delete(el); return; }
+  const { min = 0.5, margin = 12, reserve = 0 } = (el as any)._fit ?? {};
+  el.style.zoom = '1';
+  const host = el.parentElement ?? document.body;
+  const hs = getComputedStyle(host);
+  const innerH = (host.clientHeight || window.innerHeight) - parseFloat(hs.paddingTop) - parseFloat(hs.paddingBottom);
+  const innerW = (host.clientWidth || window.innerWidth) - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight);
+  const availH = Math.min(window.innerHeight, innerH) - margin * 2 - reserve;
+  const availW = Math.min(window.innerWidth, innerW) - margin * 2;
+  // layout size (offset*) ignores transforms such as the pop-in animation
+  const s = Math.max(min, Math.min(1, availH / el.offsetHeight, availW / el.offsetWidth));
+  el.style.zoom = s < 0.995 ? String(Math.floor(s * 100) / 100) : '';
+}
+
+export function refitAll() {
+  if (fitQueued) return;
+  fitQueued = true;
+  requestAnimationFrame(() => {
+    fitQueued = false;
+    for (const el of [...fitted]) applyFit(el);
+    for (const p of [...pagers]) p.layout();
+  });
+}
+window.addEventListener('resize', refitAll);
+window.addEventListener('orientationchange', () => setTimeout(refitAll, 250));
+
+// ------------------------------------------------------------------ pager
+const pagers = new Set<{ layout: () => void; el: HTMLElement }>();
+
+/**
+ * Lays `items` out in `trackClass` (a CSS grid) and shows only as many as fit,
+ * with ◀ ▶ buttons and dots to move between pages. `startAt` = item to show first.
+ */
+export function pager(items: HTMLElement[], trackClass: string, opts: { startAt?: number; label?: (page: number, pages: number) => string } = {}) {
+  const track = h('div', { class: `pager-track ${trackClass}` }, ...items);
+  const view = h('div', { class: 'pager-view' }, track);
+  const prev = h('button', { class: 'btn icon round pager-btn', 'aria-label': '◀', html: '◀' }) as HTMLButtonElement;
+  const next = h('button', { class: 'btn icon round pager-btn', 'aria-label': '▶', html: '▶' }) as HTMLButtonElement;
+  const dots = h('div', { class: 'pager-dots' });
+  const nav = h('div', { class: 'pager-nav' }, prev, dots, next);
+  const el = h('div', { class: 'pager' }, view, nav);
+  let page = -1, per = items.length, pages = 1;
+
+  const show = () => {
+    items.forEach((it, i) => { it.style.display = i >= page * per && i < (page + 1) * per ? '' : 'none'; });
+    prev.disabled = page <= 0;
+    next.disabled = page >= pages - 1;
+    nav.style.visibility = pages > 1 ? 'visible' : 'hidden';
+    dots.innerHTML = '';
+    if (pages > 7) dots.append(h('span', { class: 'pcount' }, `${page + 1} / ${pages}`));
+    else for (let i = 0; i < pages; i++) {
+      dots.append(h('button', { class: `pdot ${i === page ? 'on' : ''}`, 'aria-label': `${i + 1}/${pages}`, onclick: () => { page = i; show(); } }));
+    }
+  };
+  const layout = () => {
+    if (!el.isConnected) { pagers.delete(ctl); return; }
+    // measure with everything visible in one column-flow, then count how many fit
+    items.forEach((it) => (it.style.display = ''));
+    track.style.zoom = '';
+    const vb = view.getBoundingClientRect();
+    const cs = getComputedStyle(track);
+    const cols = Math.max(1, cs.gridTemplateColumns.split(' ').filter(Boolean).length);
+    const gap = parseFloat(cs.rowGap) || 0;
+    const ih = Math.max(...items.slice(0, cols).map((it) => it.getBoundingClientRect().height), 1);
+    const rows = Math.max(1, Math.floor((vb.height + gap) / (ih + gap)));
+    // if not even one row fits, shrink the cards instead of cutting them
+    const vpad = parseFloat(getComputedStyle(view).paddingTop) + parseFloat(getComputedStyle(view).paddingBottom);
+    if (ih > vb.height - vpad) track.style.zoom = String(Math.max(0.55, Math.floor(((vb.height - vpad) / ih) * 100) / 100));
+    const firstVisible = page < 0 ? (opts.startAt ?? 0) : page * per;
+    per = Math.max(1, cols * rows);
+    pages = Math.max(1, Math.ceil(items.length / per));
+    page = Math.min(pages - 1, Math.floor(firstVisible / per));
+    show();
+  };
+  prev.addEventListener('click', () => { if (page > 0) { page--; show(); } });
+  next.addEventListener('click', () => { if (page < pages - 1) { page++; show(); } });
+  // swipe between pages too
+  let sx = 0;
+  view.addEventListener('pointerdown', (e) => (sx = e.clientX));
+  view.addEventListener('pointerup', (e) => {
+    const dx = e.clientX - sx;
+    if (Math.abs(dx) > 60) { if (dx < 0 && page < pages - 1) page++; else if (dx > 0 && page > 0) page--; show(); }
+  });
+  const ctl = { layout, el };
+  pagers.add(ctl);
+  requestAnimationFrame(layout);
+  return el;
+}

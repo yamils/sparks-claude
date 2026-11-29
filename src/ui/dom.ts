@@ -31,6 +31,8 @@ export function modal(content: HTMLElement, opts: { onClose?: () => void; dismis
   const back = h('div', { class: 'modal-back' });
   const box = h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' }, content);
   back.append(box);
+  // every dialog shrinks to fit small screens instead of scrolling
+  queueMicrotask(() => import('./fit').then((f) => f.fitPanel(box, { min: 0.45, margin: 8 })));
   const close = () => { back.classList.add('out'); setTimeout(() => back.remove(), 200); opts.onClose?.(); };
   if (opts.dismissable !== false) back.addEventListener('pointerdown', (e) => { if (e.target === back) close(); });
   document.body.append(back);

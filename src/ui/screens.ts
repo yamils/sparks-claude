@@ -15,6 +15,7 @@ import { TitleDemo } from './titleDemo';
 import { checkAchievements, rank, track, unseenCount, type Achievement } from '../achievements';
 import { notebookScreen, type NotebookTab } from './notebook';
 import { confirmBox, h, icon, modal, toast } from './dom';
+import { fitPanel, pager } from './fit';
 
 const app = () => document.getElementById('app')!;
 let current: GameView | null = null;
@@ -99,6 +100,7 @@ export function onboardingScreen(step = 1) {
           h('button', { class: 'btn ghost', onclick: () => { s.profile.name = ''; save(); onboardingScreen(2); } }, T('skipName')),
           h('button', { class: 'btn big primary', onclick: go }, `${T('next')} ▶`))));
     mount(el);
+    fitPanel(el.querySelector('.ob-card') as HTMLElement);
     setTimeout(() => input.focus(), 100);
     return;
   }
@@ -128,6 +130,7 @@ export function onboardingScreen(step = 1) {
       h('p', { class: 'privacy' }, T('modeChangeLater')),
       h('button', { class: 'btn ghost', onclick: () => onboardingScreen(1) }, `◀ ${T('back')}`)));
   mount(el);
+  fitPanel(el.querySelector('.ob-card') as HTMLElement);
 }
 
 // ------------------------------------------------------------------ title
@@ -164,6 +167,7 @@ export function titleScreen() {
     h('p', { class: 'dedication' }, T('dedication')),
   );
   mount(el);
+  fitPanel(el.querySelector('.title-panel') as HTMLElement, { margin: 8, reserve: 34 });
   demo = new TitleDemo(canvas);
 }
 
@@ -188,7 +192,7 @@ export function worldsScreen() {
   }
   mount(h('main', { class: 'screen' },
     topbar(T('worlds'), () => titleScreen(), h('div', { class: 'pill' }, h('span', { html: icon('star') }), ` ${got} / ${total}`)),
-    grid));
+    pager([...grid.children] as HTMLElement[], 'worlds', { startAt: Math.max(0, WORLDS.findIndex((w) => worldUnlocked(w.n) && levelsOfWorld(w.n).some((l) => !done(l)))) })));
 }
 
 function topbar(title: string, back: () => void, right?: HTMLElement) {
@@ -212,7 +216,7 @@ export function levelsScreen(w: number) {
   mount(h('main', { class: 'screen', style: { '--wc': world.color } },
     topbar(`${world.emoji} ${L(world.name)}`, () => worldsScreen()),
     h('p', { class: 'wsub' }, L(world.topic)),
-    grid));
+    pager([...grid.children] as HTMLElement[], 'levels', { startAt: Math.max(0, levelsOfWorld(w).findIndex((l) => !done(l))) })));
 }
 
 // ------------------------------------------------------------------ play
@@ -341,7 +345,7 @@ export function myLevelsScreen() {
     topbar(T('myLevels'), () => titleScreen(), h('div', { class: 'row' },
       h('button', { class: 'btn', onclick: () => importLevel() }, `📋 ${T('importCode')}`),
       h('button', { class: 'btn primary', onclick: () => editorScreen() }, `✨ ${T('newLevel')}`))),
-    list));
+    levels.length ? pager([...list.children] as HTMLElement[], 'mylevels') : list));
 }
 
 export function customToLevel(c: CustomLevel): LevelData {
@@ -493,29 +497,37 @@ function rerender() {
   if (scr) titleScreen(); else if (!current) worldsScreen();
 }
 
-export function familiesModal() {
+export function familiesModal(tab = 0) {
   const es = getLang() === 'es';
+  const pages: [string, HTMLElement[]][] = [
+    [es ? 'El juego' : 'The game', [
+      h('p', {}, es
+        ? 'El Taller de Chispa es un juego de inventos: cada nivel es un problema que se resuelve armando una máquina con piezas de la vida diaria. Está pensado para chicos de 8 a 12 años, idealmente jugando junto a un adulto.'
+        : 'Spark\u2019s Workshop is an inventing game: each level is a problem solved by building a machine from everyday parts. It\u2019s designed for kids aged 8 to 12, ideally playing alongside an adult.'),
+      h('ul', { class: 'compact' }, ...WORLDS.map((w) => h('li', {}, h('strong', {}, `${w.emoji} ${L(w.name)}: `), L(w.topic)))),
+    ]],
+    [es ? 'Aprender' : 'Learning', [
+      h('p', {}, es
+        ? 'Antes de cada nivel, una ficha muestra la idea clave y una pregunta para predecir. Cada nivel ganado desbloquea un experimento en el Cuaderno del inventor, con la explicación y algo para probar en casa.'
+        : 'Before each level, a card shows the key idea and a prediction question. Every level won unlocks an experiment in the Inventor\u2019s notebook, with the explanation and something to try at home.'),
+      h('ul', { class: 'compact' },
+        h('li', {}, es ? 'Antes de apretar “¡Arrancar!”, pregunten: ¿qué creés que va a pasar?' : 'Before pressing “Go!”, ask: what do you think will happen?'),
+        h('li', {}, es ? 'Si no sale, no es un error: es un experimento. ¿Qué cambiamos?' : 'If it fails, it\u2019s not a mistake, it\u2019s an experiment. What should we change?'),
+        h('li', {}, es ? 'Marquen en el Cuaderno los experimentos que prueben en casa: ¡suman puntos!' : 'Mark the experiments you try at home in the notebook: they earn points!')),
+    ]],
+    [es ? 'Privacidad' : 'Privacy', [
+      h('p', {}, es
+        ? 'Sin publicidad, sin compras dentro del juego, sin cuentas y sin recolección de datos. El nombre y todo el progreso se guardan solo en este dispositivo.'
+        : 'No ads, no in-app purchases, no accounts and no data collection. The name and all progress are stored only on this device.'),
+      h('p', {}, es ? 'Tampoco hay rachas diarias, temporizadores ni rankings: se juega al ritmo de cada chico.' : 'There are no daily streaks, timers or leaderboards either: kids play at their own pace.'),
+    ]],
+  ];
+  let close = () => {};
   const box = h('div', { class: 'panel families' },
     h('h3', {}, `👪 ${T('families')}`),
-    h('p', {}, es
-      ? 'El Taller de Chispa es un juego de inventos: cada nivel es un problema que se resuelve armando una máquina con piezas de la vida diaria. Está pensado para chicos de 7 a 12 años, idealmente jugando junto a un adulto.'
-      : 'Spark’s Workshop is an inventing game: each level is a problem solved by building a machine from everyday parts. It’s designed for kids aged 7 to 12, ideally playing alongside an adult.'),
-    h('h4', {}, es ? '¿Qué se aprende?' : 'What do kids learn?'),
-    h('ul', {}, ...WORLDS.map((w) => h('li', {}, h('strong', {}, `${w.emoji} ${L(w.name)}: `), L(w.topic)))),
-    h('p', {}, es
-      ? 'Al terminar cada nivel aparece una explicación corta y un experimento para hacer en casa. Herramientas como la cámara lenta y el rastro ayudan a observar el movimiento, como en un laboratorio.'
-      : 'After each level there’s a short explanation and an experiment to try at home. Tools like slow motion and trails help kids observe motion, like in a lab.'),
-    h('h4', {}, es ? 'Ideas para jugar juntos' : 'Ideas for playing together'),
-    h('ul', {},
-      h('li', {}, es ? 'Antes de apretar “¡Arrancar!”, pregunten: ¿qué creés que va a pasar? (predecir es la base del método científico).' : 'Before pressing “Go!”, ask: what do you think will happen? (predicting is the heart of the scientific method).'),
-      h('li', {}, es ? 'Si no sale, no es un error: es un experimento. ¿Qué cambiamos?' : 'If it fails, it’s not a mistake, it’s an experiment. What should we change?'),
-      h('li', {}, es ? 'En el Taller libre prueben cambiar la gravedad a la de la Luna o Júpiter.' : 'In the Free workshop, try switching gravity to the Moon’s or Jupiter’s.')),
-    h('h4', {}, es ? 'Privacidad' : 'Privacy'),
-    h('p', {}, es
-      ? 'Sin publicidad, sin compras dentro del juego, sin cuentas y sin recolección de datos. Todo el progreso se guarda solo en este dispositivo.'
-      : 'No ads, no in-app purchases, no accounts and no data collection. All progress is stored only on this device.'),
-  );
-  modal(box);
+    h('nav', { class: 'tabs small' }, ...pages.map(([label], i) => h('button', { class: `tab ${i === tab ? 'on' : ''}`, onclick: () => { close(); familiesModal(i); } }, label))),
+    ...pages[tab][1]);
+  close = modal(box);
 }
 
 export { NOUN };

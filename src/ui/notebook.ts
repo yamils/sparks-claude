@@ -6,6 +6,7 @@ import { BRIEFS } from '../levels/briefs';
 import { chispaLook, chispaSVG } from '../render/art';
 import { save, store } from '../storage';
 import { h, modal, toast } from './dom';
+import { fitPanel, pager } from './fit';
 
 export type NotebookTab = 'experiments' | 'badges' | 'chispa';
 
@@ -34,6 +35,7 @@ function experimentsTab(refresh: () => void) {
   const wrap = h('div', { class: 'album' },
     h('p', { class: 'album-count' }, T('albumCount', { a: String(got), b: String(LEVELS.length) }),
       h('span', { class: 'bar wide' }, h('i', { style: { width: `${(got / LEVELS.length) * 100}%` } }))));
+  const sections: HTMLElement[] = [];
   for (const w of WORLDS) {
     const row = h('div', { class: 'album-row' });
     levelsOfWorld(w.n).forEach((lv, i) => {
@@ -49,8 +51,10 @@ function experimentsTab(refresh: () => void) {
         : h('div', { class: 'xcard locked', title: T('winToReveal', { l: label }) },
             h('span', { class: 'xnum' }, label), h('span', { class: 'xicon' }, '❓'), h('span', { class: 'xtitle' }, T('winToReveal', { l: label }))));
     });
-    wrap.append(h('h3', { class: 'album-world' }, `${w.emoji} ${L(w.name)}`), row);
+    sections.push(h('section', { class: 'album-sec' }, h('h3', { class: 'album-world' }, `${w.emoji} ${L(w.name)}`), row));
   }
+  const firstNew = Math.max(0, WORLDS.findIndex((w) => levelsOfWorld(w.n).some((l) => (s.stars[l.id] ?? 0) > 0 && !s.seen[`x:${l.id}`])));
+  wrap.append(pager(sections, 'album-pages', { startAt: firstNew }));
   return wrap;
 }
 
@@ -107,7 +111,7 @@ function badgesTab() {
       !done && !hidden && goal > 1 ? h('div', { class: 'bprog' }, h('span', { class: 'bar' }, h('i', { style: { width: `${(cur / goal) * 100}%` } })), h('small', {}, `${cur}/${goal}`)) : null));
   }
   save();
-  wrap.append(grid, h('p', { class: 'fair-note' }, T('fairPlay')));
+  wrap.append(pager([...grid.children] as HTMLElement[], 'badge-grid'), h('p', { class: 'fair-note' }, T('fairPlay')));
   return wrap;
 }
 
@@ -138,7 +142,9 @@ function chispaTab(refresh: () => void) {
     }
     return h('section', { class: 'wardrobe-sec' }, h('h3', {}, title), row);
   };
-  return h('div', { class: 'wardrobe' }, preview, h('div', {}, section('color', T('colors')), section('hat', T('accessories')), h('p', { class: 'fair-note' }, T('wardrobeNote'))));
+  const w = h('div', { class: 'wardrobe' }, preview, h('div', {}, section('color', T('colors')), section('hat', T('accessories')), h('p', { class: 'fair-note' }, T('wardrobeNote'))));
+  fitPanel(w, { margin: 4 });
+  return h('div', { class: 'fit-host' }, w);
 }
 
 export function applyLook() {

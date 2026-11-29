@@ -10,6 +10,7 @@ import { h, icon, toast } from './ui/dom';
 import type { Brief } from './levels/briefs';
 import { chispa, personalize } from './chispa';
 import { track } from './achievements';
+import { fitPanel } from './ui/fit';
 
 export type Mode = 'puzzle' | 'sandbox' | 'editor';
 
@@ -134,7 +135,9 @@ export class GameView {
 
     const stage = h('div', { class: 'stage' }, this.canvas, this.actionBar, this.bubble);
     this.stageEl = stage;
-    this.el = h('div', { class: `game mode-${o.mode}` }, header, stage, h('footer', { class: 'gamefoot' }, this.toolbox, controls));
+    const rotate = h('div', { class: 'rotate-hint', role: 'status' }, h('div', { class: 'mascot', html: chispaSVG(110) }), h('p', {}, `🔄 ${T('rotatePhone')}`),
+      h('button', { class: 'btn ghost', onclick: () => this.exit() }, `◀ ${T('back')}`));
+    this.el = h('div', { class: `game mode-${o.mode}` }, header, stage, h('footer', { class: 'gamefoot' }, this.toolbox, controls), rotate);
 
     this.bindPointer(stage);
     this.ro = new ResizeObserver(() => { this.r.resize(); this.placeActionBar(); });
@@ -187,6 +190,7 @@ export class GameView {
     );
     this.briefEl = card;
     this.stageEl.append(card);
+    fitPanel(card, { margin: 4 });
     setTimeout(() => (card.querySelector('.big-go') as HTMLElement)?.focus(), 50);
   }
 
