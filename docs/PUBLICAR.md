@@ -47,7 +47,8 @@ En Android Studio:
 **Descripción completa**
 > ¡Ayudá a Chispa a terminar el Gran Invento! En cada nivel armás un invento en cadena con rampas, pelotas, trampolines, ventiladores, imanes, poleas, engranajes, espejos y mucho más, y aprendés física sin darte cuenta: gravedad, energía, fuerzas, palancas, flotación y luz.
 >
-> • 35 niveles en 7 mundos, más un tutorial guiado
+> • 50 niveles en 10 mundos, más un tutorial guiado, con dificultad que crece de a poco
+> • Chispa te da pistas que te hacen pensar, sin decirte la respuesta
 > • Una historia narrada por Chispa, con su voz
 > • Cuaderno de inventos: experimentos para hacer en casa y logros
 > • Tienda de estrellas: cambiá las estrellas que ganás por colores y accesorios para Chispa y por variantes de las piezas (sin plata de verdad)

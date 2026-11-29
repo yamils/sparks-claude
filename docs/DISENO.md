@@ -50,7 +50,8 @@ Decisiones de diseño para chicos de 8 a 12 años, sin aburrir a los adultos:
 
 - **Predecir → Observar → Explicar.** La ficha previa activa la idea y pide una predicción (sin dar la respuesta). Después se juega. La explicación ampliada llega al ganar, cuando la experiencia ya existe. Las fichas están en `src/levels/briefs.ts`.
 - **Mostrar antes que contar.** La portada tiene una máquina en vivo. Al empezar cada nivel se resaltan el objeto y la meta. Los menús muestran miniaturas reales de cada nivel.
-- **Ayuda escalonada, nunca automática.** Texto, después pieza fantasma, después todas las piezas. Chispa ofrece ayuda después de 3 intentos, pero el jugador decide si la usa (autonomía).
+- **Pistas que hacen pensar (`src/levels/clues.ts`).** Con la lamparita se le pide una pista a Chispa: hasta 3 por nivel, de lo general a lo concreto (👀 *Mirá*: qué observar; 🤔 *Pensá*: la idea física; 🔧 *Probá*: qué tipo de pieza o dónde está el problema). Nunca dicen la solución. Chispa sugiere pedirlas a partir del 3.er intento, pero el jugador decide (autonomía).
+- **Ayuda automática recién desde el 7.º intento.** Solo entonces Chispa muestra sola una pieza fantasma con la pista explícita, para que nadie quede trabado para siempre.
 - **Personalización con nombre** y frases con variantes, para que la mascota no se repita.
 - **Modo rápido para adultos**: todo desbloqueado, sin fichas automáticas (siguen en 📘) y menos texto.
 - **Curva en serrucho**: cada mundo introduce una mecánica en un nivel fácil y la combina hasta un pico. Los tests verifican que el pico nunca baja y que el mundo de desafíos es el más difícil.
@@ -93,3 +94,9 @@ Decisiones éticas, pensando en chicos: sin rachas diarias, sin temporizadores, 
   - *Menú flotante*: botones para girar, estirar, dar vuelta, encender y sacar.
   - *Gestos con 2 dedos*: un dedo mueve; con dos se gira (respetando los pasos de cada pieza) y se pellizca para cambiar el largo. Los dedos pueden apoyarse alrededor de la pieza. El menú aparece solo para lo que un gesto no resuelve: dar vuelta y encender/apagar. En la compu, la ruedita gira la pieza y Shift+ruedita cambia el largo.
   - En los dos modos, arrastrar una pieza a la caja de herramientas la saca.
+
+## Mundos 8 a 10: el Gran Reloj
+
+Después del Laboratorio sigue una segunda historia: el reloj de la torre del pueblo está parado y la Abuela Tuerca vuelve a casa cuando suene de nuevo. Cada mundo da una pieza: el Cristal Cantor (la Mina de Cristal, inventos largos en cadena), la Lente Estelar (el Observatorio: luz, polos, vacío y otras gravedades) y la Campana del Tiempo (la Torre del Reloj: todo junto). Cada nivel está en su propio archivo (`src/levels/world8.ts`, `world9.ts`, `world10.ts`).
+
+La dificultad sube sostenidamente y lo controlan los tests: desde el mundo 7, cada mundo tiene en promedio más dificultad y más complejidad (piezas a colocar + objetivos) que el anterior. Todos los niveles siguen cumpliendo las reglas de siempre: no se ganan sin el jugador, tienen solución verificada y perdonan errores de ±10 px.
