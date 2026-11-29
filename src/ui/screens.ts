@@ -481,6 +481,8 @@ export function settingsModal() {
       return h('div', { class: 'setting' }, h('span', {}, T('yourName')), inp);
     })(),
     seg(T('playMode'), [['explorer', `🧭 ${T('modeExplorer')}`], ['expert', `🚀 ${T('modeExpert')}`]], s.profile.mode, (v) => { s.profile.mode = v as any; save(); rerender(); }),
+    seg(T('controls'), [['menu', `🔘 ${T('controlsMenu')}`], ['gestures', `✌️ ${T('controlsGestures')}`]], s.controls, (v) => { s.controls = v as any; save(); }),
+    h('p', { class: 'setting-help' }, T('controlsHelp')),
     seg(T('language'), [['es', 'Español'], ['en', 'English']], getLang(), (v) => { s.lang = v as any; setLang(s.lang); save(); rerender(); }),
     seg(T('sound'), [['1', T('on')], ['0', T('off')]], s.sound ? '1' : '0', (v) => { s.sound = v === '1'; audio.soundOn = s.sound; save(); }),
     seg(T('music'), [['1', T('on')], ['0', T('off')]], s.music ? '1' : '0', (v) => { s.music = v === '1'; audio.unlock(); audio.setMusic(s.music); save(); }),

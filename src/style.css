@@ -566,3 +566,6 @@ ul.compact li { margin: 3px 0; }
   .lmeta .gears span { font-size: 11px; }
   .wart .thumb, .lthumb .thumb { aspect-ratio: 2.2; object-fit: cover; }
 }
+.toolbox.drop-remove { background: #ffe0e6; outline: 3px dashed var(--danger); outline-offset: -3px; border-radius: 14px; position: relative; }
+.toolbox.drop-remove::after { content: '🗑'; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 30px; }
+.setting-help { font-size: 14px; color: var(--muted); font-weight: 600; margin: 2px 0 8px; line-height: 1.35; }

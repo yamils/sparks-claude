@@ -155,6 +155,12 @@ const S = {
   rankUp: { es: '¡Subiste de rango! Ahora sos', en: 'Rank up! You are now' },
   seeNotebook: { es: 'Ver cuaderno', en: 'Open notebook' },
   rotatePhone: { es: 'Girá el celular para jugar: ¡las máquinas necesitan espacio!', en: 'Turn your phone sideways to play: machines need room!' },
+  controls: { es: 'Mover piezas', en: 'Moving parts' },
+  controlsMenu: { es: 'Menú flotante', en: 'Floating menu' },
+  controlsGestures: { es: 'Gestos con 2 dedos', en: '2-finger gestures' },
+  controlsHelp: { es: 'Con gestos: un dedo mueve; con dos dedos girás y, en las piezas largas, pellizcás para estirar o achicar. Para sacar una pieza, arrastrala a la caja.', en: 'With gestures: one finger moves; with two fingers you rotate and, on long parts, pinch to stretch or shrink. To remove a part, drag it to the toolbox.' },
+  gestureTip: { es: '✌️ Tocá una pieza y apoyá un segundo dedo: girá para rotarla y pellizcá para cambiar su largo. Para sacarla, arrastrala a la caja de abajo.', en: '✌️ Touch a part and add a second finger: twist to rotate and pinch to change its length. To remove it, drag it to the toolbox below.' },
+  dropToRemove: { es: 'Soltá acá para sacar la pieza', en: 'Drop here to remove the part' },
   install: { es: 'Instalar app', en: 'Install app' },
   of: { es: 'de', en: 'of' },
 } satisfies Record<string, LStr>;

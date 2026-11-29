@@ -83,3 +83,11 @@ La pantalla de victoria quedó corta: estrellas, una línea con lo aprendido y l
 - **Señales de novedad**: punto rojo en la portada y etiqueta *¡NUEVO!* en el cuaderno, con un aviso en el momento en que se desbloquea un logro.
 
 Decisiones éticas, pensando en chicos: sin rachas diarias, sin temporizadores, sin perder lo ganado, sin rankings contra otros chicos y sin nada pago. Los logros premian tanto la perseverancia y la curiosidad como la habilidad.
+
+## Pantallas y controles (v5)
+
+- **Nada se desplaza**: los paneles y las ventanas se ajustan solos al alto disponible (`src/ui/fit.ts`), y las listas largas se paginan con botones ◀ ▶, que también se pueden deslizar. En el celular vertical, el juego pide girar la pantalla. Una auditoría automática recorre 17 pantallas en 6 tamaños, de celular chico a tablet.
+- **Dos formas de mover piezas** (en Ajustes, "Mover piezas"):
+  - *Menú flotante*: botones para girar, estirar, dar vuelta, encender y sacar.
+  - *Gestos con 2 dedos*: un dedo mueve; con dos se gira (respetando los pasos de cada pieza) y se pellizca para cambiar el largo. Los dedos pueden apoyarse alrededor de la pieza. El menú aparece solo para lo que un gesto no resuelve: dar vuelta y encender/apagar. En la compu, la ruedita gira la pieza y Shift+ruedita cambia el largo.
+  - En los dos modos, arrastrar una pieza a la caja de herramientas la saca.

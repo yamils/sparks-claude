@@ -1,7 +1,7 @@
 import { audio } from './audio';
 import { CATALOG, TOOLBOX_ORDER } from './core/catalog';
 import { hitTest, placementValid } from './core/geometry';
-import { BOARD_W, FLOOR_Y, STEPS_PER_SEC, Simulation } from './core/simulation';
+import { BOARD_W, DEG, FLOOR_Y, STEPS_PER_SEC, Simulation } from './core/simulation';
 import type { Goal, LevelData, PartType, Placement } from './core/types';
 import { L, NOUN, T } from './i18n';
 import { drawPart, drawSeesaw, chispaSVG } from './render/art';
@@ -11,6 +11,7 @@ import type { Brief } from './levels/briefs';
 import { chispa, personalize } from './chispa';
 import { track } from './achievements';
 import { fitPanel } from './ui/fit';
+import { store } from './storage';
 
 export type Mode = 'puzzle' | 'sandbox' | 'editor';
 
@@ -149,6 +150,10 @@ export class GameView {
     this.renderToolbox();
     this.renderGoals();
     this.raf = requestAnimationFrame((t) => this.frame(t));
+    if (this.gestureMode && !store().stats.gestureTip) {
+      store().stats.gestureTip = 1;
+      setTimeout(() => this.say(T('gestureTip'), 9000), o.brief && !o.expert ? 6000 : 400);
+    }
     if (o.mode === 'puzzle') {
       if (o.brief && !o.expert) setTimeout(() => this.showBriefing(), 250);
       else if (o.brief) { this.say(`💡 ${L(o.brief.idea)}`, 5000); setTimeout(() => (this.highlightUntil = this.now + 4), 60); }
@@ -402,43 +407,124 @@ export class GameView {
     return null;
   }
 
+  /** Touch controls: 'menu' = floating buttons, 'gestures' = two-finger move / rotate / pinch-to-resize. */
+  get gestureMode() { return store().controls === 'gestures'; }
+  private pointers = new Map<number, { x: number; y: number }>();
+  private gesture: { p: Placement; start: Placement; a0: number; d0: number; m0: { x: number; y: number }; isNew: boolean } | null = null;
+
   private bindPointer(stage: HTMLElement) {
-    const pos = (e: PointerEvent) => {
+    const toBoard = (cx: number, cy: number) => {
       const r = this.canvas.getBoundingClientRect();
-      return this.r.toBoard(e.clientX - r.left, e.clientY - r.top);
+      return this.r.toBoard(cx - r.left, cy - r.top);
+    };
+    const pos = (e: PointerEvent) => toBoard(e.clientX, e.clientY);
+    const overToolbox = (e: PointerEvent) => {
+      const t = this.toolbox.getBoundingClientRect();
+      return e.clientX >= t.left && e.clientX <= t.right && e.clientY >= t.top - 8 && e.clientY <= t.bottom;
+    };
+    const twoFinger = () => {
+      const [a, b] = [...this.pointers.values()];
+      const pa = toBoard(a.x, a.y), pb = toBoard(b.x, b.y);
+      return { ang: Math.atan2(pb.y - pa.y, pb.x - pa.x) / DEG, dist: Math.hypot(pb.x - pa.x, pb.y - pa.y), mid: { x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 } };
+    };
+    /** a second finger turns the current drag/selection into a two-finger gesture */
+    const maybeStartGesture = () => {
+      if (!this.gestureMode || this.running || this.pointers.size !== 2) return false;
+      const g = twoFinger();
+      // fingers usually land around a part, not on it: use the part nearest to their midpoint
+      let target = this.drag?.p ?? this.pick(g.mid.x, g.mid.y) ?? this.selected;
+      if (!target) {
+        let best = 160;
+        for (const q of this.all) {
+          if (!this.canEdit(q)) continue;
+          const d = Math.hypot(q.x - g.mid.x, q.y - g.mid.y);
+          if (d < best) { best = d; target = q; }
+        }
+      }
+      if (!target || !this.canEdit(target)) return false;
+      this.select(target);
+      this.gesture = { p: target, start: this.drag ? { ...target, x: this.drag.ox, y: this.drag.oy } : { ...target }, a0: g.ang, d0: Math.max(20, g.dist), m0: g.mid, isNew: !!this.drag?.isNew };
+      // keep the part where it currently is as the base of the gesture
+      this.gesture.start = { ...this.gesture.start, x: target.x, y: target.y };
+      this.drag = null;
+      this.actionBar.classList.add('hidden');
+      return true;
     };
     this.canvas.addEventListener('pointerdown', (e) => {
       audio.unlock();
+      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (this.running) return;
+      this.canvas.setPointerCapture(e.pointerId);
+      if (maybeStartGesture()) return;
+      if (this.pointers.size > 1) return;
       const b = pos(e);
       const p = this.pick(b.x, b.y);
       if (!p) { this.select(null); return; }
       if (!this.canEdit(p)) { this.select(null); toast(`${L(CATALOG[p.t].name)} · ${T('fixedPart')}`, 1800); return; }
-      this.canvas.setPointerCapture(e.pointerId);
       this.drag = { p, dx: b.x - p.x, dy: b.y - p.y, ox: p.x, oy: p.y, isNew: false, moved: false, startX: e.clientX, startY: e.clientY };
       this.select(p);
       audio.ui('pick');
     });
     const move = (e: PointerEvent) => {
+      if (this.pointers.has(e.pointerId)) this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const gs = this.gesture;
+      if (gs && this.pointers.size >= 2) {
+        const g = twoFinger();
+        const m = CATALOG[gs.p.t];
+        const q = gs.p;
+        q.x = snap(gs.start.x + (g.mid.x - gs.m0.x));
+        q.y = snap(gs.start.y + (g.mid.y - gs.m0.y));
+        if (m.rotStep) q.a = norm((gs.start.a ?? 0) + Math.round((g.ang - gs.a0) / m.rotStep) * m.rotStep);
+        if (m.resizable) {
+          const rz = m.resizable;
+          const w = (gs.start.w ?? rz.def) * (g.dist / gs.d0);
+          q.w = Math.max(rz.min, Math.min(rz.max, Math.round(w / rz.step) * rz.step));
+        }
+        this.invalid = placementValid(q, this.all) ? null : q;
+        this.rebuild();
+        return;
+      }
       if (!this.drag) return;
       if (Math.hypot(e.clientX - this.drag.startX, e.clientY - this.drag.startY) > 4) this.drag.moved = true;
       const b = pos(e);
       const d = this.drag;
       d.p.x = snap(b.x - d.dx);
       d.p.y = snap(b.y - d.dy);
-      this.invalid = placementValid(d.p, this.all) ? null : d.p;
+      const toBox = d.moved && overToolbox(e) && this.mine.includes(d.p);
+      this.toolbox.classList.toggle('drop-remove', toBox);
+      this.invalid = toBox || placementValid(d.p, this.all) ? null : d.p;
       this.actionBar.classList.add('hidden');
       this.rebuild();
     };
     const up = (e: PointerEvent) => {
+      this.pointers.delete(e.pointerId);
+      const gs = this.gesture;
+      if (gs) {
+        if (this.pointers.size >= 2) return;
+        this.gesture = null;
+        if (!placementValid(gs.p, this.all)) {
+          if (gs.isNew) this.removePart(gs.p, false);
+          else Object.assign(gs.p, gs.start);
+          audio.ui('error');
+          toast(T('cantPlace'), 1500);
+        } else { audio.ui('drop'); this.select(gs.p); }
+        this.pointers.clear(); // the remaining finger doesn't start a new drag
+        this.invalid = null;
+        this.changed();
+        return;
+      }
       if (!this.drag) return;
       const d = this.drag;
       this.drag = null;
+      this.toolbox.classList.remove('drop-remove');
       const r = this.canvas.getBoundingClientRect();
       const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
       if (d.isNew && !d.moved) {
         this.removePart(d.p, false);
         this.partInfo(d.p.t);
+      } else if (d.moved && overToolbox(e) && this.mine.includes(d.p)) {
+        // dropping a part back on the toolbox puts it away
+        this.removePart(d.p);
       } else if (!inside && d.isNew) {
         this.removePart(d.p, false);
       } else if (!placementValid(d.p, this.all)) {
@@ -453,11 +539,27 @@ export class GameView {
       this.invalid = null;
       this.changed();
     };
+    // mouse wheel on a computer: rotate, Shift+wheel: resize (gesture mode)
+    this.canvas.addEventListener('wheel', (e) => {
+      const p = this.selected;
+      if (!this.gestureMode || !p || this.running) return;
+      e.preventDefault();
+      const m = CATALOG[p.t];
+      const dir = e.deltaY > 0 ? 1 : -1;
+      if (e.shiftKey && m.resizable) { const rz = m.resizable; this.mutate(p, (q) => { q.w = Math.max(rz.min, Math.min(rz.max, (q.w ?? rz.def) + dir * rz.step)); }); }
+      else if (m.rotStep) this.mutate(p, (q) => { q.a = norm((q.a ?? 0) + dir * m.rotStep); });
+    }, { passive: false });
+    // a second finger landing anywhere on the stage (not only on the canvas) also counts
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.target === this.canvas) return;
+      if ((e.target as HTMLElement).closest('.actionbar, .briefing, .bubble')) return;
+      this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      maybeStartGesture();
+    });
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
     window.addEventListener('pointercancel', up);
     this.cleanup.push(() => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); });
-    void stage;
   }
 
   private cleanup: (() => void)[] = [];
@@ -534,6 +636,16 @@ export class GameView {
     const m = CATALOG[p.t];
     const btn = (ic: string, label: string, fn: () => void, cls = '') =>
       h('button', { class: `btn icon ${cls}`, title: label, 'aria-label': label, html: icon(ic), onclick: fn });
+    if (this.gestureMode) {
+      // gestures cover moving, rotating, resizing and removing (drag to the toolbox);
+      // the menu only appears for actions a gesture can't do
+      if (m.flippable) bar.append(btn('flip', T('flip'), () => this.mutate(p, (q) => { q.f = !q.f; })));
+      if (m.switchable && this.o.mode !== 'puzzle') bar.append(btn('power', T('power'), () => this.mutate(p, (q) => { q.off = !q.off; }), p.off ? '' : 'on'));
+      if (!bar.childElementCount) { bar.classList.add('hidden'); return; }
+      bar.classList.remove('hidden');
+      this.placeActionBar();
+      return;
+    }
     if (m.rotStep) {
       bar.append(btn('rotL', T('rotateL'), () => this.mutate(p, (q) => { q.a = norm((q.a ?? 0) - m.rotStep); })));
       bar.append(btn('rotR', T('rotateR'), () => this.mutate(p, (q) => { q.a = norm((q.a ?? 0) + m.rotStep); })));
@@ -561,7 +673,7 @@ export class GameView {
     const x = Math.max(bw / 2 + 6, Math.min(stageW - bw / 2 - 6, sc.x));
     const y = Math.max(8, sc.y - 40);
     this.actionBar.style.transform = `translate(${x - bw / 2}px, ${y}px)`;
-    this.actionBar.classList.remove('hidden');
+    if (this.actionBar.childElementCount) this.actionBar.classList.remove('hidden');
   }
 
   private keyHandler(e: KeyboardEvent) {

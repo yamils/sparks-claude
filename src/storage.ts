@@ -30,6 +30,8 @@ export interface SaveData {
   stats: Record<string, number>;
   /** Chispa's look, unlocked as rewards */
   look: { color: string; hat: string };
+  /** how parts are manipulated on the board */
+  controls: 'menu' | 'gestures';
 }
 
 export type PlayMode = 'explorer' | 'expert';
@@ -39,7 +41,7 @@ const KEY = 'chispa.save.v1';
 
 function defaults(): SaveData {
   const nav = typeof navigator !== 'undefined' ? navigator.language : 'es';
-  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, profile: { name: '', mode: 'explorer', onboarded: false } };
+  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, controls: 'menu', profile: { name: '', mode: 'explorer', onboarded: false } };
 }
 
 let data: SaveData = defaults();
