@@ -8,7 +8,7 @@ import type { LStr, LevelData } from '../core/types';
  */
 export const TUTORIAL: LevelData = {
   id: 'tutorial', world: 0,
-  title: { es: 'Tutorial: tu primera máquina', en: 'Tutorial: your first machine' },
+  title: { es: 'Tutorial: tu primer invento', en: 'Tutorial: your first invention' },
   intro: { es: '', en: '' },
   goals: [{ type: 'inBasket', target: 'ball' }],
   parts: [
@@ -20,7 +20,7 @@ export const TUTORIAL: LevelData = {
   inventory: { plank: 1 },
   hint: { es: 'La tabla tiene que estar inclinada, debajo de la pelota, bajando hacia la canasta.', en: 'The plank has to be tilted, under the ball, sloping down toward the basket.' },
   concept: {
-    title: { es: 'Cómo se arma una máquina', en: 'How to build a machine' },
+    title: { es: 'Cómo se arma un invento', en: 'How to build a invention' },
     text: { es: 'Arrastrás piezas, las acomodás, apretás ¡Arrancar! y mirás qué pasa. Si no sale, ajustás y probás otra vez: así trabajan los inventores.', en: 'You drag parts, arrange them, press Go! and watch what happens. If it doesn’t work, you adjust and try again: that’s how inventors work.' },
     home: { es: 'Armá con un libro inclinado una rampa para una pelotita y probá distintas inclinaciones.', en: 'Make a ramp for a small ball with a tilted book and try different slopes.' },
   },
@@ -59,8 +59,8 @@ export const TUTORIAL_STEPS: (CoachStep & { id: 'place' | 'rotate' | 'stretch' |
   },
   {
     id: 'play', target: 'play',
-    menu: { es: '¡Listo! Tocá ¡Arrancar! para probar tu máquina.', en: 'Ready! Tap Go! to test your machine.' },
-    gestures: { es: '¡Listo! Tocá ¡Arrancar! para probar tu máquina.', en: 'Ready! Tap Go! to test your machine.' },
+    menu: { es: '¡Listo! Tocá ¡Arrancar! para probar tu invento.', en: 'Ready! Tap Go! to test your invention.' },
+    gestures: { es: '¡Listo! Tocá ¡Arrancar! para probar tu invento.', en: 'Ready! Tap Go! to test your invention.' },
   },
   {
     id: 'watch', target: 'play',

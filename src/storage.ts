@@ -37,7 +37,7 @@ export interface SaveData {
 }
 
 export type PlayMode = 'explorer' | 'expert';
-export interface Profile { name: string; mode: PlayMode; onboarded: boolean }
+export interface Profile { name: string; mode: PlayMode; onboarded: boolean; /** 'o' = inventor, 'a' = inventora */ g: 'o' | 'a' }
 
 /** legacy single-player save (migrated to player "p1") */
 const LEGACY_KEY = 'chispa.save.v1';
@@ -46,7 +46,7 @@ const keyOf = (id: string) => `chispa.save.v1:${id}`;
 
 function defaults(): SaveData {
   const nav = typeof navigator !== 'undefined' ? navigator.language : 'es';
-  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, controls: 'menu', tutorialDone: false, profile: { name: '', mode: 'explorer', onboarded: false } };
+  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, controls: 'menu', tutorialDone: false, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
 }
 
 let data: SaveData = defaults();

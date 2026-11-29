@@ -18,7 +18,7 @@ export const WORLDS: World[] = [
   { n: 3, name: { es: 'El Taller del Viento', en: 'The Wind Workshop' }, topic: { es: 'Aire, imanes y fuerzas', en: 'Air, magnets and forces' }, color: '#4fb3bf', emoji: '🌬️', theme: 2 },
   { n: 4, name: { es: 'La Fábrica', en: 'The Factory' }, topic: { es: 'Palancas y reacciones en cadena', en: 'Levers and chain reactions' }, color: '#e08e45', emoji: '⚙️', theme: 3 },
   { n: 5, name: { es: 'La Feria', en: 'The Fair' }, topic: { es: 'Cuerdas, poleas, péndulos y cohetes', en: 'Ropes, pulleys, pendulums and rockets' }, color: '#d1495b', emoji: '🎡', theme: 5 },
-  { n: 6, name: { es: 'El Laboratorio', en: 'The Lab' }, topic: { es: 'Otros planetas y máquinas combinadas', en: 'Other planets and combined machines' }, color: '#3d4a8f', emoji: '🧪', theme: 4, challenge: true },
+  { n: 6, name: { es: 'El Laboratorio', en: 'The Lab' }, topic: { es: 'Otros planetas y inventos combinados', en: 'Other planets and combined inventions' }, color: '#3d4a8f', emoji: '🧪', theme: 4, challenge: true },
 ];
 
 const B = { t: 'basket' as const };
@@ -29,7 +29,7 @@ export const LEVELS: LevelData[] = [
   {
     id: 'w1-1', world: 1,
     title: { es: '¡Todo cae!', en: 'Everything falls!' },
-    intro: { es: '¡Arranquemos, {n}! Cuando la máquina arranque, la pelota se va a caer. ¿Podés hacer que llegue a la canasta? Arrastrá la tabla al tablero.', en: 'Let’s start, {n}! When the machine starts, the ball will fall. Can you get it into the basket? Drag the plank onto the board.' },
+    intro: { es: '¡Arranquemos, {n}! Cuando el invento arranque, la pelota se va a caer. ¿Podés hacer que llegue a la canasta? Arrastrá la tabla al tablero.', en: 'Let’s start, {n}! When the invention starts, the ball will fall. Can you get it into the basket? Drag the plank onto the board.' },
     goals: [{ type: 'inBasket', target: 'ball' }],
     parts: [{ t: 'ball', x: 300, y: 120 }, { ...B, x: 760, y: 738 }, S(300, 300), S(560, 560)],
     inventory: { plank: 1 },
@@ -307,8 +307,8 @@ export const LEVELS: LevelData[] = [
     hint: { es: 'Soltá la pelota desde arriba sobre una rampa que apunte a los dominós.', en: 'Drop the ball from up high onto a ramp aimed at the dominoes.' },
     concept: {
       title: { es: 'Causa y efecto', en: 'Cause and effect' },
-      text: { es: 'En una máquina en cadena, cada cosa provoca la siguiente: la pelota tira el dominó, el último dominó aprieta el botón y el botón prende la luz. ¡Los inventores piensan así, paso a paso!', en: 'In a chain machine, each thing causes the next: the ball knocks the domino, the last domino presses the button, and the button turns on the light. Inventors think like this, step by step!' },
-      home: { es: 'Inventá con tu familia una máquina en cadena de 3 pasos con cosas de la casa. ¡Dibujala primero!', en: 'Invent a 3-step chain machine with your family using things at home. Draw it first!' },
+      text: { es: 'En un invento en cadena, cada cosa provoca la siguiente: la pelota tira el dominó, el último dominó aprieta el botón y el botón prende la luz. ¡Los inventores piensan así, paso a paso!', en: 'In a chain invention, each thing causes the next: the ball knocks the domino, the last domino presses the button, and the button turns on the light. Inventors think like this, step by step!' },
+      home: { es: 'Inventá con tu familia un invento en cadena de 3 pasos con cosas de la casa. ¡Dibujala primero!', en: 'Invent a 3-step chain invention with your family using things at home. Draw it first!' },
     },
     solution: [{ t: 'ball', x: 200, y: 200 }, { t: 'plank', x: 320, y: 560, a: 30, w: 400 }],
   },
@@ -329,7 +329,7 @@ export const LEVELS: LevelData[] = [
   },
   {
     id: 'w4-5', world: 4,
-    title: { es: 'La gran máquina', en: 'The great machine' },
+    title: { es: 'La gran invento', en: 'The great invention' },
     intro: { es: '¡El desafío final! Pelota, dominós, botón, ventilador, globo… ¡y luz! Todo tiene que funcionar junto.', en: 'The final challenge! Ball, dominoes, button, fan, balloon… and light! Everything has to work together.' },
     goals: [{ type: 'popBalloons' }, { type: 'lampOn' }],
     parts: [{ t: 'ball', x: 100, y: 80 }, { t: 'wall', x: 800, y: 420, w: 440, lock: true }, ...[640, 690, 740, 790, 840].map((x) => ({ t: 'domino' as const, x, y: 365, lock: true })), { t: 'button', x: 930, y: 387, lock: true }, { t: 'lamp', x: 1210, y: 732, lock: true }, { t: 'plank', x: 480, y: 600, w: 560, lock: true }, { t: 'fan', x: 250, y: 680, off: true, lock: true }, { t: 'balloon', x: 360, y: 700 }, { t: 'cactus', x: 700, y: 640, a: 180, lock: true }, S(330, 330), S(990, 360)],
@@ -337,8 +337,8 @@ export const LEVELS: LevelData[] = [
     hint: { es: 'Llevá la pelota hasta los dominós. El último va a apretar el botón, que prende el ventilador y la luz.', en: 'Get the ball to the dominoes. The last one will press the button, which turns on the fan and the light.' },
     concept: {
       title: { es: '¡Sos un inventor!', en: 'You’re an inventor!' },
-      text: { es: 'Usaste gravedad, rampas, energía, reacciones en cadena, electricidad y fuerza del viento, todo en una sola máquina. Así trabajan los ingenieros: juntan ideas simples para resolver problemas grandes.', en: 'You used gravity, ramps, energy, chain reactions, electricity and wind force, all in one machine. That’s how engineers work: they combine simple ideas to solve big problems.' },
-      home: { es: 'Ahora andá al Taller libre y creá tu propia máquina loca. ¡Después compartila con un código!', en: 'Now go to the Free workshop and build your own wacky machine. Then share it with a code!' },
+      text: { es: 'Usaste gravedad, rampas, energía, reacciones en cadena, electricidad y fuerza del viento, todo en un solo invento. Así trabajan los ingenieros: juntan ideas simples para resolver problemas grandes.', en: 'You used gravity, ramps, energy, chain reactions, electricity and wind force, all in one invention. That’s how engineers work: they combine simple ideas to solve big problems.' },
+      home: { es: 'Ahora andá al Taller libre y creá tu propio invento loco. ¡Después compartila con un código!', en: 'Now go to the Free workshop and build your own wacky invention. Then share it with a code!' },
     },
     solution: [{ t: 'plank', x: 300, y: 340, a: 15, w: 480 }],
   },
@@ -425,7 +425,7 @@ export const LEVELS: LevelData[] = [
     concept: {
       title: { es: 'Encadenar energías', en: 'Chaining energies' },
       text: { es: 'La altura de la bola se vuelve velocidad en el péndulo; al cortar la cuerda, esa velocidad la lleva al botón; el botón libera la energía química del cohete. ¡Cada paso transforma la energía en otra cosa!', en: 'The ball’s height becomes speed in the pendulum; when the rope is cut, that speed carries it to the button; the button releases the rocket’s chemical energy. Every step turns energy into something else!' },
-      home: { es: 'Inventá con tu familia una máquina en cadena que termine encendiendo una linterna.', en: 'Invent a chain machine with your family that ends by switching on a flashlight.' },
+      home: { es: 'Inventá con tu familia un invento en cadena que termine encendiendo una linterna.', en: 'Invent a chain invention with your family that ends by switching on a flashlight.' },
     },
     solution: [{ t: 'scissors', x: 420, y: 230, a: 315 }, { t: 'plank', x: 920, y: 360, a: 60, w: 400 }],
   },
@@ -478,7 +478,7 @@ export const LEVELS: LevelData[] = [
     hint: { es: 'La caja no rueda: necesita algo que la arrastre hasta el botón.', en: 'The crate doesn’t roll: it needs something to drag it to the button.' },
     concept: {
       title: { es: 'Transformar un tipo de energía en otro', en: 'Turning one energy into another' },
-      text: { es: 'La caja cae (energía de altura), la cinta la arrastra (movimiento), el botón cierra el circuito (electricidad) y el ventilador mueve el aire (viento). ¡Cuatro formas de energía en una máquina!', en: 'The crate falls (height energy), the belt drags it (motion), the button closes the circuit (electricity) and the fan moves air (wind). Four kinds of energy in one machine!' },
+      text: { es: 'La caja cae (energía de altura), la cinta la arrastra (movimiento), el botón cierra el circuito (electricidad) y el ventilador mueve el aire (viento). ¡Cuatro formas de energía en un invento!', en: 'The crate falls (height energy), the belt drags it (motion), the button closes the circuit (electricity) and the fan moves air (wind). Four kinds of energy in one invention!' },
       home: { es: 'Mirá un secador de pelo: ¿qué energía entra por el enchufe y en qué se convierte?', en: 'Look at a hair dryer: what energy comes in through the plug and what does it turn into?' },
     },
     solution: [{ t: 'conveyor', x: 340, y: 430, w: 480 }, { t: 'plank', x: 700, y: 640, a: 30, w: 280 }],
@@ -500,8 +500,8 @@ export const LEVELS: LevelData[] = [
   },
   {
     id: 'w6-5', world: 6,
-    title: { es: 'La máquina imposible', en: 'The impossible machine' },
-    intro: { es: 'El desafío final del laboratorio, {n}: tres metas a la vez. ¡Pensá la máquina de atrás para adelante!', en: 'The lab’s final challenge, {n}: three goals at once. Plan the machine backwards!' },
+    title: { es: 'El invento imposible', en: 'The impossible invention' },
+    intro: { es: 'El desafío final del laboratorio, {n}: tres metas a la vez. ¡Pensá el invento de atrás para adelante!', en: 'The lab’s final challenge, {n}: three goals at once. Plan the invention backwards!' },
     goals: [{ type: 'lampOn' }, { type: 'popBalloons' }, { type: 'inBasket', target: 'crate' }],
     parts: [
       { t: 'ball', x: 100, y: 80 }, { t: 'wall', x: 720, y: 440, w: 400, lock: true },
@@ -516,7 +516,7 @@ export const LEVELS: LevelData[] = [
     concept: {
       title: { es: 'Sistemas: muchas partes, un objetivo', en: 'Systems: many parts, one goal' },
       text: { es: 'Una sola acción (apretar un botón) activó tres cosas a la vez. Así funcionan los sistemas reales: una casa, un auto o una fábrica son muchas máquinas simples conectadas.', en: 'One single action (pressing a button) triggered three things at once. That’s how real systems work: a house, a car or a factory is many simple machines connected together.' },
-      home: { es: 'Dibujá en un papel tu propia máquina imposible de 5 pasos. Después intentá armarla en el Taller libre.', en: 'Draw your own 5-step impossible machine on paper. Then try to build it in the Free workshop.' },
+      home: { es: 'Dibujá en un papel tu propio invento imposible de 5 pasos. Después intentá armarla en el Taller libre.', en: 'Draw your own 5-step impossible invention on paper. Then try to build it in the Free workshop.' },
     },
     solution: [{ t: 'trampoline', x: 100, y: 490, a: 30 }],
   },

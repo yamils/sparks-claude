@@ -113,7 +113,7 @@ export const BRIEFS: Record<string, Brief> = {
     diff: 2,
   },
   'w4-3': {
-    idea: { es: 'En una máquina en cadena, cada paso provoca el siguiente. Pensá de atrás para adelante.', en: 'In a chain machine, each step causes the next. Think backwards from the goal.' },
+    idea: { es: 'En un invento en cadena, cada paso provoca el siguiente. Pensá de atrás para adelante.', en: 'In a chain invention, each step causes the next. Think backwards from the goal.' },
     ask: { es: '¿Qué tiene que apretar el botón? ¿Y qué tiene que mover a eso?', en: 'What has to press the button? And what has to move that?' },
     fact: { es: 'Los ingenieros usan "diagramas de causa y efecto" para encontrar fallas: preguntan "¿por qué?" paso a paso, igual que vos.', en: 'Engineers use “cause and effect diagrams” to find faults: they ask “why?” step by step, just like you.' },
     diff: 2,
@@ -127,7 +127,7 @@ export const BRIEFS: Record<string, Brief> = {
   'w4-5': {
     idea: { es: 'Gravedad, dominós, electricidad y viento, todo junto. Seguí el camino de la energía.', en: 'Gravity, dominoes, electricity and wind, all together. Follow the path of the energy.' },
     ask: { es: '¿Cuál es el primer paso de la cadena? ¿Y el último?', en: 'What’s the first step of the chain? And the last?' },
-    fact: { es: 'Hay concursos de máquinas en cadena donde equipos arman máquinas de cientos de pasos solo para hacer algo simple, ¡como regar una planta!', en: 'There are chain-machine contests where teams build machines with hundreds of steps just to do something simple, like water a plant!' },
+    fact: { es: 'Hay concursos de inventos en cadena donde equipos arman inventos de cientos de pasos solo para hacer algo simple, ¡como regar una planta!', en: 'There are chain-invention contests where teams build inventions with hundreds of steps just to do something simple, like water a plant!' },
     diff: 4,
   },
   'w5-1': {
@@ -187,7 +187,7 @@ export const BRIEFS: Record<string, Brief> = {
   'w6-5': {
     idea: { es: 'Buscá la acción que dispara todo lo demás. A veces un solo paso resuelve tres problemas.', en: 'Find the action that triggers everything else. Sometimes one step solves three problems.' },
     ask: { es: '¿Qué tienen en común el ventilador, la cinta y la lámpara?', en: 'What do the fan, the belt and the lamp have in common?' },
-    fact: { es: 'Las grandes máquinas en cadena de los concursos se planifican al revés: primero el final, después cada paso hacia atrás.', en: 'The big contest chain machines are planned in reverse: the ending first, then each step backwards.' },
+    fact: { es: 'Las grandes inventos en cadena de los concursos se planifican al revés: primero el final, después cada paso hacia atrás.', en: 'The big contest chain inventions are planned in reverse: the ending first, then each step backwards.' },
     diff: 5,
   },
 };

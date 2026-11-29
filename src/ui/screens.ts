@@ -116,6 +116,8 @@ export function onboardingScreen(step = 1) {
         h('div', { class: 'mascot big', html: chispaSVG(140) }),
         h('div', { class: 'speech' }, h('p', {}, T('obHello')), h('p', { class: 'big' }, T('obAskName'))),
         input,
+        getLang() === 'es' ? h('div', { class: 'seg gender', role: 'radiogroup', 'aria-label': T('howCallYou') },
+          ...(['o', 'a'] as const).map((g) => h('button', { class: `btn small ${s.profile.g === g ? 'primary' : ''}`, role: 'radio', 'aria-checked': String(s.profile.g === g), onclick: () => { s.profile.name = input.value.trim().slice(0, 18); s.profile.g = g; save(); onboardingScreen(1); } }, g === 'o' ? `🔧 ${T('iAmO')}` : `🔧 ${T('iAmA')}`))) : null,
         h('p', { class: 'privacy' }, `🔒 ${T('namePrivacy')}`),
         h('div', { class: 'row center' },
           h('button', { class: 'btn ghost', onclick: () => { s.profile.name = ''; save(); finishOnboarding(); } }, T('skipName')),
@@ -558,6 +560,7 @@ export function settingsModal() {
       inp.addEventListener('change', () => { s.profile.name = inp.value.trim().slice(0, 18); save(); });
       return h('div', { class: 'setting' }, h('span', {}, T('yourName')), inp);
     })(),
+    ...(getLang() === 'es' ? [seg(T('howCallYou'), [['o', T('iAmO')], ['a', T('iAmA')]], s.profile.g, (v) => { s.profile.g = v as any; save(); })] : []),
     seg(T('controls'), [['menu', `🔘 ${T('controlsMenu')}`], ['gestures', `🤏🏻 ${T('controlsGestures')}`]], s.controls, (v) => { s.controls = v as any; save(); }),
     h('p', { class: 'setting-help' }, T('controlsHelp')),
     seg(T('language'), [['es', 'Español'], ['en', 'English']], getLang(), (v) => { s.lang = v as any; setLang(s.lang); save(); rerender(); }),
@@ -581,8 +584,8 @@ export function familiesModal(tab = 0) {
   const pages: [string, HTMLElement[]][] = [
     [es ? 'El juego' : 'The game', [
       h('p', {}, es
-        ? 'El Taller de Chispa es un juego de inventos: cada nivel es un problema que se resuelve armando una máquina con piezas de la vida diaria. Está pensado para chicos de 8 a 12 años, idealmente jugando junto a un adulto.'
-        : 'Spark\u2019s Workshop is an inventing game: each level is a problem solved by building a machine from everyday parts. It\u2019s designed for kids aged 8 to 12, ideally playing alongside an adult.'),
+        ? 'El Taller de Chispa es un juego de inventos: cada nivel es un problema que se resuelve armando un invento con piezas de la vida diaria. Está pensado para chicos de 8 a 12 años, idealmente jugando junto a un adulto.'
+        : 'Spark\u2019s Workshop is an inventing game: each level is a problem solved by building a invention from everyday parts. It\u2019s designed for kids aged 8 to 12, ideally playing alongside an adult.'),
       h('ul', { class: 'compact' }, ...WORLDS.map((w) => h('li', {}, h('strong', {}, `${w.emoji} ${L(w.name)}: `), L(w.topic)))),
     ]],
     [es ? 'Aprender' : 'Learning', [

@@ -1,5 +1,5 @@
 import { getLang } from './i18n';
-import { playerName, isExpert } from './storage';
+import { playerName, isExpert, store } from './storage';
 
 /**
  * Chispa's voice. Lines have several variants so the mascot doesn't repeat
@@ -10,8 +10,8 @@ type Lines = { es: string[]; en: string[] };
 
 const LINES = {
   hello: {
-    es: ['¡Hola, {n}! ¿Armamos alguna máquina loca hoy?', '¡Volviste, {n}! El taller te estaba esperando.', '¡{n}! Tengo un montón de inventos para probar.'],
-    en: ['Hi, {n}! Shall we build a wacky machine today?', 'You’re back, {n}! The workshop missed you.', '{n}! I’ve got loads of inventions to try.'],
+    es: ['¡Hola, {inv} {n}! ¿Armamos algún invento loco hoy?', '¡Volviste, {n}! El taller te estaba esperando.', '¡{n}! Tengo un montón de inventos para probar.'],
+    en: ['Hi, {n}! Shall we build a wacky invention today?', 'You’re back, {n}! The workshop missed you.', '{n}! I’ve got loads of inventions to try.'],
   },
   briefGo: {
     es: ['¡A inventar!', '¡Vamos!', '¡Manos a la obra!'],
@@ -22,15 +22,15 @@ const LINES = {
     en: ['Close{n,}. Look at what happened and change just one thing.', 'Inventors get things wrong all the time. What shall we try next{n,}?', 'Interesting… it didn’t work, but we learned something. Move a part?', 'Try slow motion to see exactly what happens{n,}.'],
   },
   win: {
-    es: ['¡Lo lograste, {n}!', '¡Genial, {n}!', '¡Qué máquina, {n}!', '¡Funcionó, {n}!'],
-    en: ['You did it, {n}!', 'Brilliant, {n}!', 'What a machine, {n}!', 'It worked, {n}!'],
+    es: ['¡Lo lograste, {n}!', '¡Genial, {n}!', '¡Qué invento, {n}!', '¡Funcionó, {n}!'],
+    en: ['You did it, {n}!', 'Brilliant, {n}!', 'What a invention, {n}!', 'It worked, {n}!'],
   },
   winFast: {
-    es: ['¡Al primer intento! Sos un genio{n,}.', '¡De una! Eso es pensar como inventor{n,}.'],
+    es: ['¡Al primer intento! ¡Qué {inv}{n,}!', '¡De una! Eso es pensar como {inv}{n,}.'],
     en: ['First try! You’re a genius{n,}.', 'Nailed it! That’s inventor thinking{n,}.'],
   },
   winPersist: {
-    es: ['¡No te rendiste y salió! Eso es lo que hacen los científicos{n,}.', '¡Tantos intentos y lo lograste! La paciencia es un superpoder{n,}.'],
+    es: ['¡No te rendiste y salió! Eso hacen los buenos inventores{n,}.', '¡Tantos intentos y lo lograste! La paciencia es un superpoder{n,}.'],
     en: ['You didn’t give up and it worked! That’s what scientists do{n,}.', 'So many tries and you made it! Patience is a superpower{n,}.'],
   },
   offerHint: {
@@ -58,10 +58,19 @@ export function chispa(key: LineKey): string {
   return personalize(list[i]);
 }
 
+/** "inventor" / "inventora" (English: inventor) */
+export function inventorWord(cap = false) {
+  const w = getLang() === 'es' && store().profile.g === 'a' ? 'inventora' : 'inventor';
+  return cap ? w[0].toUpperCase() + w.slice(1) : w;
+}
+
 export function personalize(s: string) {
   const name = playerName();
-  const fallback = getLang() === 'es' ? 'inventor' : 'inventor';
+  const fallback = inventorWord();
   return s
+    .replace(/\{inv\} \{n\}/g, name ? `${inventorWord()} ${name}` : inventorWord())
+    .replace(/\{inv\}/g, inventorWord())
+    .replace(/\{Inv\}/g, inventorWord(true))
     .replace(/\{n,\}/g, name ? `, ${name}` : '')
     .replace(/\{n\}/g, name || fallback);
 }
