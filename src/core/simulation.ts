@@ -1,0 +1,468 @@
+import Matter from 'matter-js';
+import { CATALOG } from './catalog';
+import type { Goal, PartType, Placement } from './types';
+
+const { Engine, Bodies, Body, Composite, Constraint, Events, Query } = Matter;
+type MBody = Matter.Body;
+
+export const BOARD_W = 1280;
+export const BOARD_H = 800;
+export const FLOOR_Y = 772;
+export const STEP_MS = 1000 / 120;
+/** how many fixed steps make one second of simulated time */
+export const STEPS_PER_SEC = 120;
+
+export const DEG = Math.PI / 180;
+
+export type Material = 'rubber' | 'steel' | 'wood' | 'stone' | 'balloon' | 'metal' | 'plant' | 'spring';
+
+export interface FxEvent {
+  kind: 'hit' | 'pop' | 'boing' | 'press' | 'spark' | 'switch' | 'win';
+  x: number;
+  y: number;
+  power?: number;
+  material?: Material;
+}
+
+export interface PartInstance {
+  id: number;
+  p: Placement;
+  type: PartType;
+  bodies: MBody[];
+  main: MBody;
+  on: boolean;
+  alive: boolean;
+  /** free-form per-part state for rendering/behaviour */
+  s: Record<string, number>;
+}
+
+interface Extra { inst: PartInstance; material: Material; role?: string }
+
+export interface SimSpec {
+  parts: Placement[];
+  goals: Goal[];
+  gravity?: number;
+}
+
+const ROT = (x: number, y: number, a: number) => {
+  const c = Math.cos(a), s = Math.sin(a);
+  return { x: x * c - y * s, y: x * s + y * c };
+};
+
+/** Converts a world point into the local frame of a placement. */
+export function toLocal(p: Placement, wx: number, wy: number) {
+  const a = -(p.a ?? 0) * DEG;
+  const r = ROT(wx - p.x, wy - p.y, a);
+  return { x: p.f ? -r.x : r.x, y: r.y };
+}
+export function toWorld(p: Placement, lx: number, ly: number) {
+  const r = ROT(p.f ? -lx : lx, ly, (p.a ?? 0) * DEG);
+  return { x: p.x + r.x, y: p.y + r.y };
+}
+
+function tag(b: MBody, inst: PartInstance, material: Material, role?: string) {
+  (b.plugin as any).x = { inst, material, role } satisfies Extra;
+  return b;
+}
+export function extraOf(b: MBody): Extra | undefined {
+  return (b.plugin as any)?.x ?? (b.parent?.plugin as any)?.x;
+}
+
+const GROUP_SEQ = { n: -1 };
+/** physical constants that were tuned with scripts/ (kept together for clarity) */
+export const TUNE = { domF: 0.15, domFS: 0.8, domR: 0.02, slop: 0.05, domAssist: 1.0 };
+const vel = (b: MBody): { x: number; y: number } => (Body as any).getVelocity(b);
+
+export class Simulation {
+  engine: Matter.Engine;
+  parts: PartInstance[] = [];
+  dynamic: MBody[] = [];
+  fx: FxEvent[] = [];
+  steps = 0;
+  won = false;
+  wonAt = -1;
+  sparksTotal = 0;
+  sparksGot = 0;
+  goals: Goal[];
+  gravity: number;
+  private dwell = 0;
+  private bounceQueue: { body: MBody; inst: PartInstance; vin: number }[] = [];
+  private lastHit = new Map<number, number>();
+
+  constructor(spec: SimSpec) {
+    this.goals = spec.goals;
+    this.gravity = spec.gravity ?? 1;
+    this.engine = Engine.create({
+      gravity: { x: 0, y: this.gravity, scale: 0.001 },
+      positionIterations: 10,
+      velocityIterations: 8,
+      enableSleeping: false,
+    });
+    this.addBounds();
+    spec.parts.forEach((p, i) => this.addPart(p, i));
+    Events.on(this.engine, 'beforeUpdate', () => this.beforeUpdate());
+    Events.on(this.engine, 'afterUpdate', () => this.afterUpdate());
+    Events.on(this.engine, 'collisionStart', (e) => this.onCollisionStart(e));
+  }
+
+  private addBounds() {
+    const o = { isStatic: true, friction: 0.6, restitution: 0.2 };
+    const floor = Bodies.rectangle(BOARD_W / 2, FLOOR_Y + 100, BOARD_W + 400, 200, o);
+    const left = Bodies.rectangle(-50, BOARD_H / 2 - 400, 100, BOARD_H + 1200, o);
+    const right = Bodies.rectangle(BOARD_W + 50, BOARD_H / 2 - 400, 100, BOARD_H + 1200, o);
+    const ground: PartInstance = { id: -1, p: { t: 'wall', x: 0, y: 0 }, type: 'wall', bodies: [], main: floor, on: true, alive: true, s: {} };
+    for (const b of [floor, left, right]) tag(b, ground, 'stone', 'bound');
+    Composite.add(this.engine.world, [floor, left, right]);
+  }
+
+  // ---------------------------------------------------------------- parts
+  addPart(p: Placement, id = this.parts.length): PartInstance {
+    const a = (p.a ?? 0) * DEG;
+    const inst: PartInstance = { id, p, type: p.t, bodies: [], main: undefined as unknown as MBody, on: !p.off, alive: true, s: {} };
+    const add = (b: MBody, material: Material, role?: string) => {
+      tag(b, inst, material, role);
+      inst.bodies.push(b);
+      return b;
+    };
+    const W = (lx: number, ly: number) => toWorld(p, lx, ly);
+    const meta = CATALOG[p.t];
+
+    switch (p.t) {
+      case 'ball':
+        inst.main = add(Bodies.circle(p.x, p.y, 22, { restitution: 0.5, friction: 0, frictionStatic: 0, frictionAir: 0.004, density: 0.0012 }), 'rubber');
+        break;
+      case 'steelball':
+        inst.main = add(Bodies.circle(p.x, p.y, 20, { restitution: 0.12, friction: 0, frictionStatic: 0, frictionAir: 0.002, density: 0.008 }), 'steel');
+        break;
+      case 'balloon':
+        inst.main = add(Bodies.circle(p.x, p.y, 25, { restitution: 0.4, friction: 0, frictionStatic: 0, frictionAir: 0.035, density: 0.0006 }), 'balloon');
+        break;
+      case 'crate':
+        inst.main = add(Bodies.rectangle(p.x, p.y, 56, 56, { restitution: 0.05, friction: 0.3, frictionStatic: 0.3, frictionAir: 0.004, density: 0.0018, angle: a }), 'wood');
+        break;
+      case 'domino':
+        inst.main = add(Bodies.rectangle(p.x, p.y, 14, 70, { restitution: TUNE.domR, friction: TUNE.domF, frictionStatic: TUNE.domFS, density: 0.0016, angle: a, slop: TUNE.slop }), 'wood');
+        break;
+      case 'plank':
+        inst.main = add(Bodies.rectangle(p.x, p.y, p.w ?? 200, 18, { isStatic: true, angle: a, friction: 0.35, restitution: 0.1 }), 'wood');
+        break;
+      case 'wall':
+        inst.main = add(Bodies.rectangle(p.x, p.y, p.w ?? 120, 40, { isStatic: true, angle: a, friction: 0.6, restitution: 0.15 }), 'stone');
+        break;
+      case 'seesaw': {
+        const group = GROUP_SEQ.n--;
+        // beam + little end lips (a compound body) so balls rest in the "cups" at each end
+        const slab = Bodies.rectangle(p.x, p.y, 240, 16, {});
+        const lipL = Bodies.rectangle(p.x - 116, p.y - 14, 8, 14, {});
+        const lipR = Bodies.rectangle(p.x + 116, p.y - 14, 8, 14, {});
+        const beam = add(Body.create({ parts: [slab, lipL, lipR], density: 0.0005, friction: 0.6, restitution: 0.05, collisionFilter: { group } }), 'wood', 'beam');
+        const fulcrum = add(Bodies.fromVertices(p.x, p.y + 38, [[{ x: 0, y: 6 }, { x: 30, y: 54 }, { x: -30, y: 54 }]], { isStatic: true, collisionFilter: { group } }), 'stone', 'fulcrum');
+        Body.setPosition(fulcrum, { x: p.x, y: p.y + 38 });
+        // rubber stoppers limit the swing (~20°) the way the ground would
+        for (const sx of [-92, 92]) add(Bodies.circle(p.x + sx, p.y + 42, 8, { isStatic: true, restitution: 0.1 }), 'rubber', 'stop');
+        const pin = Constraint.create({ bodyA: beam, pointA: { x: 0, y: p.y - beam.position.y }, pointB: { x: p.x, y: p.y }, length: 0, stiffness: 1, damping: 0 });
+        Composite.add(this.engine.world, pin);
+        inst.main = beam;
+        break;
+      }
+      case 'trampoline': {
+        const base = add(Bodies.rectangle(W(0, 8).x, W(0, 8).y, 100, 20, { isStatic: true, angle: a, friction: 0.6 }), 'metal', 'base');
+        const padP = W(0, -10);
+        const pad = add(Bodies.rectangle(padP.x, padP.y, 96, 12, { isStatic: true, angle: a, restitution: 1, friction: 0.2 }), 'spring', 'pad');
+        inst.main = pad;
+        void base;
+        break;
+      }
+      case 'cactus': {
+        const c = W(0, 4);
+        inst.main = add(Bodies.rectangle(c.x, c.y, 26, 54, { isStatic: true, angle: a, chamfer: { radius: 12 } }), 'plant');
+        break;
+      }
+      case 'fan':
+        inst.main = add(Bodies.rectangle(p.x, p.y + 6, 54, 64, { isStatic: true, angle: a, chamfer: { radius: 8 } }), 'metal');
+        break;
+      case 'conveyor':
+        inst.main = add(Bodies.rectangle(p.x, p.y, p.w ?? 240, 26, { isStatic: true, friction: 0.9, chamfer: { radius: 12 } }), 'metal');
+        break;
+      case 'magnet':
+        inst.main = add(Bodies.rectangle(p.x, p.y, 50, 50, { isStatic: true, angle: a }), 'metal');
+        break;
+      case 'button': {
+        const base = add(Bodies.rectangle(p.x, p.y + 6, 72, 14, { isStatic: true }), 'metal', 'base');
+        inst.main = base;
+        inst.s.press = 0;
+        break;
+      }
+      case 'lamp':
+        inst.main = add(Bodies.rectangle(p.x, p.y + 26, 34, 28, { isStatic: true }), 'metal');
+        inst.on = false;
+        break;
+      case 'basket': {
+        const o = { isStatic: true, friction: 0.4, restitution: 0.05 };
+        add(Bodies.rectangle(p.x - 50, p.y, 10, 64, o), 'wood');
+        add(Bodies.rectangle(p.x + 50, p.y, 10, 64, o), 'wood');
+        inst.main = add(Bodies.rectangle(p.x, p.y + 27, 110, 10, o), 'wood');
+        break;
+      }
+      case 'spark':
+        inst.main = add(Bodies.circle(p.x, p.y, 17, { isStatic: true, isSensor: true }), 'metal');
+        this.sparksTotal++;
+        break;
+    }
+    if (meta.dynamic) this.dynamic.push(inst.main);
+    Composite.add(this.engine.world, inst.bodies);
+    this.parts.push(inst);
+    return inst;
+  }
+
+  // ---------------------------------------------------------------- loop
+  step() {
+    Engine.update(this.engine, STEP_MS);
+    this.steps++;
+  }
+
+  get time() { return this.steps / STEPS_PER_SEC; }
+
+  private alive(type?: PartType) {
+    return this.parts.filter((p) => p.alive && (!type || p.type === type));
+  }
+
+  /** forces are expressed as accelerations in "g" units so they match gravity integration */
+  private push(b: MBody, ax: number, ay: number) {
+    const s = this.engine.gravity.scale * b.mass;
+    b.force.x += ax * s;
+    b.force.y += ay * s;
+  }
+
+  private beforeUpdate() {
+    const dyn = this.dynamic.filter((b) => (extraOf(b)?.inst.alive));
+    for (const inst of this.parts) {
+      if (!inst.alive) continue;
+      switch (inst.type) {
+        case 'domino': {
+          // Matter's rigid stacking eats the energy of leaning dominoes; once a domino is
+          // clearly tipping, help it finish falling the way a real one would.
+          const b = inst.main;
+          const ang = Math.atan2(Math.sin(b.angle), Math.cos(b.angle));
+          const tilt = Math.abs(ang);
+          if (tilt > 10 * DEG && tilt < 80 * DEG) {
+            b.torque += Math.sign(ang) * TUNE.domAssist * b.mass * this.engine.gravity.scale * this.gravity * 35;
+          }
+          break;
+        }
+        case 'balloon': {
+          // buoyancy: net upward acceleration, slightly more than gravity
+          this.push(inst.main, 0, -this.gravity * 1.55);
+          break;
+        }
+        case 'fan': {
+          if (!inst.on) break;
+          inst.s.spin = (inst.s.spin ?? 0) + 0.5;
+          const range = 420;
+          for (const b of dyn) {
+            const l = toLocal(inst.p, b.position.x, b.position.y);
+            if (l.x < 30 || l.x > range || Math.abs(l.y) > 60) continue;
+            const fall = 1 - (l.x / range) * 0.55;
+            // same wind force for everyone: light objects accelerate more (F = m·a)
+            const r = Math.max(b.bounds.max.x - b.bounds.min.x, b.bounds.max.y - b.bounds.min.y) / 2;
+            const force = 0.066 * r * fall * this.engine.gravity.scale;
+            const dir = toWorld({ ...inst.p, x: 0, y: 0 }, 1, 0);
+            b.force.x += dir.x * force;
+            b.force.y += dir.y * force;
+          }
+          break;
+        }
+        case 'magnet': {
+          if (!inst.on) break;
+          for (const b of dyn) {
+            if (extraOf(b)?.inst.type !== 'steelball') continue;
+            const dx = inst.main.position.x - b.position.x;
+            const dy = inst.main.position.y - b.position.y;
+            const d = Math.hypot(dx, dy);
+            if (d > 340 || d < 1) continue;
+            const g = Math.min(2.6, 9000 / (d * d));
+            this.push(b, (dx / d) * g, (dy / d) * g);
+          }
+          break;
+        }
+      }
+    }
+  }
+
+  private afterUpdate() {
+    const dyn = this.dynamic.filter((b) => extraOf(b)?.inst.alive);
+    for (const inst of this.parts) {
+      if (!inst.alive) continue;
+      switch (inst.type) {
+        case 'ball':
+        case 'steelball': {
+          // Matter's polygon circles lose far too much energy when they roll, so balls
+          // are nearly frictionless in the solver and we derive the visible spin here.
+          const r = inst.type === 'ball' ? 22 : 20;
+          inst.s.rot = (inst.s.rot ?? 0) + inst.main.velocity.x / r / 2;
+          break;
+        }
+        case 'conveyor': {
+          if (!inst.on) break;
+          inst.s.roll = (inst.s.roll ?? 0) + (inst.p.f ? -1 : 1);
+          const w = inst.p.w ?? 240;
+          const target = (inst.p.f ? -1 : 1) * 3.2;
+          for (const b of dyn) {
+            const lx = b.position.x - inst.p.x;
+            if (Math.abs(lx) > w / 2 + 6) continue;
+            const bottom = b.bounds.max.y;
+            const top = inst.p.y - 13;
+            if (bottom < top - 6 || bottom > top + 8 || b.position.y > top) continue;
+            const vx = b.velocity.x + (target - b.velocity.x) * 0.12;
+            Body.setVelocity(b, { x: vx, y: b.velocity.y });
+          }
+          break;
+        }
+        case 'button': {
+          const zone = Bodies.rectangle(inst.p.x, inst.p.y - 6, 60, 14);
+          const hits = Query.collides(zone, dyn).length > 0;
+          if (hits && !inst.s.press) {
+            inst.s.press = 1;
+            this.fx.push({ kind: 'press', x: inst.p.x, y: inst.p.y });
+            this.activateDevices();
+          }
+          break;
+        }
+        case 'spark': {
+          if (Query.collides(inst.main, dyn).length > 0) {
+            inst.alive = false;
+            this.sparksGot++;
+            Composite.remove(this.engine.world, inst.main);
+            this.fx.push({ kind: 'spark', x: inst.p.x, y: inst.p.y });
+          }
+          break;
+        }
+        case 'balloon': {
+          // pop on cactus contact
+          const near = Query.collides(inst.main, this.alive('cactus').map((c) => c.main));
+          if (near.length) this.pop(inst);
+          else if (inst.main.position.y < -300) { inst.alive = false; Composite.remove(this.engine.world, inst.main); }
+          break;
+        }
+      }
+    }
+    // trampoline boost (post-solve so the resolver doesn't eat it)
+    for (const { body, inst, vin } of this.bounceQueue) {
+      const n = toWorld({ ...inst.p, x: 0, y: 0, f: false }, 0, -1);
+      const vn = body.velocity.x * n.x + body.velocity.y * n.y;
+      // a trampoline gives back a bit more than it receives, with a minimum kick
+      const want = Math.min(26, Math.max(vn, vin * 1.2, 11));
+      if (want > vn) Body.setVelocity(body, { x: body.velocity.x + n.x * (want - vn), y: body.velocity.y + n.y * (want - vn) });
+      inst.s.squash = 1;
+    }
+    this.bounceQueue.length = 0;
+    for (const inst of this.parts) if (inst.s.squash) inst.s.squash *= 0.9;
+
+    this.checkGoals();
+  }
+
+  private pop(inst: PartInstance) {
+    inst.alive = false;
+    inst.s.popped = 1;
+    Composite.remove(this.engine.world, inst.main);
+    this.fx.push({ kind: 'pop', x: inst.main.position.x, y: inst.main.position.y });
+  }
+
+  activateDevices() {
+    for (const d of this.parts) {
+      if (d.type === 'lamp' || ((CATALOG[d.type].switchable) && !d.on)) {
+        if (!d.on) {
+          d.on = true;
+          this.fx.push({ kind: 'switch', x: d.p.x, y: d.p.y });
+        }
+      }
+    }
+  }
+
+  private onCollisionStart(e: Matter.IEventCollision<Matter.Engine>) {
+    for (const pair of e.pairs) {
+      const A = extraOf(pair.bodyA), B = extraOf(pair.bodyB);
+      if (!A || !B) continue;
+      // at collisionStart Matter's body.velocity is per-substep; normalise it
+      const va = vel(pair.bodyA), vb = vel(pair.bodyB);
+      const rel = Math.hypot(va.x - vb.x, va.y - vb.y);
+      for (const [X, Y, body] of [[A, B, pair.bodyB], [B, A, pair.bodyA]] as const) {
+        if (X.inst.type === 'trampoline' && X.role === 'pad' && CATALOG[Y.inst.type].dynamic) {
+          const b = body.parent ?? body;
+          const n = toWorld({ ...X.inst.p, x: 0, y: 0, f: false }, 0, -1);
+          const v = vel(b);
+          const vin = -(v.x * n.x + v.y * n.y);
+          if (vin > 0.5) this.bounceQueue.push({ body: b, inst: X.inst, vin });
+          this.fx.push({ kind: 'boing', x: body.position.x, y: body.position.y, power: rel });
+        }
+      }
+      if (rel > 2.2) {
+        const mover = CATALOG[A.inst.type].dynamic ? A : B;
+        const key = mover.inst.id;
+        const last = this.lastHit.get(key) ?? -99;
+        if (this.steps - last > 6) {
+          this.lastHit.set(key, this.steps);
+          const other = mover === A ? B : A;
+          this.fx.push({
+            kind: 'hit',
+            x: pair.collision.supports?.[0]?.x ?? pair.bodyA.position.x,
+            y: pair.collision.supports?.[0]?.y ?? pair.bodyA.position.y,
+            power: rel,
+            material: other.material === 'stone' || other.material === 'metal' ? mover.material : other.material,
+          });
+        }
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- goals
+  goalStatus(): boolean[] {
+    return this.goals.map((g) => this.goalMet(g));
+  }
+
+  private goalMet(g: Goal): boolean {
+    switch (g.type) {
+      case 'inBasket': {
+        const baskets = this.parts.filter((p) => p.type === 'basket');
+        const cand = this.parts.filter((p) => p.alive && CATALOG[p.type].dynamic && (!g.target || p.type === g.target));
+        return cand.some((c) => baskets.some((b) => {
+          const x = c.main.position.x - b.p.x, y = c.main.position.y - b.p.y;
+          return Math.abs(x) < 46 && y > -36 && y < 24;
+        }));
+      }
+      case 'popBalloons': {
+        const all = this.parts.filter((p) => p.type === 'balloon');
+        return all.length > 0 && all.every((b) => b.s.popped);
+      }
+      case 'lampOn':
+        return this.parts.some((p) => p.type === 'lamp' && p.on);
+      case 'dominoes': {
+        const all = this.parts.filter((p) => p.type === 'domino');
+        return all.length > 0 && all.every((d) => {
+          const ang = Math.abs(Math.atan2(Math.sin(d.main.angle), Math.cos(d.main.angle)));
+          return ang > 30 * DEG && ang < 150 * DEG;
+        });
+      }
+    }
+  }
+
+  private checkGoals() {
+    if (this.won || this.goals.length === 0) return;
+    if (this.goalStatus().every(Boolean)) {
+      this.dwell++;
+      if (this.dwell > STEPS_PER_SEC * 0.4) {
+        this.won = true;
+        this.wonAt = this.steps;
+        this.fx.push({ kind: 'win', x: BOARD_W / 2, y: BOARD_H / 2 });
+      }
+    } else this.dwell = 0;
+  }
+}
+
+/** Runs a simulation headlessly. Used by tests and level validation. */
+export function runHeadless(spec: SimSpec, seconds = 20) {
+  const sim = new Simulation(spec);
+  const max = seconds * STEPS_PER_SEC;
+  while (!sim.won && sim.steps < max) sim.step();
+  return sim;
+}

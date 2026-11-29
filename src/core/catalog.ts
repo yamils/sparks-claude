@@ -1,0 +1,187 @@
+import type { LStr, PartType, Placement } from './types';
+
+export type Category = 'object' | 'structure' | 'machine' | 'goal';
+
+export interface PartMeta {
+  type: PartType;
+  category: Category;
+  name: LStr;
+  /** one-line physics fact shown in the part card */
+  fact: LStr;
+  dynamic: boolean;
+  rotStep: number; // degrees, 0 = not rotatable
+  flippable: boolean;
+  resizable?: { min: number; max: number; step: number; def: number };
+  switchable?: boolean;
+  /** local bounding box (centered on x,y before rotation) */
+  size(p: Placement): { w: number; h: number; ox?: number; oy?: number };
+  /** whether it may overlap other parts in build mode */
+  ghost?: boolean;
+}
+
+const M = (m: PartMeta) => m;
+
+export const CATALOG: Record<PartType, PartMeta> = {
+  ball: M({
+    type: 'ball', category: 'object', dynamic: true, rotStep: 0, flippable: false,
+    name: { es: 'Pelota de goma', en: 'Rubber ball' },
+    fact: {
+      es: 'La goma es elástica: al chocar se aplasta un poquito y vuelve a su forma, por eso rebota.',
+      en: 'Rubber is elastic: it squashes a little when it hits and springs back, so it bounces.',
+    },
+    size: () => ({ w: 44, h: 44 }),
+  }),
+  steelball: M({
+    type: 'steelball', category: 'object', dynamic: true, rotStep: 0, flippable: false,
+    name: { es: 'Bola de acero', en: 'Steel ball' },
+    fact: {
+      es: 'Es pesada (mucha masa): cuesta moverla, pero cuando va rápido empuja fuerte. ¡Y los imanes la atraen!',
+      en: 'It is heavy (lots of mass): hard to move, but it pushes hard once it gets going. Magnets attract it!',
+    },
+    size: () => ({ w: 40, h: 40 }),
+  }),
+  balloon: M({
+    type: 'balloon', category: 'object', dynamic: true, rotStep: 0, flippable: false,
+    name: { es: 'Globo de helio', en: 'Helium balloon' },
+    fact: {
+      es: 'El helio es más liviano que el aire, así que el aire lo empuja hacia arriba: ¡flota!',
+      en: 'Helium is lighter than air, so the air pushes it upward: it floats!',
+    },
+    size: () => ({ w: 52, h: 60 }),
+  }),
+  crate: M({
+    type: 'crate', category: 'object', dynamic: true, rotStep: 0, flippable: false,
+    name: { es: 'Caja de madera', en: 'Wooden crate' },
+    fact: {
+      es: 'Las cajas no ruedan: se deslizan. El rozamiento con el piso las va frenando.',
+      en: 'Crates don’t roll, they slide. Friction with the floor slows them down.',
+    },
+    size: () => ({ w: 56, h: 56 }),
+  }),
+  domino: M({
+    type: 'domino', category: 'object', dynamic: true, rotStep: 0, flippable: false,
+    name: { es: 'Dominó', en: 'Domino' },
+    fact: {
+      es: 'Un dominó parado guarda energía. Al caer la libera y empuja al siguiente: ¡reacción en cadena!',
+      en: 'A standing domino stores energy. When it falls it releases it and pushes the next one: chain reaction!',
+    },
+    size: () => ({ w: 14, h: 70 }),
+  }),
+  plank: M({
+    type: 'plank', category: 'structure', dynamic: false, rotStep: 15, flippable: false,
+    resizable: { min: 60, max: 480, step: 40, def: 200 },
+    name: { es: 'Tabla / rampa', en: 'Plank / ramp' },
+    fact: {
+      es: 'Una rampa es un plano inclinado: cuanto más empinada, más rápido baja lo que pongas encima.',
+      en: 'A ramp is an inclined plane: the steeper it is, the faster things slide down.',
+    },
+    size: (p) => ({ w: p.w ?? 200, h: 18 }),
+  }),
+  wall: M({
+    type: 'wall', category: 'structure', dynamic: false, rotStep: 15, flippable: false,
+    resizable: { min: 40, max: 480, step: 40, def: 120 },
+    name: { es: 'Pared de ladrillos', en: 'Brick wall' },
+    fact: {
+      es: 'Una pared no se mueve: cuando algo choca, la pared lo empuja de vuelta con la misma fuerza.',
+      en: 'A wall doesn’t move: when something hits it, the wall pushes back just as hard.',
+    },
+    size: (p) => ({ w: p.w ?? 120, h: 40 }),
+  }),
+  seesaw: M({
+    type: 'seesaw', category: 'machine', dynamic: false, rotStep: 0, flippable: false,
+    name: { es: 'Balancín (palanca)', en: 'Seesaw (lever)' },
+    fact: {
+      es: 'Una palanca gira sobre un punto de apoyo: si algo pesado cae de un lado, el otro lado sube con fuerza.',
+      en: 'A lever turns around a pivot: drop something heavy on one side and the other side shoots up.',
+    },
+    size: () => ({ w: 240, h: 66, oy: 21 }),
+  }),
+  trampoline: M({
+    type: 'trampoline', category: 'machine', dynamic: false, rotStep: 15, flippable: false,
+    name: { es: 'Trampolín', en: 'Trampoline' },
+    fact: {
+      es: 'El resorte guarda la energía del golpe y la devuelve: lo que cae, sale disparado para arriba.',
+      en: 'The spring stores the energy of the hit and gives it back: whatever lands gets launched up.',
+    },
+    size: () => ({ w: 100, h: 36 }),
+  }),
+  cactus: M({
+    type: 'cactus', category: 'machine', dynamic: false, rotStep: 90, flippable: false,
+    name: { es: 'Cactus pinchudo', en: 'Prickly cactus' },
+    fact: {
+      es: 'La espina es muy finita: toda la fuerza se junta en un puntito y la goma del globo no aguanta.',
+      en: 'A spine is very thin: all the force gathers on a tiny point and the balloon can’t take it.',
+    },
+    size: () => ({ w: 40, h: 62 }),
+  }),
+  fan: M({
+    type: 'fan', category: 'machine', dynamic: false, rotStep: 45, flippable: true, switchable: true,
+    name: { es: 'Ventilador', en: 'Fan' },
+    fact: {
+      es: 'El ventilador empuja el aire. A las cosas livianas el viento las mueve mucho; a las pesadas, casi nada.',
+      en: 'A fan pushes air. Wind moves light things a lot and heavy things barely at all.',
+    },
+    size: () => ({ w: 70, h: 76 }),
+  }),
+  conveyor: M({
+    type: 'conveyor', category: 'machine', dynamic: false, rotStep: 0, flippable: true, switchable: true,
+    resizable: { min: 120, max: 480, step: 40, def: 240 },
+    name: { es: 'Cinta transportadora', en: 'Conveyor belt' },
+    fact: {
+      es: 'La cinta usa el rozamiento para arrastrar lo que tiene encima, como en la caja del súper.',
+      en: 'The belt uses friction to drag whatever sits on it, like at the supermarket checkout.',
+    },
+    size: (p) => ({ w: p.w ?? 240, h: 26 }),
+  }),
+  magnet: M({
+    type: 'magnet', category: 'machine', dynamic: false, rotStep: 90, flippable: false, switchable: true,
+    name: { es: 'Imán', en: 'Magnet' },
+    fact: {
+      es: 'El imán atrae al acero sin tocarlo. Cuanto más cerca, más fuerte tira.',
+      en: 'A magnet pulls steel without touching it. The closer it is, the harder it pulls.',
+    },
+    size: () => ({ w: 56, h: 56 }),
+  }),
+  button: M({
+    type: 'button', category: 'machine', dynamic: false, rotStep: 0, flippable: false,
+    name: { es: 'Botón', en: 'Button' },
+    fact: {
+      es: 'Cuando algo lo aprieta, cierra un circuito y la electricidad enciende los aparatos apagados.',
+      en: 'When something presses it, it closes a circuit and electricity turns on the switched-off devices.',
+    },
+    size: () => ({ w: 72, h: 26 }),
+  }),
+  lamp: M({
+    type: 'lamp', category: 'goal', dynamic: false, rotStep: 0, flippable: false,
+    name: { es: 'Lámpara', en: 'Lamp' },
+    fact: {
+      es: 'La lamparita se prende cuando le llega electricidad desde un botón.',
+      en: 'The bulb lights up when electricity reaches it from a button.',
+    },
+    size: () => ({ w: 46, h: 80 }),
+  }),
+  basket: M({
+    type: 'basket', category: 'goal', dynamic: false, rotStep: 0, flippable: false,
+    name: { es: 'Canasta', en: 'Basket' },
+    fact: {
+      es: '¡La meta! Hacé que el objeto indicado termine adentro.',
+      en: 'The goal! Get the right object to end up inside.',
+    },
+    size: () => ({ w: 110, h: 64 }),
+  }),
+  spark: M({
+    type: 'spark', category: 'goal', dynamic: false, rotStep: 0, flippable: false, ghost: true,
+    name: { es: 'Chispa', en: 'Spark' },
+    fact: {
+      es: 'Tocá las chispas con cualquier objeto en movimiento para ganar estrellas extra.',
+      en: 'Touch sparks with any moving object to earn bonus stars.',
+    },
+    size: () => ({ w: 34, h: 34 }),
+  }),
+};
+
+export const TOOLBOX_ORDER: PartType[] = [
+  'ball', 'steelball', 'balloon', 'crate', 'domino',
+  'plank', 'wall', 'trampoline', 'seesaw', 'conveyor', 'fan', 'magnet',
+  'cactus', 'button', 'lamp', 'basket', 'spark',
+];

@@ -1,0 +1,376 @@
+import { CATALOG } from '../core/catalog';
+import { BOARD_H, BOARD_W, FLOOR_Y, Simulation, toWorld, type FxEvent, type PartInstance } from '../core/simulation';
+import type { Placement } from '../core/types';
+import { INK, deg, drawPart, drawSeesaw, star } from './art';
+import { mulberry } from './renderer.math';
+
+type C = CanvasRenderingContext2D;
+
+interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; size: number; kind: 'dot' | 'star' | 'conf' ; rot: number }
+
+export interface Overlay {
+  selected?: Placement | null;
+  invalid?: Placement | null;
+  ghost?: Placement | null;
+  trails?: boolean;
+  arrows?: boolean;
+  grid?: boolean;
+  editorLocks?: boolean;
+}
+
+export const THEMES = [
+  { sky: ['#bfe9ff', '#e9f8ff'], ground: '#7bc96f', ground2: '#5aa952', deco: 'garden' },
+  { sky: ['#ffd6e8', '#fff0f6'], ground: '#b48ad8', ground2: '#9b6fc6', deco: 'toys' },
+  { sky: ['#c5f3ea', '#eefcf8'], ground: '#7fb7be', ground2: '#5e979e', deco: 'wind' },
+  { sky: ['#ffe2b8', '#fff5e6'], ground: '#c98d5a', ground2: '#a96f3f', deco: 'factory' },
+  { sky: ['#2b4a7a', '#3d6098'], ground: '#25395c', ground2: '#1c2d4a', deco: 'blueprint' },
+];
+
+export class Renderer {
+  c: C;
+  scale = 1;
+  ox = 0;
+  oy = 0;
+  dpr = 1;
+  private bg?: HTMLCanvasElement;
+  private bgTheme = -1;
+  private particles: Particle[] = [];
+  private trails = new Map<number, { x: number; y: number }[]>();
+  private shake = 0;
+
+  constructor(public canvas: HTMLCanvasElement, public theme = 0) {
+    this.c = canvas.getContext('2d')!;
+  }
+
+  resize() {
+    const r = this.canvas.getBoundingClientRect();
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.canvas.width = Math.round(r.width * this.dpr);
+    this.canvas.height = Math.round(r.height * this.dpr);
+    this.scale = Math.min(r.width / BOARD_W, r.height / BOARD_H);
+    this.ox = (r.width - BOARD_W * this.scale) / 2;
+    this.oy = (r.height - BOARD_H * this.scale) / 2;
+    this.bgTheme = -1;
+  }
+
+  /** screen (CSS px relative to canvas) -> board coords */
+  toBoard(sx: number, sy: number) {
+    return { x: (sx - this.ox) / this.scale, y: (sy - this.oy) / this.scale };
+  }
+  toScreen(bx: number, by: number) {
+    return { x: bx * this.scale + this.ox, y: by * this.scale + this.oy };
+  }
+
+  resetFx() {
+    this.particles = [];
+    this.trails.clear();
+    this.shake = 0;
+  }
+
+  // ------------------------------------------------------------------ bg
+  private buildBg() {
+    const th = THEMES[this.theme] ?? THEMES[0];
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(BOARD_W * this.scale * this.dpr);
+    cv.height = Math.round(BOARD_H * this.scale * this.dpr);
+    const c = cv.getContext('2d')!;
+    c.scale(this.scale * this.dpr, this.scale * this.dpr);
+    const g = c.createLinearGradient(0, 0, 0, BOARD_H);
+    g.addColorStop(0, th.sky[0]);
+    g.addColorStop(1, th.sky[1]);
+    c.fillStyle = g;
+    c.fillRect(0, 0, BOARD_W, BOARD_H);
+    const rnd = mulberry(this.theme * 999 + 7);
+
+    if (th.deco === 'blueprint') {
+      c.strokeStyle = 'rgba(255,255,255,.07)';
+      c.lineWidth = 1;
+      for (let x = 0; x <= BOARD_W; x += 20) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, BOARD_H); c.stroke(); }
+      for (let y = 0; y <= BOARD_H; y += 20) { c.beginPath(); c.moveTo(0, y); c.lineTo(BOARD_W, y); c.stroke(); }
+      c.strokeStyle = 'rgba(255,255,255,.14)';
+      for (let x = 0; x <= BOARD_W; x += 100) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, BOARD_H); c.stroke(); }
+      for (let y = 0; y <= BOARD_H; y += 100) { c.beginPath(); c.moveTo(0, y); c.lineTo(BOARD_W, y); c.stroke(); }
+    } else {
+      // soft clouds / shapes
+      c.fillStyle = 'rgba(255,255,255,.7)';
+      for (let i = 0; i < 6; i++) {
+        const x = rnd() * BOARD_W, y = 60 + rnd() * 260, s = 0.6 + rnd() * 0.8;
+        cloud(c, x, y, s);
+      }
+      if (th.deco === 'garden') {
+        c.fillStyle = '#ffe066';
+        c.beginPath(); c.arc(1140, 110, 52, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#a8dba0';
+        hills(c, FLOOR_Y, rnd, 150);
+      }
+      if (th.deco === 'toys') {
+        for (let i = 0; i < 14; i++) {
+          c.globalAlpha = 0.18;
+          c.fillStyle = ['#ff6fae', '#ffd166', '#8e7dff', '#06d6a0'][i % 4];
+          const x = rnd() * BOARD_W, y = rnd() * 600;
+          if (i % 2) { c.beginPath(); c.arc(x, y, 14 + rnd() * 20, 0, 7); c.fill(); }
+          else { star(c, x, y, 22, 10, 5); c.fill(); }
+        }
+        c.globalAlpha = 1;
+      }
+      if (th.deco === 'wind') {
+        c.strokeStyle = 'rgba(255,255,255,.8)';
+        c.lineWidth = 4;
+        for (let i = 0; i < 7; i++) {
+          const x = rnd() * BOARD_W, y = 80 + rnd() * 500;
+          c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + 40, y - 20, x + 80, y + 20, x + 120, y); c.stroke();
+        }
+        c.fillStyle = '#9fd8cf';
+        hills(c, FLOOR_Y, rnd, 110);
+      }
+      if (th.deco === 'factory') {
+        c.fillStyle = 'rgba(169,111,63,.18)';
+        for (let x = 20; x < BOARD_W; x += 140 + rnd() * 80) {
+          const h = 120 + rnd() * 200, w = 70 + rnd() * 60;
+          c.fillRect(x, FLOOR_Y - h, w, h);
+          c.fillRect(x + w * 0.6, FLOOR_Y - h - 60, 16, 60);
+        }
+        c.strokeStyle = 'rgba(169,111,63,.25)';
+        c.lineWidth = 6;
+        for (let i = 0; i < 3; i++) gear(c, 150 + i * 480 + rnd() * 100, 140 + rnd() * 120, 40 + rnd() * 30);
+      }
+    }
+    // ground
+    c.fillStyle = th.ground;
+    c.fillRect(0, FLOOR_Y, BOARD_W, BOARD_H - FLOOR_Y);
+    c.fillStyle = th.ground2;
+    c.fillRect(0, FLOOR_Y, BOARD_W, 6);
+    c.strokeStyle = INK;
+    c.lineWidth = 3;
+    c.beginPath(); c.moveTo(0, FLOOR_Y); c.lineTo(BOARD_W, FLOOR_Y); c.stroke();
+    if (th.deco === 'garden') {
+      c.strokeStyle = '#5aa952';
+      c.lineWidth = 2;
+      for (let x = 6; x < BOARD_W; x += 9 + rnd() * 10) { c.beginPath(); c.moveTo(x, FLOOR_Y); c.lineTo(x - 3, FLOOR_Y - 6 - rnd() * 6); c.stroke(); }
+    }
+    this.bg = cv;
+    this.bgTheme = this.theme;
+  }
+
+  // ---------------------------------------------------------------- frame
+  draw(sim: Simulation, t: number, ov: Overlay, running: boolean) {
+    const c = this.c;
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = THEMES[this.theme]?.ground2 ?? '#333';
+    c.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    if (this.bgTheme !== this.theme || !this.bg) this.buildBg();
+    let sx = 0, sy = 0;
+    if (this.shake > 0.3) { sx = (Math.random() - 0.5) * this.shake; sy = (Math.random() - 0.5) * this.shake; this.shake *= 0.85; }
+    c.drawImage(this.bg!, (this.ox + sx) * this.dpr, (this.oy + sy) * this.dpr);
+    c.setTransform(this.scale * this.dpr, 0, 0, this.scale * this.dpr, (this.ox + sx) * this.dpr, (this.oy + sy) * this.dpr);
+    c.save();
+    c.beginPath();
+    c.rect(0, -400, BOARD_W, BOARD_H + 400);
+    c.clip();
+
+    if (ov.grid && !running) this.drawGrid();
+    if (ov.trails) this.drawTrails(sim, running);
+
+    // draw order: goals & static first, then dynamic
+    const order = [...sim.parts].sort((a, b) => Number(CATALOG[a.type].dynamic) - Number(CATALOG[b.type].dynamic));
+    for (const inst of order) {
+      if (!inst.alive && inst.type !== 'balloon') continue;
+      if (!inst.alive) continue;
+      this.drawInstance(inst, t);
+    }
+    if (ov.editorLocks) for (const inst of sim.parts) if (inst.p.lock) this.lockBadge(inst.p);
+    if (ov.arrows && running) this.drawArrows(sim);
+    if (ov.ghost) {
+      c.globalAlpha = 0.75;
+      this.drawPlacement(ov.ghost, t);
+      c.globalAlpha = 1;
+    }
+    for (const p of [ov.selected, ov.invalid]) {
+      if (!p) continue;
+      this.outline(p, p === ov.invalid ? '#ef233c' : '#ffffff');
+    }
+    if (ov.ghost && ov.invalid === ov.ghost) this.outline(ov.ghost, '#ef233c');
+    this.drawParticles();
+    c.restore();
+  }
+
+  drawPlacement(p: Placement, t: number) {
+    if (p.t === 'seesaw') drawSeesaw(this.c, p, 0);
+    else drawPart(this.c, p, { x: p.x, y: p.y, angle: deg(p.a) }, t);
+  }
+
+  private drawInstance(inst: PartInstance, t: number) {
+    const p = inst.p;
+    if (p.t === 'seesaw') return drawSeesaw(this.c, p, inst.main.angle, inst.main.position);
+    const meta = CATALOG[p.t];
+    const pose = meta.dynamic
+      ? { x: inst.main.position.x, y: inst.main.position.y, angle: inst.s.rot ?? inst.main.angle }
+      : { x: p.x, y: p.y, angle: deg(p.a) };
+    drawPart(this.c, p, pose, t, inst);
+  }
+
+  private lockBadge(p: Placement) {
+    const c = this.c;
+    const s = CATALOG[p.t].size(p);
+    const at = toWorld(p, s.w / 2 - 4, -(s.h / 2) + (s.oy ?? 0) - 4);
+    c.save();
+    c.fillStyle = '#2d2347';
+    c.beginPath(); c.arc(at.x, at.y, 11, 0, 7); c.fill();
+    c.font = '13px system-ui';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('🔒', at.x, at.y + 1);
+    c.restore();
+  }
+
+  outline(p: Placement, color: string) {
+    const c = this.c;
+    const s = CATALOG[p.t].size(p);
+    c.save();
+    c.translate(p.x, p.y);
+    c.rotate(deg(p.a));
+    c.setLineDash([8, 6]);
+    c.lineWidth = 3;
+    c.strokeStyle = INK;
+    c.beginPath();
+    c.roundRect(-s.w / 2 - 8, -s.h / 2 + (s.oy ?? 0) - 8, s.w + 16, s.h + 16, 10);
+    c.stroke();
+    c.lineDashOffset = 7;
+    c.strokeStyle = color;
+    c.stroke();
+    if (color === '#ef233c') { c.fillStyle = 'rgba(239,35,60,.15)'; c.fill(); }
+    c.restore();
+  }
+
+  private drawGrid() {
+    const c = this.c;
+    c.save();
+    c.fillStyle = 'rgba(45,35,71,.12)';
+    for (let x = 40; x < BOARD_W; x += 40) for (let y = 40; y < FLOOR_Y; y += 40) c.fillRect(x - 1.5, y - 1.5, 3, 3);
+    c.restore();
+  }
+
+  private drawTrails(sim: Simulation, running: boolean) {
+    const c = this.c;
+    if (running) {
+      for (const inst of sim.parts) {
+        if (!CATALOG[inst.type].dynamic || !inst.alive) continue;
+        const list = this.trails.get(inst.id) ?? [];
+        const last = list[list.length - 1];
+        const pos = inst.main.position;
+        if (!last || Math.hypot(last.x - pos.x, last.y - pos.y) > 9) list.push({ x: pos.x, y: pos.y });
+        if (list.length > 400) list.shift();
+        this.trails.set(inst.id, list);
+      }
+    }
+    c.save();
+    for (const [, list] of this.trails) {
+      c.fillStyle = 'rgba(45,35,71,.35)';
+      list.forEach((q, i) => {
+        if (i % 2) return;
+        c.beginPath();
+        c.arc(q.x, q.y, 2.6, 0, 7);
+        c.fill();
+      });
+    }
+    c.restore();
+  }
+
+  private drawArrows(sim: Simulation) {
+    const c = this.c;
+    c.save();
+    for (const inst of sim.parts) {
+      if (!CATALOG[inst.type].dynamic || !inst.alive) continue;
+      const b = inst.main;
+      const v = b.velocity;
+      const sp = Math.hypot(v.x, v.y);
+      if (sp < 0.4) continue;
+      const k = 9;
+      const ex = b.position.x + v.x * k, ey = b.position.y + v.y * k;
+      c.strokeStyle = '#ff006e';
+      c.fillStyle = '#ff006e';
+      c.lineWidth = 4;
+      c.beginPath(); c.moveTo(b.position.x, b.position.y); c.lineTo(ex, ey); c.stroke();
+      const a = Math.atan2(v.y, v.x);
+      c.beginPath();
+      c.moveTo(ex + Math.cos(a) * 10, ey + Math.sin(a) * 10);
+      c.lineTo(ex + Math.cos(a + 2.4) * 10, ey + Math.sin(a + 2.4) * 10);
+      c.lineTo(ex + Math.cos(a - 2.4) * 10, ey + Math.sin(a - 2.4) * 10);
+      c.fill();
+    }
+    c.restore();
+  }
+
+  // ------------------------------------------------------------ particles
+  fx(e: FxEvent) {
+    const add = (n: number, colors: string[], kind: Particle['kind'], speed: number, size: number) => {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, s = speed * (0.4 + Math.random());
+        this.particles.push({ x: e.x, y: e.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - speed * 0.3, life: 0, max: 40 + Math.random() * 30, color: colors[i % colors.length], size, kind, rot: Math.random() * 6 });
+      }
+    };
+    switch (e.kind) {
+      case 'pop': add(18, ['#ff6fae', '#ffd166', '#fff'], 'conf', 6, 6); this.shake = 6; break;
+      case 'spark': add(14, ['#ffd60a', '#fff3b0'], 'star', 4, 8); break;
+      case 'boing': add(6, ['#3fa9f5', '#fff'], 'dot', 3, 4); break;
+      case 'press': add(8, ['#06d6a0', '#fff'], 'dot', 3, 4); break;
+      case 'switch': add(10, ['#ffe066', '#fff'], 'star', 3, 6); break;
+      case 'hit': if ((e.power ?? 0) > 6) { add(4, ['rgba(255,255,255,.9)'], 'dot', 2, 3); if ((e.power ?? 0) > 10) this.shake = Math.max(this.shake, 3); } break;
+      case 'win':
+        for (let i = 0; i < 90; i++) {
+          this.particles.push({ x: Math.random() * BOARD_W, y: -20 - Math.random() * 200, vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 3, life: 0, max: 200, color: ['#ff6fae', '#ffd166', '#06d6a0', '#3fa9f5', '#8e7dff'][i % 5], size: 9, kind: 'conf', rot: Math.random() * 6 });
+        }
+        break;
+    }
+  }
+
+  private drawParticles() {
+    const c = this.c;
+    this.particles = this.particles.filter((p) => p.life < p.max);
+    for (const p of this.particles) {
+      p.life++;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.kind === 'conf' ? 0.08 : 0.15;
+      p.vx *= 0.98;
+      p.rot += 0.15;
+      c.save();
+      c.globalAlpha = Math.max(0, 1 - p.life / p.max);
+      c.fillStyle = p.color;
+      c.translate(p.x, p.y);
+      c.rotate(p.rot);
+      if (p.kind === 'star') { star(c, 0, 0, p.size, p.size / 2.2, 5); c.fill(); }
+      else if (p.kind === 'conf') c.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+      else { c.beginPath(); c.arc(0, 0, p.size / 2, 0, 7); c.fill(); }
+      c.restore();
+    }
+  }
+}
+
+function cloud(c: C, x: number, y: number, s: number) {
+  c.beginPath();
+  c.arc(x, y, 28 * s, 0, 7);
+  c.arc(x + 30 * s, y - 12 * s, 34 * s, 0, 7);
+  c.arc(x + 64 * s, y, 26 * s, 0, 7);
+  c.rect(x, y, 64 * s, 26 * s);
+  c.fill();
+}
+function hills(c: C, base: number, rnd: () => number, h: number) {
+  c.beginPath();
+  c.moveTo(0, base);
+  for (let x = 0; x <= BOARD_W + 200; x += 200) c.quadraticCurveTo(x + 100, base - h * (0.4 + rnd() * 0.6), x + 200, base);
+  c.closePath();
+  c.fill();
+}
+function gear(c: C, x: number, y: number, r: number) {
+  c.beginPath();
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const rr = i % 2 ? r : r * 1.25;
+    c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+  }
+  c.closePath();
+  c.stroke();
+  c.beginPath(); c.arc(x, y, r * 0.35, 0, 7); c.stroke();
+}
+export { mulberry } from './renderer.math';

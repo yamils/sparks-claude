@@ -1,0 +1,489 @@
+import { audio } from './audio';
+import { CATALOG, TOOLBOX_ORDER } from './core/catalog';
+import { hitTest, placementValid } from './core/geometry';
+import { BOARD_W, FLOOR_Y, STEPS_PER_SEC, Simulation } from './core/simulation';
+import type { Goal, LevelData, PartType, Placement } from './core/types';
+import { L, NOUN, T } from './i18n';
+import { drawPart, drawSeesaw, chispaSVG } from './render/art';
+import { Renderer } from './render/renderer';
+import { h, icon, toast } from './ui/dom';
+
+export type Mode = 'puzzle' | 'sandbox' | 'editor';
+
+export interface GameOptions {
+  mode: Mode;
+  level: LevelData;
+  theme: number;
+  /** player placements restored from a draft */
+  draft?: Placement[];
+  onExit: () => void;
+  onWin?: (stars: number, sim: Simulation) => void;
+  onChange?: (parts: Placement[]) => void;
+  /** extra header controls (editor) */
+  headerExtra?: HTMLElement;
+  title?: string;
+}
+
+const SNAP = 10;
+const snap = (v: number) => Math.round(v / SNAP) * SNAP;
+
+export function goalText(g: Goal) {
+  switch (g.type) {
+    case 'inBasket': return g.target ? T('gBasket', { x: L(NOUN[g.target]) }) : T('gBasketAny');
+    case 'popBalloons': return T('gPop');
+    case 'lampOn': return T('gLamp');
+    case 'dominoes': return T('gDomino');
+  }
+}
+
+export class GameView {
+  el: HTMLElement;
+  private canvas: HTMLCanvasElement;
+  private r: Renderer;
+  private sim!: Simulation;
+  /** level parts (locked in puzzle mode) */
+  fixed: Placement[];
+  /** player-placed parts */
+  mine: Placement[];
+  running = false;
+  private won = false;
+  private selected: Placement | null = null;
+  private drag: { p: Placement; dx: number; dy: number; ox: number; oy: number; isNew: boolean; moved: boolean; startX: number; startY: number } | null = null;
+  private invalid: Placement | null = null;
+  private raf = 0;
+  private last = 0;
+  private acc = 0;
+  private slow = false;
+  private trails = false;
+  private arrows = false;
+  private restFrames = 0;
+  private toldNotYet = false;
+  private actionBar: HTMLElement;
+  private toolbox: HTMLElement;
+  private playBtn!: HTMLButtonElement;
+  private goalsEl: HTMLElement;
+  private bubble: HTMLElement;
+  private ro: ResizeObserver;
+  private destroyed = false;
+  gravity: number;
+
+  constructor(private o: GameOptions) {
+    const lv = o.level;
+    this.gravity = lv.gravity ?? 1;
+    const editable = o.mode !== 'puzzle';
+    this.fixed = lv.parts.map((p) => ({ ...p, lock: o.mode === 'puzzle' ? true : p.lock }));
+    this.mine = (o.draft ?? []).map((p) => ({ ...p }));
+    if (editable) { this.mine = this.fixed; this.fixed = []; }
+
+    this.canvas = h('canvas', { class: 'board', 'aria-label': o.title ?? L(lv.title) });
+    this.r = new Renderer(this.canvas, o.theme);
+    this.actionBar = h('div', { class: 'actionbar hidden' });
+    this.toolbox = h('div', { class: 'toolbox', role: 'toolbar', 'aria-label': T('parts') });
+    this.goalsEl = h('div', { class: 'goals' });
+    this.bubble = h('div', { class: 'bubble hidden' });
+
+    const header = h('header', { class: 'gamebar' },
+      h('button', { class: 'btn icon round', 'aria-label': T('back'), html: icon('back'), onclick: () => this.exit() }),
+      h('div', { class: 'gtitle' },
+        h('div', { class: 'gname' }, o.title ?? L(lv.title)),
+        this.goalsEl),
+      o.headerExtra ?? null,
+      o.mode !== 'editor' && lv.hint && L(lv.hint) ? h('button', { class: 'btn icon round hintbtn', 'aria-label': T('hint'), html: icon('bulb'), onclick: () => this.say(L(lv.hint)) }) : null,
+    );
+
+    const controls = h('div', { class: 'controls' });
+    this.playBtn = h('button', { class: 'btn play', onclick: () => this.toggleRun() }) as HTMLButtonElement;
+    const toggle = (ic: string, label: string, get: () => boolean, set: (v: boolean) => void) => {
+      const b = h('button', { class: 'btn icon tog', title: label, 'aria-label': label, 'aria-pressed': String(get()), html: icon(ic) });
+      b.addEventListener('click', () => { audio.ui('click'); set(!get()); b.setAttribute('aria-pressed', String(get())); b.classList.toggle('on', get()); });
+      return b;
+    };
+    controls.append(
+      toggle('slow', T('slowmo'), () => this.slow, (v) => (this.slow = v)),
+      toggle('trail', T('trails'), () => this.trails, (v) => { this.trails = v; if (!v) this.r.resetFx(); }),
+      ...(o.mode !== 'puzzle' ? [toggle('arrow', T('arrows'), () => this.arrows, (v) => (this.arrows = v))] : []),
+    );
+    if (o.mode !== 'puzzle') controls.append(this.gravityPicker());
+    if (o.mode === 'puzzle') controls.append(h('button', { class: 'btn icon', title: T('clearAll'), 'aria-label': T('clearAll'), html: icon('reset'), onclick: () => this.clearMine() }));
+    controls.append(this.playBtn);
+
+    const stage = h('div', { class: 'stage' }, this.canvas, this.actionBar, this.bubble);
+    this.el = h('div', { class: `game mode-${o.mode}` }, header, stage, h('footer', { class: 'gamefoot' }, this.toolbox, controls));
+
+    this.bindPointer(stage);
+    this.ro = new ResizeObserver(() => { this.r.resize(); this.placeActionBar(); });
+    this.ro.observe(this.canvas);
+    this.keyHandler = this.keyHandler.bind(this);
+    window.addEventListener('keydown', this.keyHandler);
+    this.rebuild();
+    this.updatePlayBtn();
+    this.renderToolbox();
+    this.renderGoals();
+    this.raf = requestAnimationFrame((t) => this.frame(t));
+    if (o.mode === 'puzzle' && L(lv.intro)) setTimeout(() => this.say(L(lv.intro), 7000), 350);
+  }
+
+  // ------------------------------------------------------------ helpers
+  get all() { return [...this.fixed, ...this.mine]; }
+
+  private gravityPicker() {
+    const opts: [number, string][] = [[1, T('gravEarth')], [0.17, T('gravMoon')], [2.5, T('gravJupiter')], [0, T('gravZero')]];
+    const sel = h('select', { class: 'grav', 'aria-label': T('gravity'), title: T('gravity') }) as HTMLSelectElement;
+    for (const [v, n] of opts) sel.append(h('option', { value: String(v), selected: Math.abs(v - this.gravity) < 0.01 }, `🌍 ${n}`));
+    sel.addEventListener('change', () => { this.gravity = Number(sel.value); this.stop(); this.o.onChange?.(this.mine); });
+    return sel;
+  }
+
+  private inventoryLeft(t: PartType) {
+    if (this.o.mode !== 'puzzle') return Infinity;
+    const total = this.o.level.inventory[t] ?? 0;
+    return total - this.mine.filter((p) => p.t === t).length;
+  }
+
+  private renderToolbox() {
+    this.toolbox.innerHTML = '';
+    const types = this.o.mode === 'puzzle'
+      ? TOOLBOX_ORDER.filter((t) => (this.o.level.inventory[t] ?? 0) > 0)
+      : TOOLBOX_ORDER.filter((t) => this.o.mode === 'editor' || CATALOG[t].category !== 'goal' || t === 'basket' || t === 'lamp');
+    if (types.length === 0) this.toolbox.append(h('div', { class: 'empty' }, '—'));
+    for (const t of types) {
+      const left = this.inventoryLeft(t);
+      const item = h('button', { class: `tool ${left <= 0 ? 'used' : ''}`, 'aria-label': L(CATALOG[t].name), title: L(CATALOG[t].name) },
+        partIcon(t),
+        Number.isFinite(left) ? h('span', { class: 'count' }, String(left)) : null);
+      item.addEventListener('pointerdown', (e) => this.startToolDrag(e, t));
+      this.toolbox.append(item);
+    }
+  }
+
+  private renderGoals() {
+    this.goalsEl.innerHTML = '';
+    const goals = this.o.level.goals;
+    const status = this.sim && this.running ? this.sim.goalStatus() : goals.map(() => false);
+    if (goals.length === 0) this.goalsEl.append(h('span', { class: 'goal' }, T('gFree')));
+    goals.forEach((g, i) => this.goalsEl.append(h('span', { class: `goal ${status[i] ? 'done' : ''}` }, status[i] ? '✔ ' : '🎯 ', goalText(g))));
+    if (this.o.mode === 'puzzle' && this.sim.sparksTotal) {
+      const got = this.running ? this.sim.sparksGot : 0;
+      this.goalsEl.append(h('span', { class: 'goal sparks' }, `⭐ ${got}/${this.sim.sparksTotal}`));
+    }
+  }
+
+  say(text: string, ms = 6000) {
+    this.bubble.innerHTML = '';
+    this.bubble.append(h('div', { class: 'mascot', html: chispaSVG(64) }), h('p', {}, text),
+      h('button', { class: 'btn icon tiny', 'aria-label': 'OK', html: icon('close'), onclick: () => this.bubble.classList.add('hidden') }));
+    this.bubble.classList.remove('hidden');
+    clearTimeout((this.bubble as any)._t);
+    (this.bubble as any)._t = setTimeout(() => this.bubble.classList.add('hidden'), ms);
+  }
+
+  // ------------------------------------------------------------ sim
+  private rebuild() {
+    this.sim = new Simulation({ parts: this.all, goals: this.o.level.goals, gravity: this.gravity });
+  }
+
+  toggleRun() {
+    audio.unlock();
+    if (this.running) this.stop(); else this.start();
+  }
+
+  start() {
+    this.select(null);
+    this.r.resetFx();
+    this.rebuild();
+    this.running = true;
+    this.won = false;
+    this.restFrames = 0;
+    this.toldNotYet = false;
+    this.acc = 0;
+    audio.ui('whoosh');
+    this.updatePlayBtn();
+    this.el.classList.add('running');
+  }
+
+  stop() {
+    this.running = false;
+    this.rebuild();
+    this.updatePlayBtn();
+    this.renderGoals();
+    this.el.classList.remove('running');
+  }
+
+  private updatePlayBtn() {
+    this.playBtn.innerHTML = this.running ? `${icon('stop')}<span>${T('stop')}</span>` : `${icon('play')}<span>${T('start')}</span>`;
+    this.playBtn.classList.toggle('stopping', this.running);
+  }
+
+  private frame(now: number) {
+    if (this.destroyed) return;
+    const dt = Math.min(0.05, (now - (this.last || now)) / 1000);
+    this.last = now;
+    if (this.running) {
+      this.acc += dt * STEPS_PER_SEC * (this.slow ? 0.3 : 1);
+      let n = 0;
+      while (this.acc >= 1 && n < 10) { this.sim.step(); this.acc -= 1; n++; }
+      if (this.acc > 10) this.acc = 0;
+      for (const e of this.sim.fx) { audio.fx(e); this.r.fx(e); }
+      this.sim.fx.length = 0;
+      if (this.sim.steps % 12 === 0) this.renderGoals();
+      if (this.sim.won && !this.won) {
+        this.won = true;
+        this.renderGoals();
+        const stars = 1 + Math.min(2, this.sim.sparksGot);
+        setTimeout(() => !this.destroyed && this.o.onWin?.(stars, this.sim), 1300);
+      }
+      this.checkStuck();
+    }
+    this.r.draw(this.sim, now / 1000, {
+      selected: this.running ? null : this.selected,
+      invalid: this.invalid,
+      ghost: null,
+      trails: this.trails,
+      arrows: this.arrows,
+      grid: !this.running,
+      editorLocks: this.o.mode === 'editor',
+    }, this.running);
+    this.raf = requestAnimationFrame((t) => this.frame(t));
+  }
+
+  private checkStuck() {
+    if (this.o.mode !== 'puzzle' || this.won || this.toldNotYet) return;
+    const moving = this.sim.parts.some((p) => p.alive && CATALOG[p.type].dynamic && (Math.hypot(p.main.velocity.x, p.main.velocity.y) > 0.08 || p.type === 'balloon' && p.main.position.y > 0));
+    this.restFrames = moving ? 0 : this.restFrames + 1;
+    if ((this.restFrames > 90 && this.sim.time > 2) || this.sim.time > 30) {
+      this.toldNotYet = true;
+      this.say(T('notYet'), 4000);
+    }
+  }
+
+  // ------------------------------------------------------------ editing
+  private canEdit(p: Placement) {
+    return this.o.mode !== 'puzzle' ? true : this.mine.includes(p);
+  }
+
+  private pick(x: number, y: number): Placement | null {
+    const list = this.all;
+    // dynamic/small parts first so they can be picked from on top of planks
+    const sorted = [...list].sort((a, b) => Number(CATALOG[b.t].dynamic) - Number(CATALOG[a.t].dynamic));
+    for (const p of sorted) if (hitTest(p, x, y)) return p;
+    return null;
+  }
+
+  private bindPointer(stage: HTMLElement) {
+    const pos = (e: PointerEvent) => {
+      const r = this.canvas.getBoundingClientRect();
+      return this.r.toBoard(e.clientX - r.left, e.clientY - r.top);
+    };
+    this.canvas.addEventListener('pointerdown', (e) => {
+      audio.unlock();
+      if (this.running) return;
+      const b = pos(e);
+      const p = this.pick(b.x, b.y);
+      if (!p) { this.select(null); return; }
+      if (!this.canEdit(p)) { this.select(null); toast(`${L(CATALOG[p.t].name)} · ${T('fixedPart')}`, 1800); return; }
+      this.canvas.setPointerCapture(e.pointerId);
+      this.drag = { p, dx: b.x - p.x, dy: b.y - p.y, ox: p.x, oy: p.y, isNew: false, moved: false, startX: e.clientX, startY: e.clientY };
+      this.select(p);
+      audio.ui('pick');
+    });
+    const move = (e: PointerEvent) => {
+      if (!this.drag) return;
+      if (Math.hypot(e.clientX - this.drag.startX, e.clientY - this.drag.startY) > 4) this.drag.moved = true;
+      const b = pos(e);
+      const d = this.drag;
+      d.p.x = snap(b.x - d.dx);
+      d.p.y = snap(b.y - d.dy);
+      this.invalid = placementValid(d.p, this.all) ? null : d.p;
+      this.actionBar.classList.add('hidden');
+      this.rebuild();
+    };
+    const up = (e: PointerEvent) => {
+      if (!this.drag) return;
+      const d = this.drag;
+      this.drag = null;
+      const r = this.canvas.getBoundingClientRect();
+      const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (d.isNew && !d.moved) {
+        this.removePart(d.p, false);
+        this.partInfo(d.p.t);
+      } else if (!inside && d.isNew) {
+        this.removePart(d.p, false);
+      } else if (!placementValid(d.p, this.all)) {
+        if (d.isNew) { this.removePart(d.p, false); }
+        else { d.p.x = d.ox; d.p.y = d.oy; }
+        audio.ui('error');
+        toast(T('cantPlace'), 1800);
+      } else {
+        audio.ui('drop');
+        this.select(d.p);
+      }
+      this.invalid = null;
+      this.changed();
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    this.cleanup.push(() => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); });
+    void stage;
+  }
+
+  private cleanup: (() => void)[] = [];
+
+  private startToolDrag(e: PointerEvent, t: PartType) {
+    audio.unlock();
+    e.preventDefault();
+    if (this.running) this.stop();
+    if (this.inventoryLeft(t) <= 0) { this.partInfo(t); return; }
+    const r = this.canvas.getBoundingClientRect();
+    const b = this.r.toBoard(e.clientX - r.left, e.clientY - r.top);
+    const meta = CATALOG[t];
+    const p: Placement = { t, x: snap(Math.min(BOARD_W - 60, Math.max(60, b.x))), y: snap(Math.min(FLOOR_Y - 60, b.y)) };
+    if (meta.resizable) p.w = meta.resizable.def;
+    if (this.o.mode === 'editor') p.lock = true;
+    this.mine.push(p);
+    this.drag = { p, dx: 0, dy: 0, ox: p.x, oy: p.y, isNew: true, moved: false, startX: e.clientX, startY: e.clientY };
+    this.select(p);
+    this.rebuild();
+    this.renderToolbox();
+    audio.ui('pick');
+  }
+
+  private partInfo(t: PartType) {
+    const m = CATALOG[t];
+    this.say(`${L(m.name)}: ${L(m.fact)}`, 7000);
+  }
+
+  private removePart(p: Placement, sound = true) {
+    const i = this.mine.indexOf(p);
+    if (i >= 0) this.mine.splice(i, 1);
+    if (this.selected === p) this.select(null);
+    if (sound) audio.ui('drop');
+    this.changed();
+  }
+
+  private clearMine() {
+    if (this.running) this.stop();
+    this.mine.length = 0;
+    this.select(null);
+    this.changed();
+  }
+
+  private changed() {
+    this.rebuild();
+    this.renderToolbox();
+    this.o.onChange?.(this.mine);
+    this.placeActionBar();
+  }
+
+  private select(p: Placement | null) {
+    this.selected = p;
+    this.renderActionBar();
+  }
+
+  private mutate(p: Placement, fn: (q: Placement) => void) {
+    const backup = { ...p };
+    fn(p);
+    if (!placementValid(p, this.all)) {
+      Object.assign(p, backup);
+      if (backup.w === undefined) delete p.w;
+      audio.ui('error');
+      toast(T('cantPlace'), 1500);
+    }
+    this.changed();
+    this.renderActionBar();
+  }
+
+  private renderActionBar() {
+    const p = this.selected;
+    const bar = this.actionBar;
+    bar.innerHTML = '';
+    if (!p || this.running) { bar.classList.add('hidden'); return; }
+    const m = CATALOG[p.t];
+    const btn = (ic: string, label: string, fn: () => void, cls = '') =>
+      h('button', { class: `btn icon ${cls}`, title: label, 'aria-label': label, html: icon(ic), onclick: fn });
+    if (m.rotStep) {
+      bar.append(btn('rotL', T('rotateL'), () => this.mutate(p, (q) => { q.a = norm((q.a ?? 0) - m.rotStep); })));
+      bar.append(btn('rotR', T('rotateR'), () => this.mutate(p, (q) => { q.a = norm((q.a ?? 0) + m.rotStep); })));
+    }
+    if (m.flippable) bar.append(btn('flip', T('flip'), () => this.mutate(p, (q) => { q.f = !q.f; })));
+    if (m.resizable) {
+      const rz = m.resizable;
+      bar.append(btn('minus', T('shorter'), () => this.mutate(p, (q) => { q.w = Math.max(rz.min, (q.w ?? rz.def) - rz.step); })));
+      bar.append(btn('plus', T('longer'), () => this.mutate(p, (q) => { q.w = Math.min(rz.max, (q.w ?? rz.def) + rz.step); })));
+    }
+    if (m.switchable && this.o.mode !== 'puzzle') bar.append(btn('power', T('power'), () => this.mutate(p, (q) => { q.off = !q.off; }), p.off ? '' : 'on'));
+    bar.append(btn('trash', T('remove'), () => this.removePart(p), 'danger'));
+    bar.classList.remove('hidden');
+    this.placeActionBar();
+  }
+
+  private placeActionBar() {
+    const p = this.selected;
+    if (!p || this.running) return;
+    const s = CATALOG[p.t].size(p);
+    const ext = Math.max(s.w, s.h) / 2 + (s.oy ?? 0);
+    const sc = this.r.toScreen(p.x, p.y - Math.min(ext, 120) - 30);
+    const stageW = this.canvas.clientWidth;
+    const bw = this.actionBar.offsetWidth || 200;
+    const x = Math.max(bw / 2 + 6, Math.min(stageW - bw / 2 - 6, sc.x));
+    const y = Math.max(8, sc.y - 40);
+    this.actionBar.style.transform = `translate(${x - bw / 2}px, ${y}px)`;
+    this.actionBar.classList.remove('hidden');
+  }
+
+  private keyHandler(e: KeyboardEvent) {
+    if ((e.target as HTMLElement)?.tagName === 'INPUT' || (e.target as HTMLElement)?.tagName === 'SELECT') return;
+    if (e.key === ' ') { e.preventDefault(); this.toggleRun(); return; }
+    const p = this.selected;
+    if (!p || this.running) return;
+    const m = CATALOG[p.t];
+    if ((e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); this.removePart(p); }
+    else if ((e.key === 'r' || e.key === 'R') && m.rotStep) this.mutate(p, (q) => { q.a = norm((q.a ?? 0) + (e.shiftKey ? -m.rotStep : m.rotStep)); });
+    else if (e.key.startsWith('Arrow')) {
+      e.preventDefault();
+      const d = { ArrowLeft: [-SNAP, 0], ArrowRight: [SNAP, 0], ArrowUp: [0, -SNAP], ArrowDown: [0, SNAP] }[e.key]!;
+      this.mutate(p, (q) => { q.x += d[0]; q.y += d[1]; });
+    }
+  }
+
+  exit() {
+    this.destroy();
+    this.o.onExit();
+  }
+
+  destroy() {
+    this.destroyed = true;
+    cancelAnimationFrame(this.raf);
+    this.ro.disconnect();
+    window.removeEventListener('keydown', this.keyHandler);
+    this.cleanup.forEach((f) => f());
+  }
+
+  /** replay the run (used by the win dialog) */
+  replay() { this.stop(); this.start(); }
+}
+
+const norm = (a: number) => ((a % 360) + 360) % 360;
+
+/** Small canvas icon of a part for toolboxes and cards. */
+export function partIcon(t: PartType, size = 56): HTMLCanvasElement {
+  const cv = document.createElement('canvas');
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = cv.height = size * dpr;
+  cv.style.width = cv.style.height = `${size}px`;
+  cv.className = 'picon';
+  const c = cv.getContext('2d')!;
+  const m = CATALOG[t];
+  const p: Placement = { t, x: 0, y: 0, w: m.resizable ? Math.min(m.resizable.def, 140) : undefined };
+  const s = m.size(p);
+  const ext = Math.max(s.w, s.h + Math.abs(s.oy ?? 0) * 2, t === 'fan' ? 90 : 0, t === 'basket' ? 150 : 0);
+  const k = (size * 0.82) / ext;
+  c.scale(dpr, dpr);
+  c.translate(size / 2, size / 2 - (s.oy ?? 0) * k);
+  c.scale(k, k);
+  if (t === 'seesaw') drawSeesaw(c, p, -0.2);
+  else if (t === 'basket') { c.translate(-10, 14); drawPart(c, p, { x: 0, y: 0, angle: 0 }, 0); }
+  else if (t === 'fan') { c.translate(-10, 0); drawPart(c, { ...p, off: true }, { x: 0, y: 0, angle: 0 }, 0); }
+  else drawPart(c, p, { x: 0, y: 0, angle: t === 'plank' ? -0.35 : 0 }, 0);
+  return cv;
+}

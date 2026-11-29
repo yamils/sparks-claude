@@ -1,0 +1,14 @@
+{
+  "name": "El Taller de Chispa",
+  "short_name": "Chispa",
+  "description": "Un juego de inventos para aprender física armando máquinas locas.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#fff3dc",
+  "theme_color": "#ff8c42",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

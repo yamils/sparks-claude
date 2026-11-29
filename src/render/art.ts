@@ -1,0 +1,447 @@
+import type { PartInstance } from '../core/simulation';
+import { DEG } from '../core/simulation';
+import type { Placement } from '../core/types';
+
+export const INK = '#2d2347';
+type C = CanvasRenderingContext2D;
+
+function rr(c: C, x: number, y: number, w: number, h: number, r: number) {
+  c.beginPath();
+  c.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
+}
+function fillStroke(c: C, fill: string | CanvasGradient, lw = 3) {
+  c.fillStyle = fill;
+  c.fill();
+  c.lineWidth = lw;
+  c.strokeStyle = INK;
+  c.stroke();
+}
+function circle(c: C, x: number, y: number, r: number) {
+  c.beginPath();
+  c.arc(x, y, r, 0, Math.PI * 2);
+}
+function shine(c: C, x: number, y: number, rx: number, ry: number, alpha = 0.55) {
+  c.save();
+  c.globalAlpha = alpha;
+  c.fillStyle = '#fff';
+  c.beginPath();
+  c.ellipse(x, y, rx, ry, -0.6, 0, Math.PI * 2);
+  c.fill();
+  c.restore();
+}
+
+const BALLOON_COLORS = ['#ff6fae', '#ffb703', '#8e7dff', '#33c3a0', '#ff7b54'];
+
+export interface Pose { x: number; y: number; angle: number }
+
+/**
+ * Draws a part. `pose` is the body pose for dynamic parts (or the placement
+ * for static ones); `inst` is present during simulation for live state.
+ */
+export function drawPart(c: C, p: Placement, pose: Pose, t: number, inst?: PartInstance) {
+  c.save();
+  c.translate(pose.x, pose.y);
+  c.rotate(pose.angle);
+  if (p.f) c.scale(-1, 1);
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+  const on = inst ? inst.on : !p.off;
+
+  switch (p.t) {
+    case 'ball': {
+      circle(c, 0, 0, 22);
+      const g = c.createRadialGradient(-7, -8, 3, 0, 0, 24);
+      g.addColorStop(0, '#ff8a80');
+      g.addColorStop(1, '#e63946');
+      fillStroke(c, g);
+      c.beginPath();
+      c.arc(0, 0, 22, -0.3, Math.PI - 0.3);
+      c.moveTo(-21, 6);
+      c.quadraticCurveTo(0, -6, 21, -6);
+      c.strokeStyle = '#ffe066';
+      c.lineWidth = 5;
+      c.stroke();
+      circle(c, 0, 0, 22);
+      c.lineWidth = 3;
+      c.strokeStyle = INK;
+      c.stroke();
+      shine(c, -8, -10, 6, 3.5);
+      break;
+    }
+    case 'steelball': {
+      circle(c, 0, 0, 20);
+      const g = c.createRadialGradient(-7, -8, 2, 0, 0, 22);
+      g.addColorStop(0, '#ffffff');
+      g.addColorStop(0.35, '#c9d3e0');
+      g.addColorStop(1, '#6b7a90');
+      fillStroke(c, g);
+      shine(c, -7, -8, 5, 3, 0.9);
+      break;
+    }
+    case 'balloon': {
+      const col = BALLOON_COLORS[((inst?.id ?? 0) + Math.round(p.x)) % BALLOON_COLORS.length];
+      c.rotate(-pose.angle); // balloons stay upright, the string wiggles
+      const wob = Math.sin(t * 3 + p.x) * 4;
+      c.beginPath();
+      c.moveTo(0, 28);
+      c.bezierCurveTo(wob, 40, -wob, 50, wob * 0.5, 62);
+      c.strokeStyle = INK;
+      c.lineWidth = 2;
+      c.stroke();
+      c.beginPath();
+      c.ellipse(0, -2, 25, 29, 0, 0, Math.PI * 2);
+      fillStroke(c, col);
+      c.beginPath();
+      c.moveTo(-5, 30);
+      c.lineTo(5, 30);
+      c.lineTo(0, 24);
+      c.closePath();
+      fillStroke(c, col, 2);
+      shine(c, -9, -12, 6, 9, 0.5);
+      break;
+    }
+    case 'crate': {
+      rr(c, -28, -28, 56, 56, 5);
+      fillStroke(c, '#d9a066');
+      c.strokeStyle = '#a8703c';
+      c.lineWidth = 4;
+      c.beginPath();
+      c.moveTo(-22, -22); c.lineTo(22, 22);
+      c.moveTo(-22, 22); c.lineTo(22, -22);
+      c.stroke();
+      rr(c, -28, -28, 56, 56, 5);
+      c.lineWidth = 3;
+      c.strokeStyle = INK;
+      c.stroke();
+      rr(c, -21, -21, 42, 42, 3);
+      c.lineWidth = 2;
+      c.stroke();
+      break;
+    }
+    case 'domino': {
+      rr(c, -7, -35, 14, 70, 4);
+      fillStroke(c, '#fdf6e3', 2.5);
+      c.fillStyle = INK;
+      c.fillRect(-5, -1, 10, 2);
+      for (const y of [-24, -12, 12, 24]) { circle(c, 0, y, 2.4); c.fill(); }
+      break;
+    }
+    case 'plank': {
+      const w = p.w ?? 200;
+      rr(c, -w / 2, -9, w, 18, 6);
+      const g = c.createLinearGradient(0, -9, 0, 9);
+      g.addColorStop(0, '#f2c58a');
+      g.addColorStop(1, '#d4934f');
+      fillStroke(c, g);
+      c.strokeStyle = 'rgba(140,80,30,.45)';
+      c.lineWidth = 1.5;
+      c.beginPath();
+      for (let x = -w / 2 + 18; x < w / 2 - 10; x += 37) {
+        c.moveTo(x, -3);
+        c.quadraticCurveTo(x + 10, -6, x + 22, -2);
+      }
+      c.stroke();
+      for (const x of [-w / 2 + 9, w / 2 - 9]) { circle(c, x, 0, 2.2); c.fillStyle = INK; c.fill(); }
+      break;
+    }
+    case 'wall': {
+      const w = p.w ?? 120;
+      rr(c, -w / 2, -20, w, 40, 4);
+      c.save();
+      c.clip();
+      c.fillStyle = '#c9553d';
+      c.fillRect(-w / 2, -20, w, 40);
+      c.fillStyle = '#e27058';
+      for (let row = 0; row < 2; row++) {
+        const off = row % 2 ? 0 : 15;
+        for (let x = -w / 2 - 30 + off; x < w / 2; x += 30) {
+          rr(c, x + 1.5, -20 + row * 20 + 1.5, 27, 17, 3);
+          c.fill();
+        }
+      }
+      c.restore();
+      rr(c, -w / 2, -20, w, 40, 4);
+      c.lineWidth = 3;
+      c.strokeStyle = INK;
+      c.stroke();
+      break;
+    }
+    case 'seesaw': {
+      // fulcrum is drawn in local placement frame, beam uses its own angle
+      break;
+    }
+    case 'trampoline': {
+      const sq = inst?.s.squash ?? 0;
+      rr(c, -50, 0, 100, 18, 6);
+      fillStroke(c, '#5b5f97');
+      c.strokeStyle = '#c0c4d8';
+      c.lineWidth = 3;
+      const top = -10 + sq * 6;
+      for (const sx of [-30, 0, 30]) {
+        c.beginPath();
+        c.moveTo(sx, 0);
+        for (let i = 1; i <= 4; i++) c.lineTo(sx + (i % 2 ? 6 : -6), (top * i) / 4);
+        c.stroke();
+      }
+      rr(c, -48, top - 7, 96, 12, 6);
+      fillStroke(c, '#3fa9f5');
+      shine(c, -24, top - 3, 14, 2, 0.5);
+      break;
+    }
+    case 'cactus': {
+      // pot
+      c.beginPath();
+      c.moveTo(-20, 16); c.lineTo(20, 16); c.lineTo(15, 31); c.lineTo(-15, 31); c.closePath();
+      fillStroke(c, '#e07a3f');
+      rr(c, -22, 12, 44, 7, 3);
+      fillStroke(c, '#f09a5f', 2);
+      // body
+      rr(c, -12, -27, 24, 42, 12);
+      fillStroke(c, '#4caf6a');
+      rr(c, -22, -12, 10, 18, 5);
+      fillStroke(c, '#4caf6a', 2.5);
+      rr(c, 12, -18, 10, 16, 5);
+      fillStroke(c, '#4caf6a', 2.5);
+      c.strokeStyle = '#fff6d5';
+      c.lineWidth = 1.6;
+      c.beginPath();
+      for (const [x, y, dx, dy] of [[0, -27, 0, -6], [-12, -16, -6, -3], [12, -10, 6, -2], [-12, 0, -6, 2], [12, 6, 6, 2], [-5, -20, -3, -5], [5, -6, 4, -4], [-4, 6, -4, 3], [-22, -11, -5, -3], [22, -17, 5, -3]]) {
+        c.moveTo(x, y); c.lineTo(x + dx, y + dy);
+      }
+      c.stroke();
+      c.fillStyle = '#ff7ab8';
+      circle(c, 0, -29, 4); c.fill();
+      break;
+    }
+    case 'fan': {
+      // wind
+      if (on) {
+        c.save();
+        c.strokeStyle = 'rgba(120,200,255,.55)';
+        c.lineWidth = 3;
+        for (let i = 0; i < 5; i++) {
+          const ph = ((t * 1.6 + i * 0.23) % 1);
+          const x0 = 40 + ph * 360;
+          const y0 = -28 + i * 14;
+          c.globalAlpha = (1 - ph) * 0.8;
+          c.beginPath();
+          c.moveTo(x0, y0);
+          c.quadraticCurveTo(x0 + 18, y0 - 5, x0 + 36, y0);
+          c.stroke();
+        }
+        c.restore();
+      }
+      // stand
+      c.beginPath();
+      c.moveTo(-8, 26); c.lineTo(8, 26); c.lineTo(14, 38); c.lineTo(-14, 38); c.closePath();
+      fillStroke(c, '#8d99ae');
+      rr(c, -27, -26, 50, 56, 10);
+      fillStroke(c, on ? '#2ec4b6' : '#9aa5b1');
+      // blades
+      c.save();
+      c.translate(18, 2);
+      c.scale(0.35, 1);
+      c.rotate((inst?.s.spin ?? 0) * 0.6);
+      c.fillStyle = '#e8fbff';
+      for (let i = 0; i < 3; i++) {
+        c.rotate((Math.PI * 2) / 3);
+        c.beginPath();
+        c.ellipse(0, -12, 7, 12, 0, 0, Math.PI * 2);
+        c.fill();
+        c.lineWidth = 2;
+        c.strokeStyle = INK;
+        c.stroke();
+      }
+      c.restore();
+      rr(c, 22, -24, 8, 52, 4);
+      fillStroke(c, '#d8e2ec', 2.5);
+      circle(c, -10, 2, 6);
+      fillStroke(c, on ? '#ffe066' : '#5c677d', 2);
+      break;
+    }
+    case 'conveyor': {
+      const w = p.w ?? 240;
+      rr(c, -w / 2, -13, w, 26, 13);
+      fillStroke(c, '#3d405b');
+      c.save();
+      rr(c, -w / 2 + 3, -10, w - 6, 20, 10);
+      c.clip();
+      const roll = (inst?.s.roll ?? 0) * 0.85;
+      c.fillStyle = on ? '#ffd166' : '#8d99ae';
+      for (let x = -w / 2 - 40 + (roll % 28); x < w / 2 + 20; x += 28) {
+        c.beginPath();
+        c.moveTo(x, -10); c.lineTo(x + 10, -10); c.lineTo(x + 2, 10); c.lineTo(x - 8, 10); c.closePath();
+        c.fill();
+      }
+      c.restore();
+      for (let x = -w / 2 + 13; x <= w / 2 - 13; x += Math.max(40, (w - 26) / Math.round((w - 26) / 50))) {
+        circle(c, x, 0, 6);
+        fillStroke(c, '#c0c4d8', 2);
+      }
+      // direction arrow
+      c.fillStyle = on ? '#fff' : '#ccd';
+      c.beginPath();
+      c.moveTo(w / 2 - 6, -20); c.lineTo(w / 2 - 18, -26); c.lineTo(w / 2 - 18, -14); c.closePath();
+      c.fill();
+      c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+      break;
+    }
+    case 'magnet': {
+      if (on) {
+        c.save();
+        c.strokeStyle = 'rgba(233,75,75,.35)';
+        c.lineWidth = 2;
+        for (let i = 0; i < 3; i++) {
+          const ph = (t * 0.8 + i / 3) % 1;
+          c.globalAlpha = 1 - ph;
+          circle(c, 0, -4, 30 + ph * 90);
+          c.stroke();
+        }
+        c.restore();
+      }
+      c.beginPath();
+      c.moveTo(-25, 25); c.lineTo(-25, -2); c.arc(0, -2, 25, Math.PI, 0); c.lineTo(25, 25);
+      c.lineTo(11, 25); c.lineTo(11, -2); c.arc(0, -2, 11, 0, Math.PI, true); c.lineTo(-11, 25); c.closePath();
+      fillStroke(c, on ? '#e63946' : '#9aa5b1');
+      rr(c, -25, 13, 14, 12, 2); fillStroke(c, '#dfe7f0', 2.5);
+      rr(c, 11, 13, 14, 12, 2); fillStroke(c, '#dfe7f0', 2.5);
+      shine(c, -12, -16, 7, 3, 0.4);
+      break;
+    }
+    case 'button': {
+      const pr = inst?.s.press ? 1 : 0;
+      rr(c, -36, -1, 72, 14, 4);
+      fillStroke(c, '#5b5f97');
+      c.beginPath();
+      c.ellipse(0, -1, 24, pr ? 4 : 11, 0, Math.PI, 0);
+      c.closePath();
+      fillStroke(c, pr ? '#2ec4b6' : '#ef476f');
+      if (!pr) shine(c, -8, -6, 6, 2, 0.6);
+      break;
+    }
+    case 'lamp': {
+      if (on) {
+        const g = c.createRadialGradient(0, -14, 4, 0, -14, 80);
+        g.addColorStop(0, 'rgba(255,230,100,.85)');
+        g.addColorStop(1, 'rgba(255,230,100,0)');
+        c.fillStyle = g;
+        circle(c, 0, -14, 80);
+        c.fill();
+      }
+      rr(c, -18, 34, 36, 8, 3); fillStroke(c, '#5b5f97');
+      rr(c, -4, 14, 8, 22, 2); fillStroke(c, '#8d99ae', 2.5);
+      rr(c, -10, 6, 20, 12, 3); fillStroke(c, '#c0c4d8', 2.5);
+      c.beginPath();
+      c.arc(0, -14, 19, Math.PI * 0.8, Math.PI * 2.2);
+      c.lineTo(8, 6); c.lineTo(-8, 6); c.closePath();
+      fillStroke(c, on ? '#ffe066' : '#f1f5f9');
+      c.strokeStyle = on ? '#ff9f1c' : '#94a3b8';
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(-5, 4); c.lineTo(-5, -10); c.lineTo(0, -16); c.lineTo(5, -10); c.lineTo(5, 4);
+      c.stroke();
+      shine(c, -8, -22, 4, 6, 0.7);
+      break;
+    }
+    case 'basket': {
+      c.beginPath();
+      c.moveTo(-55, -32); c.lineTo(-45, -32); c.lineTo(-45, 22); c.lineTo(45, 22); c.lineTo(45, -32); c.lineTo(55, -32);
+      c.lineTo(55, 32); c.lineTo(-55, 32); c.closePath();
+      fillStroke(c, '#e9a23b');
+      c.save();
+      c.globalAlpha = 0.18;
+      c.fillStyle = '#e9a23b';
+      c.fillRect(-45, -32, 90, 54);
+      c.restore();
+      c.strokeStyle = '#b8741a';
+      c.lineWidth = 2;
+      c.beginPath();
+      for (let y = -24; y < 30; y += 12) { c.moveTo(-54, y); c.lineTo(-46, y + 5); c.moveTo(46, y + 5); c.lineTo(54, y); }
+      for (let x = -40; x <= 40; x += 14) { c.moveTo(x, 24); c.lineTo(x + 6, 31); }
+      c.stroke();
+      // flag
+      c.beginPath(); c.moveTo(52, -32); c.lineTo(52, -64); c.strokeStyle = INK; c.lineWidth = 3; c.stroke();
+      c.beginPath(); c.moveTo(52, -64); c.lineTo(76, -56 + Math.sin(t * 4) * 2); c.lineTo(52, -48); c.closePath();
+      fillStroke(c, '#06d6a0', 2.5);
+      break;
+    }
+    case 'spark': {
+      const pulse = 1 + Math.sin(t * 5 + p.x) * 0.08;
+      const g = c.createRadialGradient(0, 0, 2, 0, 0, 30);
+      g.addColorStop(0, 'rgba(255,235,120,.9)');
+      g.addColorStop(1, 'rgba(255,235,120,0)');
+      c.fillStyle = g;
+      circle(c, 0, 0, 30);
+      c.fill();
+      c.scale(pulse, pulse);
+      c.rotate(t * 0.8);
+      star(c, 0, 0, 16, 7, 5);
+      fillStroke(c, '#ffd60a', 2.5);
+      break;
+    }
+  }
+  c.restore();
+}
+
+export function star(c: C, x: number, y: number, R: number, r: number, n: number) {
+  c.beginPath();
+  for (let i = 0; i < n * 2; i++) {
+    const rad = i % 2 ? r : R;
+    const a = (i * Math.PI) / n - Math.PI / 2;
+    c.lineTo(x + Math.cos(a) * rad, y + Math.sin(a) * rad);
+  }
+  c.closePath();
+}
+
+/** The seesaw has two pieces with different frames: fulcrum (fixed) + beam (rotating). */
+export function drawSeesaw(c: C, p: Placement, beamAngle: number, beamPos?: { x: number; y: number }) {
+  c.save();
+  c.lineJoin = 'round';
+  c.translate(p.x, p.y);
+  c.beginPath();
+  c.moveTo(0, 4); c.lineTo(30, 54); c.lineTo(-30, 54); c.closePath();
+  fillStroke(c, '#8e7dff');
+  c.restore();
+  c.save();
+  c.translate(beamPos?.x ?? p.x, beamPos?.y ?? p.y);
+  c.rotate(beamAngle);
+  rr(c, -120, -8, 240, 16, 6);
+  const g = c.createLinearGradient(0, -8, 0, 8);
+  g.addColorStop(0, '#f2c58a');
+  g.addColorStop(1, '#d4934f');
+  fillStroke(c, g);
+  for (const x of [-116, 116]) { rr(c, x - 4, -21, 8, 15, 2); fillStroke(c, '#ef476f', 2); }
+  circle(c, 0, 0, 6);
+  fillStroke(c, '#ffd166', 2.5);
+  c.restore();
+}
+
+/** The friendly inventor mascot, Chispa (original character). */
+export function chispaSVG(size = 120, mood: 'happy' | 'wow' = 'happy') {
+  const mouth = mood === 'wow'
+    ? '<ellipse cx="60" cy="80" rx="7" ry="8" fill="#2d2347"/>'
+    : '<path d="M48 76 Q60 90 72 76" stroke="#2d2347" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  return `<svg class="chispa" width="${size}" height="${size}" viewBox="0 0 120 130" aria-hidden="true">
+  <path d="M60 4 L52 22 L62 22 L56 36" stroke="#ffb703" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="60" cy="4" r="0" />
+  <rect x="56" y="34" width="8" height="10" rx="3" fill="#8d99ae" stroke="#2d2347" stroke-width="3"/>
+  <ellipse cx="60" cy="118" rx="30" ry="6" fill="rgba(45,35,71,.15)"/>
+  <rect x="22" y="42" width="76" height="66" rx="30" fill="#ff8c42" stroke="#2d2347" stroke-width="4"/>
+  <rect x="30" y="52" width="60" height="38" rx="18" fill="#fff8ec" stroke="#2d2347" stroke-width="3"/>
+  <circle cx="47" cy="68" r="10" fill="#fff" stroke="#2d2347" stroke-width="3"/>
+  <circle cx="73" cy="68" r="10" fill="#fff" stroke="#2d2347" stroke-width="3"/>
+  <circle cx="49" cy="69" r="4.5" fill="#2d2347"/><circle cx="75" cy="69" r="4.5" fill="#2d2347"/>
+  <circle cx="50.5" cy="67" r="1.5" fill="#fff"/><circle cx="76.5" cy="67" r="1.5" fill="#fff"/>
+  <path d="M36 52 Q47 44 58 52" stroke="#2d2347" stroke-width="3" fill="none"/>
+  <path d="M38 64 L56 62 M64 62 L84 64" stroke="#6b4f2a" stroke-width="0"/>
+  <rect x="38" y="57" width="20" height="3" rx="1.5" fill="#2d2347" opacity=".0"/>
+  ${mouth}
+  <circle cx="36" cy="82" r="4" fill="#ff7ab8" opacity=".6"/><circle cx="84" cy="82" r="4" fill="#ff7ab8" opacity=".6"/>
+  <rect x="10" y="66" width="14" height="22" rx="7" fill="#ff8c42" stroke="#2d2347" stroke-width="3"/>
+  <rect x="96" y="58" width="14" height="22" rx="7" fill="#ff8c42" stroke="#2d2347" stroke-width="3" transform="rotate(-25 103 69)"/>
+  <rect x="40" y="96" width="40" height="8" rx="4" fill="#2ec4b6" stroke="#2d2347" stroke-width="2.5"/>
+  <circle cx="60" cy="100" r="2" fill="#ffd60a"/>
+</svg>`;
+}
+
+export const deg = (d: number | undefined) => (d ?? 0) * DEG;
