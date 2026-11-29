@@ -69,6 +69,7 @@ export function personalize(s: string) {
   const fallback = inventorWord();
   return s
     .replace(/\{inv\} \{n\}/g, name ? `${inventorWord()} ${name}` : inventorWord())
+    .replace(/\{Inv\} \{n\}/g, name ? `${inventorWord(true)} ${name}` : inventorWord(true))
     .replace(/\{inv\}/g, inventorWord())
     .replace(/\{Inv\}/g, inventorWord(true))
     .replace(/\{n,\}/g, name ? `, ${name}` : '')

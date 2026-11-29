@@ -4,11 +4,15 @@ import { L, T } from '../i18n';
 import { LEVELS, WORLDS, levelsOfWorld } from '../levels';
 import { BRIEFS } from '../levels/briefs';
 import { chispaLook, chispaSVG } from '../render/art';
+import { renderPrefs } from '../render/renderer';
 import { save, store } from '../storage';
 import { h, modal, toast } from './dom';
 import { fitPanel, pager } from './fit';
+import { SCENES, STORY_ORDER } from '../story';
+import { showScene } from './story';
+import { speak } from '../voice';
 
-export type NotebookTab = 'experiments' | 'badges' | 'chispa';
+export type NotebookTab = 'experiments' | 'badges' | 'chispa' | 'story';
 
 /**
  * The inventor's notebook: a collection album. Each won level reveals its
@@ -22,9 +26,9 @@ export function notebookScreen(mount: (el: HTMLElement) => void, back: () => voi
     h('h2', {}, `📒 ${T('notebook')}`),
     h('div', { class: 'rankchip', title: T('inventorRank') }, `${r.icon} ${L(r.name)}`));
   const tabs = h('nav', { class: 'tabs', role: 'tablist' },
-    ...([['experiments', `🧪 ${T('experiments')}`], ['badges', `🏆 ${T('badges')}`], ['chispa', `🤖 Chispa`]] as const).map(([id, label]) =>
+    ...([['experiments', `🧪 ${T('experiments')}`], ['story', `📖 ${T('story')}`], ['badges', `🏆 ${T('badges')}`], ['chispa', `🤖 Chispa`]] as const).map(([id, label]) =>
       h('button', { class: `tab ${tab === id ? 'on' : ''}`, role: 'tab', 'aria-selected': String(tab === id), onclick: () => notebookScreen(mount, back, id) }, label)));
-  const body = tab === 'experiments' ? experimentsTab(() => notebookScreen(mount, back, 'experiments')) : tab === 'badges' ? badgesTab() : chispaTab(() => notebookScreen(mount, back, 'chispa'));
+  const body = tab === 'experiments' ? experimentsTab(() => notebookScreen(mount, back, 'experiments')) : tab === 'story' ? storyTab() : tab === 'badges' ? badgesTab() : chispaTab(() => notebookScreen(mount, back, 'chispa'));
   mount(h('main', { class: 'screen notebook' }, header, tabs, body));
 }
 
@@ -78,6 +82,21 @@ export function openExperiment(id: string, refresh?: () => void) {
     h('div', { class: 'home big' }, h('strong', {}, `🏠 ${T('tryAtHome')}: `), L(lv.concept.home)),
     h('div', { class: 'row end' }, h('button', { class: 'btn ghost', onclick: () => close() }, T('close')), tried));
   close = modal(box, { onClose: refresh });
+  speak(`${L(lv.concept.title)}. ${L(lv.concept.text)}`);
+}
+
+// ------------------------------------------------------------------ story
+function storyTab() {
+  const s = store();
+  const items = STORY_ORDER.map((id, i) => {
+    const sc = SCENES[id];
+    const seen = !!s.scenes[id];
+    return seen
+      ? h('button', { class: 'xcard story-card-btn', style: { '--wc': '#f4a261' }, onclick: () => showScene(id, () => {}, { replay: true }) },
+          h('span', { class: 'xnum' }, `${i + 1}`), h('span', { class: 'xicon' }, sc.piece?.icon ?? '📖'), h('span', { class: 'xtitle' }, L(sc.title)))
+      : h('div', { class: 'xcard locked' }, h('span', { class: 'xnum' }, `${i + 1}`), h('span', { class: 'xicon' }, '❓'), h('span', { class: 'xtitle' }, T('storyLocked')));
+  });
+  return h('div', { class: 'album' }, h('p', { class: 'album-count' }, T('storyIntro')), pager(items, 'album-row'));
 }
 
 // ------------------------------------------------------------------ badges
@@ -147,7 +166,18 @@ function chispaTab(refresh: () => void) {
   return h('div', { class: 'fit-host' }, w);
 }
 
+/** applies the player's accessibility preferences to the whole app */
+export function applyA11y() {
+  const a = store().a11y;
+  document.body.classList.toggle('a11y-big', a.big);
+  document.body.classList.toggle('a11y-calm', a.calm);
+  document.body.classList.toggle('a11y-cb', a.colorblind);
+  renderPrefs.calm = a.calm || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  renderPrefs.colorblind = a.colorblind;
+}
+
 export function applyLook() {
+  applyA11y();
   const s = store();
   chispaLook.color = COLORS[s.look.color] ?? COLORS.orange;
   chispaLook.hat = s.look.hat;

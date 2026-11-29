@@ -10,6 +10,7 @@ import { h, icon, toast } from './ui/dom';
 import type { Brief } from './levels/briefs';
 import { chispa, personalize } from './chispa';
 import { track } from './achievements';
+import { speak } from './voice';
 import { fitPanel } from './ui/fit';
 import { save, store } from './storage';
 import type { TUTORIAL_STEPS } from './levels/tutorial';
@@ -211,6 +212,7 @@ export class GameView {
     );
     this.briefEl = card;
     this.stageEl.append(card);
+    speak(`${personalize(L(lv.intro))} ${L(b.idea)} ${L(b.ask)}`);
     fitPanel(card, { margin: 4 });
     setTimeout(() => (card.querySelector('.big-go') as HTMLElement)?.focus(), 50);
   }
@@ -287,6 +289,7 @@ export class GameView {
   }
 
   say(text: string, ms = 6000) {
+    speak(text);
     this.bubble.innerHTML = '';
     this.bubble.append(h('div', { class: 'mascot', html: chispaSVG(64) }), h('p', {}, text),
       h('button', { class: 'btn icon tiny', 'aria-label': 'OK', html: icon('close'), onclick: () => this.bubble.classList.add('hidden') }));
@@ -415,6 +418,7 @@ export class GameView {
     this.coachEl.append(h('div', { class: 'mascot', html: chispaSVG(46) }),
       h('div', {}, h('div', { class: 'coach-step' }, T('stepOf', { a: String(this.coachIdx + 1), b: String(steps.length) })), h('p', {}, L(this.gestureMode ? st.gestures : st.menu))));
     this.coachEl.classList.remove('hidden');
+    speak(L(this.gestureMode ? st.gestures : st.menu));
     ({ toolbox: this.toolbox, play: this.playBtn, board: this.canvas })[st.target].classList.add('coach-hl');
   }
 
@@ -439,6 +443,13 @@ export class GameView {
     this.restFrames = moving ? 0 : this.restFrames + 1;
     if ((this.restFrames > 90 && this.sim.time > 2) || this.sim.time > 30) {
       this.toldNotYet = true;
+      // adaptive help: after many tries Chispa shows the ghost part on her own
+      if (this.tries >= 6 && this.hintBtn && this.hintStep < 2 && this.o.level.solution?.length) {
+        this.hintStep = Math.max(this.hintStep, 1);
+        setTimeout(() => { if (!this.running) this.hint(); }, 1200);
+        this.say(T('autoGhost'), 5000);
+        return;
+      }
       const offer = this.tries >= 3 && this.hintBtn && this.hintStep < 2;
       this.say(offer ? `${chispa('notYet')} ${chispa('offerHint')}` : chispa('notYet'), 5500);
       if (offer) this.hintBtn!.classList.add('pulse');
@@ -757,6 +768,34 @@ export class GameView {
 
   /** replay the run (used by the win dialog) */
   replay() { this.stop(); this.start(); }
+
+  /** Replays the invention while recording the board as a video (stays on the device). */
+  async record(): Promise<Blob | null> {
+    const MR = (window as any).MediaRecorder as typeof MediaRecorder | undefined;
+    if (!MR || !this.canvas.captureStream) return null;
+    const type = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find((t) => MR.isTypeSupported?.(t)) ?? '';
+    const stream = this.canvas.captureStream(30);
+    const rec = new MR(stream, type ? { mimeType: type, videoBitsPerSecond: 2_500_000 } : undefined);
+    const chunks: BlobPart[] = [];
+    rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    const done = new Promise<void>((res) => (rec.onstop = () => res()));
+    this.el.classList.add('recording');
+    rec.start(250);
+    this.replay();
+    const t0 = performance.now();
+    await new Promise<void>((res) => {
+      const tick = () => {
+        const wonFor = this.sim.won ? (this.sim.steps - this.sim.wonAt) / STEPS_PER_SEC : 0;
+        if (wonFor > 1.6 || performance.now() - t0 > 14000 || this.destroyed) res(); else requestAnimationFrame(tick);
+      };
+      tick();
+    });
+    rec.stop();
+    await done;
+    stream.getTracks().forEach((t) => t.stop());
+    this.el.classList.remove('recording');
+    return new Blob(chunks, { type: type.split(';')[0] || 'video/webm' });
+  }
 }
 
 const norm = (a: number) => ((a % 360) + 360) % 360;

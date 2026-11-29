@@ -72,9 +72,9 @@ El género nació con *The Incredible Machine* (Jeff Tunnell Productions / Sierr
 
 Fuera del alcance por ahora: engranajes y correas, agua, fuego y explosivos, construcción colaborativa en tiempo real.
 
-## Cuaderno del inventor y gamificación (v4)
+## Cuaderno de inventos y gamificación (v4)
 
-La pantalla de victoria quedó corta: estrellas, una línea con lo aprendido y lo que se desbloqueó. Las lecturas largas pasaron al **Cuaderno del inventor**, así no cortan el ritmo del juego.
+La pantalla de victoria quedó corta: estrellas, una línea con lo aprendido y lo que se desbloqueó. Las lecturas largas pasaron al **Cuaderno de inventos**, así no cortan el ritmo del juego.
 
 - **Álbum de experimentos**: cada nivel ganado revela su tarjeta, con la explicación, el "¿Sabías que…?" y el experimento para casa. La familia marca *¡Lo probamos en casa!* y suma puntos. Eso conecta el juego con el mundo real.
 - **Logros (`src/achievements.ts`)** de cinco tipos: progreso (estrellas, mundos, 3 estrellas, soluciones elegantes), habilidad (primer intento), esfuerzo (*¡No me rindo!*), familia (experimentos en casa) y creatividad (crear, compartir y jugar niveles ajenos). A eso se suman **logros secretos** que se descubren experimentando: gravedad lunar, vacío, 3 globos en una corrida, 5 rebotes, 20 dominós.

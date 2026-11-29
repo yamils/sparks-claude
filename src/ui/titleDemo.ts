@@ -34,7 +34,7 @@ export class TitleDemo {
     this.ro = new ResizeObserver(() => this.resize());
     this.ro.observe(canvas);
     this.resize();
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || document.body.classList.contains('a11y-calm');
     this.raf = requestAnimationFrame((t) => this.frame(t, !!reduce));
   }
 

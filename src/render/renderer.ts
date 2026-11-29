@@ -24,6 +24,9 @@ export interface Overlay {
   thumb?: boolean;
 }
 
+/** accessibility preferences that affect drawing */
+export const renderPrefs = { calm: false, colorblind: false };
+
 export const THEMES = [
   { sky: ['#bfe9ff', '#e9f8ff'], ground: '#7bc96f', ground2: '#5aa952', frame: '#3f7f4a', deco: 'garden' },
   { sky: ['#ffd6e8', '#fff0f6'], ground: '#b48ad8', ground2: '#9b6fc6', frame: '#6e4b97', deco: 'toys' },
@@ -195,6 +198,7 @@ export class Renderer {
     if (!ov.thumb) this.drawFrame();
     if (this.bgTheme !== this.theme || !this.bg) this.buildBg();
     let sx = 0, sy = 0;
+    if (renderPrefs.calm) this.shake = 0;
     if (this.shake > 0.3) { sx = (Math.random() - 0.5) * this.shake; sy = (Math.random() - 0.5) * this.shake; this.shake *= 0.85; }
     c.drawImage(this.bg!, (this.ox + sx) * this.dpr, (this.oy + sy) * this.dpr);
     c.setTransform(this.scale * this.dpr, 0, 0, this.scale * this.dpr, (this.ox + sx) * this.dpr, (this.oy + sy) * this.dpr);
@@ -216,6 +220,7 @@ export class Renderer {
     }
     // water on top, so floating and sunken things look like they're in it
     for (const inst of sim.parts) if (inst.type === 'water') this.drawInstance(inst, t);
+    if (renderPrefs.colorblind) for (const inst of sim.parts) this.stateBadge(inst);
     if (ov.highlight) for (const p of ov.highlight) this.ring(p, t);
     if (ov.ghosts) for (const p of ov.ghosts) this.ghost(p, t);
     if (ov.editorLocks) for (const inst of sim.parts) if (inst.p.lock) this.lockBadge(inst.p);
@@ -314,6 +319,22 @@ export class Renderer {
         c.stroke();
       }
     }
+    c.restore();
+  }
+
+  /** colour-blind mode: on/off is shown with a symbol, not only with colour */
+  private stateBadge(inst: PartInstance) {
+    const m = CATALOG[inst.type];
+    if (!m.switchable && inst.type !== 'lamp') return;
+    const c = this.c;
+    const at = inst.type === 'lamp' ? { x: inst.p.x, y: inst.p.y - 48 } : toWorld(inst.p, 0, -(m.size(inst.p).h / 2) - 14);
+    c.save();
+    c.beginPath(); c.arc(at.x, at.y, 11, 0, 7);
+    c.fillStyle = inst.on ? '#0072b2' : '#fff'; c.fill();
+    c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+    c.fillStyle = inst.on ? '#fff' : INK;
+    c.font = 'bold 14px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(inst.on ? '✓' : '✕', at.x, at.y + 1);
     c.restore();
   }
 
@@ -435,6 +456,7 @@ export class Renderer {
   // ------------------------------------------------------------ particles
   fx(e: FxEvent) {
     const add = (n: number, colors: string[], kind: Particle['kind'], speed: number, size: number) => {
+      if (renderPrefs.calm) n = Math.ceil(n / 4);
       for (let i = 0; i < n; i++) {
         const a = Math.random() * Math.PI * 2, s = speed * (0.4 + Math.random());
         this.particles.push({ x: e.x, y: e.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - speed * 0.3, life: 0, max: 40 + Math.random() * 30, color: colors[i % colors.length], size, kind, rot: Math.random() * 6 });

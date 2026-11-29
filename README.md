@@ -6,13 +6,20 @@ Pensado para chicos de 7 a 12 años, idealmente jugando con un adulto. Bilingüe
 
 ## Qué incluye
 
-- **30 niveles** en 6 mundos con curva de dificultad en serrucho: cada mundo arranca suave con su mecánica nueva y termina más difícil. Cada nivel muestra su dificultad (⚙ de 1 a 5).
+- **35 niveles** en 7 mundos, más un **tutorial guiado** obligatorio al empezar con curva de dificultad en serrucho: cada mundo arranca suave con su mecánica nueva y termina más difícil. Cada nivel muestra su dificultad (⚙ de 1 a 5).
   1. *El Patio*: gravedad, rampas, inercia, rozamiento.
   2. *La Juguetería*: rebotes, energía elástica, conservación de la energía.
   3. *El Taller del Viento*: flotación, fuerzas, F = m·a, imanes, circuitos.
   4. *La Fábrica*: palancas, reacciones en cadena, causa y efecto.
   5. *La Feria*: cuerdas, poleas, péndulos, tijeras, cohetes (acción y reacción) y un nivel sin aire.
-  6. *El Laboratorio* (desafíos para expertos y adultos): gravedad de la Luna y de Júpiter, piezas señuelo, varias metas a la vez.
+  6. *El Faro*: flotación, engranajes, polos magnéticos y reflexión de la luz.
+  7. *El Laboratorio* (desafíos para expertos y adultos): gravedad de la Luna y de Júpiter, piezas señuelo, varias metas a la vez.
+- **Historia**: Chispa y la Abuela Tuerca. En cada mundo se consigue una pieza del Gran Invento que enciende la Fiesta de las Chispas. Las escenas se pueden saltear y repasar en el Cuaderno.
+- **Voz de Chispa**: lee la historia, las fichas, el tutorial y los experimentos con la síntesis de voz del dispositivo (sin conexión).
+- **Inventos e inventor/a**: el juego llama "inventos" a lo que arma el chico y lo trata de inventor o inventora.
+- **Varios jugadores** en el mismo dispositivo; se abre el último que jugó.
+- **Ayuda que se adapta** y **🎬 Grabar** el invento como video para compartir.
+- **Accesibilidad**: modo daltonismo, botones grandes y menos movimiento.
 - **Onboarding**: Chispa pregunta el nombre (opcional, queda solo en el dispositivo) y lo usa a lo largo del juego.
 - **Dos modos**: *Explorador* (guiado, mundos que se van abriendo) y *Modo rápido* (todo abierto, menos charla, directo a los desafíos).
 - **Predecir → Observar → Explicar**: antes de cada nivel, una ficha con la *idea clave* y una *pregunta para predecir*. Al ganar, la explicación, un *¿Sabías que…?* y el experimento para casa.
@@ -24,7 +31,7 @@ Pensado para chicos de 7 a 12 años, idealmente jugando con un adulto. Bilingüe
 - **Medalla de solución elegante** 🏅 por resolver un nivel con tan pocas piezas como la solución de referencia, para quien quiere más desafío.
 - **Editor de niveles** con objetivos, inventario, prueba y **códigos para compartir** (`CHISPA1:…`).
 - **3 estrellas por nivel**: completar + 2 chispas opcionales.
-- **Cuaderno del inventor**: álbum de experimentos que se revelan al ganar, logros (incluidos algunos secretos), rangos de inventor y accesorios para personalizar a Chispa.
+- **Cuaderno de inventos**: álbum de experimentos que se revelan al ganar, logros (incluidos algunos secretos), rangos de inventor y accesorios para personalizar a Chispa.
 - Funciona en navegador, tablet y celular (mouse y táctil). Es una **PWA instalable** y funciona **sin conexión**.
 - **Privacidad total**: sin cuentas, sin publicidad y sin red. El progreso se guarda en el dispositivo.
 - Sonido y música **sintetizados** en el navegador: no hay audio de terceros que licenciar.
@@ -61,4 +68,4 @@ scripts/        herramientas de diseño de niveles (ver docs/NIVELES.md)
 docs/           diseño del juego y hoja de ruta comercial
 ```
 
-Ver también [docs/DISENO.md](docs/DISENO.md), [docs/NIVELES.md](docs/NIVELES.md) y [docs/COMERCIALIZACION.md](docs/COMERCIALIZACION.md).
+Ver también [docs/PUBLICAR.md](docs/PUBLICAR.md) (camino a la tienda), [docs/PRUEBA_CON_CHICOS.md](docs/PRUEBA_CON_CHICOS.md), [docs/DISENO.md](docs/DISENO.md), [docs/NIVELES.md](docs/NIVELES.md) y [docs/COMERCIALIZACION.md](docs/COMERCIALIZACION.md).

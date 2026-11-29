@@ -1,0 +1,7 @@
+{
+  "appId": "com.tallerdechispa.app",
+  "appName": "El Taller de Chispa",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#fff3dc" },
+  "plugins": { "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#fff3dc" } }
+}

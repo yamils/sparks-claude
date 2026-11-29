@@ -32,7 +32,7 @@ export const SCENES: Record<string, Scene> = {
   prologue: {
     id: 'prologue', title: L('Una carta en el taller', 'A letter in the workshop'), mood: 'wow',
     lines: [
-      L('¡{inv} {n}, mirá lo que encontré debajo de la mesa! Es una carta de la Abuela Tuerca, la inventora que me construyó.', '{Inv} {n}, look what I found under the table! It’s a letter from Grandma Bolt, the inventor who built me.'),
+      L('¡{Inv} {n}, mirá lo que encontré debajo de la mesa! Es una carta de la Abuela Tuerca, la inventora que me construyó.', '{Inv} {n}, look what I found under the table! It’s a letter from Grandma Bolt, the inventor who built me.'),
       L('Dice: "Chispa, me fui a recorrer el mundo. El Gran Invento del pueblo quedó a medio terminar."', 'It says: "Chispa, I’ve gone to travel the world. The town’s Great Invention is still unfinished."'),
       L('"Sin él no se van a prender las luces de la Fiesta de las Chispas. Cada rincón del pueblo guarda una pieza."', '"Without it, the lights of the Spark Festival won’t turn on. Every corner of town hides one piece."'),
       L('"Buscá un aprendiz valiente y armenlo juntos." ¡Ese aprendiz sos vos! ¿Me ayudás?', '"Find a brave apprentice and build it together." That apprentice is you! Will you help me?'),
