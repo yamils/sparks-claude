@@ -9,7 +9,11 @@ import type { LStr } from '../core/types';
  */
 export interface Brief { idea: LStr; ask: LStr; fact: LStr; diff: number }
 
-export const BRIEFS: Record<string, Brief> = {
+import { WORLD8_BRIEFS } from './world8';
+import { WORLD9_BRIEFS } from './world9';
+import { WORLD10_BRIEFS } from './world10';
+
+const BASE_BRIEFS: Record<string, Brief> = {
   'w1-1': {
     idea: { es: 'La gravedad tira todo hacia abajo. Una rampa no empuja: solo cambia hacia dónde cae.', en: 'Gravity pulls everything down. A ramp doesn’t push: it only changes where things fall.' },
     ask: { es: '¿Hacia dónde va a rodar la pelota si la rampa baja hacia la derecha?', en: 'Which way will the ball roll if the ramp slopes down to the right?' },
@@ -194,7 +198,7 @@ export const BRIEFS: Record<string, Brief> = {
     idea: { es: 'En la Luna la gravedad es 6 veces más débil: todo cae despacio y vuela lejos.', en: 'On the Moon gravity is 6 times weaker: everything falls slowly and flies far.' },
     ask: { es: '¿Vas a necesitar un salto más fuerte o más suave que en la Tierra?', en: 'Will you need a stronger or a gentler jump than on Earth?' },
     fact: { es: 'En la Luna podrías saltar unos 3 metros de alto. ¡Pero el traje espacial pesa casi lo mismo que vos!', en: 'On the Moon you could jump about 3 meters high. But the spacesuit weighs almost as much as you do!' },
-    diff: 4,
+    diff: 3,
   },
   'w7-2': {
     idea: { es: 'Cada material responde a fuerzas distintas. Y no todas las piezas de la caja sirven.', en: 'Each material responds to different forces. And not every part in the box is useful.' },
@@ -212,7 +216,7 @@ export const BRIEFS: Record<string, Brief> = {
     idea: { es: 'Con gravedad fuerte los saltos son cortos: vas a necesitar más impulso o más pasos.', en: 'With strong gravity jumps are short: you’ll need more push or more steps.' },
     ask: { es: '¿Llega la pelota al estante con un solo rebote?', en: 'Can the ball reach the shelf with just one bounce?' },
     fact: { es: 'Júpiter es tan grande que dentro entrarían más de 1.300 planetas Tierra.', en: 'Jupiter is so big that more than 1,300 Earths would fit inside it.' },
-    diff: 5,
+    diff: 4,
   },
   'w7-5': {
     idea: { es: 'Buscá la acción que dispara todo lo demás. A veces un solo paso resuelve tres problemas.', en: 'Find the action that triggers everything else. Sometimes one step solves three problems.' },
@@ -221,3 +225,5 @@ export const BRIEFS: Record<string, Brief> = {
     diff: 5,
   },
 };
+
+export const BRIEFS: Record<string, Brief> = { ...BASE_BRIEFS, ...WORLD8_BRIEFS, ...WORLD9_BRIEFS, ...WORLD10_BRIEFS };

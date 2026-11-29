@@ -34,8 +34,8 @@ const LINES = {
     en: ['You didn’t give up and it worked! That’s what scientists do{n,}.', 'So many tries and you made it! Patience is a superpower{n,}.'],
   },
   offerHint: {
-    es: ['¿Querés una pista{n,}? Tocá la lamparita 💡', 'Si te trabaste{n,}, la lamparita 💡 te da una mano.'],
-    en: ['Want a hint{n,}? Tap the light bulb 💡', 'If you’re stuck{n,}, the light bulb 💡 can help.'],
+    es: ['¿Querés que te dé una pista{n,}? Tocá la lamparita 💡', 'Si te trabaste{n,}, pedime una pista con la lamparita 💡. No te digo la respuesta, ¡pero te ayudo a pensar!'],
+    en: ['Want me to give you a clue{n,}? Tap the light bulb 💡', 'If you’re stuck{n,}, ask me for a clue with the light bulb 💡. I won’t tell you the answer, but I’ll help you think!'],
   },
   ghostHint: {
     es: ['Mirá: una pieza podría ir más o menos ahí 👻', 'Te muestro una pista: ¡fijate la pieza fantasma!'],

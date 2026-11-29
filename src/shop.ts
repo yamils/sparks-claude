@@ -60,6 +60,7 @@ export const SHOP: ShopItem[] = [
   hat('headphones', 'Auriculares', 'Headphones', 12),
   hat('helmet', 'Casco espacial', 'Space helmet', 15, 'astronaut'),
   hat('crown', 'Corona', 'Crown', 25, 'world6'),
+  hat('miner', 'Casco de minero', 'Miner’s helmet', 18, 'world8'),
   skin('ball', 'soccer', 'Pelota de fútbol', 'Soccer ball', 6),
   skin('ball', 'basket', 'Pelota de básquet', 'Basketball', 6),
   skin('ball', 'tennis', 'Pelota de tenis', 'Tennis ball', 6),

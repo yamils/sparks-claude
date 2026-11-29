@@ -14,7 +14,7 @@ import { createPlayer, deletePlayer, isExpert, listPlayers, playerName, resetPro
 import { decodeLevel, encodeLevel } from '../share';
 import { TitleDemo } from './titleDemo';
 import { showScene, showScenes } from './story';
-import { PIECES, SCENES } from '../story';
+import { CLOCK_PIECES, PIECES, SCENES } from '../story';
 import { speak, stopSpeaking, voiceAvailable } from '../voice';
 import { checkAchievements, rank, track, unseenCount, type Achievement } from '../achievements';
 import { applyLook, notebookScreen, type NotebookTab } from './notebook';
@@ -264,7 +264,7 @@ export function worldsScreen() {
     const card = h('button', { class: `world ${open ? '' : 'locked'} ${w.challenge ? 'challenge' : ''}`, style: { '--wc': w.color }, onclick: () => (open ? levelsScreen(w.n) : toast(personalize(store().tutorialDone ? T('locked') : T('tutorialFirst')))) },
       h('div', { class: 'wart' }, levelThumb(levels[levels.length - 1], 300), open ? null : h('div', { class: 'wlock' }, '🔒')),
       h('div', { class: 'wbody' },
-        h('div', { class: 'wnum' }, w.challenge ? `${w.emoji} ${T('challenges')}` : `${w.emoji} ${T('world')} ${w.n}`),
+        h('div', { class: 'wnum' }, w.challenge ? `${w.emoji} ${T('world')} ${w.n} · ${T('challenges')}` : `${w.emoji} ${T('world')} ${w.n}`),
         h('div', { class: 'wname' }, L(w.name)),
         h('div', { class: 'wtopic' }, L(w.topic)),
         h('div', { class: 'wprog' }, h('div', { class: 'bar' }, h('i', { style: { width: `${(finished / levels.length) * 100}%` } })),
@@ -272,7 +272,10 @@ export function worldsScreen() {
     grid.append(card);
   }
   const strip = h('div', { class: 'gi-strip', title: T('greatInvention') }, h('span', {}, `🔧 ${T('greatInvention')}:`),
-    ...Object.entries(PIECES).map(([w, pc]) => h('span', { class: `gi ${levelsOfWorld(+w).every(done) ? 'on' : ''}`, title: L(pc.name) }, pc.icon)));
+    ...Object.entries(PIECES).map(([w, pc]) => h('span', { class: `gi ${levelsOfWorld(+w).every(done) ? 'on' : ''}`, title: L(pc.name) }, pc.icon)),
+    // the second arc shows up once the lab is done
+    ...(levelsOfWorld(7).every(done) ? [h('span', { class: 'gi-sep' }, `🕰️ ${T('greatClock')}:`),
+      ...Object.entries(CLOCK_PIECES).map(([w, pc]) => h('span', { class: `gi ${levelsOfWorld(+w).every(done) ? 'on' : ''}`, title: L(pc.name) }, pc.icon))] : []));
   mount(h('main', { class: 'screen' },
     topbar(T('worlds'), () => titleScreen(), h('div', { class: 'pill' }, h('span', { html: icon('star') }), ` ${got} / ${total}`)),
     strip,

@@ -1,4 +1,7 @@
 import type { LStr, LevelData } from '../core/types';
+import { WORLD8_LEVELS } from './world8';
+import { WORLD9_LEVELS } from './world9';
+import { WORLD10_LEVELS } from './world10';
 
 export interface World {
   n: number;
@@ -20,6 +23,9 @@ export const WORLDS: World[] = [
   { n: 5, name: { es: 'La Feria', en: 'The Fair' }, topic: { es: 'Cuerdas, poleas, péndulos y cohetes', en: 'Ropes, pulleys, pendulums and rockets' }, color: '#d1495b', emoji: '🎡', theme: 5 },
   { n: 6, name: { es: 'El Faro', en: 'The Lighthouse' }, topic: { es: 'Agua, engranajes, polos y luz', en: 'Water, gears, poles and light' }, color: '#1d7a8c', emoji: '🗼', theme: 6 },
   { n: 7, name: { es: 'El Laboratorio', en: 'The Lab' }, topic: { es: 'Otros planetas y inventos combinados', en: 'Other planets and combined inventions' }, color: '#3d4a8f', emoji: '🧪', theme: 4, challenge: true },
+  { n: 8, name: { es: 'La Mina de Cristal', en: 'The Crystal Mine' }, topic: { es: 'Energía en cadena: inventos largos', en: 'Chained energy: long inventions' }, color: '#6a4c93', emoji: '💎', theme: 7, challenge: true },
+  { n: 9, name: { es: 'El Observatorio', en: 'The Observatory' }, topic: { es: 'Luz, imanes y el espacio', en: 'Light, magnets and space' }, color: '#14213d', emoji: '🔭', theme: 8, challenge: true },
+  { n: 10, name: { es: 'La Torre del Reloj', en: 'The Clock Tower' }, topic: { es: 'El invento final: todo junto', en: 'The final invention: everything together' }, color: '#9c6644', emoji: '🕰️', theme: 9, challenge: true },
 ];
 
 const B = { t: 'basket' as const };
@@ -611,6 +617,9 @@ export const LEVELS: LevelData[] = [
     },
     solution: [{ t: 'trampoline', x: 100, y: 490, a: 30 }],
   },
+  ...WORLD8_LEVELS,
+  ...WORLD9_LEVELS,
+  ...WORLD10_LEVELS,
 ];
 
 export const levelById = (id: string) => LEVELS.find((l) => l.id === id);

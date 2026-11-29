@@ -11,6 +11,7 @@ import type { Brief } from './levels/briefs';
 import { chispa, personalize } from './chispa';
 import { track } from './achievements';
 import { speak } from './voice';
+import { CLUES } from './levels/clues';
 import { fitPanel } from './ui/fit';
 import { save, store } from './storage';
 import type { TUTORIAL_STEPS } from './levels/tutorial';
@@ -83,6 +84,9 @@ export class GameView {
   private ro: ResizeObserver;
   private destroyed = false;
   private hintStep = 0;
+  /** clues from Chispa revealed so far (0..3) */
+  private clueStep = 0;
+  private clueEl: HTMLElement | null = null;
   private hintBtn: HTMLElement | null = null;
   private ghosts: Placement[] = [];
   private ghostUntil = 0;
@@ -121,7 +125,7 @@ export class GameView {
         this.goalsEl),
       o.headerExtra ?? null,
       o.brief ? h('button', { class: 'btn icon round briefbtn', title: T('keyIdea'), 'aria-label': T('keyIdea'), html: '📘', onclick: () => this.showBriefing() }) : null,
-      (this.hintBtn = o.mode !== 'editor' && lv.hint && L(lv.hint) ? h('button', { class: 'btn icon round hintbtn', title: T('hint'), 'aria-label': T('hint'), html: icon('bulb'), onclick: () => this.hint() }) : null),
+      (this.hintBtn = o.mode !== 'editor' && lv.hint && L(lv.hint) ? h('button', { class: 'btn icon round hintbtn', title: T('askChispa'), 'aria-label': T('askChispa'), html: icon('bulb'), onclick: () => this.hint() }) : null),
     );
 
     const controls = h('div', { class: 'controls' });
@@ -217,21 +221,61 @@ export class GameView {
     setTimeout(() => (card.querySelector('.big-go') as HTMLElement)?.focus(), 50);
   }
 
-  /** Progressive help: words first, then a ghost part, then the whole idea. */
+  /**
+   * Asking Chispa for help. Levels with clues get up to three thinking clues
+   * (look → think → try), never the answer. Only after many tries (see checkStuck)
+   * can she also show a ghost part.
+   */
   hint() {
-    const sol = this.o.level.solution ?? [];
     this.hintBtn?.classList.remove('pulse');
-    if (this.hintStep === 0 || !sol.length) {
-      this.say(personalize(L(this.o.level.hint)), 8000);
-    } else {
-      // show the solution parts the player hasn't placed something similar for yet
-      const missing = sol.filter((s) => !this.mine.some((m) => m.t === s.t && Math.hypot(m.x - s.x, m.y - s.y) < 60));
-      const pick = this.hintStep === 1 ? missing.slice(0, 1) : missing;
-      this.ghosts = (pick.length ? pick : sol.slice(0, 1)).map((p) => ({ ...p }));
-      this.ghostUntil = this.now + 7;
-      this.say(chispa('ghostHint'), 5000);
-    }
+    const clues = CLUES[this.o.level.id];
+    if (!clues) return this.legacyHint();
+    if (this.clueEl) { this.closeClues(); return; }
+    if (this.clueStep === 0) { this.clueStep = 1; speak(personalize(L(clues[0]))); }
+    this.renderClues();
+  }
+
+  private closeClues() { this.clueEl?.remove(); this.clueEl = null; }
+
+  private renderClues() {
+    const clues = CLUES[this.o.level.id]!;
+    this.closeClues();
+    const kinds = [['👀', T('clueLook')], ['🤔', T('clueThink')], ['🔧', T('clueTry')]];
+    const canGhost = this.tries >= 7 && !!this.o.level.solution?.length;
+    const list = h('ol', { class: 'clue-list' }, ...clues.slice(0, this.clueStep).map((c, i) =>
+      h('li', { class: i === this.clueStep - 1 ? 'fresh' : '' }, h('span', { class: 'clue-kind' }, `${kinds[i][0]} ${kinds[i][1]}`), h('p', {}, personalize(L(c))))));
+    const more = this.clueStep < 3
+      ? h('button', { class: 'btn primary small', onclick: () => { this.clueStep++; speak(personalize(L(clues[this.clueStep - 1]))); this.renderClues(); } }, `💡 ${T('clueMore', { n: String(this.clueStep + 1) })}`)
+      : canGhost
+        ? h('button', { class: 'btn small', onclick: () => { this.closeClues(); this.ghostHelp(); } }, `👻 ${T('clueGhost')}`)
+        : h('p', { class: 'clue-end' }, personalize(T('clueEnd')));
+    this.clueEl = h('div', { class: 'clue-card', role: 'dialog', 'aria-label': T('hint') },
+      h('div', { class: 'clue-head' }, h('div', { class: 'mascot', html: chispaSVG(44) }), h('strong', {}, T('clueTitle', { a: String(this.clueStep) })),
+        h('button', { class: 'btn icon tiny', 'aria-label': T('close'), html: icon('close'), onclick: () => this.closeClues() })),
+      list, more);
+    this.stageEl.append(this.clueEl);
+    this.hintBtn?.setAttribute('data-left', String(3 - this.clueStep));
+  }
+
+  /** The last-resort help: a ghost part plus the explicit hint (only after many tries). */
+  private ghostHelp() {
+    const sol = this.o.level.solution ?? [];
+    if (!sol.length) return;
+    this.hintStep = Math.max(1, this.hintStep);
+    const missing = sol.filter((s) => !this.mine.some((m) => m.t === s.t && Math.hypot(m.x - s.x, m.y - s.y) < 60));
+    const pick = this.hintStep === 1 ? missing.slice(0, 1) : missing;
+    this.ghosts = (pick.length ? pick : sol.slice(0, 1)).map((p) => ({ ...p }));
+    this.ghostUntil = this.now + 7;
+    this.say(`${chispa('ghostHint')} ${personalize(L(this.o.level.hint))}`, 9000);
     this.hintStep = Math.min(2, this.hintStep + 1);
+  }
+
+  /** Levels without clues (e.g. shared custom levels): words first, then ghost parts. */
+  private legacyHint() {
+    if (this.hintStep === 0 || !this.o.level.solution?.length) {
+      this.say(personalize(L(this.o.level.hint)), 8000);
+      this.hintStep = 1;
+    } else this.ghostHelp();
   }
 
   private gravityPicker() {
@@ -312,6 +356,7 @@ export class GameView {
     this.select(null);
     this.briefEl?.remove();
     this.briefEl = null;
+    this.closeClues();
     this.bubble.classList.add('hidden');
     this.ghosts = [];
     this.tries = this.o.onRun?.() ?? this.tries + 1;
@@ -481,9 +526,9 @@ export class GameView {
     if ((this.restFrames > 90 && this.sim.time > 2) || this.sim.time > 30) {
       this.toldNotYet = true;
       // adaptive help: after many tries Chispa shows the ghost part on her own
-      if (this.tries >= 6 && this.hintBtn && this.hintStep < 2 && this.o.level.solution?.length) {
-        this.hintStep = Math.max(this.hintStep, 1);
-        setTimeout(() => { if (!this.running) this.hint(); }, 1200);
+      // adaptive help never kicks in before the 7th try: first, the child gets to think
+      if (this.tries >= 7 && this.hintBtn && this.hintStep < 2 && this.o.level.solution?.length) {
+        setTimeout(() => { if (!this.running) this.ghostHelp(); }, 1200);
         this.say(T('autoGhost'), 5000);
         return;
       }

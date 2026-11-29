@@ -739,3 +739,23 @@ body.a11y-cb .btn.danger { background: #d55e00; }
   .shop-item { min-height: 112px; padding: 5px; }
   .shop-pic { height: 52px; }
 }
+
+/* ---------------------------------------------------------------- Chispa's clues */
+.clue-card { position: absolute; top: 10px; right: 10px; width: min(360px, calc(100% - 20px)); max-height: calc(100% - 20px); overflow: hidden; background: #fffdf5; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 5px 0 var(--ink); padding: 10px 12px; z-index: 6; display: flex; flex-direction: column; gap: 8px; animation: pop .25s ease-out; }
+.clue-head { display: flex; align-items: center; gap: 8px; }
+.clue-head strong { flex: 1; font-size: 16px; }
+.clue-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.clue-list li { background: #fff; border: 2px solid #e6dcc7; border-radius: 12px; padding: 6px 10px; }
+.clue-list li.fresh { border-color: var(--primary); background: #fff4e6; animation: pop .3s ease-out; }
+.clue-list p { margin: 2px 0 0; font-weight: 700; font-size: 15px; line-height: 1.25; }
+.clue-kind { font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.clue-end { margin: 0; font-weight: 800; font-size: 14px; color: var(--muted); text-align: center; }
+.hintbtn { position: relative; }
+.hintbtn[data-left]::after { content: attr(data-left); position: absolute; bottom: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; background: #ffd60a; border: 2px solid var(--ink); font-size: 12px; font-weight: 900; display: grid; place-items: center; color: var(--ink); }
+.hintbtn[data-left="0"]::after { display: none; }
+@media (max-height: 520px) {
+  .clue-card { padding: 6px 10px; gap: 5px; width: min(330px, calc(100% - 16px)); top: 6px; right: 6px; }
+  .clue-list p { font-size: 13px; }
+  .clue-head .mascot svg { width: 32px; height: 32px; }
+}
+.gi-strip .gi-sep { margin-left: 14px; }

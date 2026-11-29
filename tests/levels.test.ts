@@ -5,13 +5,14 @@ import { runHeadless } from '../src/core/simulation';
 import type { LStr, Placement } from '../src/core/types';
 import { LEVELS, WORLDS } from '../src/levels';
 import { BRIEFS } from '../src/levels/briefs';
+import { CLUES } from '../src/levels/clues';
 
 const wins = (parts: Placement[], lv: (typeof LEVELS)[number]) => runHeadless({ parts, goals: lv.goals, gravity: lv.gravity, air: lv.air }, 20).won;
 const filled = (s: LStr) => s.es.trim().length > 0 && s.en.trim().length > 0;
 
 describe('level catalogue', () => {
-  it('has 7 worlds (the last one for experts) with 5 levels each and unique ids', () => {
-    expect(WORLDS).toHaveLength(7);
+  it('has 10 worlds (the last ones for experts) with 5 levels each and unique ids', () => {
+    expect(WORLDS).toHaveLength(10);
     expect(WORLDS[WORLDS.length - 1].challenge).toBe(true);
     for (const w of WORLDS) expect(LEVELS.filter((l) => l.world === w.n)).toHaveLength(5);
     expect(new Set(LEVELS.map((l) => l.id)).size).toBe(LEVELS.length);
@@ -27,10 +28,16 @@ describe('difficulty curve', () => {
   it('the hardest level of each world is never easier than the previous world\'s', () => {
     for (let w = 2; w <= WORLDS.length; w++) expect(Math.max(...diffs(w))).toBeGreaterThanOrEqual(Math.max(...diffs(w - 1)));
   });
-  it('the challenge world is clearly the hardest', () => {
-    const avg = (w: number) => diffs(w).reduce((a, b) => a + b, 0) / diffs(w).length;
-    const ch = WORLDS.find((w) => w.challenge)!.n;
-    for (const w of WORLDS) if (w.n !== ch) expect(avg(ch)).toBeGreaterThan(avg(w.n) + 1);
+  const avg = (w: number) => diffs(w).reduce((a, b) => a + b, 0) / diffs(w).length;
+  it('from the lab on, every world is harder on average than the one before', () => {
+    for (let w = 8; w <= WORLDS.length; w++) expect(avg(w), `world ${w}`).toBeGreaterThan(avg(w - 1));
+  });
+  it('the expert worlds are clearly harder than the story worlds', () => {
+    for (const ch of WORLDS.filter((w) => w.challenge)) for (const w of WORLDS.filter((x) => !x.challenge)) expect(avg(ch.n)).toBeGreaterThan(avg(w.n) + 1);
+  });
+  it('the expert worlds also get more complex: more parts to place and more goals', () => {
+    const cx = (w: number) => { const l = LEVELS.filter((x) => x.world === w); return l.reduce((a, x) => a + x.solution!.length + x.goals.length, 0) / l.length; };
+    for (let w = 8; w <= WORLDS.length; w++) expect(cx(w), `world ${w}`).toBeGreaterThan(cx(w - 1));
   });
 });
 
@@ -45,6 +52,14 @@ describe.each(LEVELS.map((l) => [l.id, l] as const))('level %s', (_id, lv) => {
     for (const s of [b.idea, b.ask, b.fact]) expect(filled(s)).toBe(true);
     expect(b.diff).toBeGreaterThanOrEqual(1);
     expect(b.diff).toBeLessThanOrEqual(5);
+  });
+
+  it('has three thinking clues from Chispa that never just repeat the answer', () => {
+    const c = CLUES[lv.id];
+    expect(c).toBeDefined();
+    expect(c).toHaveLength(3);
+    for (const s of c) { expect(filled(s)).toBe(true); expect(s.es).not.toBe(lv.hint.es); }
+    expect(new Set(c.map((s) => s.es)).size).toBe(3);
   });
 
   it('has a goal, gives the player parts and places them validly', () => {

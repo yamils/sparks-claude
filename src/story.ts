@@ -26,6 +26,13 @@ export const PIECES: Record<number, Piece> = {
   6: { icon: '💡', name: { es: 'el Corazón de Luz', en: 'the Heart of Light' } },
 };
 
+/** Second arc (worlds 8–10): the three parts that make the town clock tick again. */
+export const CLOCK_PIECES: Record<number, Piece> = {
+  8: { icon: '💎', name: { es: 'el Cristal Cantor', en: 'the Singing Crystal' } },
+  9: { icon: '🔍', name: { es: 'la Lente Estelar', en: 'the Star Lens' } },
+  10: { icon: '🔔', name: { es: 'la Campana del Tiempo', en: 'the Bell of Time' } },
+};
+
 const L = (es: string, en: string): LStr => ({ es, en });
 
 export const SCENES: Record<string, Scene> = {
@@ -136,7 +143,62 @@ export const SCENES: Record<string, Scene> = {
       L('Son desafíos para inventores con experiencia. Tomate tu tiempo: ¡pensar también es inventar!', 'These are challenges for experienced inventors. Take your time: thinking is inventing too!'),
     ],
   },
+  'w7-out': {
+    id: 'w7-out', title: L('El plano secreto', 'The secret blueprint'), mood: 'wow',
+    lines: [
+      L('¡Superaste el laboratorio, {n}! Y mirá lo que había en el último cajón: un plano enorme, lleno de engranajes.', 'You beat the lab, {n}! And look what was in the last drawer: a huge blueprint, full of gears.'),
+      L('Es el Gran Reloj de la torre del pueblo. Hace años que está parado… ¡por eso siempre marca las tres!', 'It’s the Great Clock in the town tower. It stopped years ago… that’s why it always says three o’clock!'),
+      L('La Abuela anotó al costado: "Para que vuelva a andar hacen falta tres cosas: un cristal que cante, una lente que mire las estrellas y una campana."', 'Grandma wrote in the margin: "To make it tick again you need three things: a crystal that sings, a lens that watches the stars, and a bell."'),
+      L('Y abajo, con letra chiquita: "Cuando el reloj vuelva a sonar, vuelvo a casa." ¿Vamos, {inv}?', 'And underneath, in tiny letters: "When the clock rings again, I’ll come home." Shall we, {inv}?'),
+    ],
+  },
+  'w8-in': {
+    id: 'w8-in', title: L('La Mina de Cristal', 'The Crystal Mine'),
+    lines: [
+      L('Bajamos a la mina. Está oscura, pero las paredes brillan con cristales de colores.', 'We’re down in the mine. It’s dark, but the walls glow with colourful crystals.'),
+      L('Acá los inventos son largos: la energía pasa de una pieza a otra, como una posta. Nunca aparece de la nada: siempre viene de algún lado.', 'Inventions here are long: energy passes from one part to the next, like a relay race. It never comes from nowhere: it always comes from somewhere.'),
+    ],
+  },
+  'w8-out': {
+    id: 'w8-out', title: L('¡El Cristal Cantor!', 'The Singing Crystal!'), mood: 'wow', piece: CLOCK_PIECES[8],
+    lines: [
+      L('¡El Cristal Cantor! Si lo golpeás suavecito, vibra siempre al mismo ritmo.', 'The Singing Crystal! Tap it gently and it always vibrates at the same rhythm.'),
+      L('Los relojes de pulsera tienen un cristalito así, de cuarzo: vibra 32.768 veces por segundo y así cuentan el tiempo.', 'Wristwatches have a tiny crystal like this, made of quartz: it vibrates 32,768 times a second, and that’s how they count time.'),
+      L('Ya tenemos el ritmo. Ahora el reloj necesita saber qué hora es… ¡y eso lo dicen las estrellas! Al observatorio.', 'Now we have the rhythm. Next the clock needs to know what time it is… and the stars can tell us! To the observatory.'),
+    ],
+  },
+  'w9-in': {
+    id: 'w9-in', title: L('El Observatorio', 'The Observatory'),
+    lines: [
+      L('Desde el observatorio se ve todo el cielo. Hay telescopios, espejos y hasta una sala sin aire.', 'From the observatory you can see the whole sky. There are telescopes, mirrors and even a room with no air.'),
+      L('La luz viaja en línea recta y rebota en los espejos. Sin aire, una pluma cae igual que una piedra. ¡Acá todo es un experimento!', 'Light travels in straight lines and bounces off mirrors. Without air, a feather falls just like a stone. Everything here is an experiment!'),
+    ],
+  },
+  'w9-out': {
+    id: 'w9-out', title: L('¡La Lente Estelar!', 'The Star Lens!'), mood: 'wow', piece: CLOCK_PIECES[9],
+    lines: [
+      L('¡La Lente Estelar! Con ella el reloj puede mirar el cielo y ponerse en hora solo.', 'The Star Lens! With it the clock can look at the sky and set itself to the right time.'),
+      L('Hace miles de años no había relojes: la gente sabía la hora mirando la sombra del Sol y el lugar de las estrellas.', 'Thousands of years ago there were no clocks: people told the time from the Sun’s shadow and the position of the stars.'),
+      L('Solo falta la Campana del Tiempo, arriba de todo en la torre. ¡Es el último tramo, {n}!', 'Only the Bell of Time is left, at the very top of the tower. This is the final stretch, {n}!'),
+    ],
+  },
+  'w10-in': {
+    id: 'w10-in', title: L('La Torre del Reloj', 'The Clock Tower'),
+    lines: [
+      L('Adentro de la torre hay engranajes gigantes, un péndulo que no se mueve y cuerdas que suben hasta el techo.', 'Inside the tower there are giant gears, a pendulum that won’t move and ropes going all the way up.'),
+      L('Galileo descubrió que un péndulo tarda siempre lo mismo en ir y volver. Por eso los relojes antiguos usaban uno. Para llegar a la campana vamos a necesitar TODO lo que aprendiste.', 'Galileo found that a pendulum always takes the same time to swing back and forth. That’s why old clocks used one. To reach the bell we’ll need EVERYTHING you’ve learned.'),
+    ],
+  },
+  'w10-out': {
+    id: 'w10-out', title: L('¡El Gran Reloj vuelve a sonar!', 'The Great Clock rings again!'), mood: 'wow', piece: CLOCK_PIECES[10],
+    lines: [
+      L('¡Dong! ¡Dong! ¡Dong! El Gran Reloj vuelve a andar y todo el pueblo sale a la calle a mirar.', 'Dong! Dong! Dong! The Great Clock is ticking again and the whole town comes outside to look.'),
+      L('Y entre la gente aparece alguien con una valija llena de tornillos… ¡es la Abuela Tuerca! ¡Volvió!', 'And through the crowd comes someone with a suitcase full of screws… it’s Grandma Bolt! She’s back!'),
+      L('"Escuché el reloj desde lejos y supe que lo habían logrado", dice. "{Inv} {n}: ahora este taller también es tuyo."', '"I heard the clock from far away and knew you’d done it," she says. "{Inv} {n}: from now on this workshop is yours too."'),
+      L('Gracias por ayudarme, de verdad. Y ahora… ¿qué vas a inventar vos? El Taller libre te espera.', 'Thank you for helping me, really. And now… what will YOU invent? The Free workshop is waiting.'),
+    ],
+  },
 };
 
 /** Scenes in reading order, for the notebook's story tab. */
-export const STORY_ORDER = ['prologue', 'w1-in', 'w1-out', 'w2-in', 'w2-out', 'w3-in', 'w3-out', 'w4-in', 'w4-out', 'w5-in', 'w5-out', 'w6-in', 'w6-out', 'w7-in'];
+export const STORY_ORDER = ['prologue', 'w1-in', 'w1-out', 'w2-in', 'w2-out', 'w3-in', 'w3-out', 'w4-in', 'w4-out', 'w5-in', 'w5-out', 'w6-in', 'w6-out', 'w7-in', 'w7-out', 'w8-in', 'w8-out', 'w9-in', 'w9-out', 'w10-in', 'w10-out'];

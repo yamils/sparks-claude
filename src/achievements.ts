@@ -37,6 +37,8 @@ const STAR_TIERS: [number, Tier, LStr][] = [
   [30, 'silver', { es: 'Cielo estrellado', en: 'Starry sky' }],
   [60, 'gold', { es: 'Constelación', en: 'Constellation' }],
   [90, 'special', { es: 'Galaxia completa', en: 'Whole galaxy' }],
+  [120, 'gold', { es: 'Supernova', en: 'Supernova' }],
+  [150, 'special', { es: 'Universo entero', en: 'The whole universe' }],
 ];
 
 /** the level editor is paused for now: its badges are hidden until it comes back */
@@ -86,7 +88,8 @@ export const RANKS: { xp: number; icon: string; name: LStr }[] = [
   { xp: 300, icon: '⚙️', name: { es: 'Mente inventora', en: 'Inventive mind' } },
   { xp: 550, icon: '🚀', name: { es: 'Ingenio en marcha', en: 'Genius in motion' } },
   { xp: 850, icon: '🏆', name: { es: 'Genio del taller', en: 'Workshop genius' } },
-  { xp: 1200, icon: '👑', name: { es: 'Leyenda de Chispa', en: 'Spark legend' } },
+  { xp: 1200, icon: '🕰️', name: { es: 'Guardián del Gran Reloj', en: 'Keeper of the Great Clock' } },
+  { xp: 1700, icon: '👑', name: { es: 'Leyenda de Chispa', en: 'Spark legend' } },
 ];
 
 export function xp() {
