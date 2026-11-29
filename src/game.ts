@@ -254,6 +254,7 @@ export class GameView {
         h('button', { class: 'btn icon tiny', 'aria-label': T('close'), html: icon('close'), onclick: () => this.closeClues() })),
       list, more);
     this.stageEl.append(this.clueEl);
+    fitPanel(this.clueEl, { min: 0.55, margin: 6 });
     this.hintBtn?.setAttribute('data-left', String(3 - this.clueStep));
   }
 
