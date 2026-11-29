@@ -1,0 +1,70 @@
+import { getLang } from './i18n';
+import { playerName, isExpert } from './storage';
+
+/**
+ * Chispa's voice. Lines have several variants so the mascot doesn't repeat
+ * itself (repetition makes kids tune out), and use the player's name when known.
+ * {n} = name (or a friendly fallback), {n,} = ", name" or nothing.
+ */
+type Lines = { es: string[]; en: string[] };
+
+const LINES = {
+  hello: {
+    es: ['¡Hola, {n}! ¿Armamos alguna máquina loca hoy?', '¡Volviste, {n}! El taller te estaba esperando.', '¡{n}! Tengo un montón de inventos para probar.'],
+    en: ['Hi, {n}! Shall we build a wacky machine today?', 'You’re back, {n}! The workshop missed you.', '{n}! I’ve got loads of inventions to try.'],
+  },
+  briefGo: {
+    es: ['¡A inventar!', '¡Vamos!', '¡Manos a la obra!'],
+    en: ['Let’s invent!', 'Let’s go!', 'Let’s build!'],
+  },
+  notYet: {
+    es: ['Casi{n,}. Mirá qué pasó y cambiá una sola cosa.', 'Los inventores se equivocan un montón. ¿Qué probamos ahora{n,}?', 'Interesante… no salió, pero aprendimos algo. ¿Movemos una pieza?', 'Probá con la cámara lenta para ver bien qué pasa{n,}.'],
+    en: ['Close{n,}. Look at what happened and change just one thing.', 'Inventors get things wrong all the time. What shall we try next{n,}?', 'Interesting… it didn’t work, but we learned something. Move a part?', 'Try slow motion to see exactly what happens{n,}.'],
+  },
+  win: {
+    es: ['¡Lo lograste, {n}!', '¡Genial, {n}!', '¡Qué máquina, {n}!', '¡Funcionó, {n}!'],
+    en: ['You did it, {n}!', 'Brilliant, {n}!', 'What a machine, {n}!', 'It worked, {n}!'],
+  },
+  winFast: {
+    es: ['¡Al primer intento! Sos un genio{n,}.', '¡De una! Eso es pensar como inventor{n,}.'],
+    en: ['First try! You’re a genius{n,}.', 'Nailed it! That’s inventor thinking{n,}.'],
+  },
+  winPersist: {
+    es: ['¡No te rendiste y salió! Eso es lo que hacen los científicos{n,}.', '¡Tantos intentos y lo lograste! La paciencia es un superpoder{n,}.'],
+    en: ['You didn’t give up and it worked! That’s what scientists do{n,}.', 'So many tries and you made it! Patience is a superpower{n,}.'],
+  },
+  offerHint: {
+    es: ['¿Querés una pista{n,}? Tocá la lamparita 💡', 'Si te trabaste{n,}, la lamparita 💡 te da una mano.'],
+    en: ['Want a hint{n,}? Tap the light bulb 💡', 'If you’re stuck{n,}, the light bulb 💡 can help.'],
+  },
+  ghostHint: {
+    es: ['Mirá: una pieza podría ir más o menos ahí 👻', 'Te muestro una pista: ¡fijate la pieza fantasma!'],
+    en: ['Look: a part could go roughly there 👻', 'Here’s a clue: check out the ghost part!'],
+  },
+  worldDone: {
+    es: ['¡Terminaste el mundo, {n}! Se abrió uno nuevo.'],
+    en: ['You finished the world, {n}! A new one has opened.'],
+  },
+} satisfies Record<string, Lines>;
+
+export type LineKey = keyof typeof LINES;
+const lastPick = new Map<string, number>();
+
+export function chispa(key: LineKey): string {
+  const list = LINES[key][getLang()];
+  let i = Math.floor(Math.random() * list.length);
+  if (list.length > 1 && i === lastPick.get(key)) i = (i + 1) % list.length;
+  lastPick.set(key, i);
+  return personalize(list[i]);
+}
+
+export function personalize(s: string) {
+  const name = playerName();
+  const fallback = getLang() === 'es' ? 'inventor' : 'inventor';
+  return s
+    .replace(/\{n,\}/g, name ? `, ${name}` : '')
+    .replace(/\{n\}/g, name || fallback);
+}
+
+/** Experts get less chatter: only essential lines. */
+export const chatty = () => !isExpert();

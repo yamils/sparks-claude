@@ -7,6 +7,8 @@ import { L, NOUN, T } from './i18n';
 import { drawPart, drawSeesaw, chispaSVG } from './render/art';
 import { Renderer } from './render/renderer';
 import { h, icon, toast } from './ui/dom';
+import type { Brief } from './levels/briefs';
+import { chispa, personalize } from './chispa';
 
 export type Mode = 'puzzle' | 'sandbox' | 'editor';
 
@@ -22,6 +24,14 @@ export interface GameOptions {
   /** extra header controls (editor) */
   headerExtra?: HTMLElement;
   title?: string;
+  /** pedagogy card shown before playing */
+  brief?: Brief;
+  /** e.g. "2-4" */
+  levelLabel?: string;
+  /** fast-track players: less talk, briefing collapsed */
+  expert?: boolean;
+  /** called on every run; returns how many runs the player has made on this level */
+  onRun?: () => number;
 }
 
 const SNAP = 10;
@@ -65,6 +75,14 @@ export class GameView {
   private bubble: HTMLElement;
   private ro: ResizeObserver;
   private destroyed = false;
+  private hintStep = 0;
+  private hintBtn: HTMLElement | null = null;
+  private ghosts: Placement[] = [];
+  private ghostUntil = 0;
+  private highlightUntil = 0;
+  private tries = 0;
+  private briefEl: HTMLElement | null = null;
+  private now = 0;
   gravity: number;
 
   constructor(private o: GameOptions) {
@@ -88,7 +106,8 @@ export class GameView {
         h('div', { class: 'gname' }, o.title ?? L(lv.title)),
         this.goalsEl),
       o.headerExtra ?? null,
-      o.mode !== 'editor' && lv.hint && L(lv.hint) ? h('button', { class: 'btn icon round hintbtn', 'aria-label': T('hint'), html: icon('bulb'), onclick: () => this.say(L(lv.hint)) }) : null,
+      o.brief ? h('button', { class: 'btn icon round briefbtn', title: T('keyIdea'), 'aria-label': T('keyIdea'), html: '📘', onclick: () => this.showBriefing() }) : null,
+      (this.hintBtn = o.mode !== 'editor' && lv.hint && L(lv.hint) ? h('button', { class: 'btn icon round hintbtn', title: T('hint'), 'aria-label': T('hint'), html: icon('bulb'), onclick: () => this.hint() }) : null),
     );
 
     const controls = h('div', { class: 'controls' });
@@ -108,6 +127,7 @@ export class GameView {
     controls.append(this.playBtn);
 
     const stage = h('div', { class: 'stage' }, this.canvas, this.actionBar, this.bubble);
+    this.stageEl = stage;
     this.el = h('div', { class: `game mode-${o.mode}` }, header, stage, h('footer', { class: 'gamefoot' }, this.toolbox, controls));
 
     this.bindPointer(stage);
@@ -120,11 +140,66 @@ export class GameView {
     this.renderToolbox();
     this.renderGoals();
     this.raf = requestAnimationFrame((t) => this.frame(t));
-    if (o.mode === 'puzzle' && L(lv.intro)) setTimeout(() => this.say(L(lv.intro), 7000), 350);
+    if (o.mode === 'puzzle') {
+      if (o.brief && !o.expert) setTimeout(() => this.showBriefing(), 250);
+      else if (o.brief) { this.say(`💡 ${L(o.brief.idea)}`, 5000); setTimeout(() => (this.highlightUntil = this.now + 4), 60); }
+      else if (L(lv.intro)) setTimeout(() => this.say(personalize(L(lv.intro)), 7000), 350);
+    }
   }
 
   // ------------------------------------------------------------ helpers
   get all() { return [...this.fixed, ...this.mine]; }
+  private stageEl!: HTMLElement;
+
+  /** Before playing: one key idea + a prediction question (Predict → Observe → Explain). */
+  showBriefing() {
+    const b = this.o.brief;
+    if (!b) return;
+    this.briefEl?.remove();
+    const lv = this.o.level;
+    const gears = h('span', { class: 'gears', title: T('difficulty'), 'aria-label': `${T('difficulty')}: ${b.diff}/5` },
+      ...Array.from({ length: 5 }, (_, i) => h('span', { class: i < b.diff ? 'on' : '' }, '⚙')));
+    const close = () => {
+      card.classList.add('out');
+      setTimeout(() => card.remove(), 220);
+      this.briefEl = null;
+      this.highlightUntil = this.now + 3.5;
+      audio.ui('pick');
+    };
+    const card = h('div', { class: 'briefing', role: 'dialog', 'aria-label': L(lv.title) },
+      h('div', { class: 'brief-top' },
+        h('span', { class: 'brief-lvl' }, `${T('level')} ${this.o.levelLabel ?? ''}`), gears),
+      h('div', { class: 'brief-head' },
+        h('div', { class: 'mascot', html: chispaSVG(72) }),
+        h('div', {},
+          h('h2', {}, L(lv.title)),
+          h('p', { class: 'brief-intro' }, personalize(L(lv.intro))))),
+      h('div', { class: 'brief-idea' }, h('span', { class: 'tag' }, `💡 ${T('keyIdea')}`), h('p', {}, L(b.idea))),
+      h('div', { class: 'brief-ask' }, h('span', { class: 'tag' }, `🤔 ${T('predict')}`), h('p', {}, L(b.ask))),
+      h('div', { class: 'brief-goal' }, ...lv.goals.map((g) => h('span', { class: 'goal' }, '🎯 ', goalText(g)))),
+      h('button', { class: 'btn primary big-go', onclick: close }, chispa('briefGo')),
+    );
+    this.briefEl = card;
+    this.stageEl.append(card);
+    setTimeout(() => (card.querySelector('.big-go') as HTMLElement)?.focus(), 50);
+  }
+
+  /** Progressive help: words first, then a ghost part, then the whole idea. */
+  hint() {
+    const sol = this.o.level.solution ?? [];
+    this.hintBtn?.classList.remove('pulse');
+    if (this.hintStep === 0 || !sol.length) {
+      this.say(personalize(L(this.o.level.hint)), 8000);
+    } else {
+      // show the solution parts the player hasn't placed something similar for yet
+      const missing = sol.filter((s) => !this.mine.some((m) => m.t === s.t && Math.hypot(m.x - s.x, m.y - s.y) < 60));
+      const pick = this.hintStep === 1 ? missing.slice(0, 1) : missing;
+      this.ghosts = (pick.length ? pick : sol.slice(0, 1)).map((p) => ({ ...p }));
+      this.ghostUntil = this.now + 7;
+      this.say(chispa('ghostHint'), 5000);
+    }
+    this.hintStep = Math.min(2, this.hintStep + 1);
+  }
 
   private gravityPicker() {
     const opts: [number, string][] = [[1, T('gravEarth')], [0.17, T('gravMoon')], [2.5, T('gravJupiter')], [0, T('gravZero')]];
@@ -149,7 +224,8 @@ export class GameView {
     for (const t of types) {
       const left = this.inventoryLeft(t);
       const item = h('button', { class: `tool ${left <= 0 ? 'used' : ''}`, 'aria-label': L(CATALOG[t].name), title: L(CATALOG[t].name) },
-        partIcon(t),
+        partIcon(t, 48),
+        h('span', { class: 'tlabel' }, L(CATALOG[t].short)),
         Number.isFinite(left) ? h('span', { class: 'count' }, String(left)) : null);
       item.addEventListener('pointerdown', (e) => this.startToolDrag(e, t));
       this.toolbox.append(item);
@@ -189,6 +265,11 @@ export class GameView {
 
   start() {
     this.select(null);
+    this.briefEl?.remove();
+    this.briefEl = null;
+    this.bubble.classList.add('hidden');
+    this.ghosts = [];
+    this.tries = this.o.onRun?.() ?? this.tries + 1;
     this.r.resetFx();
     this.rebuild();
     this.running = true;
@@ -217,6 +298,7 @@ export class GameView {
   private frame(now: number) {
     if (this.destroyed) return;
     const dt = Math.min(0.05, (now - (this.last || now)) / 1000);
+    this.now = now / 1000;
     this.last = now;
     if (this.running) {
       this.acc += dt * STEPS_PER_SEC * (this.slow ? 0.3 : 1);
@@ -242,8 +324,25 @@ export class GameView {
       arrows: this.arrows,
       grid: !this.running,
       editorLocks: this.o.mode === 'editor',
+      ghosts: !this.running && this.now < this.ghostUntil ? this.ghosts : undefined,
+      highlight: !this.running && !this.briefEl && this.now < this.highlightUntil ? this.goalTargets() : undefined,
     }, this.running);
     this.raf = requestAnimationFrame((t) => this.frame(t));
+  }
+
+  /** what the player should look at: the thing to move and where it must go */
+  private goalTargets(): Placement[] {
+    const out: Placement[] = [];
+    for (const g of this.o.level.goals) {
+      if (g.type === 'inBasket') {
+        out.push(...this.fixed.filter((p) => p.t === 'basket'));
+        out.push(...this.fixed.filter((p) => (g.target ? p.t === g.target : CATALOG[p.t].dynamic)));
+      }
+      if (g.type === 'popBalloons') out.push(...this.fixed.filter((p) => p.t === 'balloon' || p.t === 'cactus'));
+      if (g.type === 'lampOn') out.push(...this.fixed.filter((p) => p.t === 'lamp' || p.t === 'button'));
+      if (g.type === 'dominoes') out.push(...this.fixed.filter((p) => p.t === 'domino').slice(0, 1));
+    }
+    return [...new Set(out)];
   }
 
   private checkStuck() {
@@ -252,7 +351,9 @@ export class GameView {
     this.restFrames = moving ? 0 : this.restFrames + 1;
     if ((this.restFrames > 90 && this.sim.time > 2) || this.sim.time > 30) {
       this.toldNotYet = true;
-      this.say(T('notYet'), 4000);
+      const offer = this.tries >= 3 && this.hintBtn && this.hintStep < 2;
+      this.say(offer ? `${chispa('notYet')} ${chispa('offerHint')}` : chispa('notYet'), 5500);
+      if (offer) this.hintBtn!.classList.add('pulse');
     }
   }
 

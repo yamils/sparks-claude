@@ -6,6 +6,8 @@ export interface World {
   topic: LStr;
   color: string;
   emoji: string;
+  /** challenge worlds are aimed at experts and adults */
+  challenge?: boolean;
 }
 
 export const WORLDS: World[] = [
@@ -13,6 +15,7 @@ export const WORLDS: World[] = [
   { n: 2, name: { es: 'La Juguetería', en: 'The Toy Shop' }, topic: { es: 'Rebotes y energía', en: 'Bounces and energy' }, color: '#b48ad8', emoji: '🧸' },
   { n: 3, name: { es: 'El Taller del Viento', en: 'The Wind Workshop' }, topic: { es: 'Aire, imanes y fuerzas', en: 'Air, magnets and forces' }, color: '#4fb3bf', emoji: '🌬️' },
   { n: 4, name: { es: 'La Fábrica', en: 'The Factory' }, topic: { es: 'Palancas y reacciones en cadena', en: 'Levers and chain reactions' }, color: '#e08e45', emoji: '⚙️' },
+  { n: 5, name: { es: 'El Laboratorio', en: 'The Lab' }, topic: { es: 'Otros planetas y máquinas combinadas', en: 'Other planets and combined machines' }, color: '#3d4a8f', emoji: '🧪', challenge: true },
 ];
 
 const B = { t: 'basket' as const };
@@ -23,7 +26,7 @@ export const LEVELS: LevelData[] = [
   {
     id: 'w1-1', world: 1,
     title: { es: '¡Todo cae!', en: 'Everything falls!' },
-    intro: { es: '¡Hola! Soy Chispa. Cuando arranque la máquina, la pelota se va a caer. ¿Podés hacer que llegue a la canasta? Arrastrá la tabla al tablero.', en: 'Hi! I’m Spark. When the machine starts, the ball will fall. Can you get it into the basket? Drag the plank onto the board.' },
+    intro: { es: '¡Arranquemos, {n}! Cuando la máquina arranque, la pelota se va a caer. ¿Podés hacer que llegue a la canasta? Arrastrá la tabla al tablero.', en: 'Let’s start, {n}! When the machine starts, the ball will fall. Can you get it into the basket? Drag the plank onto the board.' },
     goals: [{ type: 'inBasket', target: 'ball' }],
     parts: [{ t: 'ball', x: 300, y: 120 }, { ...B, x: 760, y: 738 }, S(300, 300), S(560, 560)],
     inventory: { plank: 1 },
@@ -150,7 +153,7 @@ export const LEVELS: LevelData[] = [
     intro: { es: '¡Dos trampolines para llegar bien alto! Este nivel es para expertos en saltos.', en: 'Two trampolines to get really high! This level is for jumping experts.' },
     goals: [{ type: 'inBasket', target: 'ball' }],
     parts: [{ t: 'ball', x: 120, y: 100 }, { t: 'wall', x: 1140, y: 440, w: 280, lock: true }, { t: 'wall', x: 1040, y: 610, w: 300, a: 90, lock: true }, { ...B, x: 1214, y: 388 }, S(400, 300), S(860, 220)],
-    inventory: { trampoline: 2 },
+    inventory: { trampoline: 2, plank: 1 },
     hint: { es: 'El primer trampolín manda la pelota hacia adelante; el segundo, más lejos, la lanza bien alto hacia la canasta.', en: 'The first trampoline sends the ball forward; the second one, farther along, launches it high toward the basket.' },
     concept: {
       title: { es: 'Cadena de energía', en: 'Energy chain' },
@@ -248,7 +251,7 @@ export const LEVELS: LevelData[] = [
       { t: 'fan', x: 430, y: 330, off: true, lock: true }, { t: 'cactus', x: 1020, y: 300, a: 180, lock: true },
       { t: 'button', x: 900, y: 760, lock: true }, { t: 'ball', x: 120, y: 80 }, S(300, 520), S(760, 640),
     ],
-    inventory: { plank: 2 },
+    inventory: { plank: 2, trampoline: 1 },
     hint: { es: 'Guiá la pelota hasta el botón con las tablas. El botón prende el ventilador.', en: 'Guide the ball to the button with the planks. The button turns on the fan.' },
     concept: {
       title: { es: 'Circuitos y energía eléctrica', en: 'Circuits and electricity' },
@@ -312,7 +315,7 @@ export const LEVELS: LevelData[] = [
     intro: { es: 'Esta vez el balancín lo ponés vos. ¡Pensá bien dónde!', en: 'This time you place the seesaw. Think carefully about where!' },
     goals: [{ type: 'inBasket', target: 'ball' }],
     parts: [{ t: 'steelball', x: 560, y: 80 }, { t: 'plank', x: 760, y: 600, a: 30, w: 320, lock: true }, { ...B, x: 950, y: 740 }, { t: 'wall', x: 1030, y: 560, w: 280, a: 90, lock: true }, S(560, 300), S(820, 480)],
-    inventory: { seesaw: 1, ball: 1 },
+    inventory: { seesaw: 1, ball: 1, plank: 1 },
     hint: { es: 'La bola de acero va a caer derecho. Poné el balancín con la punta DERECHA justo debajo, y la pelota en la punta izquierda.', en: 'The steel ball will drop straight down. Put the seesaw with its RIGHT end right under it, and the ball on the left end.' },
     concept: {
       title: { es: 'Fuerza y velocidad', en: 'Force and speed' },
@@ -327,7 +330,7 @@ export const LEVELS: LevelData[] = [
     intro: { es: '¡El desafío final! Pelota, dominós, botón, ventilador, globo… ¡y luz! Todo tiene que funcionar junto.', en: 'The final challenge! Ball, dominoes, button, fan, balloon… and light! Everything has to work together.' },
     goals: [{ type: 'popBalloons' }, { type: 'lampOn' }],
     parts: [{ t: 'ball', x: 100, y: 80 }, { t: 'wall', x: 800, y: 420, w: 440, lock: true }, ...[640, 690, 740, 790, 840].map((x) => ({ t: 'domino' as const, x, y: 365, lock: true })), { t: 'button', x: 930, y: 387, lock: true }, { t: 'lamp', x: 1210, y: 732, lock: true }, { t: 'plank', x: 480, y: 600, w: 560, lock: true }, { t: 'fan', x: 250, y: 680, off: true, lock: true }, { t: 'balloon', x: 360, y: 700 }, { t: 'cactus', x: 700, y: 640, a: 180, lock: true }, S(330, 330), S(990, 360)],
-    inventory: { plank: 2 },
+    inventory: { plank: 2, trampoline: 1 },
     hint: { es: 'Llevá la pelota hasta los dominós. El último va a apretar el botón, que prende el ventilador y la luz.', en: 'Get the ball to the dominoes. The last one will press the button, which turns on the fan and the light.' },
     concept: {
       title: { es: '¡Sos un inventor!', en: 'You’re an inventor!' },
@@ -335,6 +338,98 @@ export const LEVELS: LevelData[] = [
       home: { es: 'Ahora andá al Taller libre y creá tu propia máquina loca. ¡Después compartila con un código!', en: 'Now go to the Free workshop and build your own wacky machine. Then share it with a code!' },
     },
     solution: [{ t: 'plank', x: 300, y: 340, a: 15, w: 480 }],
+  },
+
+  // ======================================================== WORLD 5: challenges (for experts and grown-ups)
+  {
+    id: 'w5-1', world: 5, gravity: 0.17,
+    title: { es: 'Paseo lunar', en: 'Moonwalk' },
+    intro: { es: '¡Estamos en la Luna, {n}! Acá todo pesa seis veces menos. Ojo: los saltos se vuelven enormes.', en: 'We’re on the Moon, {n}! Everything weighs six times less here. Careful: jumps get huge.' },
+    goals: [{ type: 'inBasket', target: 'ball' }],
+    parts: [{ t: 'ball', x: 120, y: 90 }, { t: 'wall', x: 560, y: 590, w: 360, a: 90, lock: true }, { ...B, x: 1000, y: 740 }, { t: 'wall', x: 1080, y: 620, w: 240, a: 90, lock: true }, S(330, 260), S(800, 260)],
+    inventory: { trampoline: 1, plank: 2, fan: 1 },
+    hint: { es: 'Con tan poca gravedad, un trampolín apenas inclinado manda la pelota lejísimos.', en: 'With so little gravity, a barely tilted trampoline sends the ball really far.' },
+    concept: {
+      title: { es: 'La gravedad cambia según el planeta', en: 'Gravity depends on the planet' },
+      text: { es: 'La Luna tiene mucha menos masa que la Tierra, así que tira con menos fuerza. Las cosas caen más despacio y los saltos duran más, pero la forma de la curva es la misma.', en: 'The Moon has much less mass than Earth, so it pulls more weakly. Things fall slower and jumps last longer, but the shape of the curve is the same.' },
+      home: { es: 'Buscá videos de astronautas saltando en la Luna y compará cuánto tardan en caer con un salto tuyo.', en: 'Watch videos of astronauts jumping on the Moon and compare how long they take to land with one of your jumps.' },
+    },
+    solution: [{ t: 'trampoline', x: 120, y: 330, a: 15 }],
+  },
+  {
+    id: 'w5-2', world: 5,
+    title: { es: 'Cada cual a su canasta', en: 'Each to its basket' },
+    intro: { es: 'Dos bolas, dos caminos muy distintos. Algunas piezas de la caja no te van a servir: ¡elegí bien!', en: 'Two balls, two very different paths. Some parts in the box won’t help: choose wisely!' },
+    goals: [{ type: 'inBasket', target: 'steelball' }, { type: 'inBasket', target: 'ball' }],
+    parts: [
+      { t: 'steelball', x: 300, y: 80 }, { t: 'ball', x: 980, y: 80 },
+      { t: 'wall', x: 640, y: 600, w: 240, lock: true }, { ...B, x: 640, y: 548 },
+      { t: 'wall', x: 640, y: 690, w: 140, a: 90, lock: true }, S(440, 380), S(860, 300),
+    ],
+    inventory: { magnet: 1, trampoline: 1, plank: 2, fan: 1 },
+    hint: { es: 'El imán solo atrae al acero. Para la pelota de goma, pensá en un rebote.', en: 'The magnet only pulls steel. For the rubber ball, think of a bounce.' },
+    concept: {
+      title: { es: 'Elegir la fuerza correcta', en: 'Choosing the right force' },
+      text: { es: 'No todas las fuerzas sirven para todo: el imán no mueve la goma y el viento casi no mueve el acero. Los ingenieros eligen la herramienta según el material.', en: 'Not every force works on everything: magnets don’t move rubber and wind barely moves steel. Engineers pick the tool based on the material.' },
+      home: { es: 'Mezclá clips y botones en un plato. ¿Cómo los separarías sin tocarlos con las manos?', en: 'Mix paper clips and buttons on a plate. How could you separate them without touching them?' },
+    },
+    solution: [{ t: 'plank', x: 370, y: 400, a: 15, w: 240 }, { t: 'magnet', x: 730, y: 470, a: 0 }, { t: 'trampoline', x: 970, y: 320, a: 330 }],
+  },
+  {
+    id: 'w5-3', world: 5,
+    title: { es: 'La caja eléctrica', en: 'The electric crate' },
+    intro: { es: 'Una caja que cae, un botón lejos, un ventilador apagado y un globo… ¿Cómo se conecta todo?', en: 'A falling crate, a faraway button, a switched-off fan and a balloon… How does it all connect?' },
+    goals: [{ type: 'popBalloons' }, { type: 'lampOn' }],
+    parts: [
+      { t: 'crate', x: 200, y: 90 }, { t: 'plank', x: 640, y: 200, w: 560, lock: true },
+      { t: 'fan', x: 420, y: 250, off: true, lock: true }, { t: 'balloon', x: 520, y: 330 }, { t: 'cactus', x: 880, y: 240, a: 180, lock: true },
+      { t: 'button', x: 980, y: 760, lock: true }, { t: 'lamp', x: 1200, y: 732, lock: true }, S(300, 480), S(760, 640),
+    ],
+    inventory: { conveyor: 1, plank: 2, trampoline: 1 },
+    hint: { es: 'La caja no rueda: necesita algo que la arrastre hasta el botón.', en: 'The crate doesn’t roll: it needs something to drag it to the button.' },
+    concept: {
+      title: { es: 'Transformar un tipo de energía en otro', en: 'Turning one energy into another' },
+      text: { es: 'La caja cae (energía de altura), la cinta la arrastra (movimiento), el botón cierra el circuito (electricidad) y el ventilador mueve el aire (viento). ¡Cuatro formas de energía en una máquina!', en: 'The crate falls (height energy), the belt drags it (motion), the button closes the circuit (electricity) and the fan moves air (wind). Four kinds of energy in one machine!' },
+      home: { es: 'Mirá un secador de pelo: ¿qué energía entra por el enchufe y en qué se convierte?', en: 'Look at a hair dryer: what energy comes in through the plug and what does it turn into?' },
+    },
+    solution: [{ t: 'conveyor', x: 340, y: 430, w: 480 }, { t: 'plank', x: 700, y: 640, a: 30, w: 280 }],
+  },
+  {
+    id: 'w5-4', world: 5, gravity: 2.5,
+    title: { es: 'Gravedad de Júpiter', en: 'Jupiter gravity' },
+    intro: { es: 'Bienvenido a Júpiter{n,}: acá todo pesa dos veces y media más. Los saltos son cortitos y las caídas, rapidísimas.', en: 'Welcome to Jupiter{n,}: everything weighs two and a half times more here. Jumps are short and falls are lightning fast.' },
+    goals: [{ type: 'inBasket', target: 'ball' }],
+    parts: [{ t: 'ball', x: 100, y: 80 }, { t: 'wall', x: 1140, y: 580, w: 280, lock: true }, { ...B, x: 1214, y: 528 }, { t: 'wall', x: 760, y: 680, w: 180, a: 90, lock: true }, S(420, 420), S(900, 400)],
+    inventory: { trampoline: 2, plank: 2, magnet: 1 },
+    hint: { es: 'Un solo salto no alcanza: encadená dos trampolines, el segundo más cerca del estante.', en: 'One jump isn’t enough: chain two trampolines, the second one closer to the shelf.' },
+    concept: {
+      title: { es: 'Más gravedad, más peso', en: 'More gravity, more weight' },
+      text: { es: 'Júpiter es el planeta más grande del sistema solar y su gravedad es 2,5 veces la de la Tierra. Tu masa sería la misma, pero tu peso (la fuerza con que te tira el planeta) sería mucho mayor.', en: 'Jupiter is the biggest planet in the solar system and its gravity is 2.5 times Earth’s. Your mass would be the same, but your weight (how hard the planet pulls you) would be much bigger.' },
+      home: { es: 'Multiplicá tu peso por 2,5: eso pesarías en Júpiter. ¿Y en la Luna? Dividilo por 6.', en: 'Multiply your weight by 2.5: that’s what you’d weigh on Jupiter. And on the Moon? Divide it by 6.' },
+    },
+    solution: [{ t: 'trampoline', x: 100, y: 550, a: 30 }, { t: 'trampoline', x: 540, y: 670, a: 0 }],
+  },
+  {
+    id: 'w5-5', world: 5,
+    title: { es: 'La máquina imposible', en: 'The impossible machine' },
+    intro: { es: 'El desafío final del laboratorio, {n}: tres metas a la vez. ¡Pensá la máquina de atrás para adelante!', en: 'The lab’s final challenge, {n}: three goals at once. Plan the machine backwards!' },
+    goals: [{ type: 'lampOn' }, { type: 'popBalloons' }, { type: 'inBasket', target: 'crate' }],
+    parts: [
+      { t: 'ball', x: 100, y: 80 }, { t: 'wall', x: 720, y: 440, w: 400, lock: true },
+      ...[600, 650, 700, 750].map((x) => ({ t: 'domino' as const, x, y: 385, lock: true })),
+      { t: 'button', x: 810, y: 407, lock: true },
+      { t: 'plank', x: 380, y: 620, w: 480, lock: true }, { t: 'fan', x: 190, y: 690, off: true, lock: true }, { t: 'balloon', x: 300, y: 700 }, { t: 'cactus', x: 580, y: 660, a: 180, lock: true },
+      { t: 'conveyor', x: 1040, y: 330, w: 240, off: true, lock: true }, { t: 'crate', x: 960, y: 289 },
+      { ...B, x: 1214, y: 740 }, { t: 'lamp', x: 960, y: 732, lock: true }, S(330, 300), S(1220, 560),
+    ],
+    inventory: { trampoline: 1, plank: 2, conveyor: 1 },
+    hint: { es: 'Un solo botón prende el ventilador, la cinta Y la lámpara. Hacé que la pelota caiga desde arriba sobre los dominós.', en: 'A single button turns on the fan, the belt AND the lamp. Make the ball drop onto the dominoes from above.' },
+    concept: {
+      title: { es: 'Sistemas: muchas partes, un objetivo', en: 'Systems: many parts, one goal' },
+      text: { es: 'Una sola acción (apretar un botón) activó tres cosas a la vez. Así funcionan los sistemas reales: una casa, un auto o una fábrica son muchas máquinas simples conectadas.', en: 'One single action (pressing a button) triggered three things at once. That’s how real systems work: a house, a car or a factory is many simple machines connected together.' },
+      home: { es: 'Dibujá en un papel tu propia máquina imposible de 5 pasos. Después intentá armarla en el Taller libre.', en: 'Draw your own 5-step impossible machine on paper. Then try to build it in the Free workshop.' },
+    },
+    solution: [{ t: 'trampoline', x: 100, y: 490, a: 30 }],
   },
 ];
 

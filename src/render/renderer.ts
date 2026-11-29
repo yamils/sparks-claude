@@ -16,14 +16,20 @@ export interface Overlay {
   arrows?: boolean;
   grid?: boolean;
   editorLocks?: boolean;
+  /** translucent hint parts from the reference solution */
+  ghosts?: Placement[];
+  /** goal signposting: pulsing rings around what matters */
+  highlight?: Placement[];
+  /** no frame/border: thumbnails and the title backdrop */
+  thumb?: boolean;
 }
 
 export const THEMES = [
-  { sky: ['#bfe9ff', '#e9f8ff'], ground: '#7bc96f', ground2: '#5aa952', deco: 'garden' },
-  { sky: ['#ffd6e8', '#fff0f6'], ground: '#b48ad8', ground2: '#9b6fc6', deco: 'toys' },
-  { sky: ['#c5f3ea', '#eefcf8'], ground: '#7fb7be', ground2: '#5e979e', deco: 'wind' },
-  { sky: ['#ffe2b8', '#fff5e6'], ground: '#c98d5a', ground2: '#a96f3f', deco: 'factory' },
-  { sky: ['#2b4a7a', '#3d6098'], ground: '#25395c', ground2: '#1c2d4a', deco: 'blueprint' },
+  { sky: ['#bfe9ff', '#e9f8ff'], ground: '#7bc96f', ground2: '#5aa952', frame: '#3f7f4a', deco: 'garden' },
+  { sky: ['#ffd6e8', '#fff0f6'], ground: '#b48ad8', ground2: '#9b6fc6', frame: '#6e4b97', deco: 'toys' },
+  { sky: ['#c5f3ea', '#eefcf8'], ground: '#7fb7be', ground2: '#5e979e', frame: '#3d7179', deco: 'wind' },
+  { sky: ['#ffe2b8', '#fff5e6'], ground: '#c98d5a', ground2: '#a96f3f', frame: '#7a4f2c', deco: 'factory' },
+  { sky: ['#2b4a7a', '#3d6098'], ground: '#25395c', ground2: '#1c2d4a', frame: '#16233b', deco: 'blueprint' },
 ];
 
 export class Renderer {
@@ -47,7 +53,8 @@ export class Renderer {
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
     this.canvas.width = Math.round(r.width * this.dpr);
     this.canvas.height = Math.round(r.height * this.dpr);
-    this.scale = Math.min(r.width / BOARD_W, r.height / BOARD_H);
+    const m = r.width > 700 ? 12 : 6; // breathing room so the frame shows
+    this.scale = Math.min((r.width - m * 2) / BOARD_W, (r.height - m * 2) / BOARD_H);
     this.ox = (r.width - BOARD_W * this.scale) / 2;
     this.oy = (r.height - BOARD_H * this.scale) / 2;
     this.bgTheme = -1;
@@ -60,6 +67,9 @@ export class Renderer {
   toScreen(bx: number, by: number) {
     return { x: bx * this.scale + this.ox, y: by * this.scale + this.oy };
   }
+
+  /** force the cached background to be rebuilt (after a manual resize) */
+  invalidate() { this.bgTheme = -1; }
 
   resetFx() {
     this.particles = [];
@@ -156,8 +166,7 @@ export class Renderer {
   draw(sim: Simulation, t: number, ov: Overlay, running: boolean) {
     const c = this.c;
     c.setTransform(1, 0, 0, 1, 0, 0);
-    c.fillStyle = THEMES[this.theme]?.ground2 ?? '#333';
-    c.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    if (!ov.thumb) this.drawFrame();
     if (this.bgTheme !== this.theme || !this.bg) this.buildBg();
     let sx = 0, sy = 0;
     if (this.shake > 0.3) { sx = (Math.random() - 0.5) * this.shake; sy = (Math.random() - 0.5) * this.shake; this.shake *= 0.85; }
@@ -178,6 +187,8 @@ export class Renderer {
       if (!inst.alive) continue;
       this.drawInstance(inst, t);
     }
+    if (ov.highlight) for (const p of ov.highlight) this.ring(p, t);
+    if (ov.ghosts) for (const p of ov.ghosts) this.ghost(p, t);
     if (ov.editorLocks) for (const inst of sim.parts) if (inst.p.lock) this.lockBadge(inst.p);
     if (ov.arrows && running) this.drawArrows(sim);
     if (ov.ghost) {
@@ -191,6 +202,40 @@ export class Renderer {
     }
     if (ov.ghost && ov.invalid === ov.ghost) this.outline(ov.ghost, '#ef233c');
     this.drawParticles();
+    c.restore();
+    if (ov.thumb) return;
+    // board border on top of everything, so the playable area reads clearly
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    c.lineWidth = 4;
+    c.strokeStyle = INK;
+    c.beginPath();
+    c.roundRect(this.ox - 2, this.oy - 2, BOARD_W * this.scale + 4, BOARD_H * this.scale + 4, 6);
+    c.stroke();
+  }
+
+  /** The space around the board: a themed workshop wall instead of flat bars. */
+  private drawFrame() {
+    const c = this.c;
+    const th = THEMES[this.theme] ?? THEMES[0];
+    const W = this.canvas.width, H = this.canvas.height;
+    c.fillStyle = th.frame;
+    c.fillRect(0, 0, W, H);
+    c.save();
+    c.globalAlpha = 0.12;
+    c.strokeStyle = '#fff';
+    c.lineWidth = 2 * this.dpr;
+    const step = 26 * this.dpr;
+    c.beginPath();
+    for (let x = -H; x < W; x += step) { c.moveTo(x, H); c.lineTo(x + H, 0); }
+    c.stroke();
+    c.restore();
+    // soft shadow under the board
+    c.save();
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    c.fillStyle = 'rgba(0,0,0,.25)';
+    c.beginPath();
+    c.roundRect(this.ox + 4, this.oy + 6, BOARD_W * this.scale, BOARD_H * this.scale, 8);
+    c.fill();
     c.restore();
   }
 
@@ -207,6 +252,29 @@ export class Renderer {
       ? { x: inst.main.position.x, y: inst.main.position.y, angle: inst.s.rot ?? inst.main.angle }
       : { x: p.x, y: p.y, angle: deg(p.a) };
     drawPart(this.c, p, pose, t, inst);
+  }
+
+  private ring(p: Placement, t: number) {
+    const c = this.c;
+    const s = CATALOG[p.t].size(p);
+    const r = Math.max(s.w, s.h) / 2 + 16 + Math.sin(t * 6) * 4;
+    c.save();
+    c.translate(p.x, p.y + (s.oy ?? 0));
+    c.lineWidth = 5;
+    c.strokeStyle = 'rgba(255,214,10,.95)';
+    c.setLineDash([12, 9]);
+    c.lineDashOffset = -t * 30;
+    c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.stroke();
+    c.restore();
+  }
+
+  private ghost(p: Placement, t: number) {
+    const c = this.c;
+    c.save();
+    c.globalAlpha = 0.35 + Math.sin(t * 4) * 0.15;
+    this.drawPlacement(p, t);
+    c.restore();
+    this.outline(p, '#8ecae6');
   }
 
   private lockBadge(p: Placement) {

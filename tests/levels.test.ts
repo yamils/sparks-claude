@@ -4,21 +4,47 @@ import { placementValid } from '../src/core/geometry';
 import { runHeadless } from '../src/core/simulation';
 import type { LStr, Placement } from '../src/core/types';
 import { LEVELS, WORLDS } from '../src/levels';
+import { BRIEFS } from '../src/levels/briefs';
 
 const wins = (parts: Placement[], lv: (typeof LEVELS)[number]) => runHeadless({ parts, goals: lv.goals, gravity: lv.gravity }, 20).won;
 const filled = (s: LStr) => s.es.trim().length > 0 && s.en.trim().length > 0;
 
 describe('level catalogue', () => {
-  it('has 4 worlds with 5 levels each and unique ids', () => {
-    expect(WORLDS).toHaveLength(4);
+  it('has 5 worlds (the last one for experts) with 5 levels each and unique ids', () => {
+    expect(WORLDS).toHaveLength(5);
+    expect(WORLDS[4].challenge).toBe(true);
     for (const w of WORLDS) expect(LEVELS.filter((l) => l.world === w.n)).toHaveLength(5);
     expect(new Set(LEVELS.map((l) => l.id)).size).toBe(LEVELS.length);
+  });
+});
+
+describe('difficulty curve', () => {
+  // Sawtooth pacing: each world eases in with its new mechanic, but the peak keeps rising
+  const diffs = (w: number) => LEVELS.filter((x) => x.world === w).map((x) => BRIEFS[x.id].diff);
+  it('each world starts gentle and ends harder than it began', () => {
+    for (const w of WORLDS) { const d = diffs(w.n); expect(d[d.length - 1]).toBeGreaterThan(d[0]); }
+  });
+  it('the hardest level of each world is never easier than the previous world\'s', () => {
+    for (let w = 2; w <= WORLDS.length; w++) expect(Math.max(...diffs(w))).toBeGreaterThanOrEqual(Math.max(...diffs(w - 1)));
+  });
+  it('the challenge world is clearly the hardest', () => {
+    const avg = (w: number) => diffs(w).reduce((a, b) => a + b, 0) / diffs(w).length;
+    const ch = WORLDS.find((w) => w.challenge)!.n;
+    for (const w of WORLDS) if (w.n !== ch) expect(avg(ch)).toBeGreaterThan(avg(w.n) + 1);
   });
 });
 
 describe.each(LEVELS.map((l) => [l.id, l] as const))('level %s', (_id, lv) => {
   it('is fully translated (es + en) and teaches a concept', () => {
     for (const s of [lv.title, lv.intro, lv.hint, lv.concept.title, lv.concept.text, lv.concept.home]) expect(filled(s)).toBe(true);
+  });
+
+  it('has a pre-level briefing (idea + prediction question), a fun fact and a difficulty', () => {
+    const b = BRIEFS[lv.id];
+    expect(b).toBeDefined();
+    for (const s of [b.idea, b.ask, b.fact]) expect(filled(s)).toBe(true);
+    expect(b.diff).toBeGreaterThanOrEqual(1);
+    expect(b.diff).toBeLessThanOrEqual(5);
   });
 
   it('has a goal, gives the player parts and places them validly', () => {

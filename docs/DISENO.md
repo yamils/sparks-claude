@@ -43,3 +43,16 @@ Matter.js es un motor sólido pero tiene tres comportamientos que contradicen la
 
 Hecho: textos grandes, alto contraste, botones con `aria-label`, teclado (espacio = arrancar, R = girar, flechas = mover, Supr = sacar) y `prefers-reduced-motion`.
 Pendiente: narración por voz de los textos (para lectores que recién empiezan), modo daltónico y escala de UI configurable.
+
+## Experiencia de usuario (v2)
+
+Decisiones de diseño para chicos de 8 a 12 años, sin aburrir a los adultos:
+
+- **Predecir → Observar → Explicar.** La ficha previa activa la idea y pide una predicción (sin dar la respuesta). Después se juega. La explicación ampliada llega al ganar, cuando la experiencia ya existe. Las fichas están en `src/levels/briefs.ts`.
+- **Mostrar antes que contar.** La portada tiene una máquina en vivo. Al empezar cada nivel se resaltan el objeto y la meta. Los menús muestran miniaturas reales de cada nivel.
+- **Ayuda escalonada, nunca automática.** Texto, después pieza fantasma, después todas las piezas. Chispa ofrece ayuda después de 3 intentos, pero el jugador decide si la usa (autonomía).
+- **Personalización con nombre** y frases con variantes, para que la mascota no se repita.
+- **Modo rápido para adultos**: todo desbloqueado, sin fichas automáticas (siguen en 📘) y menos texto.
+- **Curva en serrucho**: cada mundo introduce una mecánica en un nivel fácil y la combina hasta un pico. Los tests verifican que el pico nunca baja y que el mundo de desafíos es el más difícil.
+- **Reconocer el esfuerzo**: los mensajes de victoria celebran distinto el primer intento y la persistencia ("¡No te rendiste!").
+- **Privacidad**: el nombre se guarda solo en el dispositivo y no se pide edad ni ningún otro dato.

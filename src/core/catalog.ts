@@ -6,6 +6,8 @@ export interface PartMeta {
   type: PartType;
   category: Category;
   name: LStr;
+  /** label under the toolbox icon */
+  short: LStr;
   /** one-line physics fact shown in the part card */
   fact: LStr;
   dynamic: boolean;
@@ -23,7 +25,7 @@ const M = (m: PartMeta) => m;
 
 export const CATALOG: Record<PartType, PartMeta> = {
   ball: M({
-    type: 'ball', category: 'object', dynamic: true, rotStep: 0, flippable: false,
+    type: 'ball', short: { es: 'Pelota', en: 'Ball' }, category: 'object', dynamic: true, rotStep: 0, flippable: false,
     name: { es: 'Pelota de goma', en: 'Rubber ball' },
     fact: {
       es: 'La goma es elástica: al chocar se aplasta un poquito y vuelve a su forma, por eso rebota.',
@@ -32,7 +34,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     size: () => ({ w: 44, h: 44 }),
   }),
   steelball: M({
-    type: 'steelball', category: 'object', dynamic: true, rotStep: 0, flippable: false,
+    type: 'steelball', short: { es: 'Acero', en: 'Steel' }, category: 'object', dynamic: true, rotStep: 0, flippable: false,
     name: { es: 'Bola de acero', en: 'Steel ball' },
     fact: {
       es: 'Es pesada (mucha masa): cuesta moverla, pero cuando va rápido empuja fuerte. ¡Y los imanes la atraen!',
@@ -41,7 +43,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     size: () => ({ w: 40, h: 40 }),
   }),
   balloon: M({
-    type: 'balloon', category: 'object', dynamic: true, rotStep: 0, flippable: false,
+    type: 'balloon', short: { es: 'Globo', en: 'Balloon' }, category: 'object', dynamic: true, rotStep: 0, flippable: false,
     name: { es: 'Globo de helio', en: 'Helium balloon' },
     fact: {
       es: 'El helio es más liviano que el aire, así que el aire lo empuja hacia arriba: ¡flota!',
@@ -50,7 +52,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     size: () => ({ w: 52, h: 60 }),
   }),
   crate: M({
-    type: 'crate', category: 'object', dynamic: true, rotStep: 0, flippable: false,
+    type: 'crate', short: { es: 'Caja', en: 'Crate' }, category: 'object', dynamic: true, rotStep: 0, flippable: false,
     name: { es: 'Caja de madera', en: 'Wooden crate' },
     fact: {
       es: 'Las cajas no ruedan: se deslizan. El rozamiento con el piso las va frenando.',
@@ -59,7 +61,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     size: () => ({ w: 56, h: 56 }),
   }),
   domino: M({
-    type: 'domino', category: 'object', dynamic: true, rotStep: 0, flippable: false,
+    type: 'domino', short: { es: 'Dominó', en: 'Domino' }, category: 'object', dynamic: true, rotStep: 0, flippable: false,
     name: { es: 'Dominó', en: 'Domino' },
     fact: {
       es: 'Un dominó parado guarda energía. Al caer la libera y empuja al siguiente: ¡reacción en cadena!',
@@ -68,7 +70,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     size: () => ({ w: 14, h: 70 }),
   }),
   plank: M({
-    type: 'plank', category: 'structure', dynamic: false, rotStep: 15, flippable: false,
+    type: 'plank', short: { es: 'Tabla', en: 'Plank' }, category: 'structure', dynamic: false, rotStep: 15, flippable: false,
     resizable: { min: 60, max: 480, step: 40, def: 200 },
     name: { es: 'Tabla / rampa', en: 'Plank / ramp' },
     fact: {
@@ -78,7 +80,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     size: (p) => ({ w: p.w ?? 200, h: 18 }),
   }),
   wall: M({
-    type: 'wall', category: 'structure', dynamic: false, rotStep: 15, flippable: false,
+    type: 'wall', short: { es: 'Pared', en: 'Wall' }, category: 'structure', dynamic: false, rotStep: 15, flippable: false,
     resizable: { min: 40, max: 480, step: 40, def: 120 },
     name: { es: 'Pared de ladrillos', en: 'Brick wall' },
     fact: {
@@ -88,7 +90,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     size: (p) => ({ w: p.w ?? 120, h: 40 }),
   }),
   seesaw: M({
-    type: 'seesaw', category: 'machine', dynamic: false, rotStep: 0, flippable: false,
+    type: 'seesaw', short: { es: 'Balancín', en: 'Seesaw' }, category: 'machine', dynamic: false, rotStep: 0, flippable: false,
     name: { es: 'Balancín (palanca)', en: 'Seesaw (lever)' },
     fact: {
       es: 'Una palanca gira sobre un punto de apoyo: si algo pesado cae de un lado, el otro lado sube con fuerza.',
@@ -97,7 +99,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     size: () => ({ w: 240, h: 66, oy: 21 }),
   }),
   trampoline: M({
-    type: 'trampoline', category: 'machine', dynamic: false, rotStep: 15, flippable: false,
+    type: 'trampoline', short: { es: 'Trampolín', en: 'Trampoline' }, category: 'machine', dynamic: false, rotStep: 15, flippable: false,
     name: { es: 'Trampolín', en: 'Trampoline' },
     fact: {
       es: 'El resorte guarda la energía del golpe y la devuelve: lo que cae, sale disparado para arriba.',
@@ -106,7 +108,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     size: () => ({ w: 100, h: 36 }),
   }),
   cactus: M({
-    type: 'cactus', category: 'machine', dynamic: false, rotStep: 90, flippable: false,
+    type: 'cactus', short: { es: 'Cactus', en: 'Cactus' }, category: 'machine', dynamic: false, rotStep: 90, flippable: false,
     name: { es: 'Cactus pinchudo', en: 'Prickly cactus' },
     fact: {
       es: 'La espina es muy finita: toda la fuerza se junta en un puntito y la goma del globo no aguanta.',
@@ -115,7 +117,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     size: () => ({ w: 40, h: 62 }),
   }),
   fan: M({
-    type: 'fan', category: 'machine', dynamic: false, rotStep: 45, flippable: true, switchable: true,
+    type: 'fan', short: { es: 'Ventilador', en: 'Fan' }, category: 'machine', dynamic: false, rotStep: 45, flippable: true, switchable: true,
     name: { es: 'Ventilador', en: 'Fan' },
     fact: {
       es: 'El ventilador empuja el aire. A las cosas livianas el viento las mueve mucho; a las pesadas, casi nada.',
@@ -124,7 +126,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     size: () => ({ w: 70, h: 76 }),
   }),
   conveyor: M({
-    type: 'conveyor', category: 'machine', dynamic: false, rotStep: 0, flippable: true, switchable: true,
+    type: 'conveyor', short: { es: 'Cinta', en: 'Belt' }, category: 'machine', dynamic: false, rotStep: 0, flippable: true, switchable: true,
     resizable: { min: 120, max: 480, step: 40, def: 240 },
     name: { es: 'Cinta transportadora', en: 'Conveyor belt' },
     fact: {
@@ -134,7 +136,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     size: (p) => ({ w: p.w ?? 240, h: 26 }),
   }),
   magnet: M({
-    type: 'magnet', category: 'machine', dynamic: false, rotStep: 90, flippable: false, switchable: true,
+    type: 'magnet', short: { es: 'Imán', en: 'Magnet' }, category: 'machine', dynamic: false, rotStep: 90, flippable: false, switchable: true,
     name: { es: 'Imán', en: 'Magnet' },
     fact: {
       es: 'El imán atrae al acero sin tocarlo. Cuanto más cerca, más fuerte tira.',
@@ -143,7 +145,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     size: () => ({ w: 56, h: 56 }),
   }),
   button: M({
-    type: 'button', category: 'machine', dynamic: false, rotStep: 0, flippable: false,
+    type: 'button', short: { es: 'Botón', en: 'Button' }, category: 'machine', dynamic: false, rotStep: 0, flippable: false,
     name: { es: 'Botón', en: 'Button' },
     fact: {
       es: 'Cuando algo lo aprieta, cierra un circuito y la electricidad enciende los aparatos apagados.',
@@ -152,7 +154,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     size: () => ({ w: 72, h: 26 }),
   }),
   lamp: M({
-    type: 'lamp', category: 'goal', dynamic: false, rotStep: 0, flippable: false,
+    type: 'lamp', short: { es: 'Lámpara', en: 'Lamp' }, category: 'goal', dynamic: false, rotStep: 0, flippable: false,
     name: { es: 'Lámpara', en: 'Lamp' },
     fact: {
       es: 'La lamparita se prende cuando le llega electricidad desde un botón.',
@@ -161,7 +163,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     size: () => ({ w: 46, h: 80 }),
   }),
   basket: M({
-    type: 'basket', category: 'goal', dynamic: false, rotStep: 0, flippable: false,
+    type: 'basket', short: { es: 'Canasta', en: 'Basket' }, category: 'goal', dynamic: false, rotStep: 0, flippable: false,
     name: { es: 'Canasta', en: 'Basket' },
     fact: {
       es: '¡La meta! Hacé que el objeto indicado termine adentro.',
@@ -170,7 +172,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     size: () => ({ w: 110, h: 64 }),
   }),
   spark: M({
-    type: 'spark', category: 'goal', dynamic: false, rotStep: 0, flippable: false, ghost: true,
+    type: 'spark', short: { es: 'Chispa', en: 'Spark' }, category: 'goal', dynamic: false, rotStep: 0, flippable: false, ghost: true,
     name: { es: 'Chispa', en: 'Spark' },
     fact: {
       es: 'Tocá las chispas con cualquier objeto en movimiento para ganar estrellas extra.',

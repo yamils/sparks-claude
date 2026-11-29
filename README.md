@@ -6,11 +6,17 @@ Pensado para chicos de 7 a 12 años, idealmente jugando con un adulto. Bilingüe
 
 ## Qué incluye
 
-- **20 niveles** en 4 mundos, cada uno centrado en un concepto:
+- **25 niveles** en 5 mundos con curva de dificultad en serrucho: cada mundo arranca suave con su mecánica nueva y termina más difícil. Cada nivel muestra su dificultad (⚙ de 1 a 5).
   1. *El Patio*: gravedad, rampas, inercia, rozamiento.
   2. *La Juguetería*: rebotes, energía elástica, conservación de la energía.
   3. *El Taller del Viento*: flotación, fuerzas, F = m·a, imanes, circuitos.
   4. *La Fábrica*: palancas, reacciones en cadena, causa y efecto.
+  5. *El Laboratorio* (desafíos para expertos y adultos): gravedad de la Luna y de Júpiter, piezas señuelo, varias metas a la vez.
+- **Onboarding**: Chispa pregunta el nombre (opcional, queda solo en el dispositivo) y lo usa a lo largo del juego.
+- **Dos modos**: *Explorador* (guiado, mundos que se van abriendo) y *Modo rápido* (todo abierto, menos charla, directo a los desafíos).
+- **Predecir → Observar → Explicar**: antes de cada nivel, una ficha con la *idea clave* y una *pregunta para predecir*. Al ganar, la explicación, un *¿Sabías que…?* y el experimento para casa.
+- **Ayuda progresiva**: la primera pista es un texto, la segunda muestra una pieza fantasma de la solución. Si el jugador falla 3 veces, Chispa la ofrece.
+- **Señalización**: al empezar, se resaltan el objeto a mover y la meta.
 - Al ganar, cada nivel muestra **"¿Qué pasó acá?"** (el concepto en 2 frases) y **"Probalo en casa"** (un experimento real).
 - **Herramientas de laboratorio**: cámara lenta, rastro de la trayectoria, flechas de velocidad y gravedad de la Tierra, la Luna, Júpiter o el espacio.
 - **Taller libre** (sandbox) con todas las piezas.
@@ -29,7 +35,7 @@ npm test           # tests de física y de los 20 niveles
 npm run build      # versión de producción en dist/
 ```
 
-Atajos útiles en desarrollo: `?level=w2-3` abre un nivel y `?level=w2-3&solution=1` lo carga con la solución de referencia.
+Atajos útiles en desarrollo (el onboarding aparece la primera vez; se puede rehacer borrando `localStorage`): `?level=w2-3` abre un nivel y `?level=w2-3&solution=1` lo carga con la solución de referencia.
 
 ## Calidad de los niveles (tests automáticos)
 
