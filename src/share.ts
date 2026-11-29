@@ -10,7 +10,7 @@ const b64 = {
 
 /** Turns a custom level into a short text code that can be pasted anywhere. */
 export function encodeLevel(c: CustomLevel) {
-  const body = { n: c.name, g: c.goals, p: c.parts.map(({ t, x, y, a, w, f, off }) => ({ t, x, y, a, w, f, off })), i: c.inventory, gr: c.gravity };
+  const body = { n: c.name, g: c.goals, p: c.parts.map(({ t, x, y, a, w, f, off }) => ({ t, x, y, a, w, f, off })), i: c.inventory, gr: c.gravity, ai: c.air };
   return PREFIX + b64.enc(JSON.stringify(body));
 }
 
@@ -39,6 +39,7 @@ export function decodeLevel(code: string): CustomLevel | null {
       id: `c${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`,
       name: String(o.n ?? 'Nivel').slice(0, 40), goals, parts, inventory,
       gravity: Number.isFinite(o.gr) ? Math.max(0, Math.min(3, o.gr)) : undefined,
+      air: Number.isFinite(o.ai) ? Math.max(0, Math.min(3, o.ai)) : undefined,
       updated: Date.now(),
     };
   } catch {

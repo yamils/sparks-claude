@@ -17,7 +17,7 @@ export const DEG = Math.PI / 180;
 export type Material = 'rubber' | 'steel' | 'wood' | 'stone' | 'balloon' | 'metal' | 'plant' | 'spring';
 
 export interface FxEvent {
-  kind: 'hit' | 'pop' | 'boing' | 'press' | 'spark' | 'switch' | 'win';
+  kind: 'hit' | 'pop' | 'boing' | 'press' | 'spark' | 'switch' | 'win' | 'snip' | 'launch' | 'flame';
   x: number;
   y: number;
   power?: number;
@@ -34,7 +34,11 @@ export interface PartInstance {
   alive: boolean;
   /** free-form per-part state for rendering/behaviour */
   s: Record<string, number>;
+  /** ropes and pulleys: fixed anchor points, the bodies hanging from them and the total rope length */
+  tie?: Tie;
 }
+
+export interface Tie { anchors: { x: number; y: number }[]; bodies: (MBody | null)[]; len: number; ends: { x: number; y: number }[] }
 
 interface Extra { inst: PartInstance; material: Material; role?: string }
 
@@ -42,6 +46,8 @@ export interface SimSpec {
   parts: Placement[];
   goals: Goal[];
   gravity?: number;
+  /** air density: 1 normal, 0 vacuum (no drag, no buoyancy, no wind) */
+  air?: number;
 }
 
 const ROT = (x: number, y: number, a: number) => {
@@ -85,6 +91,7 @@ export class Simulation {
   sparksGot = 0;
   goals: Goal[];
   gravity: number;
+  air: number;
   private dwell = 0;
   private bounceQueue: { body: MBody; inst: PartInstance; vin: number }[] = [];
   private lastHit = new Map<number, number>();
@@ -92,6 +99,7 @@ export class Simulation {
   constructor(spec: SimSpec) {
     this.goals = spec.goals;
     this.gravity = spec.gravity ?? 1;
+    this.air = spec.air ?? 1;
     this.engine = Engine.create({
       gravity: { x: 0, y: this.gravity, scale: 0.001 },
       positionIterations: 10,
@@ -100,6 +108,9 @@ export class Simulation {
     });
     this.addBounds();
     spec.parts.forEach((p, i) => this.addPart(p, i));
+    this.resolveTies();
+    // air resistance scales with air density (vacuum = no drag at all)
+    for (const b of this.dynamic) b.frictionAir *= this.air;
     Events.on(this.engine, 'beforeUpdate', () => this.beforeUpdate());
     Events.on(this.engine, 'afterUpdate', () => this.afterUpdate());
     Events.on(this.engine, 'collisionStart', (e) => this.onCollisionStart(e));
@@ -188,7 +199,8 @@ export class Simulation {
         inst.main = add(Bodies.rectangle(p.x, p.y, 50, 50, { isStatic: true, angle: a }), 'metal');
         break;
       case 'button': {
-        const base = add(Bodies.rectangle(p.x, p.y + 6, 72, 14, { isStatic: true }), 'metal', 'base');
+        const bp = W(0, 6);
+        const base = add(Bodies.rectangle(bp.x, bp.y, 72, 14, { isStatic: true, angle: a }), 'metal', 'base');
         inst.main = base;
         inst.s.press = 0;
         break;
@@ -204,6 +216,30 @@ export class Simulation {
         inst.main = add(Bodies.rectangle(p.x, p.y + 27, 110, 10, o), 'wood');
         break;
       }
+      case 'rope': {
+        const len = p.w ?? 160;
+        inst.main = add(Bodies.circle(p.x, p.y, 4, { isStatic: true, isSensor: true, collisionFilter: { mask: 0 } }), 'metal');
+        const end = W(0, len);
+        inst.tie = { anchors: [{ x: p.x, y: p.y }], bodies: [null], len, ends: [end] };
+        break;
+      }
+      case 'pulley': {
+        const len = p.w ?? 180;
+        inst.main = add(Bodies.circle(p.x, p.y, 4, { isStatic: true, isSensor: true, collisionFilter: { mask: 0 } }), 'metal');
+        inst.tie = { anchors: [{ x: p.x - 26, y: p.y }, { x: p.x + 26, y: p.y }], bodies: [null, null], len: len * 2, ends: [{ x: p.x - 26, y: p.y + len }, { x: p.x + 26, y: p.y + len }] };
+        break;
+      }
+      case 'scissors':
+        inst.main = add(Bodies.circle(p.x, p.y, 14, { isStatic: true, isSensor: true, collisionFilter: { mask: 0 } }), 'metal');
+        break;
+      case 'rocket':
+        inst.main = add(Bodies.rectangle(p.x, p.y, 22, 60, { density: 0.0016, friction: 0.3, frictionAir: 0.01, restitution: 0.1, angle: a, chamfer: { radius: [10, 10, 2, 2] } }), 'metal');
+        inst.s.fuel = 2.4 * STEPS_PER_SEC;
+        inst.s.delay = inst.on ? 0.4 * STEPS_PER_SEC : 0;
+        break;
+      case 'feather':
+        inst.main = add(Bodies.rectangle(p.x, p.y, 44, 10, { density: 0.0004, friction: 0.4, frictionAir: 0.11, restitution: 0.05, chamfer: { radius: 5 } }), 'balloon');
+        break;
       case 'spark':
         inst.main = add(Bodies.circle(p.x, p.y, 17, { isStatic: true, isSensor: true }), 'metal');
         this.sparksTotal++;
@@ -213,6 +249,71 @@ export class Simulation {
     Composite.add(this.engine.world, inst.bodies);
     this.parts.push(inst);
     return inst;
+  }
+
+  /** Hook each rope end to the dynamic object it touches when the level starts. */
+  private resolveTies() {
+    for (const inst of this.parts) {
+      const t = inst.tie;
+      if (!t) continue;
+      t.ends.forEach((e, i) => {
+        let best: MBody | null = null, bd = 40;
+        for (const b of this.dynamic) {
+          const d = Math.hypot(b.position.x - e.x, b.position.y - e.y);
+          if (d < bd) { bd = d; best = b; }
+        }
+        t.bodies[i] = best;
+      });
+    }
+  }
+
+  /**
+   * Inextensible rope constraint shared by ropes (1 body) and pulleys (2 bodies):
+   * the sum of the rope segments can't exceed the rope length. Slack ropes don't push.
+   */
+  private solveTie(t: Tie) {
+    const items: { b: MBody; a: { x: number; y: number }; w: number }[] = [];
+    let fixedLen = 0;
+    t.bodies.forEach((b, i) => {
+      if (b && extraOf(b)?.inst.alive) items.push({ b, a: t.anchors[i], w: 1 / b.mass });
+      else if (t.bodies.length > 1) fixedLen += 22; // a free pulley end rides up to the wheel
+    });
+    if (!items.length) return;
+    const L = t.len - fixedLen;
+    for (let it = 0; it < 2; it++) {
+      let sum = 0;
+      const u = items.map(({ b, a }) => {
+        const dx = b.position.x - a.x, dy = b.position.y - a.y;
+        const d = Math.hypot(dx, dy) || 1;
+        sum += d;
+        return { x: dx / d, y: dy / d };
+      });
+      // nothing can be pulled up into the wheel / nail
+      items.forEach(({ b, a }, k) => {
+        const d = Math.hypot(b.position.x - a.x, b.position.y - a.y);
+        const min = 30 + Math.max(b.bounds.max.y - b.bounds.min.y, 20) / 2;
+        if (d < min) {
+          Body.setPosition(b, { x: a.x + u[k].x * min, y: a.y + u[k].y * min });
+          const vin = b.velocity.x * u[k].x + b.velocity.y * u[k].y;
+          if (vin < 0) Body.setVelocity(b, { x: b.velocity.x - u[k].x * vin, y: b.velocity.y - u[k].y * vin });
+          sum += min - d;
+          if (items.length > 1) { // the other side stops too
+            const o = items[1 - k].b, uo = u[1 - k];
+            const vo = o.velocity.x * uo.x + o.velocity.y * uo.y;
+            if (vo > 0) Body.setVelocity(o, { x: o.velocity.x - uo.x * vo, y: o.velocity.y - uo.y * vo });
+          }
+        }
+      });
+      const C = sum - L;
+      if (C <= 0) return;
+      const W = items.reduce((acc, i) => acc + i.w, 0);
+      items.forEach(({ b, w }, k) => Body.setPosition(b, { x: b.position.x - u[k].x * C * w / W, y: b.position.y - u[k].y * C * w / W }));
+      const rate = items.reduce((acc, { b }, k) => acc + b.velocity.x * u[k].x + b.velocity.y * u[k].y, 0);
+      if (rate > 0) {
+        const lam = rate / W;
+        items.forEach(({ b, w }, k) => Body.setVelocity(b, { x: b.velocity.x - u[k].x * lam * w, y: b.velocity.y - u[k].y * lam * w }));
+      }
+    }
   }
 
   // ---------------------------------------------------------------- loop
@@ -252,7 +353,8 @@ export class Simulation {
         }
         case 'balloon': {
           // buoyancy: net upward acceleration, slightly more than gravity
-          this.push(inst.main, 0, -this.gravity * 1.55);
+          // buoyancy needs air: in a vacuum a balloon simply falls
+          this.push(inst.main, 0, -this.gravity * 1.55 * this.air);
           break;
         }
         case 'fan': {
@@ -265,11 +367,32 @@ export class Simulation {
             const fall = 1 - (l.x / range) * 0.55;
             // same wind force for everyone: light objects accelerate more (F = m·a)
             const r = Math.max(b.bounds.max.x - b.bounds.min.x, b.bounds.max.y - b.bounds.min.y) / 2;
-            const force = 0.066 * r * fall * this.engine.gravity.scale;
+            const force = 0.066 * r * fall * this.engine.gravity.scale * this.air;
             const dir = toWorld({ ...inst.p, x: 0, y: 0 }, 1, 0);
             b.force.x += dir.x * force;
             b.force.y += dir.y * force;
           }
+          break;
+        }
+        case 'rocket': {
+          if (!inst.on || inst.s.fuel <= 0) break;
+          if (inst.s.delay > 0) { inst.s.delay--; break; }
+          if (!inst.s.lit) { inst.s.lit = 1; this.fx.push({ kind: 'launch', x: inst.main.position.x, y: inst.main.position.y }); }
+          inst.s.fuel--;
+          // thrust along the rocket's nose: gas goes back, rocket goes forward (Newton's third law)
+          const b = inst.main;
+          const nx = Math.sin(b.angle), ny = -Math.cos(b.angle);
+          this.push(b, nx * 2.4, ny * 2.4);
+          if (this.steps % 3 === 0) this.fx.push({ kind: 'flame', x: b.position.x - nx * 34, y: b.position.y - ny * 34 });
+          break;
+        }
+        case 'feather': {
+          // air makes a feather flutter and drift; in a vacuum it drops like a stone
+          if (this.air <= 0) break;
+          const b = inst.main;
+          const t = this.steps / STEPS_PER_SEC;
+          this.push(b, Math.sin(t * 3.1 + inst.id) * 0.35 * this.air, 0);
+          b.torque += Math.sin(t * 2.3 + inst.id) * 0.00002 * this.air;
           break;
         }
         case 'magnet': {
@@ -319,7 +442,8 @@ export class Simulation {
           break;
         }
         case 'button': {
-          const zone = Bodies.rectangle(inst.p.x, inst.p.y - 6, 60, 14);
+          const zp = toWorld(inst.p, 0, -6);
+          const zone = Bodies.rectangle(zp.x, zp.y, 60, 14, { angle: (inst.p.a ?? 0) * DEG });
           const hits = Query.collides(zone, dyn).length > 0;
           if (hits && !inst.s.press) {
             inst.s.press = 1;
@@ -346,6 +470,25 @@ export class Simulation {
         }
       }
     }
+    // ropes & pulleys, then scissors cut any rope segment touching their blades
+    for (const inst of this.parts) if (inst.alive && inst.tie) this.solveTie(inst.tie);
+    for (const sc of this.parts) {
+      if (sc.type !== 'scissors' || !sc.alive) continue;
+      const blade = toWorld(sc.p, 8, 0);
+      for (const r of this.parts) {
+        if (!r.alive || !r.tie) continue;
+        r.tie.anchors.forEach((a, i) => {
+          const b = r.tie!.bodies[i];
+          if (!b) return;
+          if (segDist(blade, a, b.position) < 14) {
+            r.tie!.bodies[i] = null;
+            if (r.type === 'rope') r.alive = false;
+            this.fx.push({ kind: 'snip', x: blade.x, y: blade.y });
+          }
+        });
+      }
+    }
+
     // trampoline boost (post-solve so the resolver doesn't eat it)
     for (const { body, inst, vin } of this.bounceQueue) {
       const n = toWorld({ ...inst.p, x: 0, y: 0, f: false }, 0, -1);
@@ -460,6 +603,12 @@ export class Simulation {
 }
 
 /** Runs a simulation headlessly. Used by tests and level validation. */
+function segDist(p: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }) {
+  const vx = b.x - a.x, vy = b.y - a.y;
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * vx + (p.y - a.y) * vy) / (vx * vx + vy * vy || 1)));
+  return Math.hypot(p.x - (a.x + vx * t), p.y - (a.y + vy * t));
+}
+
 export function runHeadless(spec: SimSpec, seconds = 20) {
   const sim = new Simulation(spec);
   const max = seconds * STEPS_PER_SEC;

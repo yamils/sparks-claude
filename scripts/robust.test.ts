@@ -9,7 +9,7 @@ import type { Placement } from '../src/core/types';
 
 const lv = LEVELS.find((l) => l.id === process.env.LEVEL)!;
 const R = Number(process.env.R ?? 60), ST = Number(process.env.ST ?? 10);
-const win = (sol: Placement[]) => { const all = [...lv.parts, ...sol]; return all.every((p) => placementValid(p, all)) && runHeadless({ parts: all, goals: lv.goals, gravity: lv.gravity }, 14).won; };
+const win = (sol: Placement[]) => { const all = [...lv.parts, ...sol]; return all.every((p) => placementValid(p, all)) && runHeadless({ parts: all, goals: lv.goals, gravity: lv.gravity, air: lv.air }, 14).won; };
 const nb = (sol: Placement[], i: number) => {
   let n = 0;
   for (const [dx, dy] of [[0, 0], [-10, 0], [10, 0], [0, -10], [0, 10], [-20, 0], [20, 0], [0, -20], [0, 20]]) if (win(sol.map((p, j) => (j === i ? { ...p, x: p.x + dx, y: p.y + dy } : p)))) n++;

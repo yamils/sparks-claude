@@ -6,13 +6,13 @@ import type { LStr, Placement } from '../src/core/types';
 import { LEVELS, WORLDS } from '../src/levels';
 import { BRIEFS } from '../src/levels/briefs';
 
-const wins = (parts: Placement[], lv: (typeof LEVELS)[number]) => runHeadless({ parts, goals: lv.goals, gravity: lv.gravity }, 20).won;
+const wins = (parts: Placement[], lv: (typeof LEVELS)[number]) => runHeadless({ parts, goals: lv.goals, gravity: lv.gravity, air: lv.air }, 20).won;
 const filled = (s: LStr) => s.es.trim().length > 0 && s.en.trim().length > 0;
 
 describe('level catalogue', () => {
-  it('has 5 worlds (the last one for experts) with 5 levels each and unique ids', () => {
-    expect(WORLDS).toHaveLength(5);
-    expect(WORLDS[4].challenge).toBe(true);
+  it('has 6 worlds (the last one for experts) with 5 levels each and unique ids', () => {
+    expect(WORLDS).toHaveLength(6);
+    expect(WORLDS[WORLDS.length - 1].challenge).toBe(true);
     for (const w of WORLDS) expect(LEVELS.filter((l) => l.world === w.n)).toHaveLength(5);
     expect(new Set(LEVELS.map((l) => l.id)).size).toBe(LEVELS.length);
   });

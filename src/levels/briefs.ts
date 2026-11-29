@@ -131,30 +131,60 @@ export const BRIEFS: Record<string, Brief> = {
     diff: 4,
   },
   'w5-1': {
+    idea: { es: 'El péndulo va más rápido abajo de todo. Si se corta la cuerda, la pelota sigue en la dirección que llevaba.', en: 'A pendulum is fastest at the bottom. If the rope is cut, the ball keeps the direction it had.' },
+    ask: { es: 'Si cortás la cuerda abajo de todo, ¿la pelota sale hacia arriba, hacia abajo o de costado?', en: 'If you cut the rope at the very bottom, does the ball fly up, down or sideways?' },
+    fact: { es: 'Los relojes de péndulo usaron durante 300 años esta idea: cada ida y vuelta tarda siempre lo mismo.', en: 'Pendulum clocks used this idea for 300 years: each swing always takes the same time.' },
+    diff: 2,
+  },
+  'w5-2': {
+    idea: { es: 'En una polea, si un lado baja el otro sube. Gana el lado más pesado.', en: 'In a pulley, when one side goes down the other goes up. The heavier side wins.' },
+    ask: { es: '¿Qué pasa si colgás algo más liviano que la caja?', en: 'What happens if you hang something lighter than the crate?' },
+    fact: { es: 'Las pirámides y los castillos se construyeron con poleas y palancas, sin motores.', en: 'Pyramids and castles were built with pulleys and levers, without motors.' },
+    diff: 2,
+  },
+  'w5-3': {
+    idea: { es: 'El cohete empuja gas hacia atrás y el gas lo empuja hacia adelante: acción y reacción.', en: 'The rocket pushes gas backward and the gas pushes it forward: action and reaction.' },
+    ask: { es: 'Si lo ponés derechito para arriba, ¿llega a la canasta?', en: 'If you point it straight up, will it reach the basket?' },
+    fact: { es: 'Para llegar a la órbita, un cohete tiene que ir a unos 28.000 km/h: ¡daría la vuelta a la Tierra en hora y media!', en: 'To reach orbit, a rocket must go about 28,000 km/h: it would circle the Earth in an hour and a half!' },
+    diff: 3,
+  },
+  'w5-4': {
+    idea: { es: 'Sin aire no hay rozamiento del aire, ni viento, ni flotación.', en: 'Without air there’s no air drag, no wind and no floating.' },
+    ask: { es: 'Sin aire, ¿el globo sube, baja o se queda quieto?', en: 'Without air, does the balloon go up, down or stay still?' },
+    fact: { es: 'En el espacio no hay aire: por eso los astronautas usan trajes con su propio aire, y no se escucha ningún sonido.', en: 'There’s no air in space: that’s why astronauts wear suits with their own air, and no sound can be heard.' },
+    diff: 3,
+  },
+  'w5-5': {
+    idea: { es: 'Cortar en el momento justo decide hacia dónde vuela la bola. El resto lo hace la cadena.', en: 'Cutting at the right moment decides where the ball flies. The chain does the rest.' },
+    ask: { es: '¿Dónde tiene que estar la bola cuando la soltás para que caiga sobre el botón?', en: 'Where must the ball be when you release it so it lands on the button?' },
+    fact: { es: 'Los fuegos artificiales también son cohetes: la pólvora empuja hacia abajo y el cohete sube.', en: 'Fireworks are rockets too: the powder pushes down and the rocket goes up.' },
+    diff: 4,
+  },
+  'w6-1': {
     idea: { es: 'En la Luna la gravedad es 6 veces más débil: todo cae despacio y vuela lejos.', en: 'On the Moon gravity is 6 times weaker: everything falls slowly and flies far.' },
     ask: { es: '¿Vas a necesitar un salto más fuerte o más suave que en la Tierra?', en: 'Will you need a stronger or a gentler jump than on Earth?' },
     fact: { es: 'En la Luna podrías saltar unos 3 metros de alto. ¡Pero el traje espacial pesa casi lo mismo que vos!', en: 'On the Moon you could jump about 3 meters high. But the spacesuit weighs almost as much as you do!' },
     diff: 4,
   },
-  'w5-2': {
+  'w6-2': {
     idea: { es: 'Cada material responde a fuerzas distintas. Y no todas las piezas de la caja sirven.', en: 'Each material responds to different forces. And not every part in the box is useful.' },
     ask: { es: '¿Qué pieza vas a dejar sin usar? ¿Por qué?', en: 'Which part will you leave unused? Why?' },
     fact: { es: 'En los centros de reciclaje usan imanes gigantes para separar las latas de acero de las de aluminio.', en: 'Recycling centers use giant magnets to separate steel cans from aluminum ones.' },
     diff: 4,
   },
-  'w5-3': {
+  'w6-3': {
     idea: { es: 'La energía pasa de una forma a otra: caída, arrastre, electricidad, viento.', en: 'Energy passes from one form to another: falling, dragging, electricity, wind.' },
     ask: { es: '¿Qué tiene que tocar el botón? ¿Puede llegar rodando?', en: 'What has to touch the button? Can it roll there?' },
     fact: { es: 'Una represa hace lo mismo: el agua cae, mueve una turbina y la turbina genera la electricidad de tu casa.', en: 'A dam does the same: water falls, spins a turbine and the turbine makes the electricity for your home.' },
     diff: 4,
   },
-  'w5-4': {
+  'w6-4': {
     idea: { es: 'Con gravedad fuerte los saltos son cortos: vas a necesitar más impulso o más pasos.', en: 'With strong gravity jumps are short: you’ll need more push or more steps.' },
     ask: { es: '¿Llega la pelota al estante con un solo rebote?', en: 'Can the ball reach the shelf with just one bounce?' },
     fact: { es: 'Júpiter es tan grande que dentro entrarían más de 1.300 planetas Tierra.', en: 'Jupiter is so big that more than 1,300 Earths would fit inside it.' },
     diff: 5,
   },
-  'w5-5': {
+  'w6-5': {
     idea: { es: 'Buscá la acción que dispara todo lo demás. A veces un solo paso resuelve tres problemas.', en: 'Find the action that triggers everything else. Sometimes one step solves three problems.' },
     ask: { es: '¿Qué tienen en común el ventilador, la cinta y la lámpara?', en: 'What do the fan, the belt and the lamp have in common?' },
     fact: { es: 'Las grandes máquinas en cadena de los concursos se planifican al revés: primero el final, después cada paso hacia atrás.', en: 'The big contest chain machines are planned in reverse: the ending first, then each step backwards.' },

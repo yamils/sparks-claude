@@ -402,3 +402,5 @@ textarea, input { -webkit-user-select: text; user-select: text; }
   .title .menu-row .btn { min-height: 38px; font-size: 15px; }
   .title-foot .btn { min-height: 32px; font-size: 14px; }
 }
+.elegant { background: #e8f7ee; border: 3px solid var(--ink); border-radius: 14px; padding: 8px 12px; font-weight: 800; font-size: 17px; margin-top: 12px; }
+.medal { font-size: 20px; }

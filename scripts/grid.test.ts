@@ -13,7 +13,7 @@ const list = (s: string | undefined, d: (number | undefined)[]) => (s ? s.split(
 function win(sol: Placement[]) {
   const all = [...lv.parts, ...sol];
   if (!all.every((p) => placementValid(p, all))) return -1;
-  const sim = new Simulation({ parts: all, goals: lv.goals, gravity: lv.gravity });
+  const sim = new Simulation({ parts: all, goals: lv.goals, gravity: lv.gravity, air: lv.air });
   while (!sim.won && sim.steps < 12 * STEPS_PER_SEC) sim.step();
   return sim.won ? 1 + sim.sparksGot : 0;
 }

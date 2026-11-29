@@ -40,4 +40,37 @@ describe('physics behaves like the concepts we teach', () => {
     for (let i = 0; i < 2400; i++) s.step();
     expect(s.won).toBe(false);
   });
+  it('a pendulum swings back and forth', () => {
+    const sim = new Simulation({ goals: [], parts: [{ t: 'rope', x: 500, y: 120, a: 60, w: 260 }, { t: 'ball', x: 275, y: 250 }] });
+    let maxX = 0;
+    for (let i = 0; i < 240; i++) { sim.step(); maxX = Math.max(maxX, sim.parts[1].main.position.x); }
+    expect(maxX).toBeGreaterThan(680); // swings to the other side
+    const p = sim.parts[1].main.position;
+    expect(Math.hypot(p.x - 500, p.y - 120)).toBeLessThan(266); // the rope never stretches
+  });
+  it('scissors cut a rope and the ball flies off', () => {
+    const sim = new Simulation({ goals: [], parts: [{ t: 'rope', x: 500, y: 120, a: 60, w: 260 }, { t: 'ball', x: 275, y: 250 }, { t: 'scissors', x: 500, y: 260, a: 225 }] });
+    for (let i = 0; i < 360; i++) sim.step();
+    expect(sim.parts[0].alive).toBe(false);
+  });
+  it('a pulley lifts the lighter side (Atwood machine)', () => {
+    const sim = run([{ t: 'pulley', x: 600, y: 200, w: 200 }, { t: 'crate', x: 574, y: 400 }, { t: 'steelball', x: 626, y: 400 }], 240);
+    expect(sim.parts[1].main.position.y).toBeLessThan(330);
+    expect(sim.parts[2].main.position.y).toBeGreaterThan(470);
+  });
+  it('a lit rocket flies (action and reaction); an unlit one waits for a button', () => {
+    const lit = run([{ t: 'rocket', x: 300, y: 740 }], 120);
+    expect(lit.parts[0].main.position.y).toBeLessThan(600); // lifts off after a short ignition delay
+    const off = run([{ t: 'rocket', x: 300, y: 740, off: true }], 120);
+    expect(off.parts[0].main.position.y).toBeGreaterThan(700);
+  });
+  it('in a vacuum a feather falls like steel and a balloon does not float', () => {
+    const vac = new Simulation({ goals: [], air: 0, parts: [{ t: 'feather', x: 300, y: 100 }, { t: 'steelball', x: 600, y: 100 }, { t: 'balloon', x: 900, y: 300 }] });
+    for (let i = 0; i < 60; i++) vac.step();
+    expect(Math.abs(vac.parts[0].main.position.y - vac.parts[1].main.position.y)).toBeLessThan(3);
+    expect(vac.parts[2].main.position.y).toBeGreaterThan(300);
+    const air = new Simulation({ goals: [], parts: [{ t: 'feather', x: 300, y: 100 }, { t: 'steelball', x: 600, y: 100 }] });
+    for (let i = 0; i < 60; i++) air.step();
+    expect(air.parts[0].main.position.y).toBeLessThan(air.parts[1].main.position.y - 30);
+  });
 });

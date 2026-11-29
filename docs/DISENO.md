@@ -56,3 +56,18 @@ Decisiones de diseño para chicos de 8 a 12 años, sin aburrir a los adultos:
 - **Curva en serrucho**: cada mundo introduce una mecánica en un nivel fácil y la combina hasta un pico. Los tests verifican que el pico nunca baja y que el mundo de desafíos es el más difícil.
 - **Reconocer el esfuerzo**: los mensajes de victoria celebran distinto el primer intento y la persistencia ("¡No te rendiste!").
 - **Privacidad**: el nombre se guarda solo en el dispositivo y no se pide edad ni ningún otro dato.
+
+## Qué tomamos del género (investigación)
+
+El género nació con *The Incredible Machine* (Jeff Tunnell Productions / Sierra, 1993) y siguió con TIM 2, Contraptions, Crazy Machines y Contraption Maker. Las constantes que tomamos son **mecánicas genéricas**; nada de personajes, arte, objetos característicos ni niveles de esos juegos:
+
+| Idea del género | Cómo la reinterpretamos |
+|---|---|
+| Piezas conectadas: cuerdas, poleas, tijeras | Cuerda con clavo (péndulos), polea (máquina de Atwood, contrapesos), tijera que corta lo que la toca |
+| Gravedad y presión del aire por nivel | Gravedad de la Luna y de Júpiter, y aire normal, vacío o espeso: en el vacío la pluma cae como el acero, el globo no flota y el ventilador no sirve |
+| Objetos con fuerza propia | Cohete (tercera ley de Newton) que se enciende solo o con un botón |
+| Modo libre que también es editor, e intercambio de niveles | Taller libre, editor y códigos `CHISPA1:` para compartir |
+| Muchas soluciones posibles | Medalla 🏅 por la solución más económica, inspirada en el presupuesto de los juegos de construcción |
+| Críticas a las secuelas: contenido reciclado | Cada mundo introduce una mecánica nueva; ningún nivel repite el esquema de otro |
+
+Fuera del alcance por ahora: engranajes y correas, agua, fuego y explosivos, construcción colaborativa en tiempo real.

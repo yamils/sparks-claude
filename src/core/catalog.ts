@@ -145,7 +145,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     size: () => ({ w: 56, h: 56 }),
   }),
   button: M({
-    type: 'button', short: { es: 'Botón', en: 'Button' }, category: 'machine', dynamic: false, rotStep: 0, flippable: false,
+    type: 'button', short: { es: 'Botón', en: 'Button' }, category: 'machine', dynamic: false, rotStep: 90, flippable: false,
     name: { es: 'Botón', en: 'Button' },
     fact: {
       es: 'Cuando algo lo aprieta, cierra un circuito y la electricidad enciende los aparatos apagados.',
@@ -180,10 +180,57 @@ export const CATALOG: Record<PartType, PartMeta> = {
     },
     size: () => ({ w: 34, h: 34 }),
   }),
+  rope: M({
+    type: 'rope', short: { es: 'Cuerda', en: 'Rope' }, category: 'machine', dynamic: false, rotStep: 15, flippable: false, ghost: true,
+    resizable: { min: 60, max: 400, step: 20, def: 160 },
+    name: { es: 'Cuerda con clavo', en: 'Rope and nail' },
+    fact: {
+      es: 'Colgá algo de la punta: la cuerda tira (tensión) pero no empuja. Si lo soltás de costado, ¡se vuelve un péndulo!',
+      en: 'Hang something from the end: a rope pulls (tension) but never pushes. Swing it sideways and it becomes a pendulum!',
+    },
+    size: (p) => ({ w: 18, h: p.w ?? 160, oy: (p.w ?? 160) / 2 }),
+  }),
+  pulley: M({
+    type: 'pulley', short: { es: 'Polea', en: 'Pulley' }, category: 'machine', dynamic: false, rotStep: 0, flippable: false, ghost: true,
+    resizable: { min: 80, max: 400, step: 20, def: 180 },
+    name: { es: 'Polea', en: 'Pulley' },
+    fact: {
+      es: 'Una cuerda pasa por una rueda: si un lado baja, el otro sube. El lado más pesado gana.',
+      en: 'A rope runs over a wheel: when one side goes down, the other goes up. The heavier side wins.',
+    },
+    size: (p) => ({ w: 84, h: (p.w ?? 180) + 40, oy: (p.w ?? 180) / 2 }),
+  }),
+  scissors: M({
+    type: 'scissors', short: { es: 'Tijera', en: 'Scissors' }, category: 'machine', dynamic: false, rotStep: 45, flippable: true,
+    name: { es: 'Tijera', en: 'Scissors' },
+    fact: {
+      es: 'Corta cualquier cuerda que la toque. Sin la cuerda, lo que colgaba sigue con la velocidad que traía.',
+      en: 'Cuts any rope that touches it. Without the rope, whatever was hanging keeps the speed it had.',
+    },
+    size: () => ({ w: 44, h: 36 }),
+  }),
+  rocket: M({
+    type: 'rocket', short: { es: 'Cohete', en: 'Rocket' }, category: 'object', dynamic: true, rotStep: 15, flippable: false, switchable: true,
+    name: { es: 'Cohete', en: 'Rocket' },
+    fact: {
+      es: 'Tira gas hacia atrás y el gas lo empuja hacia adelante: acción y reacción. Si está apagado, lo prende un botón.',
+      en: 'It pushes gas backward and the gas pushes it forward: action and reaction. If it is off, a button lights it.',
+    },
+    size: () => ({ w: 24, h: 62 }),
+  }),
+  feather: M({
+    type: 'feather', short: { es: 'Pluma', en: 'Feather' }, category: 'object', dynamic: true, rotStep: 0, flippable: false,
+    name: { es: 'Pluma', en: 'Feather' },
+    fact: {
+      es: 'El aire la frena muchísimo, por eso cae flotando. ¡Sin aire caería igual de rápido que una bola de acero!',
+      en: 'Air slows it down a lot, so it drifts down. Without air it would fall as fast as a steel ball!',
+    },
+    size: () => ({ w: 46, h: 16 }),
+  }),
 };
 
 export const TOOLBOX_ORDER: PartType[] = [
-  'ball', 'steelball', 'balloon', 'crate', 'domino',
-  'plank', 'wall', 'trampoline', 'seesaw', 'conveyor', 'fan', 'magnet',
+  'ball', 'steelball', 'balloon', 'crate', 'domino', 'feather', 'rocket',
+  'plank', 'wall', 'trampoline', 'seesaw', 'rope', 'pulley', 'scissors', 'conveyor', 'fan', 'magnet',
   'cactus', 'button', 'lamp', 'basket', 'spark',
 ];

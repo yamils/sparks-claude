@@ -13,7 +13,7 @@ const R = Number(process.env.R ?? 200), ST = Number(process.env.ST ?? 40);
 function score(sol: Placement[]) {
   const all = [...lv.parts, ...sol];
   if (!all.every((p) => placementValid(p, all))) return -1e9;
-  const sim = new Simulation({ parts: all, goals: lv.goals, gravity: lv.gravity });
+  const sim = new Simulation({ parts: all, goals: lv.goals, gravity: lv.gravity, air: lv.air });
   let best = 1e9;
   const near = () => {
     let d = 0;

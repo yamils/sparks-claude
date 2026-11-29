@@ -17,7 +17,7 @@ const snap = (v: number) => Math.round(v / 10) * 10;
 function test(sol: Placement[], secs = 14) {
   const all = [...lv.parts, ...sol];
   if (!all.every((p) => placementValid(p, all))) return null;
-  const sim = new Simulation({ parts: all, goals: lv.goals, gravity: lv.gravity });
+  const sim = new Simulation({ parts: all, goals: lv.goals, gravity: lv.gravity, air: lv.air });
   while (!sim.won && sim.steps < secs * STEPS_PER_SEC) sim.step();
   return sim.won ? { t: sim.time, sparks: sim.sparksGot } : null;
 }

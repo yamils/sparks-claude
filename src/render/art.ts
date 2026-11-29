@@ -365,6 +365,61 @@ export function drawPart(c: C, p: Placement, pose: Pose, t: number, inst?: PartI
       fillStroke(c, '#06d6a0', 2.5);
       break;
     }
+    case 'scissors': {
+      // two crossed blades with round handles
+      c.save();
+      for (const sgn of [1, -1]) {
+        c.save();
+        c.rotate(sgn * 0.28);
+        c.beginPath();
+        c.moveTo(-4, -3); c.lineTo(22, -2); c.quadraticCurveTo(26, 0, 22, 2); c.lineTo(-4, 3); c.closePath();
+        fillStroke(c, '#e5ecf4', 2.5);
+        c.beginPath(); c.ellipse(-12, 0, 9, 6, 0, 0, Math.PI * 2);
+        fillStroke(c, sgn > 0 ? '#ef476f' : '#ff8fab', 3);
+        c.fillStyle = sgn > 0 ? '#fde2e8' : '#fff0f4';
+        c.beginPath(); c.ellipse(-12, 0, 4.5, 2.6, 0, 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+      circle(c, 0, 0, 3.5); fillStroke(c, '#ffd166', 2);
+      c.restore();
+      break;
+    }
+    case 'rocket': {
+      const lit = inst ? inst.s.lit && inst.s.fuel > 0 : false;
+      if (lit) {
+        const fl = 14 + Math.random() * 10;
+        c.beginPath(); c.moveTo(-8, 28); c.quadraticCurveTo(0, 28 + fl * 2, 8, 28); c.closePath();
+        c.fillStyle = '#ffb703'; c.fill();
+        c.beginPath(); c.moveTo(-4, 28); c.quadraticCurveTo(0, 28 + fl, 4, 28); c.closePath();
+        c.fillStyle = '#fff3b0'; c.fill();
+      }
+      // fins
+      c.beginPath(); c.moveTo(-11, 12); c.lineTo(-20, 30); c.lineTo(-11, 26); c.closePath(); fillStroke(c, '#ef476f', 2.5);
+      c.beginPath(); c.moveTo(11, 12); c.lineTo(20, 30); c.lineTo(11, 26); c.closePath(); fillStroke(c, '#ef476f', 2.5);
+      // body + nose
+      c.beginPath();
+      c.moveTo(-11, 28); c.lineTo(-11, -14); c.quadraticCurveTo(-11, -30, 0, -32); c.quadraticCurveTo(11, -30, 11, -14); c.lineTo(11, 28); c.closePath();
+      fillStroke(c, on || lit ? '#f1f5f9' : '#cbd5e1');
+      c.beginPath(); c.moveTo(-11, -14); c.quadraticCurveTo(-11, -30, 0, -32); c.quadraticCurveTo(11, -30, 11, -14); c.closePath();
+      fillStroke(c, '#ef476f', 2.5);
+      circle(c, 0, 0, 5.5); fillStroke(c, '#8ecae6', 2.5);
+      rr(c, -8, 22, 16, 7, 2); fillStroke(c, '#5b5f97', 2);
+      shine(c, -5, -8, 2.5, 8, 0.5);
+      break;
+    }
+    case 'feather': {
+      c.rotate(Math.sin(t * 2) * 0.05);
+      c.beginPath();
+      c.moveTo(-23, 0); c.quadraticCurveTo(-6, -11, 22, -2); c.quadraticCurveTo(-4, 9, -23, 0); c.closePath();
+      fillStroke(c, '#c8b6ff', 2.5);
+      c.strokeStyle = '#7b61c9'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(-26, 1); c.quadraticCurveTo(0, -1, 22, -2); c.stroke();
+      c.strokeStyle = 'rgba(123,97,201,.5)'; c.lineWidth = 1.2;
+      c.beginPath();
+      for (let x = -14; x < 18; x += 6) { c.moveTo(x, 0); c.lineTo(x + 4, -6); c.moveTo(x, 0); c.lineTo(x + 4, 5); }
+      c.stroke();
+      break;
+    }
     case 'spark': {
       const pulse = 1 + Math.sin(t * 5 + p.x) * 0.08;
       const g = c.createRadialGradient(0, 0, 2, 0, 0, 30);
@@ -445,3 +500,43 @@ export function chispaSVG(size = 120, mood: 'happy' | 'wow' = 'happy') {
 }
 
 export const deg = (d: number | undefined) => (d ?? 0) * DEG;
+
+
+/** Rope or pulley, drawn from their anchors to whatever hangs from them. */
+export function drawTie(c: C, p: Placement, ends: { x: number; y: number }[], t: number, cut = false) {
+  c.save();
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  const line = (ax: number, ay: number, bx: number, by: number) => {
+    c.strokeStyle = INK; c.lineWidth = 5;
+    c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke();
+    c.strokeStyle = '#d4a373'; c.lineWidth = 2.5;
+    c.setLineDash([5, 4]);
+    c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke();
+    c.setLineDash([]);
+  };
+  const hook = (x: number, y: number) => {
+    c.strokeStyle = '#8d99ae'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(x, y - 2); c.lineTo(x, y + 4); c.arc(x + 4, y + 4, 4, Math.PI, 0.2, true); c.stroke();
+  };
+  if (p.t === 'rope') {
+    if (!cut) line(p.x, p.y, ends[0].x, ends[0].y);
+    // nail
+    circle(c, p.x, p.y, 6); fillStroke(c, '#8d99ae', 2.5);
+    circle(c, p.x - 1.5, p.y - 1.5, 2); c.fillStyle = '#fff'; c.fill();
+    if (!cut) hook(ends[0].x, ends[0].y);
+  } else {
+    ends.forEach((e, i) => { line(p.x + (i ? 26 : -26), p.y, e.x, e.y); hook(e.x, e.y); });
+    c.beginPath(); c.moveTo(p.x - 26, p.y); c.arc(p.x, p.y, 26, Math.PI, 0); c.strokeStyle = INK; c.lineWidth = 5; c.stroke();
+    // wheel
+    circle(c, p.x, p.y, 24); fillStroke(c, '#ffd166');
+    c.save(); c.translate(p.x, p.y); c.rotate(t * 0); c.strokeStyle = '#b8741a'; c.lineWidth = 3;
+    for (let i = 0; i < 3; i++) { c.rotate(Math.PI / 3); c.beginPath(); c.moveTo(-18, 0); c.lineTo(18, 0); c.stroke(); }
+    c.restore();
+    circle(c, p.x, p.y, 6); fillStroke(c, '#5b5f97', 2.5);
+    // ceiling bracket
+    c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x, p.y - 34); c.strokeStyle = INK; c.lineWidth = 4; c.stroke();
+    rr(c, p.x - 16, p.y - 40, 32, 8, 3); fillStroke(c, '#8d99ae', 2.5);
+  }
+  c.restore();
+}

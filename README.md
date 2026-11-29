@@ -6,12 +6,13 @@ Pensado para chicos de 7 a 12 años, idealmente jugando con un adulto. Bilingüe
 
 ## Qué incluye
 
-- **25 niveles** en 5 mundos con curva de dificultad en serrucho: cada mundo arranca suave con su mecánica nueva y termina más difícil. Cada nivel muestra su dificultad (⚙ de 1 a 5).
+- **30 niveles** en 6 mundos con curva de dificultad en serrucho: cada mundo arranca suave con su mecánica nueva y termina más difícil. Cada nivel muestra su dificultad (⚙ de 1 a 5).
   1. *El Patio*: gravedad, rampas, inercia, rozamiento.
   2. *La Juguetería*: rebotes, energía elástica, conservación de la energía.
   3. *El Taller del Viento*: flotación, fuerzas, F = m·a, imanes, circuitos.
   4. *La Fábrica*: palancas, reacciones en cadena, causa y efecto.
-  5. *El Laboratorio* (desafíos para expertos y adultos): gravedad de la Luna y de Júpiter, piezas señuelo, varias metas a la vez.
+  5. *La Feria*: cuerdas, poleas, péndulos, tijeras, cohetes (acción y reacción) y un nivel sin aire.
+  6. *El Laboratorio* (desafíos para expertos y adultos): gravedad de la Luna y de Júpiter, piezas señuelo, varias metas a la vez.
 - **Onboarding**: Chispa pregunta el nombre (opcional, queda solo en el dispositivo) y lo usa a lo largo del juego.
 - **Dos modos**: *Explorador* (guiado, mundos que se van abriendo) y *Modo rápido* (todo abierto, menos charla, directo a los desafíos).
 - **Predecir → Observar → Explicar**: antes de cada nivel, una ficha con la *idea clave* y una *pregunta para predecir*. Al ganar, la explicación, un *¿Sabías que…?* y el experimento para casa.
@@ -19,7 +20,8 @@ Pensado para chicos de 7 a 12 años, idealmente jugando con un adulto. Bilingüe
 - **Señalización**: al empezar, se resaltan el objeto a mover y la meta.
 - Al ganar, cada nivel muestra **"¿Qué pasó acá?"** (el concepto en 2 frases) y **"Probalo en casa"** (un experimento real).
 - **Herramientas de laboratorio**: cámara lenta, rastro de la trayectoria, flechas de velocidad y gravedad de la Tierra, la Luna, Júpiter o el espacio.
-- **Taller libre** (sandbox) con todas las piezas.
+- **Taller libre** (sandbox) con las 22 piezas, gravedad (Tierra, Luna, Júpiter, espacio) y aire (normal, vacío, espeso).
+- **Medalla de solución elegante** 🏅 por resolver un nivel con tan pocas piezas como la solución de referencia, para quien quiere más desafío.
 - **Editor de niveles** con objetivos, inventario, prueba y **códigos para compartir** (`CHISPA1:…`).
 - **3 estrellas por nivel**: completar + 2 chispas opcionales.
 - Funciona en navegador, tablet y celular (mouse y táctil). Es una **PWA instalable** y funciona **sin conexión**.

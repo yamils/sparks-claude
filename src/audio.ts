@@ -97,6 +97,9 @@ class Audio {
       case 'press': this.tone(600, 0.05, { type: 'square', vol: 0.08 }); this.tone(900, 0.08, { type: 'square', vol: 0.08, delay: 0.06 }); break;
       case 'switch': this.tone(110, 0.4, { type: 'sawtooth', vol: 0.05, slide: 2 }); break;
       case 'spark': [1046, 1318, 1568].forEach((f, i) => this.tone(f, 0.18, { type: 'triangle', vol: 0.15, delay: i * 0.05 })); break;
+      case 'snip': this.noise(0.05, 0.5, 4000, 4); this.tone(1800, 0.04, { type: 'square', vol: 0.05 }); break;
+      case 'launch': this.noise(1.4, 0.35, 300, 0.4); this.tone(90, 0.8, { type: 'sawtooth', vol: 0.06, slide: 2.5 }); break;
+      case 'flame': break;
       case 'win': this.fanfare(); break;
     }
   }

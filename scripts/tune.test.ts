@@ -10,7 +10,7 @@ it('tune', () => {
     const all = [...lv.parts, ...(lv.solution ?? [])];
     const bad = all.filter((p) => !placementValid(p, all)).map((p) => `${p.t}@${p.x},${p.y}`);
     const run = (parts: typeof all) => {
-      const sim = new Simulation({ parts, goals: lv.goals, gravity: lv.gravity });
+      const sim = new Simulation({ parts, goals: lv.goals, gravity: lv.gravity, air: lv.air });
       const tr: string[] = [];
       while (!sim.won && sim.steps < 25 * STEPS_PER_SEC) {
         sim.step();

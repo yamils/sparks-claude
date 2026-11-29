@@ -18,6 +18,8 @@ export interface SaveData {
   profile: Profile;
   /** levelId -> number of attempts (runs) until first win; used to adapt help */
   tries: Record<string, number>;
+  /** levels solved with no more parts than the reference solution */
+  elegant: Record<string, boolean>;
 }
 
 export type PlayMode = 'explorer' | 'expert';
@@ -27,7 +29,7 @@ const KEY = 'chispa.save.v1';
 
 function defaults(): SaveData {
   const nav = typeof navigator !== 'undefined' ? navigator.language : 'es';
-  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, stars: {}, custom: [], drafts: {}, tries: {}, profile: { name: '', mode: 'explorer', onboarded: false } };
+  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, profile: { name: '', mode: 'explorer', onboarded: false } };
 }
 
 let data: SaveData = defaults();
@@ -61,5 +63,6 @@ export function resetProgress() {
   data.stars = {};
   data.drafts = {};
   data.tries = {};
+  data.elegant = {};
   save();
 }

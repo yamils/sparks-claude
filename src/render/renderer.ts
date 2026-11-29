@@ -1,7 +1,7 @@
 import { CATALOG } from '../core/catalog';
 import { BOARD_H, BOARD_W, FLOOR_Y, Simulation, toWorld, type FxEvent, type PartInstance } from '../core/simulation';
 import type { Placement } from '../core/types';
-import { INK, deg, drawPart, drawSeesaw, star } from './art';
+import { INK, deg, drawPart, drawSeesaw, drawTie, star } from './art';
 import { mulberry } from './renderer.math';
 
 type C = CanvasRenderingContext2D;
@@ -30,6 +30,7 @@ export const THEMES = [
   { sky: ['#c5f3ea', '#eefcf8'], ground: '#7fb7be', ground2: '#5e979e', frame: '#3d7179', deco: 'wind' },
   { sky: ['#ffe2b8', '#fff5e6'], ground: '#c98d5a', ground2: '#a96f3f', frame: '#7a4f2c', deco: 'factory' },
   { sky: ['#2b4a7a', '#3d6098'], ground: '#25395c', ground2: '#1c2d4a', frame: '#16233b', deco: 'blueprint' },
+  { sky: ['#ffb4a2', '#ffe5d9'], ground: '#e76f51', ground2: '#c65a3f', frame: '#7d2e3c', deco: 'fair' },
 ];
 
 export class Renderer {
@@ -133,6 +134,18 @@ export class Renderer {
         c.fillStyle = '#9fd8cf';
         hills(c, FLOOR_Y, rnd, 110);
       }
+      if (th.deco === 'fair') {
+        // striped tent tops and bunting
+        for (let i = 0; i < 4; i++) {
+          const x = 80 + i * 340 + rnd() * 60, w = 180;
+          c.globalAlpha = 0.22;
+          for (let k = 0; k < 6; k++) { c.fillStyle = k % 2 ? '#fff' : '#d1495b'; c.beginPath(); c.moveTo(x + w / 2, FLOOR_Y - 260); c.lineTo(x + (k * w) / 6, FLOOR_Y - 120); c.lineTo(x + ((k + 1) * w) / 6, FLOOR_Y - 120); c.closePath(); c.fill(); }
+          c.fillRect(x, FLOOR_Y - 120, w, 120);
+        }
+        c.globalAlpha = 0.55;
+        for (let x = 0; x < BOARD_W; x += 36) { c.fillStyle = ['#ffd166', '#06d6a0', '#118ab2', '#ef476f'][(x / 36) % 4]; c.beginPath(); c.moveTo(x, 40 + Math.sin(x / 90) * 10); c.lineTo(x + 30, 40 + Math.sin((x + 30) / 90) * 10); c.lineTo(x + 15, 66 + Math.sin(x / 90) * 10); c.closePath(); c.fill(); }
+        c.globalAlpha = 1;
+      }
       if (th.deco === 'factory') {
         c.fillStyle = 'rgba(169,111,63,.18)';
         for (let x = 20; x < BOARD_W; x += 140 + rnd() * 80) {
@@ -183,8 +196,7 @@ export class Renderer {
     // draw order: goals & static first, then dynamic
     const order = [...sim.parts].sort((a, b) => Number(CATALOG[a.type].dynamic) - Number(CATALOG[b.type].dynamic));
     for (const inst of order) {
-      if (!inst.alive && inst.type !== 'balloon') continue;
-      if (!inst.alive) continue;
+      if (!inst.alive && inst.type !== 'rope') continue;
       this.drawInstance(inst, t);
     }
     if (ov.highlight) for (const p of ov.highlight) this.ring(p, t);
@@ -240,6 +252,8 @@ export class Renderer {
   }
 
   drawPlacement(p: Placement, t: number) {
+    if (p.t === 'rope') return drawTie(this.c, p, [toWorld(p, 0, p.w ?? 160)], t);
+    if (p.t === 'pulley') { const l = p.w ?? 180; return drawTie(this.c, p, [{ x: p.x - 26, y: p.y + l }, { x: p.x + 26, y: p.y + l }], t); }
     if (p.t === 'seesaw') drawSeesaw(this.c, p, 0);
     else drawPart(this.c, p, { x: p.x, y: p.y, angle: deg(p.a) }, t);
   }
@@ -247,6 +261,20 @@ export class Renderer {
   private drawInstance(inst: PartInstance, t: number) {
     const p = inst.p;
     if (p.t === 'seesaw') return drawSeesaw(this.c, p, inst.main.angle, inst.main.position);
+    if (inst.tie) {
+      const tie = inst.tie;
+      const ends = tie.bodies.map((b, i) => {
+        if (b) return { x: b.position.x, y: b.position.y };
+        // a free pulley end rides up as the other side drops
+        if (p.t === 'pulley') {
+          const other = tie.bodies[1 - i];
+          const used = other ? Math.hypot(other.position.x - tie.anchors[1 - i].x, other.position.y - tie.anchors[1 - i].y) : tie.len / 2;
+          return { x: tie.anchors[i].x, y: tie.anchors[i].y + Math.max(22, tie.len - used) };
+        }
+        return tie.ends[i];
+      });
+      return drawTie(this.c, p, ends, t, p.t === 'rope' && !inst.alive);
+    }
     const meta = CATALOG[p.t];
     const pose = meta.dynamic
       ? { x: inst.main.position.x, y: inst.main.position.y, angle: inst.s.rot ?? inst.main.angle }
@@ -378,6 +406,9 @@ export class Renderer {
       }
     };
     switch (e.kind) {
+      case 'snip': add(8, ['#d4a373', '#fff'], 'dot', 3, 4); break;
+      case 'launch': add(16, ['#ffb703', '#fb8500', '#fff3b0'], 'dot', 4, 6); this.shake = 4; break;
+      case 'flame': add(2, ['#ffb703', '#adb5bd'], 'dot', 1.2, 7); break;
       case 'pop': add(18, ['#ff6fae', '#ffd166', '#fff'], 'conf', 6, 6); this.shake = 6; break;
       case 'spark': add(14, ['#ffd60a', '#fff3b0'], 'star', 4, 8); break;
       case 'boing': add(6, ['#3fa9f5', '#fff'], 'dot', 3, 4); break;

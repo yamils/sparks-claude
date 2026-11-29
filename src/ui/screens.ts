@@ -66,9 +66,9 @@ export function levelThumb(lv: LevelData, w = 240): HTMLImageElement {
     const cv = document.createElement('canvas');
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = w * dpr; cv.height = Math.round((w / 1.6) * dpr);
-    const r = new Renderer(cv, Math.max(0, lv.world - 1));
+    const r = new Renderer(cv, WORLDS.find((x) => x.n === lv.world)?.theme ?? 4);
     r.dpr = dpr; r.scale = w / 1280; r.ox = 0; r.oy = 0;
-    const sim = new Simulation({ parts: lv.parts, goals: lv.goals, gravity: lv.gravity });
+    const sim = new Simulation({ parts: lv.parts, goals: lv.goals, gravity: lv.gravity, air: lv.air });
     r.draw(sim, 0, { thumb: true }, false);
     const url = cv.toDataURL('image/png');
     thumbCache.set(key, url);
@@ -199,7 +199,7 @@ export function levelsScreen(w: number) {
     grid.append(h('button', { class: `lvl ${open ? '' : 'locked'} ${isNext ? 'next' : ''}`, style: { '--wc': world.color }, onclick: () => (open ? playLevel(lv) : toast(T('locked'))) },
       h('div', { class: 'lthumb' }, levelThumb(lv, 220), h('div', { class: 'lnum' }, open ? String(i + 1) : '🔒')),
       h('div', { class: 'lname' }, L(lv.title)),
-      h('div', { class: 'lmeta' }, starsRow(store().stars[lv.id] ?? 0), BRIEFS[lv.id] ? gearsRow(BRIEFS[lv.id].diff) : null)));
+      h('div', { class: 'lmeta' }, starsRow(store().stars[lv.id] ?? 0), store().elegant[lv.id] ? h('span', { class: 'medal', title: '🏅' }, '🏅') : null, BRIEFS[lv.id] ? gearsRow(BRIEFS[lv.id].diff) : null)));
   });
   mount(h('main', { class: 'screen', style: { '--wc': world.color } },
     topbar(`${world.emoji} ${L(world.name)}`, () => worldsScreen()),
@@ -214,7 +214,7 @@ export function playLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
   const back = opts.onBack ?? (() => (opts.custom ? myLevelsScreen() : levelsScreen(lv.world)));
   let runs = 0;
   const g = new GameView({
-    mode: 'puzzle', level: lv, theme: opts.custom ? 4 : lv.world - 1, draft,
+    mode: 'puzzle', level: lv, theme: opts.custom ? 4 : WORLDS.find((w) => w.n === lv.world)?.theme ?? 0, draft,
     title: opts.custom ? opts.custom.name : `${levelLabel(lv)} · ${L(lv.title)}`,
     levelLabel: opts.custom ? '' : levelLabel(lv),
     brief: opts.custom ? undefined : BRIEFS[lv.id],
@@ -231,7 +231,10 @@ export function playLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
       const worldWasDone = !opts.custom && levelsOfWorld(lv.world).every(done);
       if (!opts.custom) setStars(lv.id, stars);
       const worldNowDone = !opts.custom && !worldWasDone && levelsOfWorld(lv.world).every(done);
-      winModal(lv, stars, g, opts.custom ? null : nextLevel(lv), back, !!opts.testing, tries, worldNowDone);
+      const par = lv.solution?.length ?? 0;
+      const elegant = !opts.custom && par > 0 && g.partsUsed <= par;
+      if (elegant) { store().elegant[lv.id] = true; save(); }
+      winModal(lv, stars, g, opts.custom ? null : nextLevel(lv), back, !!opts.testing, tries, worldNowDone, elegant ? par : 0, par);
     },
   });
   mount(g.el);
@@ -244,7 +247,7 @@ function nextLevel(lv: LevelData): LevelData | null {
   return LEVELS[i + 1] ?? null;
 }
 
-function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | null, back: () => void, testing: boolean, tries: number, worldDone: boolean) {
+function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | null, back: () => void, testing: boolean, tries: number, worldDone: boolean, elegantPar = 0, par = 0) {
   let close = () => {};
   const brief = BRIEFS[lv.id];
   const praise = testing ? T('testPassed') : chispa('win');
@@ -257,6 +260,7 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
         starsRow(stars),
         sub ? h('p', { class: 'win-sub' }, sub) : null)),
     worldDone ? h('div', { class: 'world-done' }, `🎉 ${chispa('worldDone')}`) : null,
+    elegantPar ? h('div', { class: 'elegant' }, T('elegant', { n: String(elegantPar) })) : (!testing && par && !store().elegant[lv.id] ? h('p', { class: 'more-stars' }, T('elegantGoal', { n: String(par) })) : null),
     lv.concept && L(lv.concept.title) ? h('section', { class: 'concept' },
       h('h3', {}, `💡 ${T('whatHappened')} ${L(lv.concept.title)}`),
       h('p', {}, L(lv.concept.text)),
@@ -324,7 +328,7 @@ export function myLevelsScreen() {
 export function customToLevel(c: CustomLevel): LevelData {
   return {
     id: c.id, world: 0, title: { es: c.name, en: c.name }, intro: { es: '', en: '' }, goals: c.goals,
-    parts: c.parts.filter((p) => p.lock !== false), inventory: c.inventory, gravity: c.gravity,
+    parts: c.parts.filter((p) => p.lock !== false), inventory: c.inventory, gravity: c.gravity, air: c.air,
     hint: { es: '', en: '' },
     concept: { title: { es: '', en: '' }, text: { es: '', en: '' }, home: { es: '', en: '' } },
   };
@@ -389,7 +393,7 @@ export function editorScreen(existing?: CustomLevel) {
   const g = new GameView({
     mode: 'editor', level: lv, theme: 4, title: '✏️', headerExtra: extra,
     onExit: () => { persist(); myLevelsScreen(); },
-    onChange: (parts) => { c.parts = parts; c.gravity = g.gravity; },
+    onChange: (parts) => { c.parts = parts; c.gravity = g.gravity; c.air = g.air; },
   });
   mount(g.el);
   current = g;

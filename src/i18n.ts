@@ -119,6 +119,13 @@ const S = {
   modeChangeLater: { es: 'Lo podés cambiar cuando quieras en Ajustes.', en: 'You can change this anytime in Settings.' },
   playMode: { es: 'Modo de juego', en: 'Play mode' },
   dedication: { es: 'Versión beta · Armado por Yamil Santoro, con amor, para Clara y Benicio 💛', en: 'Beta version · Made with love by Yamil Santoro for Clara and Benicio 💛' },
+  air: { es: 'Aire', en: 'Air' },
+  airNormal: { es: 'Aire normal', en: 'Normal air' },
+  airVacuum: { es: 'Sin aire (vacío)', en: 'No air (vacuum)' },
+  airThick: { es: 'Aire espeso', en: 'Thick air' },
+  vacuumLevel: { es: 'Sin aire', en: 'No air' },
+  elegant: { es: '🏅 ¡Solución elegante! Usaste {n} piezas o menos.', en: '🏅 Elegant solution! You used {n} parts or fewer.' },
+  elegantGoal: { es: '🏅 Desafío extra: resolvelo usando solo {n} pieza(s).', en: '🏅 Bonus challenge: solve it using only {n} part(s).' },
   install: { es: 'Instalar app', en: 'Install app' },
   of: { es: 'de', en: 'of' },
 } satisfies Record<string, LStr>;

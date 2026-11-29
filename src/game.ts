@@ -84,10 +84,12 @@ export class GameView {
   private briefEl: HTMLElement | null = null;
   private now = 0;
   gravity: number;
+  air: number;
 
   constructor(private o: GameOptions) {
     const lv = o.level;
     this.gravity = lv.gravity ?? 1;
+    this.air = lv.air ?? 1;
     const editable = o.mode !== 'puzzle';
     this.fixed = lv.parts.map((p) => ({ ...p, lock: o.mode === 'puzzle' ? true : p.lock }));
     this.mine = (o.draft ?? []).map((p) => ({ ...p }));
@@ -122,7 +124,7 @@ export class GameView {
       toggle('trail', T('trails'), () => this.trails, (v) => { this.trails = v; if (!v) this.r.resetFx(); }),
       ...(o.mode !== 'puzzle' ? [toggle('arrow', T('arrows'), () => this.arrows, (v) => (this.arrows = v))] : []),
     );
-    if (o.mode !== 'puzzle') controls.append(this.gravityPicker());
+    if (o.mode !== 'puzzle') controls.append(this.gravityPicker(), this.airPicker());
     if (o.mode === 'puzzle') controls.append(h('button', { class: 'btn icon', title: T('clearAll'), 'aria-label': T('clearAll'), html: icon('reset'), onclick: () => this.clearMine() }));
     controls.append(this.playBtn);
 
@@ -209,6 +211,17 @@ export class GameView {
     return sel;
   }
 
+  private airPicker() {
+    const opts: [number, string][] = [[1, T('airNormal')], [0, T('airVacuum')], [3, T('airThick')]];
+    const sel = h('select', { class: 'grav', 'aria-label': T('air'), title: T('air') }) as HTMLSelectElement;
+    for (const [v, n] of opts) sel.append(h('option', { value: String(v), selected: Math.abs(v - this.air) < 0.01 }, `💨 ${n}`));
+    sel.addEventListener('change', () => { this.air = Number(sel.value); this.stop(); this.o.onChange?.(this.mine); });
+    return sel;
+  }
+
+  /** number of parts the player placed (for the "elegant solution" medal) */
+  get partsUsed() { return this.mine.length; }
+
   private inventoryLeft(t: PartType) {
     if (this.o.mode !== 'puzzle') return Infinity;
     const total = this.o.level.inventory[t] ?? 0;
@@ -255,7 +268,7 @@ export class GameView {
 
   // ------------------------------------------------------------ sim
   private rebuild() {
-    this.sim = new Simulation({ parts: this.all, goals: this.o.level.goals, gravity: this.gravity });
+    this.sim = new Simulation({ parts: this.all, goals: this.o.level.goals, gravity: this.gravity, air: this.air });
   }
 
   toggleRun() {

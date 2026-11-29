@@ -5,7 +5,8 @@ export type PartType =
   | 'ball' | 'steelball' | 'balloon' | 'crate' | 'domino'
   | 'plank' | 'wall' | 'seesaw' | 'trampoline' | 'cactus'
   | 'fan' | 'conveyor' | 'magnet' | 'button' | 'lamp'
-  | 'basket' | 'spark';
+  | 'basket' | 'spark'
+  | 'rope' | 'pulley' | 'scissors' | 'rocket' | 'feather';
 
 /**
  * A part placed on the board. Kept deliberately compact because levels are
@@ -54,6 +55,8 @@ export interface LevelData {
   solution?: Placement[];
   /** gravity multiplier (1 = Earth) */
   gravity?: number;
+  /** air density multiplier (1 = normal, 0 = vacuum) */
+  air?: number;
 }
 
 export interface CustomLevel {
@@ -63,5 +66,6 @@ export interface CustomLevel {
   parts: Placement[];
   inventory: Partial<Record<PartType, number>>;
   gravity?: number;
+  air?: number;
   updated: number;
 }
