@@ -233,7 +233,7 @@ textarea, input { -webkit-user-select: text; user-select: text; }
   .title-hero .mascot.big svg { width: 90px; height: 90px; }
   .btn.big { min-height: 54px; font-size: 20px; }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px) and (min-height: 561px) {
   .gamefoot { flex-wrap: wrap; }
   .toolbox { flex-basis: 100%; }
   .controls { width: 100%; justify-content: flex-end; }
@@ -241,6 +241,29 @@ textarea, input { -webkit-user-select: text; user-select: text; }
   .mylevel { grid-template-columns: 1fr; }
   .mylevel .row { grid-column: 1; grid-row: auto; }
 }
+/* landscape phones: every pixel of height goes to the board */
+@media (max-height: 560px) {
+  .gamebar { min-height: 44px; gap: 8px; }
+  .gamebar .btn.icon { width: 38px; min-width: 38px; min-height: 38px; font-size: 18px; }
+  .gname { font-size: 15px; }
+  .goal { font-size: 12px; padding: 0 8px; }
+  .gamefoot { flex-wrap: nowrap; padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+  .toolbox { flex-basis: auto; padding: 6px 2px 4px; }
+  .tool { width: 50px; height: 50px; border-radius: 12px; }
+  .tool .picon { width: 40px !important; height: 40px !important; }
+  .tool .count { min-width: 20px; height: 20px; font-size: 12px; top: -6px; right: -6px; }
+  .controls { gap: 6px; }
+  .controls .btn.icon { width: 40px; min-width: 40px; min-height: 40px; font-size: 18px; }
+  .grav { height: 40px; }
+  .btn.play { min-width: 0; min-height: 44px; padding: 4px 14px; font-size: 18px; }
+  .bubble { left: 8px; bottom: 8px; max-width: min(460px, calc(100% - 16px)); }
+  .bubble p { font-size: 14px; padding: 8px 12px; margin-bottom: 14px; }
+  .bubble .mascot svg { width: 40px; height: 40px; }
+  .modal { padding: 14px 16px; }
+  .win-head h2 { font-size: 26px; }
+  .concept p, .home { font-size: 15px; }
+}
+@media (max-height: 420px) { .btn.play > span:not(.ic) { display: none; } .btn.play .ic { font-size: 28px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
