@@ -153,6 +153,7 @@ export function titleScreen() {
       h('div', { class: 'title-foot' },
         h('button', { class: 'btn ghost', onclick: () => settingsModal() }, `⚙️ ${T('settings')}`),
         h('button', { class: 'btn ghost', onclick: () => familiesModal() }, `👪 ${T('families')}`))),
+    h('p', { class: 'dedication' }, T('dedication')),
   );
   mount(el);
   demo = new TitleDemo(canvas);

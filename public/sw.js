@@ -1,7 +1,7 @@
 // Offline-first service worker: cache the app shell, then serve from cache.
-const CACHE = 'chispa-v1';
+const CACHE = 'chispa-v2';
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest', './icon.svg'])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'])));
   self.skipWaiting();
 });
 self.addEventListener('activate', (e) => {

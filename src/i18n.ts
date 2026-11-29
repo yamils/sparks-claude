@@ -118,6 +118,7 @@ const S = {
   modeExpertFor: { es: 'Para grandes y expertos', en: 'For grown-ups and experts' },
   modeChangeLater: { es: 'Lo podés cambiar cuando quieras en Ajustes.', en: 'You can change this anytime in Settings.' },
   playMode: { es: 'Modo de juego', en: 'Play mode' },
+  dedication: { es: 'Versión beta · Armado por Yamil Santoro, con amor, para Clara y Benicio 💛', en: 'Beta version · Made with love by Yamil Santoro for Clara and Benicio 💛' },
   install: { es: 'Instalar app', en: 'Install app' },
   of: { es: 'de', en: 'of' },
 } satisfies Record<string, LStr>;
