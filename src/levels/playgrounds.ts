@@ -1,0 +1,140 @@
+import type { LStr, PartType, Placement } from '../core/types';
+import { plugPoint } from '../core/links';
+
+/**
+ * "🧪 Probá la pieza nueva": before the first level (in campaign order) that brings in one of the
+ * newer mechanics, the briefing offers a tiny free workshop with a few parts already set up so the
+ * new one does its thing as soon as the kid taps ¡Arrancar!. No goal, no stars: just play with it,
+ * then "¡Listo, al desafío!" goes on to the level.
+ *
+ * Each entry is plain data. tests/playgrounds.test.ts checks that every setup is valid, that its
+ * level really is the first one with that part, and that the mechanic visibly does something.
+ */
+export interface Playground {
+  /** the level that introduces the part (the playground is offered before it) */
+  level: string;
+  /** the new part this playground shows off */
+  part: PartType;
+  icon: string;
+  /** Chispa's one-line explanation */
+  say: LStr;
+  /** parts in the toolbox (unlimited), the new one first */
+  tools: PartType[];
+  /** what is already on the board */
+  setup: Placement[];
+}
+
+/** a cable from a's plug to b's plug (stored like the game stores it) */
+const cable = (a: Placement, b: Placement): Placement => {
+  const p = plugPoint(a), q = plugPoint(b);
+  return { t: 'cable', x: Math.round(p.x), y: Math.round(p.y), x2: Math.round(q.x), y2: Math.round(q.y) };
+};
+
+const bat = (x: number, y = 755): Placement => ({ t: 'battery', x, y });
+const lamp = (x: number): Placement => ({ t: 'lamp', x, y: 732 });
+
+export const PLAYGROUNDS: Playground[] = [
+  {
+    level: 'w2-6', part: 'spring', icon: '🌀',
+    say: { es: 'El resorte se aplasta y devuelve el golpe: cuanto más pesado lo que cae, más se aplasta. ¡Probá con la caja y con la bola!', en: 'The spring squashes and gives the bump back: the heavier what lands, the more it squashes. Try the crate and the steel ball!' },
+    tools: ['spring', 'ball', 'steelball', 'crate', 'plank'],
+    setup: [{ t: 'spring', x: 360, y: 744 }, { t: 'ball', x: 360, y: 380 }, { t: 'spring', x: 820, y: 744 }, { t: 'steelball', x: 820, y: 420 }],
+  },
+  {
+    level: 'w3-3', part: 'conveyor', icon: '🛤️',
+    say: { es: 'La cinta transportadora lleva lo que tiene encima. Tocala para darla vuelta y cambiar para dónde va.', en: 'The conveyor belt carries whatever sits on it. Flip it to change which way it goes.' },
+    tools: ['conveyor', 'crate', 'ball', 'plank', 'basket'],
+    setup: [{ t: 'conveyor', x: 420, y: 520, w: 320 }, { t: 'crate', x: 340, y: 479 }, { t: 'basket', x: 760, y: 730 }],
+  },
+  {
+    level: 'w3-5', part: 'cable', icon: '🔋',
+    say: { es: 'La batería da corriente y los cables la llevan. El interruptor corta el camino hasta que algo lo golpea y lo cierra.', en: 'The battery gives current and the cables carry it. The switch breaks the path until something hits it and closes it.' },
+    tools: ['cable', 'battery', 'switch', 'lamp', 'fan', 'ball'],
+    setup: (() => {
+      const b = bat(220), sw: Placement = { t: 'switch', x: 560, y: 758 }, l = lamp(900);
+      return [b, sw, l, cable(b, sw), cable(sw, l), { t: 'ball', x: 560, y: 420 }];
+    })(),
+  },
+  {
+    level: 'w3-6', part: 'windmill', icon: '🌬️',
+    say: { es: 'El viento hace girar el molino, la correa pasa el giro al generador y el generador da corriente solo mientras gira.', en: 'The wind turns the windmill, the belt passes the spin to the generator, and the generator only gives current while it turns.' },
+    tools: ['windmill', 'generator', 'belt', 'cable', 'fan', 'lamp'],
+    setup: (() => {
+      const mill: Placement = { t: 'windmill', x: 480, y: 300 }, gen: Placement = { t: 'generator', x: 480, y: 580 }, l = lamp(900);
+      return [{ t: 'fan', x: 170, y: 294 }, mill, gen, { t: 'belt', x: 480, y: 300, x2: 480, y2: 580 }, l, cable(gen, l)];
+    })(),
+  },
+  {
+    level: 'w3-7', part: 'bird', icon: '🐦',
+    say: { es: 'Pipa vuela hacia una lámpara prendida y se posa arriba. ¡Ojo con el viento de los ventiladores, que la asusta!', en: 'Pipa flies to a lit lamp and perches on it. Careful with fan wind: it scares her!' },
+    tools: ['bird', 'lamp', 'battery', 'switch', 'cable', 'ball', 'fan'],
+    setup: (() => {
+      const b = bat(700), sw: Placement = { t: 'switch', x: 500, y: 758 }, l = lamp(950);
+      return [{ t: 'bird', x: 200, y: 400 }, b, sw, l, cable(b, sw), cable(sw, l), { t: 'ball', x: 500, y: 400 }];
+    })(),
+  },
+  {
+    level: 'w3-8', part: 'cannon', icon: '🎉',
+    say: { es: 'El cañón de confeti se dispara con un botón, con su palanca o con corriente. La cuerda ata dos cosas: mirá cómo se hamaca la pelota.', en: 'The confetti cannon goes off with a button, its lever or current. A cord ties two things together: watch the ball swing.' },
+    tools: ['cannon', 'cord', 'button', 'ball', 'plank', 'crate'],
+    setup: [
+      { t: 'cannon', x: 260, y: 730 }, { t: 'button', x: 560, y: 758 }, { t: 'ball', x: 560, y: 560 },
+      { t: 'plank', x: 900, y: 180, w: 200 }, { t: 'ball', x: 1100, y: 300 }, { t: 'cord', x: 900, y: 180, x2: 1100, y2: 300 },
+    ],
+  },
+  {
+    level: 'w4-6', part: 'gear', icon: '⚙️',
+    say: { es: 'El motor gira solo. Los engranajes que se tocan giran al revés uno del otro, y el más grande gira más lento.', en: 'The motor turns by itself. Gears that touch turn opposite ways, and the bigger one turns slower.' },
+    tools: ['gear', 'motor', 'wheel', 'belt', 'conveyor', 'crate'],
+    setup: [{ t: 'motor', x: 360, y: 400 }, { t: 'gear', x: 450, y: 400, w: 50 }, { t: 'gear', x: 560, y: 400, w: 60 }, { t: 'gear', x: 680, y: 400, w: 60 }],
+  },
+  {
+    level: 'w5-1', part: 'scissors', icon: '✂️',
+    say: { es: 'La cuerda con clavo hace un péndulo. Las tijeras cortan lo que las toca: cuando corta, ¡la pelota sale volando!', en: 'The rope on a pin makes a pendulum. Scissors cut whatever touches them: when it is cut, the ball flies off!' },
+    tools: ['scissors', 'rope', 'ball', 'basket', 'plank'],
+    setup: [{ t: 'rope', x: 500, y: 120, a: 60, w: 260 }, { t: 'ball', x: 275, y: 250 }, { t: 'scissors', x: 500, y: 260, a: 225 }],
+  },
+  {
+    level: 'w5-2', part: 'pulley', icon: '🪢',
+    say: { es: 'En la polea, el lado más pesado baja y levanta al otro. Probá cambiar la caja por una pelota o una pluma.', en: 'On a pulley the heavier side goes down and lifts the other one. Try swapping the crate for a ball or a feather.' },
+    tools: ['pulley', 'crate', 'steelball', 'ball', 'feather'],
+    setup: [{ t: 'pulley', x: 600, y: 200, w: 200 }, { t: 'crate', x: 574, y: 400 }, { t: 'steelball', x: 626, y: 400 }],
+  },
+  {
+    level: 'w5-3', part: 'rocket', icon: '🚀',
+    say: { es: 'El cohete empuja el aire para abajo y el aire lo empuja para arriba. Uno sale solo; el apagado espera un botón.', en: 'The rocket pushes gas down and the gas pushes it up. One goes by itself; the switched-off one waits for a button.' },
+    tools: ['rocket', 'button', 'ball', 'plank'],
+    setup: [{ t: 'rocket', x: 300, y: 740 }, { t: 'rocket', x: 760, y: 740, off: true }, { t: 'button', x: 920, y: 758 }, { t: 'ball', x: 920, y: 520 }],
+  },
+  {
+    level: 'w5-8', part: 'hamster', icon: '🐹',
+    say: { es: 'Rulo duerme hasta que un ruido, un golpe o una luz lo despierta. Entonces corre en su rueda y mueve lo que esté conectado.', en: 'Rulo sleeps until a noise, a bump or a light wakes him. Then he runs in his wheel and turns whatever is hooked up.' },
+    tools: ['hamster', 'generator', 'belt', 'cable', 'lamp', 'ball', 'flashlight'],
+    setup: (() => {
+      const ham: Placement = { t: 'hamster', x: 400, y: 600 }, gen: Placement = { t: 'generator', x: 700, y: 600 }, l = lamp(1000);
+      return [ham, gen, { t: 'belt', x: 400, y: 600, x2: 700, y2: 600 }, l, cable(gen, l), { t: 'ball', x: 430, y: 300 }];
+    })(),
+  },
+  {
+    level: 'w6-4', part: 'solar', icon: '🔦',
+    say: { es: 'La luz de la linterna rebota en el espejo. Si llega al panel solar, el panel prende los aparatos.', en: 'The flashlight beam bounces off the mirror. If it reaches the solar panel, the panel switches devices on.' },
+    tools: ['solar', 'flashlight', 'mirror', 'lamp', 'fan'],
+    setup: [{ t: 'flashlight', x: 100, y: 300 }, { t: 'mirror', x: 600, y: 300, a: 45 }, { t: 'solar', x: 600, y: 700 }, lamp(1000)],
+  },
+  {
+    level: 'w6-6', part: 'tap', icon: '🚰',
+    say: { es: 'La canilla larga agua hacia abajo. El caño la lleva de su embudo a la otra punta, ¡y el balde se va llenando!', en: 'The tap pours water down. The pipe carries it from its funnel to the other end, and the bucket fills up!' },
+    tools: ['tap', 'pipe', 'bucket', 'plank', 'plant'],
+    setup: [{ t: 'tap', x: 300, y: 300 }, { t: 'bucket', x: 324, y: 738 }, { t: 'tap', x: 656, y: 300 }, { t: 'pipe', x: 800, y: 400, w: 240 }, { t: 'bucket', x: 984, y: 738 }],
+  },
+  {
+    level: 'w6-7', part: 'lens', icon: '🔍',
+    say: { es: 'La lupa junta la luz en un puntito caliente. Un globo justo en ese punto se calienta… ¡y explota!', en: 'The magnifier gathers light into a tiny hot spot. A balloon right at that spot heats up… and pops!' },
+    tools: ['lens', 'flashlight', 'balloon', 'plank', 'mirror'],
+    // the balloon sits at the focus (LENS.focal = 150 px past the lens), held down by a plank
+    setup: [{ t: 'flashlight', x: 200, y: 400 }, { t: 'lens', x: 450, y: 400 }, { t: 'balloon', x: 612, y: 400 }, { t: 'plank', x: 612, y: 350, w: 120 }],
+  },
+];
+
+/** the playground offered before this level, if any */
+export const playgroundFor = (level: string) => PLAYGROUNDS.find((p) => p.level === level);

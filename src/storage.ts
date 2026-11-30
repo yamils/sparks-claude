@@ -27,6 +27,8 @@ export interface SaveData {
   tries: Record<string, number>;
   /** levels solved with no more parts than the reference solution */
   elegant: Record<string, boolean>;
+  /** fewest parts the player placed in a winning run, per level (for the optional sibling comparison) */
+  parts: Record<string, number>;
   /** levels solved in a way clearly different from the reference solution ("¡Otra forma!") */
   otherWay: Record<string, boolean>;
   /** "Desafíos extra" won, keyed `${level}/${challenge}` (see core/challenge.ts) */
@@ -88,7 +90,7 @@ const keyOf = (id: string) => `chispa.save.v1:${id}`;
 
 function defaults(): SaveData {
   const nav = typeof navigator !== 'undefined' ? navigator.language : 'es';
-  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, prefsV: 3, contentV: CONTENT_VERSION, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, otherWay: {}, challenges: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, vibrate: true, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, battery: 'auto', play: {}, playAll: 0, wellbeing: { breakMin: 30, dailyMin: 0, unlockedDay: '' }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
+  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, prefsV: 3, contentV: CONTENT_VERSION, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, parts: {}, otherWay: {}, challenges: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, vibrate: true, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, battery: 'auto', play: {}, playAll: 0, wellbeing: { breakMin: 30, dailyMin: 0, unlockedDay: '' }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
 }
 
 let data: SaveData = defaults();
@@ -110,6 +112,8 @@ function parse(raw: string | null): SaveData {
   // battery saver came later: automatic unless the player chose
   if (out.battery !== 'on' && out.battery !== 'off') out.battery = 'auto';
   if (!out.otherWay || typeof out.otherWay !== 'object') out.otherWay = {};
+  // parts per winning run came later (and only whole, sensible counts are kept)
+  out.parts = isObj(loaded.parts) ? Object.fromEntries(Object.entries(loaded.parts).filter(([, v]) => validCount(v))) as Record<string, number> : {};
   // the extra challenges came later
   if (!out.challenges || typeof out.challenges !== 'object') out.challenges = {};
   // play time and healthy breaks came later: start counting from now, breaks suggested every 30 min, no daily limit
@@ -200,6 +204,30 @@ export function setStars(id: string, stars: number) {
   if ((data.stars[id] ?? 0) < stars) { data.stars[id] = stars; save(); }
 }
 
+/** A level was won using `n` placed parts: keeps the fewest (used by the sibling comparison). */
+export function notePartsUsed(id: string, n: number) {
+  if (!validCount(n)) return;
+  if (data.parts[id] === undefined || n < data.parts[id]) { data.parts[id] = n; save(); }
+}
+
+// ------------------------------------------------------------------ device settings
+/**
+ * Settings of this device rather than of one player (a grown-up sets them in Para familias).
+ * siblings: "Comparar entre hermanos en este dispositivo" (off unless a grown-up turns it on).
+ */
+export interface DeviceSettings { siblings: boolean }
+const DEVICE_KEY = 'chispa.device.v1';
+export function deviceSettings(): DeviceSettings {
+  try {
+    const d = JSON.parse(localStorage.getItem(DEVICE_KEY) ?? 'null');
+    return { siblings: isObj(d) && d.siblings === true };
+  } catch { return { siblings: false }; }
+}
+export function setDeviceSetting<K extends keyof DeviceSettings>(k: K, v: DeviceSettings[K]) {
+  const d = { ...deviceSettings(), [k]: v };
+  try { localStorage.setItem(DEVICE_KEY, JSON.stringify(d)); } catch { /* ignore */ }
+}
+
 /** fast track is paused for now (kept in code for when it is calibrated) */
 export const isExpert = () => false;
 export const playerName = () => data.profile.name.trim();
@@ -226,6 +254,7 @@ export function resetProgress() {
   data.drafts = {};
   data.tries = {};
   data.elegant = {};
+  data.parts = {};
   data.otherWay = {};
   data.challenges = {};
   data.achievements = {};
@@ -265,6 +294,7 @@ export type BackupError = 'empty' | 'tooBig' | 'notJson' | 'foreign' | 'newer' |
 export type BackupCheck = { ok: true; backup: ParsedBackup } | { ok: false; error: BackupError };
 
 const isObj = (x: unknown): x is Record<string, any> => !!x && typeof x === 'object' && !Array.isArray(x);
+const validCount = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 999;
 const validId = (id: unknown): id is string => typeof id === 'string' && /^[\w-]{1,40}$/.test(id);
 const sumStars = (d: SaveData) => Object.values(d.stars).reduce((a, b) => a + (typeof b === 'number' && isFinite(b) ? b : 0), 0);
 
@@ -287,11 +317,12 @@ export const backupFileName = (d = new Date()) =>
   `taller-de-chispa-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
 
 /** Fields that must be plain objects: anything else (a hand-edited file) falls back to the default. */
-const RECORDS = ['stars', 'drafts', 'tries', 'elegant', 'otherWay', 'challenges', 'achievements', 'seen', 'tried', 'stats', 'owned', 'skins', 'scenes', 'play'] as const;
+const RECORDS = ['stars', 'drafts', 'tries', 'elegant', 'parts', 'otherWay', 'challenges', 'achievements', 'seen', 'tried', 'stats', 'owned', 'skins', 'scenes', 'play'] as const;
 function sanitize(raw: Record<string, any>): Record<string, any> {
   const out: Record<string, any> = { ...raw };
   for (const k of RECORDS) if (k in out && !isObj(out[k])) delete out[k];
   if (isObj(out.stars)) out.stars = Object.fromEntries(Object.entries(out.stars).filter(([, v]) => typeof v === 'number' && v >= 0 && v <= 3));
+  if (isObj(out.parts)) out.parts = Object.fromEntries(Object.entries(out.parts).filter(([, v]) => validCount(v)));
   for (const k of ['profile', 'look', 'a11y', 'wellbeing']) if (k in out && !isObj(out[k])) delete out[k];
   if (isObj(out.profile) && typeof out.profile.name !== 'string') out.profile = { ...out.profile, name: '' };
   if (!Array.isArray(out.custom)) delete out.custom;

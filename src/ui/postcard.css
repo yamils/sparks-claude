@@ -1,0 +1,15 @@
+/* La postal del invento (src/ui/postcard.ts) */
+.panel.postcard { display: flex; flex-direction: column; gap: 8px; }
+.panel.postcard h3 { margin: 0; }
+.pc-body { display: flex; flex-direction: column; gap: 8px; }
+.postcard-img { display: block; width: min(620px, 80vw, calc((100vh - 230px) * 1.5)); aspect-ratio: 3 / 2; height: auto; border: 3px solid var(--ink); border-radius: 12px; box-shadow: 0 6px 0 var(--ink); background: var(--paper2); }
+.pc-side { max-width: min(620px, 80vw); }
+.pc-side .privacy { margin: 2px 0 8px; }
+/* short (phone) screens: picture on the left, the text and the big buttons on the right */
+@media (max-height: 520px) {
+  .pc-body { flex-direction: row; align-items: center; }
+  .postcard-img { width: auto; height: min(62vh, 280px); flex: none; }
+  .pc-side { width: 210px; max-width: none; flex: none; }
+  .pc-side .row { flex-direction: column; align-items: stretch; }
+}
+

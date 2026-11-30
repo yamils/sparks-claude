@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { SEED, btn, expectFits, gearButton, open, passAdultGate, settle, titleItem } from './helpers';
+import { SEED, btn, expectFits, gearButton, open, passAdultGate, seed, settle, titleItem, type Save } from './helpers';
 import { CHALLENGES } from '../src/levels/challenges';
 
 // One test per screen and size, each in a fresh browser context (Playwright's default).
@@ -66,6 +66,21 @@ async function toLevels(page: Page, extra = {}) {
   await expect(page.locator('.lvl').first()).toBeAttached();
 }
 
+/** A device with a second player (Benicio) who solved some levels, and the sibling comparison turned on. */
+async function openWithSibling(page: Page, path = '/', extra: Save = {}) {
+  await seed(page, SEED(extra));
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('e2e.sib')) return;
+    sessionStorage.setItem('e2e.sib', '1');
+    localStorage.setItem('chispa.players.v1', JSON.stringify({ current: 'p1', ids: ['p1', 'p2'] }));
+    localStorage.setItem('chispa.save.v1:p2', JSON.stringify({ lang: 'es', contentV: 2, tutorialDone: true, profile: { name: 'Benicio', onboarded: true }, stars: { 'w1-1': 2, 'w1-4': 3, 'w1-6': 1 }, parts: { 'w1-1': 3, 'w1-4': 2 } }));
+    localStorage.setItem('chispa.device.v1', JSON.stringify({ siblings: true }));
+  });
+  await page.goto(path);
+  await page.waitForSelector('#app > *, body > .story');
+  await settle(page);
+}
+
 test.describe('worlds and levels', () => {
   test('worlds', async ({ page }) => {
     await toWorlds(page);
@@ -75,6 +90,16 @@ test.describe('worlds and levels', () => {
   test('levels', async ({ page }) => {
     await toLevels(page);
     await expectFits(page, 'levels of world 1');
+  });
+
+  test('levels with the sibling comparison', async ({ page }) => {
+    await openWithSibling(page);
+    await (await titleItem(page, /Mundos|Worlds/i)).click();
+    await expect(page.locator('.world').first()).toBeAttached();
+    await settle(page);
+    await page.locator('.world:not(.tutorial-card):not(.locked)').first().click();
+    await expect(page.locator('.lvl .sib').first()).toContainText('Benicio');
+    await expectFits(page, 'levels with the sibling comparison');
   });
 
   test('replay dialog', async ({ page }) => {
@@ -134,6 +159,58 @@ test.describe('game', () => {
     await expect(page.locator('.modal .win')).toBeVisible({ timeout: 15_000 });
     await settle(page, 900); // stars pop in
     await expectFits(page, 'win modal');
+  });
+
+  // "Más ▾" holds watch again / slow motion / record, so the win screen keeps a few big buttons
+  test('win modal: más', async ({ page }) => {
+    await open(page, SEED(), '/?level=w1-1&solution=1');
+    await page.locator('.big-go').click();
+    await page.locator('.gamefoot .btn.play').click();
+    await expect(page.locator('.modal .win')).toBeVisible({ timeout: 15_000 });
+    await page.locator('.modal .win .more-btn').click();
+    await expect(page.locator('.modal .more-sheet')).toBeVisible();
+    await expectFits(page, 'win modal: más');
+  });
+
+  // "La postal del invento": the picture is drawn on the device and previewed before saving
+  test('postcard preview', async ({ page }) => {
+    await open(page, SEED(), '/?level=w1-1&solution=1');
+    await page.locator('.big-go').click();
+    await page.locator('.gamefoot .btn.play').click();
+    await expect(page.locator('.modal .win')).toBeVisible({ timeout: 15_000 });
+    await settle(page, 600);
+    await page.locator('.modal .win .postcard-btn').click();
+    const img = page.locator('.modal .postcard .postcard-img');
+    await expect(img).toBeVisible({ timeout: 10_000 });
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth)).toBe(1200);
+    // the whole picture shows inside the dialog (nothing cut off)
+    const inside = await img.evaluate((el) => { const a = el.getBoundingClientRect(), m = el.closest('.modal')!.getBoundingClientRect(); return a.left >= m.left - 1 && a.right <= m.right + 1 && a.top >= m.top - 1 && a.bottom <= m.bottom + 1; });
+    expect(inside, 'the postcard preview is cut off').toBe(true);
+    await expectFits(page, 'postcard preview');
+  });
+
+  // opt-in comparison with siblings: shows on the win screen when another kid here solved the level
+  test('sibling comparison (win modal)', async ({ page }) => {
+    await openWithSibling(page, '/?level=w1-1&solution=1');
+    await page.locator('.big-go').click();
+    await page.locator('.gamefoot .btn.play').click();
+    await expect(page.locator('.modal .win')).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('.modal .win .sib-line')).toContainText('Benicio');
+    await settle(page, 900);
+    await expectFits(page, 'win modal with the sibling line');
+  });
+
+  // "🧪 Probá la pieza nueva": offered on the briefing of the level that brings in the spring
+  test('playground before a new part', async ({ page }) => {
+    await open(page, SEED(), '/?level=w2-6');
+    await expect(page.locator('.briefing .brief-extra')).toBeVisible();
+    await expectFits(page, 'briefing with the playground offer');
+    await page.locator('.briefing .brief-extra').click();
+    await expect(page.locator('.game.playground .stage')).toBeVisible();
+    await expect(page.locator('.game.playground .pg-go')).toBeVisible();
+    await expectFits(page, 'playground');
+    await page.locator('.game.playground .pg-go').click();
+    await expect(page.locator('.game:not(.playground) .stage')).toBeVisible();
   });
 
   test('challenge win modal', async ({ page }) => {

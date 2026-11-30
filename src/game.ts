@@ -49,6 +49,12 @@ export interface GameOptions {
   coach?: typeof TUTORIAL_STEPS;
   /** a "Desafío extra" run: its rule shows in the goal chips (the level passed in already has it applied, see core/challenge.ts) */
   challenge?: Challenge;
+  /** sandbox only: the parts in the toolbox (default: all of them); "Probá la pieza nueva" playgrounds use a few */
+  tools?: PartType[];
+  /** sandbox only: false hides the gravity and air pickers (playgrounds) */
+  pickers?: boolean;
+  /** an extra, optional button on the briefing card (e.g. "Antes, probá la pieza nueva") */
+  briefExtra?: { label: string; onClick: () => void };
 }
 
 const SNAP = 10;
@@ -219,7 +225,7 @@ export class GameView {
       ...(o.mode !== 'puzzle' ? [toggle('arrow', T('arrows'), () => this.arrows, (v) => (this.arrows = v))] : []),
     );
     // world settings live in the header so the bottom bar fits on small phones
-    if (o.mode !== 'puzzle') header.append(h('div', { class: 'world-pickers' }, this.gravityPicker(), this.airPicker()));
+    if (o.mode !== 'puzzle' && o.pickers !== false) header.append(h('div', { class: 'world-pickers' }, this.gravityPicker(), this.airPicker()));
     if (o.mode === 'puzzle') controls.append(h('button', { class: 'btn icon', title: T('clearAll'), 'aria-label': T('clearAll'), html: icon('reset'), onclick: () => this.clearMine() }));
     // always-visible switch between the floating menu and two-finger gestures
     const gestureBox = h('input', { type: 'checkbox', checked: this.gestureMode, 'aria-label': T('controlsGestures') }) as HTMLInputElement;
@@ -699,7 +705,11 @@ export class GameView {
       h('div', { class: 'brief-idea' }, h('span', { class: 'tag' }, `💡 ${T('keyIdea')}`), h('p', {}, L(b.idea))),
       h('div', { class: 'brief-ask' }, h('span', { class: 'tag' }, `🤔 ${T('predict')}`), h('p', {}, L(b.ask))),
       h('div', { class: 'brief-goal' }, ...lv.goals.map((g) => h('span', { class: 'goal' }, '🎯 ', goalText(g)))),
-      h('button', { class: 'btn primary big-go', onclick: close }, chispa('briefGo')),
+      this.o.briefExtra
+        ? h('div', { class: 'brief-go-row' },
+          h('button', { class: 'btn brief-extra', onclick: () => { card.remove(); this.briefEl = null; this.o.briefExtra!.onClick(); } }, this.o.briefExtra.label),
+          h('button', { class: 'btn primary big-go', onclick: close }, chispa('briefGo')))
+        : h('button', { class: 'btn primary big-go', onclick: close }, chispa('briefGo')),
     );
     this.briefEl = card;
     this.stageEl.append(card);
@@ -797,7 +807,8 @@ export class GameView {
     this.toolbox.innerHTML = '';
     const types = this.o.mode === 'puzzle'
       ? TOOLBOX_ORDER.filter((t) => (this.o.level.inventory[t] ?? 0) > 0)
-      : TOOLBOX_ORDER.filter((t) => this.o.mode === 'editor' || t !== 'spark');
+      : this.o.tools?.length ? this.o.tools.filter((t) => CATALOG[t])
+        : TOOLBOX_ORDER.filter((t) => this.o.mode === 'editor' || t !== 'spark');
     if (types.length === 0) this.toolbox.append(h('div', { class: 'empty' }, '—'));
     for (const t of types) {
       const left = this.inventoryLeft(t);
@@ -823,7 +834,7 @@ export class GameView {
     const goals = this.o.level.goals;
     this.goalsEl.classList.toggle('many', goals.length >= 3);
     const status = this.sim && this.running ? this.sim.goalStatus() : goals.map(() => false);
-    if (goals.length === 0) this.goalsEl.append(h('span', { class: 'goal' }, T('gFree')));
+    if (goals.length === 0) this.goalsEl.append(h('span', { class: 'goal' }, this.o.tools?.length ? `🧪 ${T('pgTitle')}` : T('gFree')));
     goals.forEach((g, i) => {
       // water goals show how much has been caught so far
       const pr = this.sim && this.running ? this.sim.goalProgress(g) : null;
@@ -1975,6 +1986,32 @@ export class GameView {
 
   /** replay the run (used by the win dialog) */
   replay() { this.stop(); this.start(); }
+
+  /** the world theme of this board (backgrounds, frame colours) */
+  get theme() { return this.o.theme; }
+
+  /**
+   * Paths of the moving parts in the winning run (or the last run) for the postcard. Read-only:
+   * the recorder keeps sampling while the win dialog is open.
+   */
+  runPaths(): Path[] {
+    const now = this.running && this.recorder ? this.recorder.result() : [];
+    return now.length ? now : this.prevPaths;
+  }
+
+  /**
+   * A picture of the board as it is right now (the final state of the winning run), drawn at
+   * `w` CSS px wide (1280×800 board, so the height is w / 1.6) on a fresh canvas. Nothing is stored.
+   */
+  boardPicture(w: number, dpr = 1): HTMLCanvasElement {
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(w * dpr);
+    cv.height = Math.round((w / 1.6) * dpr);
+    const r = new Renderer(cv, this.o.theme);
+    r.dpr = dpr; r.scale = w / BOARD_W; r.ox = 0; r.oy = 0;
+    r.draw(this.sim, this.now, { thumb: true }, false);
+    return cv;
+  }
 
   /** adds this frame's movement of every moving part to `travel` (cheap: a few dozen parts) */
   private measureTravel() {

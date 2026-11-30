@@ -1,0 +1,25 @@
+/* win screen "Más ▾", sibling comparison line and the playground offer (src/ui/screens.ts) */
+/* the win screen's "Más ▾" sheet */
+.panel.more-sheet { display: flex; flex-direction: column; gap: 10px; }
+.panel.more-sheet h3 { margin: 0; }
+.more-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.more-grid .btn { min-height: 64px; flex-direction: column; gap: 2px; font-size: 18px; }
+.more-grid .btn .mi { font-size: 28px; line-height: 1; }
+
+/* the sibling line (win screen and level cards) */
+.sib-line { margin: 6px 0 0; padding: 4px 12px; border-radius: 99px; background: #eef7ff; border: 2px dashed #8ab6e8; font-weight: 800; font-size: 15px; }
+.lvl .sib { display: block; width: 100%; padding: 0 8px 6px; font-size: 12px; font-weight: 800; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+
+/* briefing: the optional "Antes, probá la pieza nueva" next to the go button */
+.brief-go-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; align-items: stretch; }
+.brief-go-row .big-go { margin: 0; }
+.btn.brief-extra { background: #e9fbf8; }
+
+/* "Probá la pieza nueva": the go-to-the-level button in the header */
+.btn.pg-go { white-space: nowrap; }
+.briefing .brief-go-row { grid-column: 1 / -1; margin-top: 10px; }
+.brief-go-row > .btn { flex: 1 1 200px; width: auto; }
+@media (max-height: 560px) {
+  .briefing .brief-go-row { margin-top: 0; flex-wrap: nowrap; }
+  .brief-go-row > .btn { min-height: 48px; font-size: 17px; }
+}

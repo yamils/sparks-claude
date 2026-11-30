@@ -1,3 +1,4 @@
+import './winextras.css';
 import { audio } from '../audio';
 import type { CustomLevel, LevelData } from '../core/types';
 import type { GameView } from '../game';
@@ -11,7 +12,9 @@ import { canFullscreen, canInstall, install, isFullscreen, toggleFullscreen } fr
 import { adultGate } from './gate';
 import type { TitleDemo } from './titleDemo';
 import { chispa, personalize } from '../chispa';
-import { createPlayer, deletePlayer, freshStart, isExpert, keepProgress, listPlayers, needsFreshStartOffer, playerName, save, setStars, store, switchPlayer } from '../storage';
+import { createPlayer, deletePlayer, freshStart, isExpert, keepProgress, listPlayers, needsFreshStartOffer, notePartsUsed, playerName, save, setStars, store, switchPlayer } from '../storage';
+import { siblingLineFor } from '../siblings';
+import type { Playground } from '../levels/playgrounds';
 import { CLOCK_PIECES, PIECES, STORY_ORDER } from '../storyMeta';
 import { speak, stopSpeaking } from '../voice';
 import { checkAchievements, rank, track, unseenCount, type Achievement } from '../achievements';
@@ -620,7 +623,9 @@ export function levelsScreen(w: number) {
       h('div', { class: 'lthumb' }, levelThumb(lv, 220), h('div', { class: 'lnum' }, open ? String(i + 1) : '🔒')),
       h('div', { class: 'lname' }, L(lv.title)),
       h('div', { class: 'lmeta' }, starsRow(store().stars[lv.id] ?? 0), store().elegant[lv.id] ? h('span', { class: 'medal', title: T('elegantMedal'), 'aria-label': T('elegantMedal') }, '🏅') : null,
-        store().otherWay?.[lv.id] ? h('span', { class: 'medal', title: T('otherWayMedal'), 'aria-label': T('otherWayMedal') }, '💡') : null, challengeBadges(lv), BRIEFS[lv.id] ? gearsRow(BRIEFS[lv.id].diff) : null)));
+        store().otherWay?.[lv.id] ? h('span', { class: 'medal', title: T('otherWayMedal'), 'aria-label': T('otherWayMedal') }, '💡') : null, challengeBadges(lv), BRIEFS[lv.id] ? gearsRow(BRIEFS[lv.id].diff) : null),
+      // opt-in (Para familias): a short, friendly note about a sibling who solved it on this device
+      (() => { const line = open ? siblingLineFor(lv.id, true) : null; return line ? h('span', { class: 'sib', title: siblingLineFor(lv.id) ?? line }, line) : null; })()));
   });
   mount(h('main', { class: 'screen', style: { '--wc': world.color } },
     topbar(`${world.emoji} ${L(world.name)}`, () => worldsScreen()),
@@ -639,8 +644,12 @@ export function playLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
 
 async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: () => void; testing?: boolean; tutorial?: boolean }) {
   // the game itself (and the levels, for briefs and "next") load on first play
-  const [{ GameView }, { BRIEFS, LEVELS, levelsOfWorld }] = await loading(Promise.all([gameModule(), loadLevels()]));
+  const [{ GameView }, { BRIEFS, LEVELS, levelsOfWorld, playgroundFor }] = await loading(Promise.all([gameModule(), loadLevels()]));
   const draftKey = opts.custom ? `c:${opts.custom.id}` : lv.id;
+  // "🧪 Probá la pieza nueva": offered (once) on the briefing of the level that brings in a new part
+  const pg = !opts.custom && !opts.tutorial && !opts.testing && !done(lv) ? playgroundFor(lv.id) : undefined;
+  const offerPg = !!pg && !store().seen[`pg:${lv.id}`];
+  if (pg && offerPg) { store().seen[`pg:${lv.id}`] = true; save(); }
   const draft = opts.testing ? [] : (store().drafts[draftKey] as any[] | undefined);
   const back = opts.onBack ?? (() => (opts.tutorial ? titleScreen() : opts.custom ? myLevelsScreen() : levelsScreen(lv.world)));
   let runs = 0;
@@ -649,6 +658,7 @@ async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
     title: opts.custom ? opts.custom.name : opts.tutorial ? `🎓 ${L(lv.title)}` : `${levelLabel(lv)} · ${L(lv.title)}`,
     levelLabel: opts.custom || opts.tutorial ? '' : levelLabel(lv),
     brief: opts.custom || opts.tutorial ? undefined : BRIEFS[lv.id],
+    briefExtra: pg && offerPg ? { label: `${pg.icon} ${T('pgOffer')}`, onClick: () => void playgroundScreen(pg, lv, () => void startLevel(lv, opts)) } : undefined,
     coach: opts.tutorial ? TUTORIAL_STEPS : undefined,
     // the tutorial can always be skipped (e.g. kids who already know how to play)
     headerExtra: opts.tutorial ? h('button', { class: 'btn small ghost skip-tut', onclick: async () => {
@@ -676,7 +686,7 @@ async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
       const wasDone = done(lv);
       const rBefore = rank().i;
       const walletBefore = earned();
-      if (!opts.custom) setStars(lv.id, stars);
+      if (!opts.custom) { setStars(lv.id, stars); notePartsUsed(lv.id, g.partsUsed); }
       const worldNowDone = !opts.custom && !worldWasDone && levelsOfWorld(lv.world).every(done);
       const par = lv.solution?.length ?? 0;
       const elegant = !opts.custom && par > 0 && g.partsUsed <= par;
@@ -705,6 +715,8 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
   const after = (fn: () => void) => () => { close(); if (outro) showScene(outro, fn); else fn(); };
   const praise = testing ? T('testPassed') : chispa('win');
   const sub = testing ? '' : tries <= 1 ? chispa('winFast') : tries >= 5 ? chispa('winPersist') : '';
+  // opt-in (Para familias): one friendly line about a sibling who solved this level on this device
+  const sibling = testing || lv.id === TUTORIAL.id ? null : siblingLineFor(lv.id);
   const goNotebook = (tab: NotebookTab) => after(() => notebookScreen(() => (next ? levelsScreen(lv.world) : worldsScreen()), tab))();
   const rewards = h('div', { class: 'rewards' },
     unlocks.experiment ? h('button', { class: 'reward exp', onclick: () => goNotebook('experiments') },
@@ -729,16 +741,74 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
     !testing && L(lv.concept.title) ? h('p', { class: 'learned' }, `💡 ${T('youLearned')}: `, h('strong', {}, L(lv.concept.title))) : null,
     rewards.childElementCount ? rewards : null,
     !testing && stars < 3 ? h('p', { class: 'more-stars' }, `⭐ ${T('moreStars')}`) : (!testing && par && !elegantPar && !store().elegant[lv.id] ? h('p', { class: 'more-stars' }, T('elegantGoal', { n: String(par) })) : null),
-    h('div', { class: 'row' },
+    sibling ? h('p', { class: 'sib-line' }, sibling) : null,
+    // the main choices stay big; watching again, slow motion and recording live under "Más ▾"
+    h('div', { class: 'row win-actions' },
       h('button', { class: 'btn ghost', onclick: after(back) }, testing ? T('back') : T('levels')),
-      h('button', { class: 'btn', onclick: () => { close(); g.replay(); } }, `🔁 ${T('watchAgain')}`),
-      h('button', { class: 'btn', onclick: () => slowSheet(lv, g, testing, close) }, `🐢 ${T('slowReplay')}`),
-      !testing && (window as any).MediaRecorder ? h('button', { class: 'btn', onclick: async () => { close(); const blob = await g.record(); if (blob) videoModal(blob, L(lv.title)); } }, `🎬 ${T('recordIt')}`) : null,
+      testing ? null : h('button', { class: 'btn postcard-btn', onclick: () => openPostcard(lv, stars, g) }, `🖼️ ${T('postcard')}`),
+      h('button', { class: 'btn more-btn', 'aria-haspopup': 'dialog', onclick: () => moreSheet(lv, g, testing, close) }, `${T('moreActions')} ▾`),
       next && !testing ? h('button', { class: 'btn primary', onclick: after(() => levelUnlockedOrWorlds(next)) }, `${T('next')} ▶`) : null),
   );
   closeModal = modal(box, { dismissable: false });
   speak(praise);
   setTimeout(() => (box.querySelector('.btn.primary') as HTMLElement)?.focus(), 80);
+}
+
+/** "Más ▾" on the win screen: the ways to watch the invention again (big buttons, never tiny). */
+function moreSheet(lv: LevelData, g: GameView, testing: boolean, closeWin: () => void) {
+  let close = () => {};
+  const item = (ic: string, label: string, fn: () => void, cls = '') =>
+    h('button', { class: `btn ${cls}`, onclick: () => { close(); fn(); } }, h('span', { class: 'mi', 'aria-hidden': 'true' }, ic), h('span', {}, label));
+  const box = h('div', { class: 'panel more-sheet' },
+    h('h3', {}, T('moreTitle')),
+    h('div', { class: 'more-grid' },
+      item('🔁', T('watchAgain'), () => { closeWin(); g.replay(); }),
+      item('🐢', T('slowReplay'), () => slowSheet(lv, g, testing, closeWin)),
+      !testing && (window as any).MediaRecorder ? item('🎬', T('recordIt'), async () => { closeWin(); const blob = await g.record(); if (blob) videoModal(blob, L(lv.title)); }) : null));
+  close = modal(box);
+}
+
+/** "🖼️ Postal": the invention postcard (drawn on the device, kept in memory until the family saves or shares it). */
+function openPostcard(lv: LevelData, stars: number, g: GameView) {
+  const s = store();
+  const chs = challengesOf(lv.id);
+  const nCh = chs.filter((c) => challengeDone(lv.id, c)).length;
+  const medals = [
+    s.elegant[lv.id] ? { icon: '🏅', text: T('postcardElegant') } : null,
+    s.otherWay?.[lv.id] ? { icon: '💡', text: T('postcardOtherWay') } : null,
+    nCh ? { icon: '🎯', text: T('postcardChallenges', { a: String(nCh), b: String(chs.length) }) } : null,
+    { icon: '🧩', text: g.partsUsed === 1 ? T('postcardPart1') : T('postcardParts', { n: String(g.partsUsed) }) },
+  ].filter((m): m is { icon: string; text: string } => !!m);
+  const tutorial = lv.id === TUTORIAL.id;
+  void loading(import('./postcard')).then((m) => m.postcardModal(g, {
+    label: tutorial ? '🎓' : levelLabel(lv), title: L(lv.title), theme: g.theme, stars: s.stars[lv.id] ? Math.max(stars, s.stars[lv.id]) : stars,
+    name: playerName(), medals, date: new Date(),
+  }));
+}
+
+/**
+ * "🧪 Probá la pieza nueva": a mini free workshop with a few parts already set up around the new
+ * one (src/levels/playgrounds.ts). No goal and no stars; "¡Listo, al desafío!" goes on to the level.
+ */
+async function playgroundScreen(pg: Playground, lv: LevelData, onDone: () => void) {
+  const [{ GameView }, { CATALOG }] = await loading(Promise.all([gameModule(), loadLevels()]));
+  const board: LevelData = {
+    id: `pg:${lv.id}`, world: lv.world, title: { es: '', en: '' }, intro: { es: '', en: '' },
+    goals: [], parts: pg.setup.map((p) => ({ ...p })), inventory: {}, hint: { es: '', en: '' },
+    concept: { title: { es: '', en: '' }, text: { es: '', en: '' }, home: { es: '', en: '' } },
+  };
+  const g: GameView = new GameView({
+    mode: 'sandbox', level: board, theme: WORLDS.find((w) => w.n === lv.world)?.theme ?? 0,
+    title: `🧪 ${L(CATALOG[pg.part].name)}`,
+    tools: pg.tools, pickers: false,
+    headerExtra: h('button', { class: 'btn primary pg-go', onclick: onDone }, `${T('pgGo')} ▶`),
+    onExit: onDone,
+  });
+  mount(g.el);
+  setCurrent(g);
+  g.el.classList.add('playground');
+  const line = `${pg.icon} ${L(pg.say)}`;
+  setTimeout(() => { g.say(line, 9000); speak(line); }, 300);
 }
 
 /** "Slow-motion replay": watch the winning run at 0.3× with trails, the camera can follow the part that moved most; it can be recorded too. */

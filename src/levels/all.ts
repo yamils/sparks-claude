@@ -3,3 +3,4 @@ export { LEVELS, levelById, levelsOfWorld } from './index';
 export { BRIEFS } from './briefs';
 export { CHALLENGES } from './challenges';
 export { CATALOG } from '../core/catalog';
+export { PLAYGROUNDS, playgroundFor } from './playgrounds';

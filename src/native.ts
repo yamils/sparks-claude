@@ -26,3 +26,27 @@ export async function shareBackupNative(fileName: string, json: string): Promise
     return true;
   } catch { return false; }
 }
+
+/**
+ * Android app: hands a picture (the invention postcard) to the Android share sheet, where the family
+ * picks where it goes (Gallery/Files, a chat...). The file is written to the app's cache folder only
+ * for that moment and removed afterwards. Resolves false if it could not be done.
+ */
+export async function shareImageNative(fileName: string, blob: Blob): Promise<boolean> {
+  try {
+    const [{ Filesystem, Directory }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')]);
+    const data = await new Promise<string>((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(String(r.result).replace(/^data:[^,]*,/, ''));
+      r.onerror = () => rej(r.error);
+      r.readAsDataURL(blob);
+    });
+    const { uri } = await Filesystem.writeFile({ path: fileName, data, directory: Directory.Cache });
+    let ok = true;
+    try { await Share.share({ title: fileName, files: [uri], dialogTitle: fileName }); } catch (e) {
+      if (!/cancel/i.test(String((e as Error)?.message ?? e))) ok = false;
+    }
+    try { await Filesystem.deleteFile({ path: fileName, directory: Directory.Cache }); } catch { /* already gone */ }
+    return ok;
+  } catch { return false; }
+}

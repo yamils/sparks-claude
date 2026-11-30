@@ -1,7 +1,7 @@
 import { audio } from '../audio';
 import { L, T, getLang, setLang } from '../i18n';
 import { WORLDS } from '../levels/worlds';
-import { BREAK_CHOICES, DAILY_CHOICES, freshStart, resetProgress, save, store, type BatteryMode } from '../storage';
+import { BREAK_CHOICES, DAILY_CHOICES, deviceSettings, freshStart, resetProgress, save, setDeviceSetting, store, type BatteryMode } from '../storage';
 import { loadLevels } from '../levels/load';
 import { playToday } from '../wellbeing';
 import { fmtTime } from '../familyReport';
@@ -135,6 +135,11 @@ export async function familiesModal(tab = 0, player = familyPlayer) {
         ? 'Sin publicidad, sin compras dentro del juego, sin cuentas y sin recolección de datos. El nombre y todo el progreso se guardan solo en este dispositivo.'
         : 'No ads, no in-app purchases, no accounts and no data collection. The name and all progress are stored only on this device.'),
       h('p', {}, es ? 'Tampoco hay rachas diarias, cuentas regresivas ni rankings: se juega al ritmo de cada chico. El tiempo de juego y el panel “Lo que aprendió” se calculan solo en este dispositivo; las pausas sugeridas y el límite diario opcional se ajustan en Ajustes › Pausas.' : 'There are no daily streaks, countdowns or leaderboards either: kids play at their own pace. Play time and the “What they learned” panel are worked out on this device only; suggested breaks and the optional daily limit are in Settings › Breaks.'),
+      // opt-in, this device only: a friendly line about how a sibling solved the same level (src/siblings.ts)
+      h('div', { class: 'setting sib-setting' }, h('span', {}, `👫 ${T('sibSetting')}`),
+        h('div', { class: 'seg' }, ...([[true, T('on')], [false, T('off')]] as const).map(([v, txt]) =>
+          h('button', { class: `btn small ${deviceSettings().siblings === v ? 'primary' : ''}`, 'aria-pressed': String(deviceSettings().siblings === v), onclick: () => { setDeviceSetting('siblings', v); close(); void familiesModal(tab, player); } }, txt)))),
+      h('p', { class: 'setting-help' }, T('sibSettingHelp')),
       // leaves the app: behind the parental gate (a pass from a moment ago counts)
       h('p', {}, h('a', { href: './privacidad.html', target: '_blank', rel: 'noopener', onclick: (e: Event) => { e.preventDefault(); openExternal('./privacidad.html'); } }, es ? 'Leer la política de privacidad completa' : 'Read the full privacy policy')),
     ]],
