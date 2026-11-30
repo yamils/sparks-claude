@@ -856,7 +856,7 @@ export function drawPart(c: C, p: Placement, pose: Pose, t: number, inst?: PartI
       c.fill();
       c.scale(pulse, pulse);
       c.rotate(t * 0.8);
-      const st: Shape = (k) => { for (let i = 0; i < 10; i++) { const rad = i % 2 ? 7.5 : 16, a = (i * Math.PI) / 5 - Math.PI / 2; if (i) k.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); else k.moveTo(Math.cos(a) * rad, Math.sin(a) * rad); } k.closePath(); };
+      const st: Shape = (k) => { for (let i = 0; i < 10; i++) { const rad = i % 2 ? 8 : 16, a = (i * Math.PI) / 5 - Math.PI / 2; if (i) k.lineTo(Math.cos(a) * rad, Math.sin(a) * rad); else k.moveTo(Math.cos(a) * rad, Math.sin(a) * rad); } k.closePath(); };
       setLight(pose.angle + t * 0.8, !!p.f);
       solid(c, st, '#ffd60a', 2.5, 3);
       glint(c, 0, 0, 6, 2.6, 1.6, 0.85);
@@ -910,8 +910,8 @@ function drawTrampoline(c: C, sq: number, frame: string, mat: string, pad: strin
   // springs: ink first, then steel, then a light core
   for (const sx of [-30, 0, 30]) {
     c.beginPath();
-    c.moveTo(sx, 1);
-    for (let i = 1; i <= 4; i++) c.lineTo(sx + (i % 2 ? 6 : -6), 1 + ((top - 1) * i) / 4);
+    c.moveTo(sx, 8);
+    for (let i = 1; i <= 4; i++) c.lineTo(sx + (i % 2 ? 6 : -6), 8 + ((top - 8) * i) / 4);
     c.lineWidth = 6; c.strokeStyle = INK; c.stroke();
     c.lineWidth = 3; c.strokeStyle = '#d5dce6'; c.stroke();
   }
