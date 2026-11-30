@@ -50,20 +50,57 @@ export const PLUS_W2_LEVELS: LevelData[] = [
     intro: { es: 'En este invento de la juguetería la pelota va saltando de trampolín en trampolín hasta la campana… pero falta un trampolín. ¿Dónde iba?', en: 'In this toy-shop invention the ball hops from trampoline to trampoline up to the bell… but one trampoline is missing. Where did it go?' },
     goals: [{ type: 'ringBell' }],
     parts: [
-      { t: 'ball', x: 120, y: 80, lock: true }, { t: 'plank', x: 230, y: 190, a: 15, w: 300, lock: true },
-      { t: 'bell', x: 1180, y: 400, lock: true },
-      S(500, 500), S(800, 300),
+      { t: 'steelball', x: 80, y: 50, lock: true }, { t: 'plank', x: 140, y: 130, a: 30, w: 200, lock: true },
+      { t: 'plank', x: 380, y: 210, w: 240, lock: true }, { t: 'ball', x: 330, y: 179, lock: true },
+      { t: 'basket', x: 770, y: 738, lock: true }, { t: 'bell', x: 1100, y: 220, lock: true },
+      S(840, 600), S(1000, 380),
     ],
     inventory: { trampoline: 1, spring: 1 },
-    hint: { es: 'x', en: 'x' },
+    hint: { es: 'Poné el trampolín derechito en el piso, a la derecha de la canasta, justo donde cae la pelota de goma.', en: 'Put the trampoline flat on the floor, to the right of the basket, right where the rubber ball lands.' },
     concept: {
-      title: { es: 'x', en: 'x' },
-      text: { es: 'x', en: 'x' },
-      home: { es: 'x', en: 'x' },
+      title: { es: 'La energía pasa de mano en mano', en: 'Energy is passed along' },
+      text: { es: 'La bola de acero baja y gana velocidad (energía de altura que se vuelve movimiento). Al chocar, le pasa gran parte de ese movimiento a la pelota de goma, que es más liviana y sale disparada. El trampolín recibe la caída y la devuelve para arriba, hasta la campana. ¡Una cadena de energía!', en: 'The steel ball rolls down and speeds up (height energy turning into motion). When it hits, it passes much of that motion to the lighter rubber ball, which shoots off. The trampoline catches the fall and sends it back up, all the way to the bell. A chain of energy!' },
+      home: { es: 'Poné una bolita quieta en la mesa y hacé rodar otra contra ella. Probá con una bolita más grande y pesada: ¿cuál sale más rápido?', en: 'Put a marble still on the table and roll another one into it. Try with a bigger, heavier marble: which one shoots off faster?' },
     },
-    solution: [{ t: 'trampoline', x: 670, y: 740, a: 15 }],
+    solution: [{ t: 'trampoline', x: 900, y: 740 }],
   },
 ];
 
-export const PLUS_W2_BRIEFS: Record<string, Brief> = {};
-export const PLUS_W2_CLUES: Record<string, [LStr, LStr, LStr]> = {};
+export const PLUS_W2_BRIEFS: Record<string, Brief> = {
+  'w2-6': {
+    idea: { es: 'Un resorte aplastado guarda energía y la devuelve cuando se estira.', en: 'A squashed spring stores energy and gives it back as it stretches.' },
+    ask: { es: 'Si la pelota cae sobre el resorte, ¿va a subir más alto, igual o menos que si cae en el piso?', en: 'If the ball lands on the spring, will it bounce higher, the same, or lower than on the floor?' },
+    fact: { es: 'Los colchones, las camas elásticas y hasta los relojes a cuerda funcionan con resortes que guardan energía.', en: 'Mattresses, trampolines and even wind-up clocks work with springs that store energy.' },
+    diff: 2,
+  },
+  'w2-7': {
+    idea: { es: 'Rebota con el mismo ángulo con que llega: inclinando la tabla elegís hacia dónde sale.', en: 'It bounces off at the angle it arrives: tilting the plank chooses where it goes.' },
+    ask: { es: 'Si la tabla está muy acostada, ¿la pelota sale más para arriba o más para el costado?', en: 'If the plank is almost flat, does the ball shoot off more upward or more sideways?' },
+    fact: { es: 'Las pelotitas superrebotadoras se inventaron en 1965 con una goma especial muy apretada. ¡Si las tirás fuerte contra el piso pueden pasar por arriba de una casa!', en: 'Super bouncy balls were invented in 1965 from a special tightly-packed rubber. Throw one hard at the ground and it can fly over a house!' },
+    diff: 3,
+  },
+  'w2-8': {
+    idea: { es: 'La energía pasa de una cosa a otra: del acero a la goma, de la goma al trampolín, del trampolín a la campana.', en: 'Energy passes from one thing to the next: steel to rubber, rubber to trampoline, trampoline to bell.' },
+    ask: { es: 'Cuando la bola de acero choque a la pelota de goma, ¿quién va a salir más rápido?', en: 'When the steel ball hits the rubber ball, which one will shoot off faster?' },
+    fact: { es: 'En el juego del péndulo de Newton, las bolitas se pasan el golpe de una a otra: la del medio casi no se mueve, ¡pero la energía la atraviesa!', en: 'In a Newton’s cradle, the balls pass the hit from one to the next: the middle ones barely move, but the energy travels through them!' },
+    diff: 3,
+  },
+};
+
+export const PLUS_W2_CLUES: Record<string, [LStr, LStr, LStr]> = {
+  'w2-6': [
+    { es: 'Fijate hasta dónde sube la pelota cuando pica en el piso. ¿Llega a la campana?', en: 'Look how high the ball goes when it bounces on the floor. Does it reach the bell?' },
+    { es: 'El piso casi no devuelve la energía de la caída. ¿Qué pieza la guarda y la devuelve mejor?', en: 'The floor hardly gives back the energy of the fall. Which part stores it and gives it back better?' },
+    { es: 'El resorte sirve si la pelota cae justo encima. ¿Dónde toca el piso por primera vez?', en: 'The spring only helps if the ball lands right on it. Where does it first touch the floor?' },
+  ],
+  'w2-7': [
+    { es: 'Mirá cómo rebota la pelota en el piso sin ayuda. ¿Para qué lado sale?', en: 'Watch how the ball bounces on the floor with no help. Which way does it go?' },
+    { es: 'Una superficie inclinada manda el rebote para el costado. ¿Cuánto tiene que estar inclinada para llegar al estante?', en: 'A tilted surface sends the bounce sideways. How much does it need to tilt to reach the shelf?' },
+    { es: 'Prendé el rastro y mirá la curva del rebote. Si se pasa por arriba, ¿subís o bajás la tabla?', en: 'Turn on trails and watch the bounce’s curve. If it flies over, do you move the plank up or down?' },
+  ],
+  'w2-8': [
+    { es: 'Mirá el invento andando sin tocar nada. ¿Dónde se corta la cadena?', en: 'Watch the invention run without touching anything. Where does the chain break?' },
+    { es: 'La campana está muy alta. ¿Qué pieza puede devolver la caída de la pelota para arriba?', en: 'The bell is very high. Which part can send the ball’s fall back upward?' },
+    { es: 'Probá las dos piezas que tenés, de a una. ¿Cuál manda la pelota más alto?', en: 'Try the two parts you have, one at a time. Which one sends the ball higher?' },
+  ],
+};

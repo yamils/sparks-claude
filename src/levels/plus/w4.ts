@@ -54,7 +54,7 @@ export const PLUS_W4_LEVELS: LevelData[] = [
       { t: 'button', x: 800, y: 758, lock: true }, { t: 'motor', x: 1040, y: 380, off: true, lock: true },
       { t: 'lamp', x: 1180, y: 732, lock: true }, { t: 'lamp', x: 1020, y: 732, lock: true },
       { t: 'cable', x: 1020, y: 768, x2: 1180, y2: 768, lock: true },
-      S(500, 420), S(1040, 520),
+      S(500, 420), S(700, 575),
     ],
     inventory: { generator: 1, cable: 1, wheel: 1, spring: 1 },
     hint: {
