@@ -578,7 +578,8 @@ export class GameView {
         this.say(T('autoGhost'), 5000);
         return;
       }
-      const offer = this.tries >= 3 && this.hintBtn && this.hintStep < 2;
+      // Chispa doesn't suggest asking for clues before the 7th try
+      const offer = this.tries >= 7 && this.hintBtn && this.hintStep < 2;
       this.say(offer ? `${chispa('notYet')} ${chispa('offerHint')}` : chispa('notYet'), 5500);
       if (offer) this.hintBtn!.classList.add('pulse');
     }

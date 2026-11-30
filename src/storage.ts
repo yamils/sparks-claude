@@ -34,7 +34,7 @@ export interface SaveData {
   owned: Record<string, boolean>;
   spent: number;
   skins: Record<string, string>;
-  /** version of the default preferences (2 = sound, music and voice start off) */
+  /** version of the default preferences (3 = sound and music on, Chispa's voice off) */
   prefsV?: number;
   /** how parts are manipulated on the board */
   controls: 'menu' | 'gestures';
@@ -58,7 +58,7 @@ const keyOf = (id: string) => `chispa.save.v1:${id}`;
 
 function defaults(): SaveData {
   const nav = typeof navigator !== 'undefined' ? navigator.language : 'es';
-  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: false, music: false, prefsV: 2, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
+  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, prefsV: 3, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
 }
 
 let data: SaveData = defaults();
@@ -73,8 +73,8 @@ function parse(raw: string | null): SaveData {
   out.profile.mode = 'explorer';
   // players from before the tutorial existed who already won levels don't have to redo it
   if (!loaded.tutorialDone && Object.keys(out.stars).length) out.tutorialDone = true;
-  // sound, music and Chispa's voice now start switched off: the player turns them on if they want
-  if ((loaded.prefsV ?? 0) < 2) { out.sound = false; out.music = false; out.voice = false; out.prefsV = 2; }
+  // sound and music start on; Chispa's voice starts off and is opt-in (checkbox on the game screen)
+  if ((loaded.prefsV ?? 0) < 3) { out.sound = true; out.music = true; out.voice = false; out.prefsV = 3; }
   // before the star shop, looks were free rewards: whatever the player wears stays theirs
   if (!loaded.owned) out.owned = { [`color:${out.look.color}`]: true, [`hat:${out.look.hat}`]: true };
   return out;
