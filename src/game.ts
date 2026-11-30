@@ -1,12 +1,13 @@
 import { audio } from './audio';
 import { BALL_LAB, CATALOG, TOOLBOX_ORDER } from './core/catalog';
 import { hitDistance, placementValid } from './core/geometry';
-import { BOARD_W, DEG, FLOOR_Y, STEPS_PER_SEC, Simulation, toLocal, toWorld } from './core/simulation';
+import { BOARD_H, BOARD_W, DEG, FLOOR_Y, STEPS_PER_SEC, Simulation, toLocal, toWorld } from './core/simulation';
 import { isLink, linkEligible, linkKind, linkPoints, linkProblem, linkValid, resolveLink, snapEnd, type LinkKind, type LinkProblem } from './core/links';
 import type { Goal, LevelData, PartType, Placement } from './core/types';
 import { L, NOUN, T } from './i18n';
 import { drawLinkIcon, drawPart, drawSeesaw, chispaSVG } from './render/art';
-import { Renderer } from './render/renderer';
+import { Renderer, renderPrefs } from './render/renderer';
+import { ZOOM_MAX, ZOOM_MIN, ZOOM_STEP, homeView, isZoomed, lerpView, panBy, pinchView, wheelFactor, zoomAt, type View } from './render/view';
 import { h, icon, toast } from './ui/dom';
 import type { Brief } from './levels/briefs';
 import { chispa, personalize } from './chispa';
@@ -117,6 +118,13 @@ export class GameView {
   private runPops = 0;
   private runBoings = 0;
   private runDominoes = 0;
+  /** a camera gesture in progress: two-finger pinch (zoom + pan) or one-finger pan */
+  private cam: { kind: 'pinch' | 'pan'; ids: number[]; v0: View; m0: { x: number; y: number }; d0: number; start: { x: number; y: number }; moved: boolean; tap: boolean } | null = null;
+  /** an animated zoom (buttons / keys); skipped with "less motion" */
+  private viewAnim: { from: View; to: View; t0: number; dur: number } | null = null;
+  private viewCtl!: HTMLElement;
+  private viewBtns!: { zin: HTMLButtonElement; zout: HTMLButtonElement; reset: HTMLButtonElement };
+  private wheelTimer = 0;
   gravity: number;
   air: number;
 
@@ -185,7 +193,8 @@ export class GameView {
       h('label', { class: 'gesture-toggle', title: T('controlsHelp') }, gestureBox, h('span', {}, `🤏🏻 ${T('twoFingers')}`)), this.playBtn);
 
     this.coachEl = h('div', { class: 'coach hidden', role: 'status', 'aria-live': 'polite' });
-    const stage = h('div', { class: 'stage' }, this.canvas, this.actionBar, this.bubble, this.coachEl);
+    this.viewCtl = this.viewControls();
+    const stage = h('div', { class: 'stage' }, this.canvas, this.viewCtl, this.actionBar, this.bubble, this.coachEl);
     header.append(this.linkBar);
     this.stageEl = stage;
     const rotate = h('div', { class: 'rotate-hint', role: 'status' }, h('div', { class: 'mascot', html: chispaSVG(110) }), h('p', {}, `🔄 ${T('rotatePhone')}`),
@@ -193,12 +202,13 @@ export class GameView {
     this.el = h('div', { class: `game mode-${o.mode}` }, header, stage, h('footer', { class: 'gamefoot' }, this.toolbox, controls), rotate);
 
     this.bindPointer(stage);
-    this.ro = new ResizeObserver(() => { this.r.resize(); this.placeActionBar(); if (this.o.coach) this.placeCoach(); });
+    this.ro = new ResizeObserver(() => { this.r.resize(); this.placeActionBar(); this.placeViewCtl(); if (this.o.coach) this.placeCoach(); });
     this.ro.observe(this.canvas);
     this.keyHandler = this.keyHandler.bind(this);
     window.addEventListener('keydown', this.keyHandler);
     this.rebuild();
     this.updatePlayBtn();
+    this.updateViewCtl();
     this.renderToolbox();
     this.renderGoals();
     this.raf = requestAnimationFrame((t) => this.frame(t));
@@ -212,6 +222,95 @@ export class GameView {
       else if (L(lv.intro)) setTimeout(() => this.say(personalize(L(lv.intro)), 7000), 350);
     }
   }
+
+  // ------------------------------------------------------------ zoom & pan (see render/view.ts)
+  /** the round + / − / reset buttons floating at the bottom-left of the stage */
+  private viewControls() {
+    const mk = (ic: string, label: string, fn: () => void, cls: string) => {
+      const b = h('button', { class: `btn icon round ${cls}`, title: label, 'aria-label': label, html: icon(ic) }) as HTMLButtonElement;
+      b.addEventListener('click', () => { audio.unlock(); audio.ui('click'); fn(); });
+      return b;
+    };
+    this.viewBtns = {
+      zin: mk('zoomIn', T('zoomIn'), () => this.zoomStep(1), 'vz-in'),
+      zout: mk('zoomOut', T('zoomOut'), () => this.zoomStep(-1), 'vz-out'),
+      reset: mk('viewFit', T('viewReset'), () => this.resetView(true), 'vz-reset'),
+    };
+    const el = h('div', { class: 'viewctl', role: 'group', 'aria-label': T('viewCtl') }, this.viewBtns.zin, this.viewBtns.zout, this.viewBtns.reset);
+    // the buttons are not part of the board: no part gestures or pans start on them
+    el.addEventListener('pointerdown', (e) => e.stopPropagation());
+    return el;
+  }
+
+  private get calm() { return !!store().a11y?.calm || renderPrefs.calm; }
+
+  /** new camera; `animate` eases there (buttons, keys) unless "less motion" is on */
+  private setView(v: View, animate = false) {
+    if (animate && !this.calm) {
+      this.viewAnim = { from: { ...this.r.view }, to: v, t0: performance.now(), dur: 220 };
+      return;
+    }
+    this.viewAnim = null;
+    this.applyView(v);
+  }
+
+  private applyView(v: View) {
+    const before = { ...this.r.view };
+    this.r.setView(v);
+    const now = this.r.view;
+    if (before.z === now.z && before.cx === now.cx && before.cy === now.cy) return;
+    this.placeActionBar();
+    this.updateViewCtl();
+  }
+
+  /** the view stopped moving: things placed by board position catch up */
+  private viewSettled() {
+    this.placeActionBar();
+    if (this.o.coach) this.placeCoach();
+  }
+
+  private zoomStep(dir: 1 | -1) {
+    const target = this.viewAnim?.to ?? this.r.view;
+    const vr = this.r.viewRect();
+    const z = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, target.z * (dir > 0 ? ZOOM_STEP : 1 / ZOOM_STEP)));
+    // around the selected part if it's in view, else the middle of the viewport
+    let at = { x: vr.x + vr.w / 2, y: vr.y + vr.h / 2 };
+    const p = this.selected;
+    if (p && dir > 0) {
+      const q = this.r.toScreen(p.x, p.y);
+      if (q.x > vr.x && q.x < vr.x + vr.w && q.y > vr.y && q.y < vr.y + vr.h) at = q;
+    }
+    const fit = this.r.fit;
+    const nv = zoomAt(fit, target, at.x, at.y, z, BOARD_W, BOARD_H);
+    this.setView(nv, true);
+  }
+
+  /** back to the whole board, centred (1×) */
+  resetView(animate = false) {
+    this.setView(homeView(BOARD_W, BOARD_H), animate);
+    if (!animate || this.calm) this.viewSettled();
+  }
+
+  private stepViewAnim(now: number) {
+    const a = this.viewAnim;
+    if (!a) return;
+    const t = Math.min(1, (now - a.t0) / a.dur);
+    this.applyView(t >= 1 ? a.to : lerpView(a.from, a.to, t));
+    if (t >= 1) { this.viewAnim = null; this.viewSettled(); }
+  }
+
+  private updateViewCtl() {
+    const z = this.r.view.z, on = isZoomed(this.r.view);
+    this.viewBtns.zin.disabled = z >= ZOOM_MAX - 1e-3;
+    this.viewBtns.zout.disabled = !on;
+    this.viewBtns.reset.disabled = !on;
+    this.viewCtl.classList.toggle('zoomed', on);
+    this.el?.classList.toggle('zoomed', on);
+    this.viewBtns.reset.setAttribute('aria-label', `${T('viewReset')} · ${Math.round(z * 10) / 10}×`.replace('.', T('decimal')));
+  }
+
+  /** bottom-left corner of the stage, inside the frame margin when there is room */
+  private placeViewCtl() { this.updateViewCtl(); }
 
   // ------------------------------------------------------------ helpers
   get all() { return [...this.fixed, ...this.mine]; }
@@ -478,6 +577,7 @@ export class GameView {
       this.checkStuck();
     }
     if (this.o.coach) this.advanceCoach();
+    this.stepViewAnim(now);
     this.r.draw(this.sim, now / 1000, {
       selected: this.running ? null : this.selected,
       invalid: this.invalid,
@@ -536,11 +636,12 @@ export class GameView {
     const sr = this.stageEl.getBoundingClientRect(), cr = this.canvas.getBoundingClientRect();
     const m = 8;
     // wide screens with free space beside the board: use that side column, nothing gets covered
-    const side = Math.max(cr.left - sr.left + this.r.ox, sr.right - (cr.left + this.r.toScreen(BOARD_W, 0).x));
+    const vr = this.r.viewRect();
+    const side = Math.max(cr.left - sr.left + vr.x, sr.right - (cr.left + vr.x + vr.w));
     el.style.width = '';
     if (side >= 170) {
       el.style.width = `${side - 2 * m}px`;
-      const leftSide = cr.left - sr.left + this.r.ox >= side - 1;
+      const leftSide = cr.left - sr.left + vr.x >= side - 1;
       el.style.left = `${leftSide ? m : sr.width - side + m}px`;
       el.style.top = `${m}px`;
       el.classList.add('side');
@@ -553,9 +654,12 @@ export class GameView {
       return { x: q.x + cr.left - sr.left, y: q.y + cr.top - sr.top, r: 50 * this.r.scale, w: CATALOG[p.t].dynamic ? 10 : 1 };
     });
     const spots = [[sr.width - w - m, m], [m, m], [sr.width - w - m, sr.height - hh - m], [m, sr.height - hh - m]];
+    // (the zoom buttons live in the bottom-left corner)
+    const vc = this.viewCtl.getBoundingClientRect();
     let best = spots[0], bestScore = Infinity;
     for (const [x, y] of spots) {
       let score = 0;
+      if (vc.width && vc.right - sr.left > x && vc.left - sr.left < x + w && vc.bottom - sr.top > y && vc.top - sr.top < y + hh) score += 5;
       for (const p of pts) if (p.x + p.r > x && p.x - p.r < x + w && p.y + p.r > y && p.y - p.r < y + hh) score += p.w;
       if (score < bestScore) { bestScore = score; best = [x, y]; }
     }
@@ -569,7 +673,10 @@ export class GameView {
     const target = this.goalsEl.querySelector('.goal.sparks') as HTMLElement | null;
     if (!target) return;
     const cr = this.canvas.getBoundingClientRect();
-    const from = this.r.toScreen(bx, by);
+    const vr = this.r.viewRect();
+    const f0 = this.r.toScreen(bx, by);
+    // zoomed in, a spark outside the view flies from the nearest edge of it
+    const from = { x: Math.max(vr.x, Math.min(vr.x + vr.w, f0.x)), y: Math.max(vr.y, Math.min(vr.y + vr.h, f0.y)) };
     const to = target.getBoundingClientRect();
     const st = h('div', { class: 'fly-star' }, '⭐');
     st.style.left = `${cr.left + from.x}px`;
@@ -676,16 +783,23 @@ export class GameView {
     const maybeStartGesture = () => {
       if (!this.gestureMode || this.running || this.linking || this.pointers.size !== 2) return false;
       const g = twoFinger();
-      // fingers usually land around a part, not on it: use the part nearest to their midpoint
-      let target = this.drag?.p ?? this.pick(g.mid.x, g.mid.y) ?? this.selected;
+      // fingers usually land around a part, not on it: use the part nearest to their midpoint.
+      // "Near" is measured on screen (160 board units at 1×), so it means the same when zoomed in.
+      // Two fingers far from every part zoom and pan the board instead (see startPinch).
+      const [fa, fb] = [...this.pointers.values()].map((q) => toBoard(q.x, q.y));
+      const z = this.r.view.z;
+      let target = this.drag?.p ?? this.pick(g.mid.x, g.mid.y) ?? this.pick(fa.x, fa.y) ?? this.pick(fb.x, fb.y);
       if (!target) {
-        let best = 160;
+        let best = 160 / z;
         for (const q of this.all) {
           if (!this.canEdit(q)) continue;
           const d = Math.hypot(q.x - g.mid.x, q.y - g.mid.y);
           if (d < best) { best = d; target = q; }
         }
       }
+      // the selected part still answers fingers placed loosely around it
+      const sel = this.selected;
+      if (!target && sel && this.canEdit(sel) && Math.hypot(sel.x - g.mid.x, sel.y - g.mid.y) < 320 / z) target = sel;
       if (!target || !this.canEdit(target) || isLink(target)) return false;
       if (this.drag) { Object.assign(target, { x: this.drag.ox, y: this.drag.oy }); this.followLinks(target, this.drag.att); }
       this.select(target);
@@ -694,17 +808,72 @@ export class GameView {
       this.actionBar.classList.add('hidden');
       return true;
     };
+    const local = (q: { x: number; y: number }) => {
+      const r = this.canvas.getBoundingClientRect();
+      return { x: q.x - r.left, y: q.y - r.top };
+    };
+    /** two fingers on the board (not on a part): pinch to zoom, move them to pan */
+    const startPinch = () => {
+      const ids = [...this.pointers.keys()].slice(0, 2);
+      const [a, b] = ids.map((id) => local(this.pointers.get(id)!));
+      this.viewAnim = null;
+      this.cam = { kind: 'pinch', ids, v0: { ...this.r.view }, m0: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, d0: Math.max(10, Math.hypot(b.x - a.x, b.y - a.y)), start: { x: 0, y: 0 }, moved: true, tap: false };
+    };
+    /** one finger on empty board: drags the board around (does nothing at 1×, where it all fits) */
+    const startPan = (id: number, tap: boolean) => {
+      const q = this.pointers.get(id)!;
+      this.viewAnim = null;
+      this.cam = { kind: 'pan', ids: [id], v0: { ...this.r.view }, m0: local(q), d0: 1, start: { ...q }, moved: false, tap };
+    };
+    /** a drag interrupted by a second finger (menu mode, or a link): the part goes back */
+    const abortDrag = () => {
+      const d = this.drag;
+      if (!d) return;
+      this.drag = null;
+      this.toolbox.classList.remove('drop-remove');
+      this.invalid = null;
+      if (d.isNew) { this.removePart(d.p, false); return; }
+      if (isLink(d.p)) Object.assign(d.p, d.orig);
+      else { d.p.x = d.ox; d.p.y = d.oy; this.followLinks(d.p, d.att); }
+      this.changed();
+    };
+    /** a finger landed while others are down: zoom/pan unless it became a part gesture */
+    const extraFinger = () => {
+      if (this.cam) {
+        // a finger that was resting on empty board (not panning yet) plus one more near a part: part gesture
+        if (this.cam.kind === 'pan' && !this.cam.moved && !this.running && !this.linking) {
+          const was = this.cam;
+          this.cam = null;
+          if (maybeStartGesture()) return true;
+          this.cam = was;
+        }
+        if (this.pointers.size >= 2 && this.cam.kind === 'pan') startPinch();
+        return true;
+      }
+      if (this.gesture) return true;
+      if (this.pointers.size !== 2) return false;
+      if (this.linking) { this.linking.down = false; this.linking.hookedNow = false; startPinch(); return true; }
+      if (maybeStartGesture()) return true;
+      abortDrag();
+      startPinch();
+      return true;
+    };
     this.canvas.addEventListener('pointerdown', (e) => {
       audio.unlock();
       this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (this.running) return;
-      this.canvas.setPointerCapture(e.pointerId);
+      try { this.canvas.setPointerCapture(e.pointerId); } catch { /* synthetic events */ }
+      if (this.pointers.size > 1 && extraFinger()) return;
+      // watching the invention run: fingers only move the camera
+      if (this.running) { if (this.pointers.size === 1 && this.r.zoomed) startPan(e.pointerId, false); return; }
       if (this.linking) { if (this.pointers.size === 1) this.linkDown(pos(e)); return; }
-      if (maybeStartGesture()) return;
       if (this.pointers.size > 1) return;
       const b = pos(e);
       const p = this.pick(b.x, b.y);
-      if (!p) { this.select(null); return; }
+      if (!p) {
+        // empty board: a tap deselects; when zoomed in, a drag pans
+        if (this.r.zoomed) startPan(e.pointerId, true); else this.select(null);
+        return;
+      }
       if (!this.canEdit(p)) { this.select(null); toast(`${L(CATALOG[p.t].name)} · ${T('fixedPart')}`, 1800); return; }
       this.drag = { p, dx: b.x - p.x, dy: b.y - p.y, ox: p.x, oy: p.y, isNew: false, moved: false, startX: e.clientX, startY: e.clientY, att: isLink(p) ? [] : this.attachedLinks(p), orig: { ...p } };
       this.select(p);
@@ -729,6 +898,19 @@ export class GameView {
         this.followLinks(q, gs.att);
         this.invalid = placementValid(q, this.all) ? null : q;
         this.rebuild();
+        return;
+      }
+      const cam = this.cam;
+      if (cam) {
+        if (cam.kind === 'pinch') {
+          const pa = this.pointers.get(cam.ids[0]), pb = this.pointers.get(cam.ids[1]);
+          if (!pa || !pb) return;
+          const a = local(pa), b = local(pb);
+          this.applyView(pinchView(this.r.fit, cam.v0, cam.m0, cam.d0, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, Math.hypot(b.x - a.x, b.y - a.y), BOARD_W, BOARD_H));
+        } else if (e.pointerId === cam.ids[0]) {
+          if (!cam.moved && Math.hypot(e.clientX - cam.start.x, e.clientY - cam.start.y) > 6) cam.moved = true;
+          if (cam.moved) this.applyView(panBy(this.r.fit, cam.v0, e.clientX - cam.start.x, e.clientY - cam.start.y, BOARD_W, BOARD_H));
+        }
         return;
       }
       if (this.linking) { this.linkMove(pos(e), overToolbox(e)); return; }
@@ -768,6 +950,18 @@ export class GameView {
         this.changed();
         return;
       }
+      const cam = this.cam;
+      if (cam) {
+        if (!cam.ids.includes(e.pointerId)) return;
+        const rest = [...this.pointers.keys()];
+        if (cam.kind === 'pinch' && rest.length >= 2) { startPinch(); return; }
+        // lifting one finger of a pinch: the other one keeps panning
+        if (cam.kind === 'pinch' && rest.length === 1) { startPan(rest[0], false); return; }
+        this.cam = null;
+        if (cam.tap && !cam.moved) this.select(null);
+        this.viewSettled();
+        return;
+      }
       if (this.linking) { this.linkUp(pos(e), overToolbox(e)); return; }
       if (!this.drag) return;
       const d = this.drag;
@@ -800,10 +994,24 @@ export class GameView {
       this.invalid = null;
       this.changed();
     };
-    // mouse wheel on a computer: rotate, Shift+wheel: resize (gesture mode)
+    // mouse wheel on a computer: rotate, Shift+wheel: resize (gesture mode);
+    // Ctrl/⌘+wheel (and a trackpad pinch, which arrives as one) zooms at the cursor, and so does
+    // a plain wheel when no part is selected
     this.canvas.addEventListener('wheel', (e) => {
       const p = this.selected;
-      if (!this.gestureMode || !p || this.running || isLink(p)) return;
+      const zoomKey = e.ctrlKey || e.metaKey;
+      if (zoomKey || !p || this.running) {
+        e.preventDefault();
+        if (!e.deltaY) return;
+        const q = local({ x: e.clientX, y: e.clientY });
+        const base = this.viewAnim?.to ?? this.r.view;
+        this.viewAnim = null;
+        this.applyView(zoomAt(this.r.fit, base, q.x, q.y, base.z * wheelFactor(e.deltaY, e.deltaMode), BOARD_W, BOARD_H));
+        clearTimeout(this.wheelTimer);
+        this.wheelTimer = window.setTimeout(() => this.viewSettled(), 200);
+        return;
+      }
+      if (!this.gestureMode || isLink(p)) return;
       e.preventDefault();
       const m = CATALOG[p.t];
       const dir = e.deltaY > 0 ? 1 : -1;
@@ -813,9 +1021,9 @@ export class GameView {
     // a second finger landing anywhere on the stage (not only on the canvas) also counts
     stage.addEventListener('pointerdown', (e) => {
       if (e.target === this.canvas) return;
-      if ((e.target as HTMLElement).closest('.actionbar, .briefing, .bubble, .linkbar')) return;
+      if ((e.target as HTMLElement).closest('.actionbar, .briefing, .bubble, .linkbar, .viewctl')) return;
       this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      maybeStartGesture();
+      if (this.pointers.size > 1) extraFinger();
     });
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
@@ -1169,6 +1377,13 @@ export class GameView {
       sc = { x: top.x, y: top.y - 36 - bh + 40 };
       if (sc.y - 40 < 8) sc.y = bottom + 36 + 40;
     }
+    if (this.r.zoomed) {
+      // zoomed in: the menu goes away while its part is panned out of view
+      const vr = this.r.viewRect(), c = this.r.toScreen(p.x, p.y);
+      const out = c.x < vr.x - 10 || c.x > vr.x + vr.w + 10 || c.y < vr.y - 10 || c.y > vr.y + vr.h + 10;
+      this.actionBar.classList.toggle('offview', out);
+      if (out) return;
+    } else this.actionBar.classList.remove('offview');
     const stageW = this.canvas.clientWidth;
     const bw = this.actionBar.offsetWidth || 200;
     const x = Math.max(bw / 2 + 6, Math.min(stageW - bw / 2 - 6, sc.x));
@@ -1187,6 +1402,12 @@ export class GameView {
     if ((e.target as HTMLElement)?.tagName === 'INPUT' || (e.target as HTMLElement)?.tagName === 'SELECT') return;
     if (e.key === ' ') { e.preventDefault(); this.toggleRun(); return; }
     if (e.key === 'Escape' && this.linking) { this.cancelLink(); return; }
+    // board zoom: + / − / 0 (also while the invention runs); Ctrl/⌘ combos stay the browser's own
+    if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+      if (e.key === '+' || e.key === '=') { e.preventDefault(); this.zoomStep(1); return; }
+      if (e.key === '-' || e.key === '−' || e.key === '_') { e.preventDefault(); this.zoomStep(-1); return; }
+      if (e.key === '0') { e.preventDefault(); this.resetView(true); return; }
+    }
     const p = this.selected;
     if (!p || this.running) return;
     if (isLink(p) && e.key !== 'Delete' && e.key !== 'Backspace') return;
@@ -1210,6 +1431,7 @@ export class GameView {
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     window.removeEventListener('keydown', this.keyHandler);
+    clearTimeout(this.wheelTimer);
     this.cleanup.forEach((f) => f());
   }
 
@@ -1227,6 +1449,9 @@ export class GameView {
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
     const done = new Promise<void>((res) => (rec.onstop = () => res()));
     this.el.classList.add('recording');
+    // the video shows the whole invention
+    const view = { ...this.r.view };
+    this.resetView();
     rec.start(250);
     this.replay();
     const t0 = performance.now();
@@ -1241,6 +1466,7 @@ export class GameView {
     await done;
     stream.getTracks().forEach((t) => t.stop());
     this.el.classList.remove('recording');
+    if (!this.destroyed) this.setView(view);
     return new Blob(chunks, { type: type.split(';')[0] || 'video/webm' });
   }
 }

@@ -823,3 +823,17 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 .menu-row .btn { white-space: nowrap; }
 @media (max-height: 560px) { .title-panel { padding-top: 22px; } }
 .btn .sub { font-family: var(--font); }
+
+/* ---------------------------------------------------------------- board zoom: + / − / reset (bottom-left of the stage) */
+.viewctl { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 8px; z-index: 4; pointer-events: none; }
+.viewctl .btn { pointer-events: auto; width: 50px; min-width: 50px; min-height: 50px; height: 50px; font-size: 24px; touch-action: manipulation; background: #fff; opacity: .92; }
+.viewctl .btn:disabled { opacity: .45; cursor: default; box-shadow: 0 2px 0 var(--ink); transform: translateY(2px); }
+.viewctl .btn:disabled:hover { background: #fff; }
+/* not at 1×: the way back is easy to spot */
+.viewctl.zoomed .vz-reset { background: var(--gold); opacity: 1; animation: pop .25s ease-out; }
+.viewctl.zoomed .btn { opacity: 1; }
+.actionbar.offview { display: none; }
+@media (max-height: 560px) {
+  .viewctl { left: 6px; bottom: 6px; gap: 6px; }
+  .viewctl .btn { width: 44px; min-width: 44px; min-height: 44px; height: 44px; font-size: 20px; border-width: 2.5px; }
+}

@@ -126,3 +126,6 @@ La guía completa está en `docs/ESTILO.md` (resumen del manual de identidad en 
 - `src/render/characters.ts`: Chispa (SVG para la interfaz, con 5 expresiones y 10 accesorios) y Tornillo, Rulo y Pipa.
 - `src/render/backgrounds.ts`: los fondos de los 10 mundos, el piso y el marco del tablero, dibujados una sola vez por tamaño.
 - Tipografías Baloo 2 (títulos y botones) y Nunito (textos), empaquetadas con el juego (licencia SIL OFL) y guardadas para uso sin conexión.
+
+## Zoom y desplazamiento del tablero
+Pellizcar con dos dedos en un lugar vacío acerca o aleja (en modo 🤏🏻, dos dedos sobre una pieza la siguen moviendo y girando); con zoom, un dedo en lugar vacío desplaza la vista. Botones ＋, － y «Restablecer vista» abajo a la izquierda del tablero (teclas + − 0; Ctrl/⌘ + rueda o pellizco del trackpad). Funciona también mientras corre el invento. La vista vuelve a 1× en cada nivel. Lógica pura en `src/render/view.ts`.

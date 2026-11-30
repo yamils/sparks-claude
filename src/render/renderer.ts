@@ -6,6 +6,7 @@ import { POWERED_DEVICES, beltWheel, cableCurve, linkPoints, resolveLink } from 
 import { mulberry } from './renderer.math';
 import { alpha, frameTile, mix, paintBackground, paintGround } from './backgrounds';
 import { getLang } from '../i18n';
+import { clampView, homeView, isZoomed, viewXform, type Fit, type View } from './view';
 
 type C = CanvasRenderingContext2D;
 
@@ -72,6 +73,16 @@ export class Renderer {
   private ambientTheme = -1;
   private frameCv?: HTMLCanvasElement;
   private frameKey = '';
+  /** where the whole board sits at 1× (also the viewport when zoomed in); see view.ts */
+  fit: Fit = { scale: 1, ox: 0, oy: 0, w: BOARD_W, h: BOARD_H };
+  /** the camera: zoom and the board point at the centre of the viewport */
+  view: View = homeView(BOARD_W, BOARD_H);
+  /** a background painted at the zoomed resolution for exactly the current view (sharp when zoomed) */
+  private zbg?: HTMLCanvasElement;
+  private zbgKey = '';
+  private viewAt = 0;
+  /** ms the view must stay still before the sharp background is painted */
+  static SETTLE_MS = 180;
 
   constructor(public canvas: HTMLCanvasElement, public theme = 0) {
     this.c = canvas.getContext('2d')!;
@@ -83,10 +94,29 @@ export class Renderer {
     this.canvas.width = Math.round(r.width * this.dpr);
     this.canvas.height = Math.round(r.height * this.dpr);
     const m = r.width > 700 ? 12 : 6; // breathing room so the frame shows
-    this.scale = Math.min((r.width - m * 2) / BOARD_W, (r.height - m * 2) / BOARD_H);
-    this.ox = (r.width - BOARD_W * this.scale) / 2;
-    this.oy = (r.height - BOARD_H * this.scale) / 2;
+    const scale = Math.min((r.width - m * 2) / BOARD_W, (r.height - m * 2) / BOARD_H);
+    this.fit = { scale, ox: (r.width - BOARD_W * scale) / 2, oy: (r.height - BOARD_H * scale) / 2, w: BOARD_W * scale, h: BOARD_H * scale };
+    this.applyView();
     this.bgTheme = -1;
+  }
+
+  /** set the camera (clamped); the sharp background follows once the view settles */
+  setView(v: View) {
+    const nv = clampView(v, BOARD_W, BOARD_H);
+    if (nv.z === this.view.z && nv.cx === this.view.cx && nv.cy === this.view.cy) return;
+    this.view = nv;
+    this.applyView();
+  }
+  get zoomed() { return isZoomed(this.view); }
+  private applyView() {
+    const x = viewXform(this.fit, this.view);
+    this.scale = x.scale; this.ox = x.ox; this.oy = x.oy;
+    this.viewAt = performance.now();
+  }
+  /** the on-screen rectangle the board is shown in (CSS px): the whole board at 1×, the viewport when zoomed */
+  viewRect() {
+    if (!this.zoomed) return { x: this.ox, y: this.oy, w: BOARD_W * this.scale, h: BOARD_H * this.scale };
+    return { x: this.fit.ox, y: this.fit.oy, w: this.fit.w, h: this.fit.h };
   }
 
   /** screen (CSS px relative to canvas) -> board coords */
@@ -109,17 +139,40 @@ export class Renderer {
 
   // ------------------------------------------------------------------ bg
   private buildBg() {
-    const th = THEMES[this.theme] ?? THEMES[0];
+    // the whole board at the 1× scale (when zoomed it is magnified, a bit soft, until the sharp one is ready)
+    const s = this.scale / this.view.z;
     const cv = document.createElement('canvas');
-    cv.width = Math.round(BOARD_W * this.scale * this.dpr);
-    cv.height = Math.round(BOARD_H * this.scale * this.dpr);
+    cv.width = Math.round(BOARD_W * s * this.dpr);
+    cv.height = Math.round(BOARD_H * s * this.dpr);
     const c = cv.getContext('2d')!;
-    c.scale(this.scale * this.dpr, this.scale * this.dpr);
-    const rnd = mulberry(this.theme * 999 + 7);
-    paintBackground(c, th.deco, rnd);
-    paintGround(c, th, mulberry(this.theme * 131 + 5));
+    c.scale(s * this.dpr, s * this.dpr);
+    this.paintBg(c);
     this.bg = cv;
     this.bgTheme = this.theme;
+    this.zbgKey = '';
+  }
+
+  private paintBg(c: C) {
+    const th = THEMES[this.theme] ?? THEMES[0];
+    paintBackground(c, th.deco, mulberry(this.theme * 999 + 7));
+    paintGround(c, th, mulberry(this.theme * 131 + 5));
+  }
+
+  private zbgKeyNow() {
+    return `${this.theme}|${this.dpr}|${this.scale.toFixed(4)}|${this.ox.toFixed(2)}|${this.oy.toFixed(2)}|${this.fit.ox}|${this.fit.oy}|${this.fit.w}|${this.fit.h}`;
+  }
+
+  /** only the visible part of the board, painted at the zoomed resolution (viewport-sized, so memory stays small) */
+  private buildZoomBg() {
+    const vr = this.viewRect();
+    const cv = this.zbg ?? document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(vr.w * this.dpr));
+    cv.height = Math.max(1, Math.round(vr.h * this.dpr));
+    const c = cv.getContext('2d')!;
+    c.setTransform(this.scale * this.dpr, 0, 0, this.scale * this.dpr, (this.ox - vr.x) * this.dpr, (this.oy - vr.y) * this.dpr);
+    this.paintBg(c);
+    this.zbg = cv;
+    this.zbgKey = this.zbgKeyNow();
   }
 
   // ---------------------------------------------------------------- frame
@@ -131,7 +184,19 @@ export class Renderer {
     let sx = 0, sy = 0;
     if (renderPrefs.calm) this.shake = 0;
     if (this.shake > 0.3) { sx = (Math.random() - 0.5) * this.shake; sy = (Math.random() - 0.5) * this.shake; this.shake *= 0.85; }
-    c.drawImage(this.bg!, (this.ox + sx) * this.dpr, (this.oy + sy) * this.dpr);
+    const zoomed = this.zoomed;
+    // zoomed in: everything stays inside the viewport (the frame around it doesn't move)
+    c.save();
+    if (zoomed) {
+      const vr = this.viewRect();
+      c.beginPath(); c.rect(vr.x * this.dpr, vr.y * this.dpr, vr.w * this.dpr, vr.h * this.dpr); c.clip();
+      if (this.zbgKey !== this.zbgKeyNow() && performance.now() - this.viewAt > Renderer.SETTLE_MS) this.buildZoomBg();
+      if (this.zbgKey === this.zbgKeyNow()) c.drawImage(this.zbg!, Math.round((vr.x + sx) * this.dpr), Math.round((vr.y + sy) * this.dpr));
+      else {
+        const s = this.scale / this.view.z;
+        c.drawImage(this.bg!, (this.ox + sx) * this.dpr, (this.oy + sy) * this.dpr, BOARD_W * s * this.view.z * this.dpr, BOARD_H * s * this.view.z * this.dpr);
+      }
+    } else c.drawImage(this.bg!, (this.ox + sx) * this.dpr, (this.oy + sy) * this.dpr);
     c.setTransform(this.scale * this.dpr, 0, 0, this.scale * this.dpr, (this.ox + sx) * this.dpr, (this.oy + sy) * this.dpr);
     c.save();
     c.beginPath();
@@ -178,13 +243,15 @@ export class Renderer {
     if (ov.link) this.drawLinkDraft(ov.link, t);
     this.drawParticles();
     c.restore();
+    c.restore();
     if (ov.thumb) return;
     // board border on top of everything, so the playable area reads clearly
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     c.lineWidth = 4;
     c.strokeStyle = INK;
     c.beginPath();
-    c.roundRect(this.ox - 2, this.oy - 2, BOARD_W * this.scale + 4, BOARD_H * this.scale + 4, 6);
+    const vr = this.viewRect();
+    c.roundRect(vr.x - 2, vr.y - 2, vr.w + 4, vr.h + 4, 6);
     c.stroke();
   }
 
@@ -192,7 +259,8 @@ export class Renderer {
   private drawFrame() {
     const c = this.c;
     const W = this.canvas.width, H = this.canvas.height;
-    const key = `${this.theme}|${W}|${H}|${this.ox}|${this.oy}|${this.scale}|${this.dpr}`;
+    const vr = this.viewRect();
+    const key = `${this.theme}|${W}|${H}|${vr.x}|${vr.y}|${vr.w}|${this.dpr}`;
     if (key !== this.frameKey || !this.frameCv) {
       this.frameKey = key;
       const th = THEMES[this.theme] ?? THEMES[0];
@@ -208,17 +276,17 @@ export class Renderer {
       lg.addColorStop(0, 'rgba(255,255,255,.10)'); lg.addColorStop(0.5, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(0,0,0,.16)');
       f.fillStyle = lg; f.fillRect(0, 0, W, H);
       f.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      const bw = BOARD_W * this.scale, bh = BOARD_H * this.scale, m = 6;
+      const bw = vr.w, bh = vr.h, ox = vr.x, oy = vr.y, m = 6;
       // one solid shadow, down-right
       f.fillStyle = mix(th.frame, '#000000', 0.38);
-      f.beginPath(); f.roundRect(this.ox - m + 5, this.oy - m + 6, bw + m * 2, bh + m * 2, 12); f.fill();
+      f.beginPath(); f.roundRect(ox - m + 5, oy - m + 6, bw + m * 2, bh + m * 2, 12); f.fill();
       // a mat around the board, lit on its top-left edge
       const mat = mix(th.frame, '#fff7e8', 0.22);
       f.fillStyle = mat;
-      f.beginPath(); f.roundRect(this.ox - m, this.oy - m, bw + m * 2, bh + m * 2, 12); f.fill();
+      f.beginPath(); f.roundRect(ox - m, oy - m, bw + m * 2, bh + m * 2, 12); f.fill();
       f.lineWidth = 2.5; f.strokeStyle = INK; f.stroke();
       f.strokeStyle = alpha(mix(mat, '#ffffff', 0.6), 0.8); f.lineWidth = 2; f.lineCap = 'round';
-      f.beginPath(); f.moveTo(this.ox - m + 3, this.oy + bh * 0.6); f.lineTo(this.ox - m + 3, this.oy - m + 12); f.arcTo(this.ox - m + 3, this.oy - m + 3, this.ox - m + 12, this.oy - m + 3, 9); f.lineTo(this.ox + bw * 0.6, this.oy - m + 3); f.stroke();
+      f.beginPath(); f.moveTo(ox - m + 3, oy + bh * 0.6); f.lineTo(ox - m + 3, oy - m + 12); f.arcTo(ox - m + 3, oy - m + 3, ox - m + 12, oy - m + 3, 9); f.lineTo(ox + bw * 0.6, oy - m + 3); f.stroke();
       this.frameCv = cv;
     }
     c.drawImage(this.frameCv, 0, 0);
