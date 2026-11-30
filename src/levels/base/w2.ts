@@ -75,8 +75,8 @@ export const BASE_W2_LEVELS: LevelData[] = [
     id: 'w2-5', world: 2,
     title: { es: 'El acero no rebota', en: 'Steel doesn’t bounce' },
     intro: { es: 'Si soltás la pelota de goma, rebota. Si soltás la bola de acero… ¡clonc! Se queda ahí. ¿Podés meter las dos en la canasta?', en: 'Drop the rubber ball and it bounces. Drop the steel ball… clonk! It just stops. Can you get both into the basket?' },
-    goals: [{ type: 'inBasket', target: 'steelball' }, { type: 'inBasket', target: 'ball' }],
-    parts: [{ t: 'steelball', x: 160, y: 100 }, { t: 'ball', x: 440, y: 100 }, { t: 'wall', x: 1140, y: 620, w: 280, lock: true }, { ...B, x: 1214, y: 568 }, S(440, 420), S(830, 220)],
+    goals: [{ type: 'reachZone', target: 'steelball' }, { type: 'reachZone', target: 'ball' }],
+    parts: [{ t: 'steelball', x: 160, y: 100 }, { t: 'ball', x: 440, y: 100 }, { t: 'wall', x: 1140, y: 620, w: 280, lock: true }, { t: 'zone', x: 1140, y: 520, w: 280, lock: true }, S(440, 420), S(830, 220)],
     inventory: { trampoline: 2 },
     hint: { es: 'Un trampolín debajo de cada bola. ¡El resorte hace saltar hasta al acero!', en: 'One trampoline under each ball. The spring makes even steel jump!' },
     concept: {
