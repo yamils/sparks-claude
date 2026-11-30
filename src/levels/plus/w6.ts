@@ -150,3 +150,6 @@ export const PLUS_W6_CLUES: Record<string, [LStr, LStr, LStr]> = {
     { es: 'Arreglá primero la electricidad y mirá qué hace el agua. Después pensá cómo llevarla hasta la maceta.', en: 'Fix the electricity first and watch what the water does. Then think about how to carry it to the pot.' },
   ],
 };
+
+/** Play order of world 6 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
+export const ORDER_W6: string[] = ['w6-1', 'w6-2', 'w6-3', 'w6-4', 'w6-5', 'w6-6', 'w6-7', 'w6-8'];

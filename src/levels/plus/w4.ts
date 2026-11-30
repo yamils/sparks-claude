@@ -151,3 +151,6 @@ export const PLUS_W4_CLUES: Record<string, [LStr, LStr, LStr]> = {
     { es: 'Probá poner algo entre el motor y la correa que dé vuelta el giro antes de llegar a la cinta.', en: 'Try putting something between the motor and the belt that flips the turning before it reaches the conveyor.' },
   ],
 };
+
+/** Play order of world 4 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
+export const ORDER_W4: string[] = ['w4-1', 'w4-2', 'w4-3', 'w4-4', 'w4-5', 'w4-6', 'w4-7', 'w4-8'];

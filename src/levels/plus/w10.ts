@@ -190,3 +190,6 @@ export const PLUS_W10_CLUES: Record<string, [LStr, LStr, LStr]> = {
     { es: 'Cuando la campana suena, Rulo corre… pero su rueda no está unida a nada. ¿Y entonces quién prende la luz de Pipa?', en: 'When the bell rings, Rulo runs… but his wheel isn’t joined to anything. So who lights Pipa’s lamp?' },
   ],
 };
+
+/** Play order of world 10 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
+export const ORDER_W10: string[] = ['w10-1', 'w10-2', 'w10-3', 'w10-4', 'w10-5', 'w10-6', 'w10-7', 'w10-8'];

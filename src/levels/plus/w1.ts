@@ -104,3 +104,6 @@ export const PLUS_W1_CLUES: Record<string, [LStr, LStr, LStr]> = {
     { es: 'Una sola tabla tiene que atajar a las dos al caer. ¿Qué tan larga y qué tan inclinada?', en: 'A single plank has to catch both of them as they fall. How long and how steep?' },
   ],
 };
+
+/** Play order of world 1 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
+export const ORDER_W1: string[] = ['w1-1', 'w1-2', 'w1-3', 'w1-4', 'w1-5', 'w1-6', 'w1-7', 'w1-8'];

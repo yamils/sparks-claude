@@ -22,6 +22,18 @@ describe('level catalogue', () => {
 describe('difficulty curve', () => {
   // Sawtooth pacing: each world eases in with its new mechanic, but the peak keeps rising
   const diffs = (w: number) => LEVELS.filter((x) => x.world === w).map((x) => BRIEFS[x.id].diff);
+  it('inside a world difficulty rises smoothly: never drops by more than one gear, and the second half is harder', () => {
+    for (const w of WORLDS) {
+      const d = diffs(w.n);
+      for (let i = 1; i < d.length; i++) expect(d[i - 1] - d[i], `world ${w.n} level ${i + 1}`).toBeLessThanOrEqual(1);
+      const half = Math.floor(d.length / 2), avgOf = (x: number[]) => x.reduce((a, b) => a + b, 0) / x.length;
+      expect(avgOf(d.slice(half)), `world ${w.n}`).toBeGreaterThanOrEqual(avgOf(d.slice(0, half)));
+    }
+  });
+  it('the play order lists every level of its world exactly once', async () => {
+    const { ORDER } = await import('../src/levels/order');
+    for (const w of WORLDS) expect([...ORDER[w.n]].sort()).toEqual(LEVELS.filter((l) => l.world === w.n).map((l) => l.id).sort());
+  });
   it('each world starts gentle and ends harder than it began', () => {
     for (const w of WORLDS) { const d = diffs(w.n); expect(d[d.length - 1]).toBeGreaterThan(d[0]); }
   });

@@ -194,3 +194,6 @@ export const PLUS_W8_CLUES: Record<string, [LStr, LStr, LStr]> = {
     { es: 'Aunque Rulo corra, la cinta no se mueve. ¿Cómo llega el giro de una rueda a otra cosa que gira?', en: 'Even if Rulo runs, the conveyor doesn’t move. How does one wheel’s turning reach something else that turns?' },
   ],
 };
+
+/** Play order of world 8 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
+export const ORDER_W8: string[] = ['w8-1', 'w8-2', 'w8-3', 'w8-4', 'w8-5', 'w8-6', 'w8-7', 'w8-8'];

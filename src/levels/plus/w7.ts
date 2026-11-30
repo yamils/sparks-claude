@@ -147,3 +147,6 @@ export const PLUS_W7_CLUES: Record<string, [LStr, LStr, LStr]> = {
     { es: 'Probá una vez sin agregar nada y marcá con la vista dónde aterriza la bola. Ahí empieza tu arreglo.', en: 'Try once without adding anything and note where the ball lands. That’s where your fix begins.' },
   ],
 };
+
+/** Play order of world 7 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
+export const ORDER_W7: string[] = ['w7-1', 'w7-2', 'w7-3', 'w7-4', 'w7-5', 'w7-6', 'w7-7', 'w7-8'];

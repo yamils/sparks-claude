@@ -150,3 +150,6 @@ export const PLUS_W5_CLUES: Record<string, [LStr, LStr, LStr]> = {
     { es: 'La rueda de Rulo y el generador están cerca pero no se tocan. ¿Qué pieza lleva el giro de una rueda a otra?', en: 'Rulo’s wheel and the generator are close but don’t touch. Which part carries turning from one wheel to another?' },
   ],
 };
+
+/** Play order of world 5 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
+export const ORDER_W5: string[] = ['w5-1', 'w5-2', 'w5-3', 'w5-4', 'w5-5', 'w5-6', 'w5-7', 'w5-8'];

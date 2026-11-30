@@ -104,3 +104,6 @@ export const PLUS_W2_CLUES: Record<string, [LStr, LStr, LStr]> = {
     { es: 'Probá las dos piezas que tenés, de a una. ¿Cuál manda la pelota más alto?', en: 'Try the two parts you have, one at a time. Which one sends the ball higher?' },
   ],
 };
+
+/** Play order of world 2 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
+export const ORDER_W2: string[] = ['w2-1', 'w2-2', 'w2-3', 'w2-4', 'w2-5', 'w2-6', 'w2-7', 'w2-8'];

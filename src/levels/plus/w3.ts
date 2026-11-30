@@ -109,3 +109,6 @@ export const PLUS_W3_CLUES: Record<string, [LStr, LStr, LStr]> = {
     { es: 'Aunque el interruptor se cierre, ¿la corriente puede llegar al cañón? Revisá qué está conectado con qué.', en: 'Even if the switch closes, can the current reach the cannon? Check what is connected to what.' },
   ],
 };
+
+/** Play order of world 3 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
+export const ORDER_W3: string[] = ['w3-1', 'w3-2', 'w3-3', 'w3-4', 'w3-5', 'w3-6', 'w3-7', 'w3-8'];
