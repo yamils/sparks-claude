@@ -51,7 +51,9 @@ Decisiones de diseño para chicos de 8 a 12 años, sin aburrir a los adultos:
 - **Predecir → Observar → Explicar.** La ficha previa activa la idea y pide una predicción (sin dar la respuesta). Después se juega. La explicación ampliada llega al ganar, cuando la experiencia ya existe. Las fichas están en `src/levels/briefs.ts`.
 - **Mostrar antes que contar.** La portada tiene una máquina en vivo. Al empezar cada nivel se resaltan el objeto y la meta. Los menús muestran miniaturas reales de cada nivel.
 - **Pistas que hacen pensar (`src/levels/clues.ts`).** Con la lamparita se le pide una pista a Chispa: hasta 3 por nivel, de lo general a lo concreto (👀 *Mirá*: qué observar; 🤔 *Pensá*: la idea física; 🔧 *Probá*: qué tipo de pieza o dónde está el problema). Nunca dicen la solución. Chispa no las ofrece antes del 7.º intento: el jugador decide cuándo pedirlas (autonomía).
-- **Ayuda automática recién desde el 7.º intento.** Solo entonces Chispa muestra sola una pieza fantasma con la pista explícita, para que nadie quede trabado para siempre.
+- **Ayuda escalonada por intentos.** Desde el 7.º intento Chispa ofrece sus pistas; recién desde el 10.º muestra sola una pieza fantasma con la pista explícita, para que nadie quede trabado para siempre.
+- **Piezas fáciles de agarrar.** El área para tocar una pieza tiene unos 30 px de pantalla alrededor, sin importar el zoom del tablero, y las piezas que el jugador puede mover tienen prioridad.
+- **El tutorial se puede saltear** (con confirmación) y volver a jugar desde el mapa.
 - **Personalización con nombre** y frases con variantes, para que la mascota no se repita.
 - **Modo rápido para adultos**: todo desbloqueado, sin fichas automáticas (siguen en 📘) y menos texto.
 - **Curva en serrucho**: cada mundo introduce una mecánica en un nivel fácil y la combina hasta un pico. Los tests verifican que el pico nunca baja y que el mundo de desafíos es el más difícil.

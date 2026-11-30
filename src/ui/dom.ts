@@ -50,8 +50,9 @@ export function confirmBox(msg: string, yes: string, no: string, yesClass = 'dan
     const box = h('div', { class: 'confirm' },
       h('p', {}, msg),
       h('div', { class: 'row' },
-        h('button', { class: 'btn ghost', onclick: () => { close(); res(false); } }, no),
-        h('button', { class: `btn ${yesClass}`, onclick: () => { close(); res(true); } }, yes)));
+        // answer first: closing the dialog also resolves (as "no") for taps outside it
+        h('button', { class: 'btn ghost', onclick: () => { res(false); close(); } }, no),
+        h('button', { class: `btn ${yesClass}`, onclick: () => { res(true); close(); } }, yes)));
     close = modal(box, { onClose: () => res(false) });
   });
 }

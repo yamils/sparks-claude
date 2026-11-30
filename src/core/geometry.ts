@@ -46,6 +46,14 @@ export function hitTest(p: Placement, x: number, y: number, pad = 6) {
   return Math.abs(l.x) <= hw && Math.abs(l.y - (s.oy ?? 0)) <= hh;
 }
 
+/** Distance (board units) from a point to a part's outline; 0 when the point is on the part. */
+export function hitDistance(p: Placement, x: number, y: number) {
+  const s = CATALOG[p.t].size(p);
+  const l = toLocal({ ...p, f: false }, x, y);
+  const dx = Math.max(0, Math.abs(l.x) - s.w / 2), dy = Math.max(0, Math.abs(l.y - (s.oy ?? 0)) - s.h / 2);
+  return Math.hypot(dx, dy);
+}
+
 /** A placement is valid if it is on the board and doesn't overlap other parts. */
 export function placementValid(p: Placement, others: Placement[]) {
   const poly = corners(p);

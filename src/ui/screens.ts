@@ -326,6 +326,12 @@ function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: () => 
     levelLabel: opts.custom || opts.tutorial ? '' : levelLabel(lv),
     brief: opts.custom || opts.tutorial ? undefined : BRIEFS[lv.id],
     coach: opts.tutorial ? TUTORIAL_STEPS : undefined,
+    // the tutorial can always be skipped (e.g. kids who already know how to play)
+    headerExtra: opts.tutorial ? h('button', { class: 'btn small ghost skip-tut', onclick: async () => {
+      if (store().tutorialDone || await confirmBox(T('skipTutorialAsk'), T('skipTutorial'), T('keepTutorial'), 'primary')) {
+        store().tutorialDone = true; save(); worldsScreen();
+      }
+    } }, `⏭️ ${T('skipTutorial')}`) : undefined,
     expert: isExpert(),
     onExit: back,
     onRun: () => {

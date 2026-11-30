@@ -1,6 +1,6 @@
 import { audio } from './audio';
 import { CATALOG, TOOLBOX_ORDER } from './core/catalog';
-import { hitTest, placementValid } from './core/geometry';
+import { hitDistance, placementValid } from './core/geometry';
 import { BOARD_W, DEG, FLOOR_Y, STEPS_PER_SEC, Simulation } from './core/simulation';
 import type { Goal, LevelData, PartType, Placement } from './core/types';
 import { L, NOUN, T } from './i18n';
@@ -251,7 +251,7 @@ export class GameView {
     const clues = CLUES[this.o.level.id]!;
     this.closeClues();
     const kinds = [['👀', T('clueLook')], ['🤔', T('clueThink')], ['🔧', T('clueTry')]];
-    const canGhost = this.tries >= 7 && !!this.o.level.solution?.length;
+    const canGhost = this.tries >= 10 && !!this.o.level.solution?.length;
     const list = h('ol', { class: 'clue-list' }, ...clues.slice(0, this.clueStep).map((c, i) =>
       h('li', { class: i === this.clueStep - 1 ? 'fresh' : '' }, h('span', { class: 'clue-kind' }, `${kinds[i][0]} ${kinds[i][1]}`), h('p', {}, personalize(L(c))))));
     const more = this.clueStep < 3
@@ -572,8 +572,8 @@ export class GameView {
     if ((this.restFrames > 90 && this.sim.time > 2) || this.sim.time > 30) {
       this.toldNotYet = true;
       // adaptive help: after many tries Chispa shows the ghost part on her own
-      // adaptive help never kicks in before the 7th try: first, the child gets to think
-      if (this.tries >= 7 && this.hintBtn && this.hintStep < 2 && this.o.level.solution?.length) {
+      // adaptive help: clues are offered from the 7th try, the ghost part only from the 10th
+      if (this.tries >= 10 && this.hintBtn && this.hintStep < 2 && this.o.level.solution?.length) {
         setTimeout(() => { if (!this.running) this.ghostHelp(); }, 1200);
         this.say(T('autoGhost'), 5000);
         return;
@@ -591,11 +591,19 @@ export class GameView {
   }
 
   private pick(x: number, y: number): Placement | null {
-    const list = this.all;
-    // dynamic/small parts first so they can be picked from on top of planks
-    const sorted = [...list].sort((a, b) => Number(CATALOG[b.t].dynamic) - Number(CATALOG[a.t].dynamic));
-    for (const p of sorted) if (hitTest(p, x, y)) return p;
-    return null;
+    // Generous touch target: a finger is ~30 CSS px wide, whatever the board zoom. Parts the
+    // player can move win over fixed ones, then the closest, then small/dynamic ones.
+    const tol = Math.max(20, 30 / this.r.scale);
+    let best: Placement | null = null, bestScore = Infinity;
+    for (const p of this.all) {
+      if (p.t === 'spark') continue;
+      const d = hitDistance(p, x, y);
+      const editable = this.canEdit(p);
+      if (d > (editable ? tol : 4)) continue;
+      const score = (editable ? 0 : 1e6) + d * 10 + (p === this.selected ? -5 : 0) + (CATALOG[p.t].dynamic ? 0 : 1);
+      if (score < bestScore) { bestScore = score; best = p; }
+    }
+    return best;
   }
 
   /** Touch controls: 'menu' = floating buttons, 'gestures' = two-finger move / rotate / pinch-to-resize. */
