@@ -1,4 +1,5 @@
 import type { FxEvent, Material } from './core/simulation';
+import { type NoteEv, type ThemeDef, type Voice, barSec, beatSec, composeBar, midiHz, mulberry, themeDef } from './music';
 
 /**
  * All sound is synthesized with WebAudio: no audio files to license, tiny
@@ -160,35 +161,289 @@ class Audio {
   }
 
   // ------------------------------------------------------------ music
-  /** A gentle generative tune in C major pentatonic over I–vi–IV–V. */
+  /** Which piece plays: a renderer theme index 0..9, or -1 for the title and menus. */
+  theme = -1;
+  private bus?: MusicBus;
+
+  /** Turns the music on or off. Safe to call any time, as often as you like. */
   setMusic(on: boolean) {
     this.musicOn = on;
     clearInterval(this.musicTimer);
-    if (!on || !this.ctx || this.away) return;
-    this.nextBar = this.ctx.currentTime + 0.1;
+    if (!this.ctx || !this.musicGain) return;
+    if (!on) { this.dropBus(0.5); return; }
+    if (this.away) return;
+    if (!this.bus) this.startBus();
+    else this.nextBar = Math.max(this.nextBar, this.ctx.currentTime + 0.1);
+    this.schedule();
     this.musicTimer = window.setInterval(() => this.schedule(), 200);
   }
 
-  private schedule() {
+  /**
+   * Picks the piece for a world (renderer theme 0..9; -1 = title and menus).
+   * Safe to call before the audio is unlocked, while music is off, or repeatedly:
+   * the same theme is a no-op, a new one crossfades in about a second.
+   */
+  setTheme(theme: number) {
+    const t = themeDef(theme).id;
+    if (t === this.theme) return;
+    this.theme = t;
+    if (!this.bus || !this.ctx) return;
+    this.dropBus(XFADE);
+    this.startBus();
+    if (this.musicOn && !this.away) this.schedule();
+  }
+
+  private startBus() {
     if (!this.ctx || !this.musicGain) return;
-    const beat = 0.42;
-    while (this.nextBar < this.ctx.currentTime + 1.2) {
-      const chords = [[262, 330, 392], [220, 262, 330], [175, 220, 262], [196, 247, 294]];
-      const ch = chords[this.bar % 4];
-      const scale = [523, 587, 659, 784, 880, 1046];
-      const t0 = this.nextBar - this.ctx.currentTime;
-      // bass + soft chord
-      this.tone(ch[0] / 2, beat * 3.6, { type: 'sine', vol: 0.5, delay: t0, dest: this.musicGain });
-      ch.forEach((f) => this.tone(f, beat * 3.8, { type: 'triangle', vol: 0.12, delay: t0, dest: this.musicGain }));
-      // sparse melody
-      for (let i = 0; i < 4; i++) {
-        if (Math.random() < 0.55) {
-          const f = scale[Math.floor(Math.random() * scale.length)];
-          this.tone(f, beat * 0.9, { type: 'sine', vol: 0.18, delay: t0 + i * beat, dest: this.musicGain });
-        }
-      }
-      this.nextBar += beat * 4;
+    const th = themeDef(this.theme);
+    this.bus = makeBus(this.ctx, this.musicGain, th);
+    const now = this.ctx.currentTime;
+    this.bus.out.gain.setValueAtTime(0, now);
+    this.bus.out.gain.linearRampToValueAtTime(th.level, now + XFADE);
+    this.bar = 0;
+    this.nextBar = now + 0.06;
+  }
+
+  private dropBus(fade: number) {
+    const bus = this.bus, ctx = this.ctx;
+    this.bus = undefined;
+    if (!bus || !ctx) return;
+    const now = ctx.currentTime;
+    const g = bus.out.gain;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(g.value, now);
+    g.linearRampToValueAtTime(0, now + fade);
+    const end = now + fade + 0.05;
+    // disconnect once the fade has really finished (the context may be suspended meanwhile)
+    const later = () => (ctx.currentTime >= end ? bus.close() : window.setTimeout(later, 400));
+    window.setTimeout(later, (fade + 0.1) * 1000);
+  }
+
+  private schedule() {
+    if (!this.ctx || !this.bus) return;
+    const th = themeDef(this.theme);
+    const until = this.ctx.currentTime + 1.2;
+    while (this.nextBar < until) {
+      playBar(this.ctx, this.bus, th, this.bar, this.nextBar);
+      this.nextBar += barSec(th);
       this.bar++;
+    }
+  }
+}
+
+/** Crossfade time between pieces, in seconds. */
+const XFADE = 1;
+
+/** Per-voice loudness, so note `vol`s in music.ts can stay in a 0..1 range. */
+const VOICE_GAIN: Record<Voice, number> = {
+  pluck: 0.3, celesta: 0.3, bell: 0.32, glass: 0.26, chime: 0.3, pad: 0.1, swell: 0.12, flute: 0.26,
+  mallet: 0.42, bass: 0.6, organ: 0.16, blip: 0.24, tick: 0.5, wave: 0.6,
+};
+
+/** A piece's private output: dry path plus an optional echo, faded as a whole. */
+export interface MusicBus { input: GainNode; out: GainNode; close(): void }
+
+export function makeBus(ctx: BaseAudioContext, dest: AudioNode, th: ThemeDef): MusicBus {
+  const input = ctx.createGain();
+  const out = ctx.createGain();
+  input.connect(out);
+  const nodes: AudioNode[] = [input, out];
+  if (th.delay) {
+    const d = ctx.createDelay(2);
+    d.delayTime.value = th.delay.beats * beatSec(th);
+    const fb = ctx.createGain();
+    fb.gain.value = th.delay.feedback;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 2600;
+    const wet = ctx.createGain();
+    wet.gain.value = th.delay.mix;
+    input.connect(d);
+    d.connect(lp).connect(fb).connect(d);
+    d.connect(wet).connect(out);
+    nodes.push(d, fb, lp, wet);
+  }
+  out.connect(dest);
+  return { input, out, close: () => nodes.forEach((n) => n.disconnect()) };
+}
+
+/** Schedules every note of one bar of a piece, starting at context time t0. */
+export function playBar(ctx: BaseAudioContext, bus: MusicBus, th: ThemeDef, bar: number, t0: number) {
+  const spb = beatSec(th);
+  for (const ev of composeBar(th, bar)) synthNote(ctx, bus.input, ev, t0 + ev.beat * spb, spb);
+}
+
+const noiseBufs = new WeakMap<BaseAudioContext, AudioBuffer>();
+function noiseBuf(ctx: BaseAudioContext) {
+  let b = noiseBufs.get(ctx);
+  if (!b) {
+    b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const d = b.getChannelData(0);
+    const r = mulberry(12345);
+    for (let i = 0; i < d.length; i++) d[i] = r() * 2 - 1;
+    noiseBufs.set(ctx, b);
+  }
+  return b;
+}
+
+/**
+ * One note. Every gain starts and ends at (almost) zero, so nothing clicks.
+ * `dur` is in beats; `spb` is seconds per beat.
+ */
+export function synthNote(ctx: BaseAudioContext, dest: AudioNode, ev: NoteEv, t: number, spb: number) {
+  const f = midiHz(ev.midi);
+  const peak = ev.vol * VOICE_GAIN[ev.voice];
+  const dur = ev.dur * spb;
+  const g = ctx.createGain();
+  g.connect(dest);
+  const osc = (type: OscillatorType, freq: number, to: AudioNode, end: number, detune = 0) => {
+    const o = ctx.createOscillator();
+    o.type = type;
+    o.frequency.value = freq;
+    if (detune) o.detune.value = detune;
+    o.connect(to);
+    o.start(t);
+    o.stop(end + 0.02);
+    return o;
+  };
+  /** attack, then an exponential fade to silence */
+  const strike = (gain: GainNode, p: number, att: number, decay: number) => {
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(p, t + att);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + att + decay);
+    gain.gain.linearRampToValueAtTime(0, t + att + decay + 0.01);
+    return t + att + decay + 0.01;
+  };
+  /** attack, hold, release */
+  const sustain = (gain: GainNode, p: number, att: number, rel: number) => {
+    att = Math.min(att, dur * 0.6);
+    rel = Math.min(rel, dur * 0.4);
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(p, t + att);
+    gain.gain.setValueAtTime(p, t + dur - rel);
+    gain.gain.linearRampToValueAtTime(0, t + dur);
+    return t + dur;
+  };
+  /** an extra partial with its own (shorter) decay, into the note's gain */
+  const partial = (ratio: number, k: number, decay: number) => {
+    const pg = ctx.createGain();
+    pg.connect(g);
+    const end = strike(pg, k, 0.004, decay);
+    osc('sine', f * ratio, pg, end);
+  };
+  switch (ev.voice) {
+    case 'pluck': {
+      const end = strike(g, peak, 0.006, Math.max(0.3, dur * 1.1));
+      osc('triangle', f, g, end);
+      break;
+    }
+    case 'celesta': {
+      const end = strike(g, peak, 0.003, Math.max(0.8, dur * 1.2));
+      osc('sine', f, g, end);
+      partial(4, 0.25, 0.15);
+      break;
+    }
+    case 'bell': {
+      const end = strike(g, peak, 0.005, Math.max(1.2, dur * 1.2));
+      osc('sine', f, g, end);
+      partial(2, 0.3, 0.6);
+      partial(3.01, 0.1, 0.3);
+      break;
+    }
+    case 'glass': {
+      const end = strike(g, peak, 0.003, Math.max(1.6, dur));
+      osc('sine', f, g, end);
+      partial(2.76, 0.35, 0.7);
+      partial(5.4, 0.12, 0.25);
+      break;
+    }
+    case 'chime': {
+      const end = strike(g, peak, 0.004, Math.max(2.2, dur));
+      osc('sine', f, g, end);
+      partial(0.5, 0.35, 2);
+      partial(2, 0.4, 1);
+      partial(2.4, 0.22, 0.7);
+      partial(3, 0.12, 0.4);
+      break;
+    }
+    case 'pad': case 'swell': {
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = ev.voice === 'pad' ? 1100 : 800;
+      lp.Q.value = 0.4;
+      lp.connect(g);
+      const end = ev.voice === 'pad' ? sustain(g, peak, 0.9, 1.2) : sustain(g, peak, dur * 0.55, dur * 0.4);
+      osc('sawtooth', f, lp, end, -7);
+      osc('sawtooth', f, lp, end, 7);
+      break;
+    }
+    case 'flute': {
+      const end = sustain(g, peak, 0.09, 0.25);
+      const o = osc('sine', f, g, end);
+      const lfo = ctx.createOscillator();
+      lfo.frequency.value = 5.2;
+      const depth = ctx.createGain();
+      depth.gain.setValueAtTime(0, t);
+      depth.gain.linearRampToValueAtTime(0, t + 0.25);
+      depth.gain.linearRampToValueAtTime(f * 0.007, t + 0.7);
+      lfo.connect(depth).connect(o.frequency);
+      lfo.start(t);
+      lfo.stop(end + 0.02);
+      partial(2, 0.06, Math.max(0.2, dur));
+      break;
+    }
+    case 'mallet': {
+      const end = strike(g, peak, 0.003, 0.45);
+      osc('sine', f, g, end);
+      partial(4, 0.22, 0.06);
+      break;
+    }
+    case 'bass': {
+      const end = strike(g, peak, 0.012, Math.max(0.3, dur));
+      osc('sine', f, g, end);
+      partial(2, 0.12, Math.max(0.2, dur * 0.5));
+      break;
+    }
+    case 'organ': {
+      const end = sustain(g, peak, 0.012, 0.06);
+      osc('sine', f, g, end);
+      const g2 = ctx.createGain();
+      g2.gain.value = 0.35;
+      g2.connect(g);
+      osc('triangle', f * 2, g2, end);
+      break;
+    }
+    case 'blip': {
+      const end = strike(g, peak, 0.004, Math.max(0.18, dur));
+      osc('triangle', f, g, end);
+      break;
+    }
+    case 'tick': case 'wave': {
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuf(ctx);
+      const flt = ctx.createBiquadFilter();
+      src.connect(flt).connect(g);
+      let end: number;
+      if (ev.voice === 'tick') {
+        flt.type = 'bandpass';
+        flt.frequency.value = f;
+        flt.Q.value = 6;
+        end = strike(g, peak, 0.001, 0.035);
+      } else {
+        src.loop = true;
+        flt.type = 'lowpass';
+        flt.Q.value = 0.3;
+        flt.frequency.setValueAtTime(f * 0.5, t);
+        flt.frequency.linearRampToValueAtTime(f * 1.6, t + dur * 0.45);
+        flt.frequency.linearRampToValueAtTime(f * 0.4, t + dur);
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(peak, t + dur * 0.45);
+        g.gain.linearRampToValueAtTime(0, t + dur);
+        end = t + dur;
+      }
+      src.start(t, (ev.midi * 0.137) % 1.5);
+      src.stop(end + 0.02);
+      break;
     }
   }
 }

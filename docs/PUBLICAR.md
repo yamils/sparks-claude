@@ -90,3 +90,7 @@ Las tomas se pueden grabar con el propio botón **🎬 Grabar** del juego, o con
 - [ ] Revisión de textos en inglés por un hablante nativo.
 - [ ] Prueba en al menos dos tablets Android y un celular.
 - [ ] Precio: pago único sugerido de USD 4,99 a 7,99 (ver `COMERCIALIZACION.md`).
+
+## 6. Control automático de pantallas
+
+Cada vez que se publica (push a `main`), el flujo de GitHub Pages corre `npm run e2e` antes de subir el sitio: una prueba con Playwright (carpeta `e2e/`) abre cada pantalla y cada ventana (bienvenida, tutorial, portada, mundos, niveles, ficha, juego, victoria, cuaderno, tienda, ajustes, familias, taller libre) en 740×360, 915×412, 844×390 y 1280×800, y falla si la página necesita scroll, si una pantalla o ventana scrollea por dentro o si algún botón queda fuera de la pantalla; también revisa que en un celular vertical el juego pida girar el dispositivo. Si falla, no se publica, y las capturas de lo que falló quedan como artefacto `e2e-fit-results` del flujo. Para correrlo en la compu: `npx playwright install chromium` una vez y después `npm run e2e` (o `npm run e2e -- --project=740x360` para un solo tamaño); si ya hay un Chromium instalado, se puede usar con `PW_CHROMIUM=/ruta/a/chrome npm run e2e`.

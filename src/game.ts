@@ -159,6 +159,8 @@ export class GameView {
 
     this.canvas = h('canvas', { class: 'board', 'aria-label': o.title ?? L(lv.title) });
     this.r = new Renderer(this.canvas, o.theme);
+    // each world has its own tune (the sandbox uses the lab's)
+    audio.setTheme(o.theme ?? 4);
     this.actionBar = h('div', { class: 'actionbar hidden' });
     this.toolbox = h('div', { class: 'toolbox', role: 'toolbar', 'aria-label': T('parts') });
     this.goalsEl = h('div', { class: 'goals' });

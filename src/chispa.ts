@@ -45,17 +45,69 @@ const LINES = {
     es: ['¡Terminaste el mundo, {n}! Se abrió uno nuevo.'],
     en: ['You finished the world, {n}! A new one has opened.'],
   },
+  // the title screen host: a line chosen from where the player is ({k}, {piece}, {item}, {home}, {world})
+  hostTutorial: {
+    es: ['¡Hola{n,}! Soy Chispa. ¿Arrancamos con el tutorial? Es cortito.', 'Te enseño a inventar en un ratito{n,}. ¡Tocá el botón grande!'],
+    en: ['Hi{n,}! I’m Spark. Shall we start with the tutorial? It’s short.', 'I’ll teach you to invent in no time{n,}. Tap the big button!'],
+  },
+  hostPieceOne: {
+    es: ['¡Te falta 1 nivel para {piece}!', '¡Un nivel más y encontramos {piece}{n,}!'],
+    en: ['Just 1 level left to find {piece}!', 'One more level and we find {piece}{n,}!'],
+  },
+  hostPieceMany: {
+    es: ['¡Te faltan {k} niveles para {piece}!', '{k} niveles más y encontramos {piece}{n,}.'],
+    en: ['{k} levels left to find {piece}!', '{k} more levels and we find {piece}{n,}.'],
+  },
+  hostWorldOne: {
+    es: ['¡Te falta 1 nivel para terminar {world}!'],
+    en: ['Just 1 level left to finish {world}!'],
+  },
+  hostWorldMany: {
+    es: ['¡Te faltan {k} niveles para terminar {world}!'],
+    en: ['{k} levels left to finish {world}!'],
+  },
+  hostNotebookOne: {
+    es: ['¡Hay algo nuevo en tu Cuaderno{n,}! ¿Lo miramos?'],
+    en: ['There’s something new in your Notebook{n,}! Shall we look?'],
+  },
+  hostNotebookMany: {
+    es: ['¡Hay {k} cosas nuevas en tu Cuaderno{n,}! ¿Las miramos?'],
+    en: ['There are {k} new things in your Notebook{n,}! Shall we look?'],
+  },
+  hostShop: {
+    es: ['¡Ya te alcanzan las estrellas para «{item}»! Está en la Tienda.', '¡Juntaste estrellas para «{item}»{n,}! Pasá por la Tienda.'],
+    en: ['You have enough stars for “{item}”! It’s in the Shop.', 'You saved up stars for “{item}”{n,}! Visit the Shop.'],
+  },
+  hostHome: {
+    es: ['¿Probamos algo en casa? {home}', 'Experimento para casa: {home}'],
+    en: ['Shall we try something at home? {home}', 'Home experiment: {home}'],
+  },
+  hostHomeShort: {
+    es: ['Tengo un experimento de «{home}» para hacer en casa. ¡Está en el Cuaderno!'],
+    en: ['I have a “{home}” experiment to try at home. It’s in the Notebook!'],
+  },
+  hostAllDone: {
+    es: ['¡Terminaste todos los niveles, {inv} {n}! Ahora inventá lo que quieras en el Taller libre.', '¡Sos {inv} de verdad{n,}! ¿Buscamos más estrellas en los mundos?'],
+    en: ['You finished every level, {n}! Now invent anything you like in the Free workshop.', 'You’re a real inventor{n,}! Shall we hunt for more stars?'],
+  },
+  hostTap: {
+    es: ['¡Ji ji, me hacés cosquillas!', '¡Bip bup! Listo para inventar.', '¿Viste la máquina de atrás? ¡Tocala y arranca!', '¡Chispas! ¿Qué inventamos hoy{n,}?'],
+    en: ['Hee hee, that tickles!', 'Beep boop! Ready to invent.', 'See the machine behind me? Tap it and it starts!', 'Sparks! What shall we invent today{n,}?'],
+  },
 } satisfies Record<string, Lines>;
 
 export type LineKey = keyof typeof LINES;
 const lastPick = new Map<string, number>();
 
-export function chispa(key: LineKey): string {
+export function chispa(key: LineKey, vars?: Record<string, string | number>): string {
   const list = LINES[key][getLang()];
   let i = Math.floor(Math.random() * list.length);
   if (list.length > 1 && i === lastPick.get(key)) i = (i + 1) % list.length;
   lastPick.set(key, i);
-  return personalize(list[i]);
+  let s = list[i];
+  // fill the values first: personalize() then handles {n} / {inv}
+  if (vars) for (const [a, b] of Object.entries(vars)) s = s.split(`{${a}}`).join(String(b));
+  return personalize(s);
 }
 
 /** "inventor" / "inventora" (English: inventor) */

@@ -8,7 +8,9 @@ import { LEVELS, WORLDS, levelsOfWorld } from '../levels';
 import { BRIEFS } from '../levels/briefs';
 import { TUTORIAL, TUTORIAL_STEPS } from '../levels/tutorial';
 import { chispaSVG } from '../render/art';
-import { canFullscreen, canInstall, install, isFullscreen, onInstallChange, toggleFullscreen } from './device';
+import { canFullscreen, canInstall, install, isFullscreen, toggleFullscreen } from './device';
+import { adultGate, openExternal } from './gate';
+import type { ChispaMood } from '../render/characters';
 import { Renderer } from '../render/renderer';
 import { chispa, personalize } from '../chispa';
 import { createPlayer, deletePlayer, freshStart, isExpert, keepProgress, listPlayers, needsFreshStartOffer, playerName, resetProgress, save, setStars, store, switchPlayer } from '../storage';
@@ -20,7 +22,7 @@ import { speak, stopSpeaking, voiceAvailable } from '../voice';
 import { buzz, canVibrate } from '../haptics';
 import { checkAchievements, rank, track, unseenCount, type Achievement } from '../achievements';
 import { applyLook, notebookScreen, type NotebookTab } from './notebook';
-import { COLORS, earned, wallet } from '../shop';
+import { COLORS, SHOP, earned, isAvailable, isOwned, wallet } from '../shop';
 import { confirmBox, h, icon, modal, toast } from './dom';
 import { fitPanel, pager } from './fit';
 
@@ -208,62 +210,172 @@ export function playersModal() {
   close = modal(box);
 }
 
+/** the Great Invention piece (or Great Clock piece) a world hides */
+const pieceOf = (w: number) => PIECES[w] ?? CLOCK_PIECES[w];
+const worldComplete = (w: number) => levelsOfWorld(w).every(done) || !!store().scenes[`w${w}-out`];
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+
+/** Shop items that became affordable since the shop was last opened from the title (red dot). */
+const affordable = () => SHOP.filter((it) => !isOwned(it) && isAvailable(it) && it.price <= wallet());
+const newAffordable = () => affordable().filter((it) => !store().seen[`shop:${it.key}`]);
+function openShop() {
+  for (const it of affordable()) store().seen[`shop:${it.key}`] = true;
+  save();
+  notebookScreen(mount, () => titleScreen(), 'chispa');
+}
+
+/** What Chispa says on the title screen, most useful first: tapping Chispa goes to the next one. */
+function hostLines(next: LevelData | null): string[] {
+  const s = store();
+  if (!s.tutorialDone) return [chispa('hostTutorial'), chispa('hostTap')];
+  const out: string[] = [];
+  let later = '';
+  if (!next) out.push(chispa('hostAllDone'));
+  else {
+    const left = levelsOfWorld(next.world).filter((l) => !done(l)).length;
+    const pc = pieceOf(next.world);
+    const world = WORLDS.find((x) => x.n === next.world);
+    const line = pc
+      ? chispa(left === 1 ? 'hostPieceOne' : 'hostPieceMany', { k: left, piece: L(pc.name) })
+      : chispa(left === 1 ? 'hostWorldOne' : 'hostWorldMany', { k: left, world: lowerFirst(L(world?.name)) });
+    if (left <= 3) out.push(line); else later = line;
+  }
+  const un = unseenCount();
+  if (un) out.push(chispa(un === 1 ? 'hostNotebookOne' : 'hostNotebookMany', { k: un }));
+  const buy = newAffordable().sort((a, b) => b.price - a.price)[0];
+  if (buy) out.push(chispa('hostShop', { item: L(buy.label) }));
+  if (later) out.push(later);
+  const homeLv = LEVELS.filter((l) => done(l) && !s.tried[l.id]);
+  if (homeLv.length) {
+    const lv = homeLv[Math.floor(Math.random() * homeLv.length)];
+    const txt = L(lv.concept.home);
+    out.push(txt.length <= 120 ? chispa('hostHome', { home: txt }) : chispa('hostHomeShort', { home: lowerFirst(L(lv.concept.title)) }));
+  }
+  out.push(chispa('hello'));
+  return out;
+}
+let hostTurn = 0;
+
+/** The big "Continue" card: the next level's picture, where it is and its stars. */
+function heroCard(next: LevelData | null) {
+  const art = (lv: LevelData) => h('span', { class: 'hero-art' }, levelThumb(lv, 260), h('span', { class: 'hero-play', html: icon('play') }));
+  if (next === TUTORIAL) {
+    return h('button', { class: 'hero tutorial', onclick: () => playTutorial(), 'aria-label': `${T('play')}: ${T('tutorial')}` },
+      art(TUTORIAL),
+      h('span', { class: 'hero-body' },
+        h('span', { class: 'hero-kicker' }, `🎓 ${T('tutorial')}`),
+        h('span', { class: 'hero-title' }, T('play')),
+        h('span', { class: 'hero-level' }, T('heroTutorial'))));
+  }
+  if (!next) {
+    return h('button', { class: 'hero', onclick: () => worldsScreen(), 'aria-label': T('worlds') },
+      art(LEVELS[LEVELS.length - 1]),
+      h('span', { class: 'hero-body' },
+        h('span', { class: 'hero-kicker' }, `🏆 ${T('allDone')}`),
+        h('span', { class: 'hero-title' }, T('worlds')),
+        h('span', { class: 'hero-level' }, T('allDoneSub'))));
+  }
+  const w = WORLDS.find((x) => x.n === next.world);
+  return h('button', { class: 'hero', style: { '--wc': w?.color ?? '#7bc96f' }, onclick: () => playLevel(next), 'aria-label': `${T('continue')}: ${levelLabel(next)} ${L(next.title)}` },
+    art(next),
+    h('span', { class: 'hero-body' },
+      h('span', { class: 'hero-kicker' }, `${w?.emoji ?? ''} ${L(w?.name)}`),
+      h('span', { class: 'hero-title' }, T('continue')),
+      h('span', { class: 'hero-level' }, `${levelLabel(next)} · ${L(next.title)}`),
+      starsRow(store().stars[next.id] ?? 0)));
+}
+
+/** Great Invention pieces (and the Great Clock's once the lab is done) plus the star wallet. */
+function progressStrip() {
+  const r = rank();
+  const piece = (w: string, pc: { icon: string; name: { es: string; en: string } }) => {
+    const on = worldComplete(+w);
+    return h('span', { class: `gi ${on ? 'on' : ''}`, title: L(pc.name), role: 'img', 'aria-label': `${L(pc.name)}${on ? ' ✓' : ''}` }, pc.icon);
+  };
+  return h('div', { class: 'home-progress', role: 'group', 'aria-label': T('yourProgress') },
+    h('span', { class: 'hp-set', title: T('greatInvention') }, ...Object.entries(PIECES).map(([w, pc]) => piece(w, pc))),
+    worldComplete(7) ? h('span', { class: 'hp-set clock', title: T('greatClock') }, h('span', { class: 'hp-sep', 'aria-hidden': 'true' }, '🕰️'), ...Object.entries(CLOCK_PIECES).map(([w, pc]) => piece(w, pc))) : null,
+    h('span', { class: 'hp-wallet', title: T('starsToSpend'), 'aria-label': `${T('starsToSpend')}: ${wallet()}` }, h('span', { html: icon('star') }), ` ${wallet()}`),
+    h('span', { class: 'hp-rank', title: L(r.name), 'aria-label': L(r.name) }, r.icon));
+}
+
 export function titleScreen() {
   if (!store().profile.onboarded) return onboardingScreen(1);
   const next = nextToPlay();
   const name = playerName();
   checkAchievements(true);
   const unseen = unseenCount();
-  const r = rank();
+  const shopNew = newAffordable().length > 0;
   const canvas = h('canvas', { class: 'title-demo', 'aria-hidden': 'true' }) as HTMLCanvasElement;
   const sparkles = h('div', { class: 'sparkles', 'aria-hidden': 'true' },
-    ...Array.from({ length: 14 }, (_, i) => h('span', { style: { left: `${(i * 71) % 100}%`, animationDelay: `${(i * 0.7) % 6}s`, animationDuration: `${6 + (i % 4)}s` } })));
-  const el = h('main', { class: 'screen title' },
-    canvas, sparkles,
-    h('div', { class: 'title-panel' },
-      h('button', { class: 'player-chip', onclick: () => playersModal(), 'aria-label': T('whoPlays') },
-        h('span', { html: chispaSVG(30) }), h('span', {}, name || T('noName')), h('span', { class: 'swap' }, '⇄')),
-      h('div', { class: 'title-hero' },
-        h('div', { class: 'mascot big', html: chispaSVG(130) }),
-        h('h1', {}, T('appName')),
-        h('p', { class: 'tagline' }, name ? chispa('hello') : T('tagline'))),
-      h('nav', { class: 'menu' },
-        next
-          ? h('button', { class: 'btn big primary', onclick: () => (next === TUTORIAL ? playTutorial() : playLevel(next)) },
-              h('span', {}, `▶  ${T('continue')}`), h('small', { class: 'sub' }, next === TUTORIAL ? `🎓 ${T('tutorial')}` : `${levelLabel(next)} · ${L(next.title)}`))
-          : null,
-        h('button', { class: `btn big ${next ? '' : 'primary'}`, onclick: () => worldsScreen() }, `🗺️  ${T('worlds')}`),
-        h('button', { class: 'btn notebook-btn', onclick: () => notebookScreen(mount, () => titleScreen()) },
-          `📒 ${T('notebookShort')}`, unseen ? h('span', { class: 'dot', 'aria-label': String(unseen) }, String(unseen)) : null,
-          h('small', { class: 'rank-mini' }, `${r.icon} ${L(r.name)} · ⭐ ${wallet()}`)),
-        h('div', { class: 'menu-row' },
-          h('button', { class: 'btn', onclick: () => sandboxScreen() }, `🛠️ ${T('sandbox')}`),
+    ...Array.from({ length: 10 }, (_, i) => h('span', { style: { left: `${45 + ((i * 71) % 55)}%`, animationDelay: `${(i * 0.7) % 6}s`, animationDuration: `${6 + (i % 4)}s` } })));
+  const tile = (emoji: string, label: string, onclick: () => void, dot?: HTMLElement | null) =>
+    h('button', { class: 'tile', onclick, 'aria-label': label }, h('span', { class: 'tile-ic', 'aria-hidden': 'true' }, emoji), h('span', { class: 'tile-lb' }, label), dot ?? null);
+
+  // Chispa, the host: a line picked from the player's state; tapping changes mood and line
+  const lines = hostLines(next);
+  let li = hostTurn++ % lines.length;
+  const moods: ChispaMood[] = ['wow', 'wink', 'happy', 'think'];
+  let mi = 0;
+  const say = h('p', { class: 'host-say', 'aria-live': 'polite' }, lines[li]);
+  const body = h('span', { class: 'host-body', html: chispaSVG(150, 'happy') });
+  const host = h('button', { class: 'host-chispa', 'aria-label': T('tapChispa'), onclick: () => {
+    li = (li + 1) % (lines.length + 1);
+    const line = li === lines.length ? chispa('hostTap') : lines[li];
+    say.textContent = line;
+    body.innerHTML = chispaSVG(150, moods[mi++ % moods.length]);
+    body.classList.remove('squash'); void body.offsetWidth; body.classList.add('squash');
+    audio.fx({ kind: 'boing', x: 0, y: 0 });
+    speak(line);
+  } }, body);
+  const hint = h('div', { class: 'demo-hint', 'aria-hidden': 'true' }, `👆 ${T('tapToTry')}`);
+  canvas.addEventListener('pointerdown', () => { audio.unlock(); demo?.restart(); hint.classList.add('gone'); });
+
+  const el = h('main', { class: 'screen home' },
+    canvas, sparkles, hint,
+    h('div', { class: 'home-left' },
+      h('div', { class: 'home-panel' },
+        h('button', { class: 'player-chip', onclick: () => playersModal(), 'aria-label': T('whoPlays') },
+          h('span', { html: chispaSVG(30) }), h('span', {}, name || T('noName')), h('span', { class: 'swap' }, '⇄')),
+        h('h1', { class: 'home-logo' }, T('appName')),
+        heroCard(next),
+        h('nav', { class: 'tiles', 'aria-label': T('appName') },
+          tile('🗺️', T('worlds'), () => worldsScreen()),
+          tile('📒', T('notebookShort'), () => notebookScreen(mount, () => titleScreen()), unseen ? h('span', { class: 'dot', 'aria-label': String(unseen) }, String(unseen)) : null),
+          tile('🛠️', T('sandbox'), () => sandboxScreen()),
           // the level editor is paused for now (myLevelsScreen stays in the code); the shop takes its place
-          h('button', { class: 'btn', onclick: () => notebookScreen(mount, () => titleScreen(), 'chispa') }, `🛍️ ${T('shop')}`))),
-      h('div', { class: 'title-foot' },
-        h('button', { class: 'btn ghost', onclick: () => settingsModal() }, `⚙️ ${T('settings')}`),
-        h('button', { class: 'btn ghost', onclick: () => familiesModal() }, `👪 ${T('families')}`),
-        deviceButtons())),
+          tile('🛍️', T('shop'), () => openShop(), shopNew ? h('span', { class: 'dot', title: T('newInShop'), 'aria-label': T('newInShop') }, '!') : null)),
+        progressStrip())),
+    h('div', { class: 'host' }, h('div', { class: 'host-bubble' }, say), host),
+    h('button', { class: 'btn icon round home-gear', 'aria-label': T('moreOptions'), title: T('moreOptions'), html: icon('gear'), onclick: () => optionsSheet() }),
     h('p', { class: 'dedication' }, T('dedication')),
   );
   mount(el);
-  fitPanel(el.querySelector('.title-panel') as HTMLElement, { margin: 8, reserve: 34 });
-  demo = new TitleDemo(canvas);
+  fitPanel(el.querySelector('.home-panel') as HTMLElement, { margin: 0, min: 0.6 });
+  demo = new TitleDemo(canvas, () => ({
+    menu: (el.querySelector('.home-left') as HTMLElement).getBoundingClientRect().right,
+    host: body.getBoundingClientRect().right + 30,
+  }));
+  setTimeout(() => { if (say.isConnected) speak(lines[li]); }, 600);
   if (needsFreshStartOffer()) setTimeout(freshStartOffer, 400);
 }
 
-/** "Install on the tablet" (when Chrome offers it) and fullscreen (when playing in the browser). */
-function deviceButtons() {
-  const box = h('span', { class: 'device-btns' });
-  const render = () => {
-    box.innerHTML = '';
-    if (canInstall()) box.append(h('button', { class: 'btn ghost install-btn', onclick: async () => { if (await install()) toast(`📲 ${T('installed')}`); } }, `📲 ${T('installApp')}`));
-    if (canFullscreen()) box.append(h('button', { class: 'btn ghost', 'aria-label': T('fullscreen'), title: T('fullscreen'), onclick: async () => { await toggleFullscreen(); render(); } }, isFullscreen() ? `🗗 ${T('exitFullscreen')}` : `⛶ ${T('fullscreen')}`));
-  };
-  render();
-  onInstallChange(() => { if (box.isConnected) render(); });
-  document.addEventListener('fullscreenchange', () => { if (box.isConnected) render(); });
-  return box;
+/** The ⚙️ corner menu: settings, fullscreen, install, backup and (behind the parental gate) the families section. */
+function optionsSheet() {
+  let close = () => {};
+  const item = (emoji: string, label: string, fn: () => void, cls = '') =>
+    h('button', { class: `btn sheet-item ${cls}`, onclick: () => { close(); fn(); } }, h('span', { class: 'sheet-ic', 'aria-hidden': 'true' }, emoji), h('span', {}, label));
+  const items: HTMLElement[] = [item('⚙️', T('settings'), () => settingsModal())];
+  if (canFullscreen()) items.push(isFullscreen() ? item('🗗', T('exitFullscreen'), () => toggleFullscreen()) : item('⛶', T('fullscreen'), () => toggleFullscreen()));
+  if (canInstall()) items.push(item('📲', T('installApp'), async () => { if (await install()) toast(`📲 ${T('installed')}`); }, 'install-btn'));
+  // backup can share files out of the app and overwrite progress: grown-ups only
+  items.push(item('💾', T('backup'), async () => {
+    if (!(await adultGate())) return;
+    try { (await import('./backup')).openBackup(); } catch { toast(T('backupSoon')); }
+  }));
+  items.push(item('👪', T('families'), async () => { if (await adultGate()) familiesModal(); }, 'gated'));
+  const box = h('div', { class: 'panel sheet' }, h('h3', {}, `⚙️ ${T('moreOptions')}`), h('div', { class: 'sheet-list' }, ...items));
+  close = modal(box);
 }
 
 /** After a big update: lets a player restart the adventure to enjoy everything new (or keep going). */
@@ -679,6 +791,8 @@ export function settingsModal(tab = 0) {
     [T('tabGame'), () => [
       h('div', { class: 'setting' }, h('span', {}, ''), h('button', { class: 'btn small danger', onclick: async () => {
         close();
+        // erasing everything is for grown-ups (parental gate), then one more "are you sure?"
+        if (!(await adultGate())) return;
         if (await confirmBox(T('confirmReset'), T('resetProgress'), T('back'))) { resetProgress(); rerender(); }
       } }, T('resetProgress'))),
       h('div', { class: 'setting' }, h('span', {}, T('freshSetting')), h('button', { class: 'btn small', onclick: async () => {
@@ -700,7 +814,7 @@ export function settingsModal(tab = 0) {
 }
 
 function rerender() {
-  const scr = app().querySelector('.screen.title');
+  const scr = app().querySelector('.screen.home');
   if (scr) titleScreen(); else if (!current) worldsScreen();
 }
 
@@ -727,7 +841,8 @@ export function familiesModal(tab = 0) {
         ? 'Sin publicidad, sin compras dentro del juego, sin cuentas y sin recolección de datos. El nombre y todo el progreso se guardan solo en este dispositivo.'
         : 'No ads, no in-app purchases, no accounts and no data collection. The name and all progress are stored only on this device.'),
       h('p', {}, es ? 'Tampoco hay rachas diarias, temporizadores ni rankings: se juega al ritmo de cada chico.' : 'There are no daily streaks, timers or leaderboards either: kids play at their own pace.'),
-      h('p', {}, h('a', { href: './privacidad.html', target: '_blank', rel: 'noopener' }, es ? 'Leer la política de privacidad completa' : 'Read the full privacy policy')),
+      // leaves the app: behind the parental gate (a pass from a moment ago counts)
+      h('p', {}, h('a', { href: './privacidad.html', target: '_blank', rel: 'noopener', onclick: (e: Event) => { e.preventDefault(); openExternal('./privacidad.html'); } }, es ? 'Leer la política de privacidad completa' : 'Read the full privacy policy')),
     ]],
   ];
   let close = () => {};

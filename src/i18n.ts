@@ -297,6 +297,22 @@ const S = {
   linkTutBelt: { es: 'Arrastrá la correa hasta una pieza que gira y después tocá la otra: ¡quedan unidas!', en: 'Drag the belt onto a spinning part, then tap the other one: now they turn together!' },
   linkTutCord: { es: 'Arrastrá la soga hasta un objeto y después tocá dónde atar la otra punta.', en: 'Drag the cord onto an object, then tap where to tie the other end.' },
   linkTutCable: { es: 'Arrastrá el cable hasta la pila (o el aparato) y después tocá la otra pieza para enchufarla.', en: 'Drag the cable onto the battery (or the device), then tap the other part to plug it in.' },
+  // title screen (home) and the parental gate
+  moreOptions: { es: 'Más opciones', en: 'More options' },
+  backup: { es: 'Copia de seguridad', en: 'Backup' },
+  backupSoon: { es: 'La copia de seguridad todavía no está lista.', en: 'Backup isn’t ready yet.' },
+  tapToTry: { es: '¡Tocá la máquina para probar!', en: 'Tap the machine to try it!' },
+  heroTutorial: { es: '¡Empezá acá: es cortito!', en: 'Start here: it’s short!' },
+  allDone: { es: '¡Terminaste todo!', en: 'You finished everything!' },
+  allDoneSub: { es: 'Volvé a cualquier mundo por más estrellas', en: 'Replay any world for more stars' },
+  yourProgress: { es: 'Tu progreso', en: 'Your progress' },
+  starsToSpend: { es: 'Estrellas para gastar', en: 'Stars to spend' },
+  tapChispa: { es: 'Chispa: tocalo para que te diga algo', en: 'Spark: tap for a tip' },
+  newInShop: { es: '¡Algo nuevo para comprar!', en: 'Something new to buy!' },
+  gateTitle: { es: 'Solo para adultos', en: 'Grown-ups only' },
+  gateWhy: { es: 'Esta parte es para mamá, papá u otro adulto.', en: 'This part is for a parent or another grown-up.' },
+  gateAsk: { es: '¿Cuánto es {a} × {b}?', en: 'What is {a} × {b}?' },
+  gateWrong: { es: 'Esa no es. Pedile ayuda a un adulto.', en: 'Not quite. Ask a grown-up for help.' },
 } satisfies Record<string, LStr>;
 
 export type Key = keyof typeof S;

@@ -1,0 +1,35 @@
+/* backup dialog (src/ui/backup.ts) */
+.backup { position: relative; max-width: 620px; }
+.backup h3 { margin: 0 40px 8px 0; font-size: 26px; }
+.backup .bk-x { position: absolute; top: -6px; right: -8px; background: #fff; }
+.backup .bk-intro { margin: 0 0 12px; font-size: 18px; line-height: 1.4; font-weight: 600; }
+.bk-what { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; font-weight: 800; }
+.bk-what .seg { flex-wrap: wrap; }
+.bk-what .btn.small { min-height: 48px; font-size: 17px; padding: 4px 14px; }
+.bk-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.bk-actions .btn { min-height: 60px; font-size: 20px; box-shadow: 0 6px 0 var(--ink); }
+.bk-actions .btn:active { box-shadow: 0 2px 0 var(--ink); }
+.bk-actions .btn:nth-child(odd):last-child { grid-column: 1 / -1; }
+.bk-code, .bk-paste { display: block; resize: none; min-height: 84px; background: #fff; }
+.bk-pick { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: stretch; }
+.bk-pick .btn { min-height: 60px; font-size: 20px; }
+.bk-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.bk-err { min-height: 1.3em; margin: 8px 0 0; color: #c0264b; font-weight: 800; font-size: 17px; }
+.bk-err:empty { display: none; }
+.bk-meta { margin: -4px 0 10px; color: var(--muted); font-weight: 800; }
+.bk-players { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.bk-player { display: flex; align-items: center; gap: 8px; background: #fff; border: 3px solid var(--ink); border-radius: 16px; padding: 2px 12px 2px 4px; box-shadow: 0 3px 0 var(--ink); }
+.bk-player .pname { flex: 1; min-width: 0; font-size: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bk-player .pmascot { display: inline-flex; }
+.pbadges { font-weight: 800; }
+.bk-how { margin: 6px 0 10px; font-weight: 800; font-size: 19px; }
+.bk-back { margin-top: 6px; }
+.bk-done { font-size: 22px; font-weight: 800; }
+@media (max-height: 560px) {
+  .backup h3 { font-size: 22px; margin-bottom: 4px; }
+  .backup .bk-intro { font-size: 16px; margin-bottom: 8px; }
+  .bk-actions { gap: 12px; }
+  .bk-actions .btn, .bk-pick .btn { min-height: 54px; font-size: 18px; }
+  .bk-code, .bk-paste { min-height: 64px; }
+}
+@media (max-width: 520px) { .bk-actions, .bk-pick { grid-template-columns: 1fr; } }

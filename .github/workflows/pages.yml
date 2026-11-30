@@ -28,6 +28,19 @@ jobs:
         run: npm test
       - name: Compilar
         run: npm run build
+      - name: Instalar Chromium (para el control de pantallas)
+        run: npx playwright install --with-deps chromium
+      - name: Control de pantallas (cada pantalla entra sin scroll)
+        run: npm run e2e
+        env:
+          E2E_SKIP_BUILD: "1"
+      - name: Capturas del control de pantallas (si falló)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-fit-results
+          path: e2e/test-results
+          retention-days: 7
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

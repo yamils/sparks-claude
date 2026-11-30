@@ -1,0 +1,54 @@
+import { defineConfig } from '@playwright/test';
+
+// Screen-fit check: every screen must fit the landscape sizes the game is played on, with no page
+// scroll and no button off-screen. Runs on every publish (see .github/workflows/pages.yml).
+//   npm run e2e                      all sizes
+//   npm run e2e -- --project=740x360 one size
+// Locally a preinstalled Chromium can be used without downloading one: PW_CHROMIUM=/path/to/chrome
+const PORT = 5184;
+const LANDSCAPE: [number, number][] = [[740, 360], [915, 412], [844, 390], [1280, 800]];
+const executablePath = process.env.PW_CHROMIUM || undefined;
+
+export default defineConfig({
+  testDir: '.',
+  outputDir: 'test-results',
+  fullyParallel: true,
+  forbidOnly: !!process.env.CI,
+  retries: process.env.CI ? 1 : 0,
+  workers: process.env.CI ? 2 : undefined,
+  timeout: 30_000,
+  expect: { timeout: 5_000 },
+  reporter: process.env.CI ? [['list'], ['github']] : 'list',
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    browserName: 'chromium',
+    hasTouch: true,
+    locale: 'es-AR',
+    trace: 'off',
+    serviceWorkers: 'block', // the PWA's offline cache would only get in the way
+    screenshot: 'only-on-failure',
+    launchOptions: executablePath ? { executablePath } : {},
+  },
+  projects: [
+    ...LANDSCAPE.map(([width, height]) => ({
+      name: `${width}x${height}`,
+      testMatch: /fit\.spec\.ts/,
+      use: { viewport: { width, height } },
+    })),
+    { name: 'portrait', testMatch: /portrait\.spec\.ts/, use: { viewport: { width: 390, height: 844 } } },
+  ],
+  // Tests the production build (what gets published). A dev server would also reload the page
+  // mid-test whenever a source file changes. In CI `npm run build` already made dist/, so E2E_SKIP_BUILD=1 serves that.
+  webServer: {
+    command: process.env.E2E_SKIP_BUILD
+      ? `npx vite preview --port ${PORT} --strictPort`
+      // a private build folder, so it never clashes with dist/
+      : `npx vite build --logLevel warn --outDir e2e/.dist --emptyOutDir && npx vite preview --outDir e2e/.dist --port ${PORT} --strictPort`,
+    url: `http://localhost:${PORT}/`,
+    cwd: '..',
+    reuseExistingServer: !process.env.CI,
+    timeout: 120_000,
+    stdout: 'ignore',
+    stderr: 'pipe',
+  },
+});

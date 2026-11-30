@@ -197,3 +197,193 @@ export function resetProgress() {
   data.skins = {};
   save();
 }
+
+// ------------------------------------------------------------------ backup
+/*
+ * Offline, account-free backup of player progress. A backup is a plain JSON file (or the same
+ * JSON packed into a text code) that the family keeps wherever they like: nothing is ever sent
+ * anywhere by the game. Saves are stored as they are on disk and run through parse() on import,
+ * so backups made by older versions migrate exactly like an old save on this device would.
+ */
+export const BACKUP_APP = 'el-taller-de-chispa';
+export const BACKUP_FORMAT = 1;
+/** larger than any real save set by far; protects against pasting/opening something huge */
+export const BACKUP_MAX_BYTES = 2 * 1024 * 1024;
+
+export interface BackupFile {
+  app: typeof BACKUP_APP;
+  format: number;
+  contentV: number;
+  created: string;
+  current?: string;
+  players: { id: string; save: unknown }[];
+}
+export interface BackupPlayer { id: string; name: string; stars: number; badges: number; data: SaveData }
+export interface ParsedBackup { created: string; contentV: number; current?: string; players: BackupPlayer[] }
+export type BackupError = 'empty' | 'tooBig' | 'notJson' | 'foreign' | 'newer' | 'noPlayers';
+export type BackupCheck = { ok: true; backup: ParsedBackup } | { ok: false; error: BackupError };
+
+const isObj = (x: unknown): x is Record<string, any> => !!x && typeof x === 'object' && !Array.isArray(x);
+const validId = (id: unknown): id is string => typeof id === 'string' && /^[\w-]{1,40}$/.test(id);
+const sumStars = (d: SaveData) => Object.values(d.stars).reduce((a, b) => a + (typeof b === 'number' && isFinite(b) ? b : 0), 0);
+
+/** Builds a backup of every player (or only `ids`). Saves the current player first. */
+export function exportBackup(ids?: string[]): BackupFile {
+  save();
+  const players: BackupFile['players'] = [];
+  for (const id of index.ids) {
+    if (ids && !ids.includes(id)) continue;
+    let raw: unknown = null;
+    try { raw = id === index.current ? JSON.parse(JSON.stringify(data)) : JSON.parse(localStorage.getItem(keyOf(id)) ?? 'null'); } catch { raw = null; }
+    if (id === index.current && !raw) raw = JSON.parse(JSON.stringify(data));
+    if (isObj(raw)) players.push({ id, save: raw });
+  }
+  const current = players.some((p) => p.id === index.current) ? index.current : undefined;
+  return { app: BACKUP_APP, format: BACKUP_FORMAT, contentV: CONTENT_VERSION, created: new Date().toISOString(), current, players };
+}
+
+export const backupFileName = (d = new Date()) =>
+  `taller-de-chispa-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
+
+/** Fields that must be plain objects: anything else (a hand-edited file) falls back to the default. */
+const RECORDS = ['stars', 'drafts', 'tries', 'elegant', 'achievements', 'seen', 'tried', 'stats', 'owned', 'skins', 'scenes'] as const;
+function sanitize(raw: Record<string, any>): Record<string, any> {
+  const out: Record<string, any> = { ...raw };
+  for (const k of RECORDS) if (k in out && !isObj(out[k])) delete out[k];
+  if (isObj(out.stars)) out.stars = Object.fromEntries(Object.entries(out.stars).filter(([, v]) => typeof v === 'number' && v >= 0 && v <= 3));
+  for (const k of ['profile', 'look', 'a11y']) if (k in out && !isObj(out[k])) delete out[k];
+  if (isObj(out.profile) && typeof out.profile.name !== 'string') out.profile = { ...out.profile, name: '' };
+  if (!Array.isArray(out.custom)) delete out.custom;
+  if (typeof out.spent !== 'number' || !isFinite(out.spent)) delete out.spent;
+  if (out.lang !== 'es' && out.lang !== 'en') delete out.lang;
+  return out;
+}
+
+/** Validates a backup (file text or decoded code) and migrates each save. Never throws. */
+export function readBackup(text: string): BackupCheck {
+  if (typeof text !== 'string' || !text.trim()) return { ok: false, error: 'empty' };
+  if (text.length > BACKUP_MAX_BYTES) return { ok: false, error: 'tooBig' };
+  let j: any;
+  try { j = JSON.parse(text); } catch { return { ok: false, error: 'notJson' }; }
+  if (!isObj(j) || j.app !== BACKUP_APP || typeof j.format !== 'number') return { ok: false, error: 'foreign' };
+  if (j.format > BACKUP_FORMAT) return { ok: false, error: 'newer' };
+  if (!Array.isArray(j.players)) return { ok: false, error: 'foreign' };
+  const players: BackupPlayer[] = [];
+  const seen = new Set<string>();
+  for (const p of j.players) {
+    if (!isObj(p) || !isObj(p.save)) continue;
+    let d: SaveData;
+    try { d = parse(JSON.stringify(sanitize(p.save))); } catch { continue; }
+    let id = validId(p.id) && !seen.has(p.id) ? p.id : '';
+    if (!id) { let n = 1; while (seen.has(`p${n}`)) n++; id = `p${n}`; }
+    seen.add(id);
+    players.push({ id, name: (d.profile.name || '').trim().slice(0, 40), stars: sumStars(d), badges: Object.keys(d.achievements).length, data: d });
+  }
+  if (!players.length) return { ok: false, error: 'noPlayers' };
+  const current = validId(j.current) && players.some((p) => p.id === j.current) ? j.current : undefined;
+  return { ok: true, backup: { created: typeof j.created === 'string' ? j.created : '', contentV: typeof j.contentV === 'number' ? j.contentV : 1, current, players } };
+}
+
+/**
+ * Writes a checked backup into this device's storage.
+ * 'replace': the players on this device are removed and the backup's players take their place.
+ * 'merge': the backup's players are added next to the current ones (new id if it is taken,
+ * and a number after the name if a player here already has that name).
+ * Returns the ids the imported players got. The in-memory save is reloaded afterwards.
+ */
+export function applyBackup(b: ParsedBackup, mode: 'replace' | 'merge'): string[] {
+  save();
+  const ids: string[] = [];
+  try {
+    if (mode === 'replace') {
+      for (const id of index.ids) localStorage.removeItem(keyOf(id));
+      const next = { current: '', ids: [] as string[] };
+      for (const p of b.players) { localStorage.setItem(keyOf(p.id), JSON.stringify(p.data)); next.ids.push(p.id); ids.push(p.id); }
+      next.current = b.current ?? next.ids[0];
+      index = next;
+    } else {
+      const names = new Set(listPlayers().map((p) => p.name.trim().toLowerCase()).filter(Boolean));
+      for (const p of b.players) {
+        let id = p.id;
+        if (index.ids.includes(id)) { let n = index.ids.length + 1; while (index.ids.includes(`p${n}`)) n++; id = `p${n}`; }
+        const d: SaveData = { ...p.data, profile: { ...p.data.profile } };
+        const base = d.profile.name.trim();
+        if (base && names.has(base.toLowerCase())) {
+          let n = 2;
+          while (names.has(`${base} ${n}`.toLowerCase())) n++;
+          d.profile.name = `${base} ${n}`;
+        }
+        if (d.profile.name) names.add(d.profile.name.toLowerCase());
+        localStorage.setItem(keyOf(id), JSON.stringify(d));
+        index.ids.push(id);
+        ids.push(id);
+      }
+    }
+    localStorage.setItem(PLAYERS_KEY, JSON.stringify(index));
+  } catch { /* storage full or blocked: keep whatever could be written */ }
+  load();
+  return ids;
+}
+
+// text code: "CHISPA1z." + base64url(deflate-raw(JSON)) or "CHISPA1j." + base64url(JSON) when the
+// browser can't compress. Letters, digits, '-' and '_' only, so it survives notes and chat apps.
+const CODE_RE = /^CHISPA1([zj])\.([A-Za-z0-9_-]+)$/;
+const toB64u = (bytes: Uint8Array) => {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+const fromB64u = (s: string) => {
+  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+};
+async function pipe(bytes: Uint8Array, stream: TransformStream<Uint8Array, Uint8Array>, max = Infinity): Promise<Uint8Array> {
+  const reader = new Blob([bytes as BlobPart]).stream().pipeThrough(stream).getReader();
+  const chunks: Uint8Array[] = [];
+  let len = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    len += value.length;
+    if (len > max) { reader.cancel().catch(() => {}); throw new Error('tooBig'); }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(len);
+  let o = 0;
+  for (const c of chunks) { out.set(c, o); o += c.length; }
+  return out;
+}
+const canCompress = () => typeof CompressionStream !== 'undefined' && typeof DecompressionStream !== 'undefined' && typeof Blob !== 'undefined' && typeof (Blob.prototype as any).stream === 'function';
+
+/** Packs a backup into a copy-and-paste text code. `compress: false` forces the plain fallback. */
+export async function encodeBackupCode(b: BackupFile | string, opts: { compress?: boolean } = {}): Promise<string> {
+  const bytes = new TextEncoder().encode(typeof b === 'string' ? b : JSON.stringify(b));
+  if (opts.compress !== false && canCompress()) {
+    try { return `CHISPA1z.${toB64u(await pipe(bytes, new CompressionStream('deflate-raw' as CompressionFormat)))}`; } catch { /* fall back below */ }
+  }
+  return `CHISPA1j.${toB64u(bytes)}`;
+}
+
+/** Unpacks a text code into backup JSON text (to pass to readBackup). Never throws. */
+export async function decodeBackupCode(code: string): Promise<{ ok: true; text: string } | { ok: false; error: BackupError }> {
+  const c = (code ?? '').replace(/\s+/g, '');
+  if (!c) return { ok: false, error: 'empty' };
+  if (c.length > BACKUP_MAX_BYTES) return { ok: false, error: 'tooBig' };
+  // a pasted backup file (JSON) works too
+  if (c.startsWith('{')) return { ok: true, text: code.trim() };
+  const m = CODE_RE.exec(c);
+  if (!m) return { ok: false, error: 'foreign' };
+  try {
+    let bytes = fromB64u(m[2]);
+    if (m[1] === 'z') {
+      if (!canCompress()) return { ok: false, error: 'foreign' };
+      bytes = await pipe(bytes, new DecompressionStream('deflate-raw' as CompressionFormat), BACKUP_MAX_BYTES);
+    }
+    if (bytes.length > BACKUP_MAX_BYTES) return { ok: false, error: 'tooBig' };
+    return { ok: true, text: new TextDecoder('utf-8', { fatal: true }).decode(bytes) };
+  } catch (e) {
+    return { ok: false, error: (e as Error)?.message === 'tooBig' ? 'tooBig' : 'notJson' };
+  }
+}
