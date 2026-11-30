@@ -102,6 +102,8 @@ class Audio {
       case 'balloon': this.tone(140, 0.12, { vol: v * 0.8, slide: 1.3 }); break;
       case 'plant': this.noise(0.05, v, 1500, 3); break;
       case 'fur': this.tone(170, 0.08, { type: 'sine', vol: v * 0.7, slide: 0.7 }); break;
+      case 'glass': this.tone(1900, 0.12, { type: 'sine', vol: v * 0.5 }); this.tone(2850, 0.08, { type: 'sine', vol: v * 0.25 }); break;
+      case 'water': this.tone(700, 0.06, { type: 'sine', vol: v * 0.4, slide: 1.8 }); break;
       default: this.noise(0.05, v * 1.2, 500, 1.5);
     }
   }
@@ -127,6 +129,23 @@ class Audio {
       case 'yelp': this.tone(900, 0.12, { type: 'triangle', vol: 0.1, slide: 1.6 }); break;
       case 'spot': this.tone(880, 0.07, { type: 'triangle', vol: 0.1 }); this.tone(1320, 0.1, { type: 'triangle', vol: 0.1, delay: 0.06 }); break;
       case 'heart': case 'sweat': break;
+      // party & garden
+      case 'ding': {
+        // a bell: a few inharmonic partials that ring on (louder for a harder hit)
+        const v = Math.min(0.22, 0.08 + (e.power ?? 4) * 0.012);
+        [[784, 1, 1.6], [1568, 0.45, 1.1], [2164, 0.3, 0.8], [3920, 0.12, 0.4]].forEach(([f, k, d]) => this.tone(f, d, { type: 'sine', vol: v * k }));
+        this.noise(0.03, 0.12, 4000, 2);
+        break;
+      }
+      case 'confetti':
+        // a party popper: a puff, then a happy "ta-da"
+        this.noise(0.16, 0.6, 2200, 0.7); this.tone(160, 0.12, { type: 'triangle', vol: 0.2, slide: 0.5 });
+        [659, 988].forEach((f, i) => this.tone(f, i ? 0.3 : 0.12, { type: 'triangle', vol: 0.14, delay: 0.12 + i * 0.12 }));
+        break;
+      case 'drip': this.tone(e.power ? 950 : 520, 0.07, { type: 'sine', vol: e.power ? 0.07 : 0.04, slide: 1.7 }); break;
+      case 'fill': [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.16, { type: 'sine', vol: 0.13, delay: i * 0.07, slide: 1.02 })); this.noise(0.25, 0.15, 900, 0.8); break;
+      case 'bloom': [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, 0.3, { type: 'triangle', vol: 0.1, delay: i * 0.09 })); break;
+      case 'sizzle': this.noise(0.12, 0.06, 5200, 1.5); break;
     }
   }
 

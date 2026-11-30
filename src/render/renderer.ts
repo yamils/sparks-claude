@@ -1,5 +1,5 @@
-import { CATALOG } from '../core/catalog';
-import { BOARD_H, BOARD_W, FLOOR_Y, Simulation, toWorld, type FxEvent, type PartInstance } from '../core/simulation';
+import { BALL_LAB, CATALOG } from '../core/catalog';
+import { BOARD_H, BOARD_W, FLOOR_Y, Simulation, pipeOutlet, toWorld, type FxEvent, type PartInstance } from '../core/simulation';
 import type { Placement } from '../core/types';
 import { INK, bolt, deg, drawBelt, drawCable, drawCord, drawPart, drawSeesaw, drawTie, star } from './art';
 import { POWERED_DEVICES, beltWheel, cableCurve, linkPoints, resolveLink } from '../core/links';
@@ -297,8 +297,12 @@ export class Renderer {
       if (inst.type === 'water') continue;
       this.drawInstance(inst, t);
     }
+    this.drawDrops(sim);
+    this.drawHotSpots(sim, t);
     // water on top, so floating and sunken things look like they're in it
     for (const inst of sim.parts) if (inst.type === 'water') this.drawInstance(inst, t);
+    // ball lab: a tiny badge on balls whose weight or bounce was changed
+    for (const inst of sim.parts) if (inst.alive && BALL_LAB.parts.has(inst.type) && (inst.p.wt || inst.p.bo)) this.labBadge(inst);
     // wired devices always show whether current reaches them (⚡ powered, grey ✕ not)
     for (const inst of sim.parts) if (inst.s.wired && POWERED_DEVICES.has(inst.type)) this.powerBadge(inst);
     if (renderPrefs.colorblind) for (const inst of sim.parts) this.stateBadge(inst);
@@ -487,6 +491,71 @@ export class Renderer {
         c.stroke();
       }
     }
+    c.restore();
+  }
+
+  /** water drops in the air, and the ones travelling inside clear pipes */
+  private drawDrops(sim: Simulation) {
+    if (!sim.drops.length && !sim.pipeQueue.length) return;
+    const c = this.c;
+    c.save();
+    const drop = (x: number, y: number, vx: number, vy: number) => {
+      const a = Math.atan2(vy, vx) - Math.PI / 2, sp = Math.min(1, Math.hypot(vx, vy) / 6);
+      c.save(); c.translate(x, y); c.rotate(a);
+      c.beginPath(); c.moveTo(0, -6 - sp * 5); c.quadraticCurveTo(6, 1, 0, 6); c.quadraticCurveTo(-6, 1, 0, -6 - sp * 5);
+      c.fillStyle = '#4cc9f0'; c.fill(); c.lineWidth = 1.8; c.strokeStyle = INK; c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.arc(-1.8, 0, 1.6, 0, 7); c.fill();
+      c.restore();
+    };
+    for (const d of sim.drops) drop(d.b.position.x, d.b.position.y, d.b.velocity.x, d.b.velocity.y);
+    for (const q of sim.pipeQueue) {
+      const tot = Math.ceil((q.pipe.p.w ?? 160) / 12);
+      const k = Math.max(0, Math.min(1, 1 - (q.at - sim.steps) / tot));
+      const a = toWorld(q.pipe.p, -(q.pipe.p.w ?? 160) / 2 + 8, 0), b = pipeOutlet(q.pipe.p);
+      c.beginPath(); c.arc(a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, 4.5, 0, 7);
+      c.fillStyle = '#4cc9f0'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = INK; c.stroke();
+    }
+    c.restore();
+  }
+
+  /** a magnifier's focus: a warm glowing dot (brighter when something is being heated) */
+  private drawHotSpots(sim: Simulation, t: number) {
+    const c = this.c;
+    for (const h of sim.hot) {
+      // the glass gathers the light into a cone that ends at the hot spot
+      const px = -Math.sin(h.lens.a) * 30, py = Math.cos(h.lens.a) * 30;
+      c.save();
+      c.beginPath(); c.moveTo(h.lens.x + px, h.lens.y + py); c.lineTo(h.x, h.y); c.lineTo(h.lens.x - px, h.lens.y - py); c.closePath();
+      const cg = c.createLinearGradient(h.lens.x, h.lens.y, h.x, h.y);
+      cg.addColorStop(0, 'rgba(255,230,120,.12)'); cg.addColorStop(1, 'rgba(255,214,10,.45)');
+      c.fillStyle = cg; c.fill();
+      c.restore();
+      const r = (h.on ? 26 : 16) + Math.sin(t * 9) * 3;
+      const g = c.createRadialGradient(h.x, h.y, 1, h.x, h.y, r);
+      g.addColorStop(0, h.on ? 'rgba(255,255,255,1)' : 'rgba(255,250,220,.95)');
+      g.addColorStop(0.35, h.on ? 'rgba(255,159,28,.9)' : 'rgba(255,214,10,.7)');
+      g.addColorStop(1, 'rgba(255,159,28,0)');
+      c.fillStyle = g; c.beginPath(); c.arc(h.x, h.y, r, 0, 7); c.fill();
+      c.save(); c.translate(h.x, h.y); c.rotate(t * 2);
+      c.fillStyle = '#fff'; star(c, 0, 0, h.on ? 9 : 6, h.on ? 3.5 : 2.5, 4); c.fill();
+      c.restore();
+    }
+  }
+
+  private labBadge(inst: PartInstance) {
+    const c = this.c;
+    const r = inst.type === 'balloon' ? 25 : 21;
+    const pos = inst.main.position;
+    const icons = [BALL_LAB.weight.find((s) => s.v === inst.p.wt && s.v), BALL_LAB.bounce.find((s) => s.v === inst.p.bo && s.v)].filter(Boolean).map((s) => s!.icon);
+    // at least ~10 screen px, so it stays readable on small phones
+    const br = Math.max(11, 7.5 / this.scale);
+    c.save();
+    icons.forEach((ic, i) => {
+      const x = pos.x + r * 0.75 + br * 0.55 + i * br * 1.9, y = pos.y - r * 0.8 - br * 0.45 - (inst.type === 'balloon' ? 6 : 0);
+      c.beginPath(); c.arc(x, y, br, 0, 7); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+      c.font = `${Math.round(br * 1.2)}px system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = INK;
+      c.fillText(ic, x, y + 1);
+    });
     c.restore();
   }
 
@@ -770,6 +839,31 @@ export class Renderer {
       case 'squeak': this.particles.push({ x: e.x, y: e.y - 10, vx: 0, vy: -0.6, life: 0, max: 60, color: '#ff8fab', size: 22, kind: 'text', rot: 0, txt: getLang() === 'es' ? '¡Iii!' : 'Eek!' }); add(5, ['#ffd166', '#fff'], 'star', 3, 5); break;
       case 'chirp': for (let i = 0; i < 2; i++) this.particles.push({ x: e.x + i * 10, y: e.y - 6, vx: 0.4 + i * 0.3, vy: -1.2 - i * 0.3, life: 0, max: 60, color: '#8e7dff', size: 18, kind: 'note', rot: 0, txt: i ? '♫' : '♪' }); break;
       case 'yelp': add(5, ['#fff'], 'dot', 2.5, 4); break;
+      case 'ding':
+        this.particles.push({ x: e.x + 30, y: e.y - 30, vx: 0.5, vy: -0.8, life: 0, max: 60, color: '#ffd166', size: 22, kind: 'text', rot: 0, txt: getLang() === 'es' ? '¡Talán!' : 'Ding!' });
+        add(8, ['#ffd166', '#fff'], 'star', 3.5, 6);
+        if ((e.power ?? 0) > 8) this.shake = Math.max(this.shake, 3);
+        break;
+      case 'confetti': {
+        // a cone of confetti and streamers out of the barrel
+        const n = renderPrefs.calm ? 14 : 46;
+        for (let i = 0; i < n; i++) {
+          const a = (e.dir ?? -0.8) + (Math.random() - 0.5) * 0.9, sp = 4 + Math.random() * 7;
+          this.particles.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0, max: 70 + Math.random() * 50, color: ['#ff6fae', '#ffd166', '#06d6a0', '#3fa9f5', '#8e7dff'][i % 5], size: 8, kind: i % 4 ? 'conf' : 'star', rot: Math.random() * 6 });
+        }
+        this.shake = Math.max(this.shake, 5);
+        break;
+      }
+      case 'drip': add(e.power ? 3 : 4, ['#90e0ef', '#fff'], 'dot', e.power ? 1.6 : 2.2, 4); break;
+      case 'fill':
+        add(16, ['#4cc9f0', '#ffd60a', '#fff'], 'star', 4, 7);
+        this.particles.push({ x: e.x, y: e.y - 16, vx: 0, vy: -0.7, life: 0, max: 70, color: '#4cc9f0', size: 24, kind: 'text', rot: 0, txt: getLang() === 'es' ? '¡Lleno!' : 'Full!' });
+        break;
+      case 'bloom':
+        add(14, ['#ff6fae', '#ffd166', '#fff'], 'star', 3.5, 7);
+        for (let i = 0; i < 3; i++) this.particles.push({ x: e.x + (i - 1) * 14, y: e.y, vx: (i - 1) * 0.4, vy: -1.1, life: 0, max: 70, color: '#ff4d8d', size: 10, kind: 'heart', rot: 0 });
+        break;
+      case 'sizzle': for (let i = 0; i < 2; i++) this.particles.push({ x: e.x + (Math.random() - 0.5) * 10, y: e.y, vx: (Math.random() - 0.5) * 0.5, vy: -1.2, life: 0, max: 30, color: 'rgba(255,255,255,.8)', size: 7, kind: 'dot', rot: 0 }); break;
       case 'spot': this.particles.push({ x: e.x, y: e.y, vx: 0, vy: -0.5, life: 0, max: 45, color: '#ffd166', size: 26, kind: 'text', rot: 0, txt: '!' }); break;
       case 'win':
         for (let i = 0; i < 90; i++) {

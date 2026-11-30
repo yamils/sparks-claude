@@ -78,6 +78,20 @@ const S = {
   gHamster: { es: 'Hacé correr a Rulo en su rueda', en: 'Get Rulo the hamster running in his wheel' },
   gBird: { es: 'Hacé que Pipa se pose en una lámpara prendida', en: 'Get Pipa the bird to perch on a lit lamp' },
   gFree: { es: 'Inventá lo que quieras', en: 'Build anything you like' },
+  gBell: { es: 'Hacé sonar la campana', en: 'Ring the bell' },
+  gBucket: { es: 'Llená el balde de agua', en: 'Fill the bucket with water' },
+  gPlant: { es: 'Regá la plantita', en: 'Water the plant' },
+  gConfetti: { es: 'Dispará el cañón de confeti', en: 'Fire the confetti cannon' },
+  gZone: { es: 'Llevá {x} a la zona ⭐', en: 'Get {x} into the star zone' },
+  gZoneAny: { es: 'Llevá algo a la zona ⭐', en: 'Get something into the star zone' },
+  gPins: { es: 'Tirá todos los bolos', en: 'Knock down every pin' },
+  // ball lab (free workshop)
+  labWeight: { es: 'Peso', en: 'Weight' },
+  labBounce: { es: 'Rebote', en: 'Bounce' },
+  labTip: {
+    es: '¡Laboratorio de pelotas! Podés cambiarle el peso y el rebote. El secreto de la ciencia: cambiá UNA sola cosa por vez y probá de nuevo. Así sabés qué causó la diferencia.',
+    en: 'Ball lab! You can change its weight and its bounce. The secret of science: change just ONE thing at a time and try again. That way you know what made the difference.',
+  },
   // editor
   myLevels: { es: 'Mis niveles', en: 'My levels' },
   newLevel: { es: 'Nivel nuevo', en: 'New level' },
@@ -272,4 +286,7 @@ export const NOUN: Record<string, LStr> = {
   puppy: { es: 'a Tornillo', en: 'Tornillo the puppy' },
   bird: { es: 'a Pipa', en: 'Pipa the bird' },
   bone: { es: 'el hueso', en: 'the bone' },
+  pin: { es: 'un bolo', en: 'a pin' },
+  feather: { es: 'la pluma', en: 'the feather' },
+  rocket: { es: 'el cohete', en: 'the rocket' },
 };

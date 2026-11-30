@@ -406,13 +406,132 @@ export const CATALOG: Record<PartType, PartMeta> = {
     },
     size: () => ({ w: 46, h: 40 }),
   }),
+  bell: M({
+    type: 'bell', short: { es: 'Campana', en: 'Bell' }, category: 'goal', dynamic: false, rotStep: 0, flippable: false,
+    name: { es: 'Campana', en: 'Bell' },
+    fact: {
+      es: 'Cuando algo la golpea fuerte, el metal vibra muy rápido y esa vibración viaja por el aire hasta tus oídos: ¡eso es el sonido! Un golpe suavecito no alcanza.',
+      en: 'When something hits it hard, the metal vibrates very fast and that vibration travels through the air to your ears: that is sound! A gentle tap isn’t enough.',
+    },
+    // the bell hangs from a little bracket (the hook is at the top)
+    size: () => ({ w: 62, h: 84, oy: 2 }),
+  }),
+  bucket: M({
+    type: 'bucket', short: { es: 'Balde', en: 'Bucket' }, category: 'goal', dynamic: false, rotStep: 0, flippable: false,
+    name: { es: 'Balde', en: 'Bucket' },
+    fact: {
+      es: 'El agua siempre cae hacia abajo y toma la forma de lo que la contiene. Poné el balde justo debajo del chorro… ¡o guiá las gotas con caños y tablas!',
+      en: 'Water always falls downward and takes the shape of whatever holds it. Put the bucket right under the stream… or guide the drops with pipes and planks!',
+    },
+    size: () => ({ w: 76, h: 66 }),
+  }),
+  tap: M({
+    type: 'tap', short: { es: 'Canilla', en: 'Tap' }, category: 'machine', dynamic: false, rotStep: 0, flippable: true, switchable: true,
+    name: { es: 'Canilla', en: 'Water tap' },
+    fact: {
+      es: 'Larga gotitas de agua. Si empieza cerrada, la abre un botón o la corriente de un cable. Las gotas caen por la gravedad y resbalan por las rampas.',
+      en: 'It lets out drops of water. If it starts closed, a button or the current in a cable opens it. The drops fall because of gravity and slide down ramps.',
+    },
+    size: () => ({ w: 66, h: 50, oy: -2 }),
+  }),
+  pipe: M({
+    type: 'pipe', short: { es: 'Caño', en: 'Pipe' }, category: 'structure', dynamic: false, rotStep: 15, flippable: false,
+    resizable: { min: 80, max: 400, step: 40, def: 160 },
+    name: { es: 'Caño con embudo', en: 'Pipe with funnel' },
+    fact: {
+      es: 'El agua que cae en el embudo viaja por adentro del caño y sale por la otra punta. ¡Así llevan el agua las cañerías de las casas!',
+      en: 'Water that falls into the funnel travels inside the pipe and comes out the other end. That’s how the pipes in houses carry water!',
+    },
+    size: (p) => ({ w: (p.w ?? 160) + 20, h: 26 }),
+  }),
+  plant: M({
+    type: 'plant', short: { es: 'Planta', en: 'Plant' }, category: 'goal', dynamic: false, rotStep: 0, flippable: true,
+    name: { es: 'Plantita en maceta', en: 'Potted plant' },
+    fact: {
+      es: 'Las plantas toman el agua por las raíces y con la luz del sol fabrican su propio alimento. ¡Dale agua y mirá cómo crece y florece!',
+      en: 'Plants drink water through their roots and use sunlight to make their own food. Water it and watch it grow and bloom!',
+    },
+    size: () => ({ w: 60, h: 92, oy: -2 }),
+  }),
+  cannon: M({
+    type: 'cannon', short: { es: 'Confeti', en: 'Confetti' }, category: 'machine', dynamic: false, rotStep: 15, flippable: true,
+    name: { es: 'Cañón de confeti', en: 'Confetti cannon' },
+    fact: {
+      es: '¡Es de fiesta! Lo dispara un botón, un cable con corriente o algo que empuje su palanca. Tira confeti y una pelotita liviana: el aire comprimido empuja hacia adelante y el cañón hacia atrás.',
+      en: 'It’s a party one! A button, a live cable or something pushing its lever sets it off. Out come confetti and a light little ball: the squeezed air pushes forward and the cannon back.',
+    },
+    size: () => ({ w: 84, h: 76, oy: 4 }),
+  }),
+  pin: M({
+    type: 'pin', short: { es: 'Bolo', en: 'Pin' }, category: 'object', dynamic: true, rotStep: 0, flippable: false,
+    name: { es: 'Bolo', en: 'Bowling pin' },
+    fact: {
+      es: 'Es alto y con la base angosta: si lo empujás arriba, se inclina hasta que su centro de gravedad sale de la base… ¡y se cae!',
+      en: 'It is tall with a narrow base: push it near the top and it tips until its centre of gravity leaves the base… and over it goes!',
+    },
+    size: () => ({ w: 22, h: 64 }),
+  }),
+  zone: M({
+    type: 'zone', short: { es: 'Zona ⭐', en: 'Star zone' }, category: 'goal', dynamic: false, rotStep: 0, flippable: false, ghost: true,
+    resizable: { min: 80, max: 320, step: 40, def: 160 },
+    name: { es: 'Zona de llegada', en: 'Target zone' },
+    fact: {
+      es: '¡La meta! Hacé que el objeto indicado llegue y se quede quieto adentro de la zona de estrellas.',
+      en: 'The goal! Get the right object to arrive and stay still inside the star zone.',
+    },
+    size: (p) => ({ w: p.w ?? 160, h: Math.round((p.w ?? 160) * 0.7) }),
+  }),
+  spring: M({
+    type: 'spring', short: { es: 'Resorte', en: 'Spring' }, category: 'machine', dynamic: false, rotStep: 90, flippable: false,
+    name: { es: 'Resorte', en: 'Spring pad' },
+    fact: {
+      es: 'Cuanto más peso le ponés, más se aplasta (eso es la ley de Hooke). Mientras está aplastado guarda energía, y cuando se suelta la devuelve empujando para arriba.',
+      en: 'The more weight you put on it, the more it squashes (that’s Hooke’s law). While squashed it stores energy, and when it lets go it gives it back with a push.',
+    },
+    size: () => ({ w: 96, h: 56 }),
+  }),
+  lens: M({
+    type: 'lens', short: { es: 'Lupa', en: 'Magnifier' }, category: 'machine', dynamic: false, rotStep: 15, flippable: false,
+    name: { es: 'Lupa', en: 'Magnifying glass' },
+    fact: {
+      es: 'El vidrio curvo dobla la luz y la junta toda en un puntito: el foco. Ahí la luz calienta mucho, ¡tanto que un globo se pincha! (Con el sol de verdad, nunca lo hagas sin un adulto).',
+      en: 'The curved glass bends light and gathers it into one tiny spot: the focus. There the light gets very warm, enough to pop a balloon! (With real sunlight, never try it without an adult.)',
+    },
+    size: () => ({ w: 26, h: 96, oy: 8 }),
+  }),
 };
 
+/**
+ * Ball lab: the steps of weight and bounciness the player can pick for a ball, a steel
+ * ball or a balloon in the free workshop (levels may fix them too). One variable at a time!
+ */
+export const BALL_LAB = {
+  parts: new Set<PartType>(['ball', 'steelball', 'balloon']),
+  /** density multiplier per weight step */
+  weight: [
+    { v: -1, k: 0.3, icon: '🪶', label: { es: 'Liviana', en: 'Light' } },
+    { v: 0, k: 1, icon: '⚖️', label: { es: 'Normal', en: 'Normal' } },
+    { v: 1, k: 3, icon: '🪨', label: { es: 'Pesada', en: 'Heavy' } },
+    { v: 2, k: 7, icon: '⚓', label: { es: 'Muy pesada', en: 'Very heavy' } },
+  ],
+  /** restitution per bounce step (normal = the part's own) */
+  bounce: [
+    { v: -1, e: 0, icon: '🧱', label: { es: 'No rebota', en: 'No bounce' } },
+    { v: 0, e: -1, icon: '⚪', label: { es: 'Normal', en: 'Normal' } },
+    { v: 1, e: 0.75, icon: '🏀', label: { es: 'Rebota más', en: 'Bouncier' } },
+    { v: 2, e: 0.93, icon: '🦘', label: { es: 'Superrebote', en: 'Super bounce' } },
+  ],
+};
+/** density multiplier of a placement's weight step */
+export const labWeight = (p: Placement) => BALL_LAB.weight.find((s) => s.v === (p.wt ?? 0))?.k ?? 1;
+/** restitution of a placement's bounce step (or the default) */
+export const labBounce = (p: Placement, def: number) => { const e = BALL_LAB.bounce.find((s) => s.v === (p.bo ?? 0))?.e ?? -1; return e < 0 ? def : e; };
+
 export const TOOLBOX_ORDER: PartType[] = [
-  'ball', 'steelball', 'balloon', 'crate', 'domino', 'feather', 'rocket', 'barmagnet',
-  'plank', 'wall', 'trampoline', 'seesaw', 'rope', 'pulley', 'cord', 'scissors', 'conveyor', 'fan', 'magnet',
-  'water', 'gear', 'motor', 'wheel', 'belt', 'flashlight', 'mirror', 'solar',
-  'battery', 'generator', 'windmill', 'cable', 'switch',
+  'ball', 'steelball', 'balloon', 'crate', 'domino', 'pin', 'feather', 'rocket', 'barmagnet',
+  'plank', 'wall', 'trampoline', 'spring', 'seesaw', 'rope', 'pulley', 'cord', 'scissors', 'conveyor', 'fan', 'magnet',
+  'water', 'tap', 'pipe', 'gear', 'motor', 'wheel', 'belt', 'flashlight', 'mirror', 'lens', 'solar',
+  'battery', 'generator', 'windmill', 'cable', 'switch', 'cannon',
   'puppy', 'bone', 'hamster', 'bird',
-  'cactus', 'button', 'lamp', 'basket', 'spark',
+  'cactus', 'button', 'lamp', 'bell', 'bucket', 'plant', 'basket', 'zone', 'spark',
 ];

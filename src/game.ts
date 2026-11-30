@@ -1,5 +1,5 @@
 import { audio } from './audio';
-import { CATALOG, TOOLBOX_ORDER } from './core/catalog';
+import { BALL_LAB, CATALOG, TOOLBOX_ORDER } from './core/catalog';
 import { hitDistance, placementValid } from './core/geometry';
 import { BOARD_W, DEG, FLOOR_Y, STEPS_PER_SEC, Simulation, toLocal, toWorld } from './core/simulation';
 import { isLink, linkEligible, linkKind, linkPoints, linkProblem, linkValid, resolveLink, snapEnd, type LinkKind, type LinkProblem } from './core/links';
@@ -53,6 +53,12 @@ export function goalText(g: Goal) {
     case 'lampOn': return T('gLamp');
     case 'dominoes': return T('gDomino');
     case 'happy': return T(g.who === 'puppy' ? 'gPuppy' : g.who === 'hamster' ? 'gHamster' : 'gBird');
+    case 'ringBell': return T('gBell');
+    case 'fillBucket': return T('gBucket');
+    case 'waterPlant': return T('gPlant');
+    case 'fireConfetti': return T('gConfetti');
+    case 'reachZone': return g.target ? T('gZone', { x: L(NOUN[g.target] ?? CATALOG[g.target].name) }) : T('gZoneAny');
+    case 'knockPins': return T('gPins');
   }
 }
 
@@ -333,7 +339,7 @@ export class GameView {
     this.toolbox.innerHTML = '';
     const types = this.o.mode === 'puzzle'
       ? TOOLBOX_ORDER.filter((t) => (this.o.level.inventory[t] ?? 0) > 0)
-      : TOOLBOX_ORDER.filter((t) => this.o.mode === 'editor' || CATALOG[t].category !== 'goal' || t === 'basket' || t === 'lamp');
+      : TOOLBOX_ORDER.filter((t) => this.o.mode === 'editor' || t !== 'spark');
     if (types.length === 0) this.toolbox.append(h('div', { class: 'empty' }, '—'));
     for (const t of types) {
       const left = this.inventoryLeft(t);
@@ -351,15 +357,21 @@ export class GameView {
     const goals = this.o.level.goals;
     const status = this.sim && this.running ? this.sim.goalStatus() : goals.map(() => false);
     if (goals.length === 0) this.goalsEl.append(h('span', { class: 'goal' }, T('gFree')));
-    goals.forEach((g, i) => this.goalsEl.append(h('span', { class: `goal ${status[i] ? 'done' : ''}` }, status[i] ? '✔ ' : '🎯 ', goalText(g))));
+    goals.forEach((g, i) => {
+      // water goals show how much has been caught so far
+      const pr = this.sim && this.running ? this.sim.goalProgress(g) : null;
+      this.goalsEl.append(h('span', { class: `goal ${status[i] ? 'done' : ''}` }, status[i] ? '✔ ' : '🎯 ', goalText(g),
+        pr && !status[i] ? h('span', { class: 'gprog' }, ` 💧${pr.n}/${pr.of}`) : null));
+    });
     if (this.o.mode === 'puzzle' && this.sim.sparksTotal) {
       const got = this.running ? this.sim.sparksGot : 0;
       this.goalsEl.append(h('span', { class: 'goal sparks' }, `⭐ ${got}/${this.sim.sparksTotal}`));
     }
   }
 
-  say(text: string, ms = 6000) {
+  say(text: string, ms = 6000, top = false) {
     speak(text);
+    this.bubble.classList.toggle('top', top);
     this.bubble.innerHTML = '';
     this.bubble.append(h('div', { class: 'mascot', html: chispaSVG(64) }), h('p', {}, text),
       h('button', { class: 'btn icon tiny', 'aria-label': 'OK', html: icon('close'), onclick: () => this.bubble.classList.add('hidden') }));
@@ -578,6 +590,15 @@ export class GameView {
       if (g.type === 'popBalloons') out.push(...this.fixed.filter((p) => p.t === 'balloon' || p.t === 'cactus'));
       if (g.type === 'lampOn') out.push(...this.fixed.filter((p) => p.t === 'lamp' || p.t === 'button'));
       if (g.type === 'dominoes') out.push(...this.fixed.filter((p) => p.t === 'domino').slice(0, 1));
+      if (g.type === 'ringBell') out.push(...this.fixed.filter((p) => p.t === 'bell'));
+      if (g.type === 'fillBucket') out.push(...this.fixed.filter((p) => p.t === 'bucket' || p.t === 'tap'));
+      if (g.type === 'waterPlant') out.push(...this.fixed.filter((p) => p.t === 'plant' || p.t === 'tap'));
+      if (g.type === 'fireConfetti') out.push(...this.fixed.filter((p) => p.t === 'cannon'));
+      if (g.type === 'knockPins') out.push(...this.fixed.filter((p) => p.t === 'pin').slice(0, 1));
+      if (g.type === 'reachZone') {
+        out.push(...this.fixed.filter((p) => p.t === 'zone'));
+        out.push(...this.fixed.filter((p) => (g.target ? p.t === g.target : CATALOG[p.t].dynamic)));
+      }
       if (g.type === 'happy') {
         const with_ = g.who === 'puppy' ? 'bone' : g.who === 'bird' ? 'lamp' : null;
         out.push(...this.fixed.filter((p) => p.t === g.who || p.t === with_));
@@ -1064,6 +1085,7 @@ export class GameView {
     const p = this.selected;
     const bar = this.actionBar;
     bar.innerHTML = '';
+    bar.classList.remove('has-lab');
     if (!p || this.running) { bar.classList.add('hidden'); return; }
     const m = CATALOG[p.t];
     const btn = (ic: string, label: string, fn: () => void, cls = '') =>
@@ -1075,11 +1097,14 @@ export class GameView {
       this.placeActionBar();
       return;
     }
+    const lab = this.labPanel(p);
+    bar.classList.toggle('has-lab', !!lab);
     if (this.gestureMode) {
       // gestures cover moving, rotating, resizing and removing (drag to the toolbox);
       // the menu only appears for actions a gesture can't do
       if (m.flippable) bar.append(btn('flip', T('flip'), () => this.mutate(p, (q) => { q.f = !q.f; })));
       if (m.switchable && this.o.mode !== 'puzzle') bar.append(btn('power', T('power'), () => this.mutate(p, (q) => { q.off = !q.off; }), p.off ? '' : 'on'));
+      if (lab) bar.append(lab);
       if (!bar.childElementCount) { bar.classList.add('hidden'); return; }
       bar.classList.remove('hidden');
       this.placeActionBar();
@@ -1097,8 +1122,33 @@ export class GameView {
     }
     if (m.switchable && this.o.mode !== 'puzzle') bar.append(btn('power', T('power'), () => this.mutate(p, (q) => { q.off = !q.off; }), p.off ? '' : 'on'));
     bar.append(btn('trash', T('remove'), () => this.removePart(p), 'danger'));
+    if (lab) bar.append(lab);
     bar.classList.remove('hidden');
     this.placeActionBar();
+  }
+
+  /**
+   * Ball lab (free workshop and editor): big steps for the weight and the bounce of a ball,
+   * steel ball or balloon. Stored on the placement (wt / bo), so it travels in share codes.
+   */
+  private labPanel(p: Placement): HTMLElement | null {
+    if (this.o.mode === 'puzzle' || !BALL_LAB.parts.has(p.t)) return null;
+    if (!store().stats.labTip) { store().stats.labTip = 1; save(); setTimeout(() => this.say(`🧪 ${T('labTip')}`, 11000, true), 300); }
+    const group = (title: string, key: 'wt' | 'bo', list: typeof BALL_LAB.weight | typeof BALL_LAB.bounce) =>
+      h('div', { class: 'lab-g', role: 'group', 'aria-label': title },
+        h('span', { class: 'lab-k' }, title),
+        h('div', { class: 'chips' }, ...list.map((st) => {
+          const on = (p[key] ?? 0) === st.v;
+          const b = h('button', { class: `chip ${on ? 'on' : ''}`, title: L(st.label), 'aria-label': `${title}: ${L(st.label)}`, 'aria-pressed': String(on) }, st.icon);
+          b.addEventListener('click', () => {
+            if (on) return;
+            audio.ui('click');
+            this.mutate(p, (q) => { if (st.v) q[key] = st.v; else delete q[key]; });
+            toast(`${st.icon} ${T(key === 'wt' ? 'labWeight' : 'labBounce')}: ${L(st.label)}`, 1300);
+          });
+          return b;
+        })));
+    return h('div', { class: 'lab' }, group(T('labWeight'), 'wt', BALL_LAB.weight), group(T('labBounce'), 'bo', BALL_LAB.bounce));
   }
 
   private placeActionBar() {
@@ -1119,7 +1169,13 @@ export class GameView {
     const stageW = this.canvas.clientWidth;
     const bw = this.actionBar.offsetWidth || 200;
     const x = Math.max(bw / 2 + 6, Math.min(stageW - bw / 2 - 6, sc.x));
-    const y = Math.max(8, sc.y - 40);
+    let y = Math.max(8, sc.y - 40);
+    if (!isLink(p)) {
+      // a tall bar (ball lab) that would cover the part goes below it instead, if there's room
+      const bh = this.actionBar.offsetHeight || 56;
+      const partTop = this.r.toScreen(p.x, p.y - ext).y, partBottom = this.r.toScreen(p.x, p.y + Math.max(s.w, s.h) / 2 + (s.oy ?? 0)).y;
+      if (y + bh > partTop - 4 && partBottom + 10 + bh < this.canvas.clientHeight - 4) y = partBottom + 10;
+    }
     this.actionBar.style.transform = `translate(${x - bw / 2}px, ${y}px)`;
     if (this.actionBar.childElementCount) this.actionBar.classList.remove('hidden');
   }
@@ -1218,7 +1274,7 @@ export function partIcon(t: PartType, size = 56): HTMLCanvasElement {
   }
   const p: Placement = { t, x: 0, y: 0, w: m.resizable ? Math.min(m.resizable.def, 140) : undefined };
   const s = m.size(p);
-  const ext = Math.max(s.w, s.h + Math.abs(s.oy ?? 0) * 2, t === 'fan' ? 90 : 0, t === 'basket' ? 150 : 0, t === 'puppy' ? 92 : 0, t === 'bird' ? 62 : 0);
+  const ext = Math.max(s.w, s.h + Math.abs(s.oy ?? 0) * 2, t === 'fan' ? 90 : 0, t === 'basket' ? 150 : 0, t === 'puppy' ? 92 : 0, t === 'bird' ? 62 : 0, t === 'cannon' ? 104 : 0, t === 'bucket' ? 86 : 0, t === 'plant' ? 104 : 0);
   const k = (size * 0.82) / ext;
   c.scale(dpr, dpr);
   c.translate(size / 2, size / 2 - (s.oy ?? 0) * k);
@@ -1227,6 +1283,8 @@ export function partIcon(t: PartType, size = 56): HTMLCanvasElement {
   else if (t === 'basket') { c.translate(-10, 14); drawPart(c, p, { x: 0, y: 0, angle: 0 }, 0); }
   else if (t === 'puppy') { c.translate(-4, 4); drawPart(c, p, { x: 0, y: 0, angle: 0 }, 0); }
   else if (t === 'bird') { c.translate(2, 6); drawPart(c, p, { x: 0, y: 0, angle: 0 }, 0); }
+  else if (t === 'cannon') { c.translate(0, -8); drawPart(c, p, { x: 0, y: 0, angle: 0 }, 0); }
+  else if (t === 'bucket') { c.translate(0, 6); drawPart(c, p, { x: 0, y: 0, angle: 0 }, 0); }
   else if (t === 'fan') { c.translate(-10, 0); drawPart(c, { ...p, off: true }, { x: 0, y: 0, angle: 0 }, 0); }
   else drawPart(c, p, { x: 0, y: 0, angle: t === 'plank' ? -0.35 : 0 }, 0);
   return cv;

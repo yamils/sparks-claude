@@ -1,5 +1,5 @@
 import Matter from 'matter-js';
-import { CATALOG } from './catalog';
+import { CATALOG, labBounce, labWeight } from './catalog';
 import { CREATURES, Critters, HAMSTER, PUPPY, BIRD } from './creatures';
 import { POWERED_DEVICES, beltWheel, linkPoints, linkProblem, resolveLink, segDist } from './links';
 import type { Goal, PartType, Placement } from './types';
@@ -16,17 +16,45 @@ export const STEPS_PER_SEC = 120;
 
 export const DEG = Math.PI / 180;
 
-export type Material = 'rubber' | 'steel' | 'wood' | 'stone' | 'balloon' | 'metal' | 'plant' | 'spring' | 'fur';
+export type Material = 'rubber' | 'steel' | 'wood' | 'stone' | 'balloon' | 'metal' | 'plant' | 'spring' | 'fur' | 'water' | 'glass';
 
 export interface FxEvent {
   kind: 'hit' | 'pop' | 'boing' | 'press' | 'spark' | 'switch' | 'win' | 'snip' | 'launch' | 'flame' | 'splash'
     // animal friends: a bark, a squeak, a chirp, a little fright, hearts, a drop of sweat, "I see it!"
-    | 'woof' | 'squeak' | 'chirp' | 'yelp' | 'heart' | 'sweat' | 'spot';
+    | 'woof' | 'squeak' | 'chirp' | 'yelp' | 'heart' | 'sweat' | 'spot'
+    // party & garden: a bell, a confetti cannon, drops landing, a full bucket, a plant in bloom, focused light warming up
+    | 'ding' | 'confetti' | 'drip' | 'fill' | 'bloom' | 'sizzle';
   x: number;
   y: number;
   power?: number;
   material?: Material;
+  /** direction (radians) for bursts such as the confetti cannon */
+  dir?: number;
 }
+
+/**
+ * Water: a tap lets out small drops (light Matter circles that never touch each other),
+ * caught by buckets, plants, pipes' funnels and water tanks. Everything happens on the fixed
+ * step counter, so a board always pours the same way. Counts are capped to stay cheap.
+ */
+export const WATER_DROPS = {
+  r: 5,
+  /** a drop every `every` steps from an open tap (20 per second) */
+  every: 6,
+  /** most drops on the board at once */
+  cap: 60,
+  /** a drop that hasn't landed anywhere after this many steps dries up */
+  life: 7 * 120,
+  /** drops a bucket needs to be full, and a plant to bloom */
+  bucketFull: 20,
+  plantNeed: 14,
+};
+/** bell: how hard (relative speed) a hit must be to make it ring */
+export const BELL_MIN = 3;
+/** spring pad: stiffness (mass units per px of squash) and the deepest squash */
+export const SPRING = { k: 0.5, max: 30, stiffen: 4 };
+/** magnifier: distance from the lens to its focus, and how close to it things get warm */
+export const LENS = { focal: 150, spot: 46, popHeat: 36 };
 
 export interface PartInstance {
   id: number;
@@ -109,6 +137,8 @@ export function extraOf(b: MBody): Extra | undefined {
 const GROUP_SEQ = { n: -1 };
 /** gears overlap their neighbours' teeth: they never collide with each other */
 const GEAR_GROUP = -99999;
+/** water drops never collide with each other */
+const DROP_GROUP = -99998;
 /** water density (crate 0.0018 and rubber 0.0012 float, steel 0.008 sinks) */
 const WATER = 0.003;
 /** physical constants that were tuned with scripts/ (kept together for clarity) */
@@ -133,6 +163,11 @@ export class Simulation {
   critters: Critters;
   private solidsCache: { step: number; list: MBody[] } = { step: -1, list: [] };
   private bounceQueue: { body: MBody; inst: PartInstance; vin: number }[] = [];
+  /** water drops in flight (see WATER_DROPS) and drops travelling inside pipes */
+  drops: { b: MBody; born: number }[] = [];
+  pipeQueue: { pipe: PartInstance; at: number }[] = [];
+  /** magnifier focus points this step (for drawing the hot spot) */
+  hot: { x: number; y: number; on: boolean; lens: { x: number; y: number; a: number } }[] = [];
   private lastHit = new Map<number, number>();
 
   constructor(spec: SimSpec) {
@@ -186,13 +221,13 @@ export class Simulation {
 
     switch (p.t) {
       case 'ball':
-        inst.main = add(Bodies.circle(p.x, p.y, 22, { restitution: 0.5, friction: 0, frictionStatic: 0, frictionAir: 0.004, density: 0.0012 }), 'rubber');
+        inst.main = add(Bodies.circle(p.x, p.y, 22, { restitution: labBounce(p, 0.5), friction: 0, frictionStatic: 0, frictionAir: 0.004, density: 0.0012 * labWeight(p) }), 'rubber');
         break;
       case 'steelball':
-        inst.main = add(Bodies.circle(p.x, p.y, 20, { restitution: 0.12, friction: 0, frictionStatic: 0, frictionAir: 0.002, density: 0.008 }), 'steel');
+        inst.main = add(Bodies.circle(p.x, p.y, 20, { restitution: labBounce(p, 0.12), friction: 0, frictionStatic: 0, frictionAir: 0.002, density: 0.008 * labWeight(p) }), 'steel');
         break;
       case 'balloon':
-        inst.main = add(Bodies.circle(p.x, p.y, 25, { restitution: 0.4, friction: 0, frictionStatic: 0, frictionAir: 0.035, density: 0.0006 }), 'balloon');
+        inst.main = add(Bodies.circle(p.x, p.y, 25, { restitution: labBounce(p, 0.4), friction: 0, frictionStatic: 0, frictionAir: 0.035, density: 0.0006 * labWeight(p) }), 'balloon');
         break;
       case 'crate':
         inst.main = add(Bodies.rectangle(p.x, p.y, 56, 56, { restitution: 0.05, friction: 0.3, frictionStatic: 0.3, frictionAir: 0.004, density: 0.0018, angle: a }), 'wood');
@@ -384,6 +419,71 @@ export class Simulation {
         inst.s.r = HAMSTER.r;
         break;
       }
+      case 'bell': {
+        // a static bell under its bracket: hits are heard (and seen as a wobble), it doesn't swing away
+        const c = W(0, 12);
+        inst.main = add(Bodies.rectangle(c.x, c.y, 50, 44, { isStatic: true, restitution: 0.3, friction: 0.3, chamfer: { radius: [18, 18, 4, 4] } }), 'metal', 'bell');
+        inst.s.rung = 0; inst.s.ring = 0;
+        break;
+      }
+      case 'bucket': {
+        const o = { isStatic: true, friction: 0.4, restitution: 0.05 };
+        add(Bodies.rectangle(p.x - 33, p.y - 2, 8, 62, o), 'metal');
+        add(Bodies.rectangle(p.x + 33, p.y - 2, 8, 62, o), 'metal');
+        inst.main = add(Bodies.rectangle(p.x, p.y + 28, 74, 10, o), 'metal');
+        inst.s.water = 0;
+        break;
+      }
+      case 'tap': {
+        // the pipe coming out of the wall, the valve and the spout pointing down
+        const a1 = W(-6, -10), a2 = W(24, 6);
+        inst.main = add(Bodies.rectangle(a1.x, a1.y, 54, 18, { isStatic: true, friction: 0.4, chamfer: { radius: 5 } }), 'metal');
+        add(Bodies.rectangle(a2.x, a2.y, 14, 22, { isStatic: true, friction: 0.4, chamfer: { radius: 4 } }), 'metal');
+        break;
+      }
+      case 'pipe': {
+        const w = p.w ?? 160;
+        inst.main = add(Bodies.rectangle(p.x, p.y, w, 22, { isStatic: true, angle: a, friction: 0.35, restitution: 0.1, chamfer: { radius: 8 } }), 'metal', 'pipe');
+        break;
+      }
+      case 'plant': {
+        const c = W(0, 28);
+        inst.main = add(Bodies.rectangle(c.x, c.y, 46, 32, { isStatic: true, friction: 0.5, chamfer: { radius: [4, 4, 10, 10] } }), 'stone');
+        inst.s.water = 0;
+        break;
+      }
+      case 'cannon': {
+        // a little cart (never turns) and a barrel aimed by the rotation (default: up and forward)
+        add(Bodies.rectangle(p.x, p.y + 26, 70, 20, { isStatic: true, friction: 0.5, chamfer: { radius: 6 } }), 'wood', 'base');
+        const d = cannonDir(p);
+        inst.main = add(Bodies.rectangle(p.x + d.x * 20, p.y + d.y * 20, 56, 26, { isStatic: true, angle: Math.atan2(d.y, d.x), friction: 0.3, chamfer: { radius: 8 } }), 'metal', 'barrel');
+        inst.on = false;
+        inst.s.fired = 0;
+        break;
+      }
+      case 'pin':
+        inst.main = add(Bodies.rectangle(p.x, p.y, 20, 62, { density: 0.0012, friction: 0.35, frictionStatic: 0.6, restitution: 0.15, frictionAir: 0.004, angle: a, chamfer: { radius: [9, 9, 4, 4] } }), 'wood');
+        break;
+      case 'zone': {
+        const w = p.w ?? 160;
+        inst.main = add(Bodies.rectangle(p.x, p.y, w, Math.round(w * 0.7), { isStatic: true, isSensor: true, collisionFilter: { mask: 0 } }), 'metal', 'zone');
+        break;
+      }
+      case 'spring': {
+        // a fixed base and a plate that slides along the spring's axis (see beforeUpdate/afterUpdate)
+        const group = GROUP_SEQ.n--;
+        const bp = W(0, 22), rest = W(0, -18);
+        add(Bodies.rectangle(bp.x, bp.y, 96, 12, { isStatic: true, angle: a, friction: 0.5, collisionFilter: { group } }), 'metal', 'base');
+        const plate = add(Bodies.rectangle(rest.x, rest.y, 84, 12, { isStatic: true, friction: 0.6, restitution: 0, angle: a, chamfer: { radius: 4 }, collisionFilter: { group } }), 'spring', 'plate');
+        const n = toWorld({ ...p, x: 0, y: 0, f: false }, 0, -1);
+        // c: how squashed (px), w: how fast it is squashing (px per 1/60 s)
+        Object.assign(inst.s, { rx: rest.x, ry: rest.y, nx: n.x, ny: n.y, c: 0, w: 0, maxc: 0 });
+        inst.main = plate;
+        break;
+      }
+      case 'lens':
+        inst.main = add(Bodies.rectangle(p.x, p.y, 14, 76, { isStatic: true, angle: a, friction: 0.3, restitution: 0.2, chamfer: { radius: 6 } }), 'glass', 'lens');
+        break;
       case 'spark':
         inst.main = add(Bodies.circle(p.x, p.y, 17, { isStatic: true, isSensor: true }), 'metal');
         this.sparksTotal++;
@@ -582,7 +682,7 @@ export class Simulation {
 
   /** every solid (non-sensor) body this step, for the animals' "is there floor under my feet?" */
   solids(): MBody[] {
-    if (this.solidsCache.step !== this.steps) this.solidsCache = { step: this.steps, list: Composite.allBodies(this.engine.world).filter((b) => !b.isSensor) };
+    if (this.solidsCache.step !== this.steps) this.solidsCache = { step: this.steps, list: Composite.allBodies(this.engine.world).filter((b) => !b.isSensor && extraOf(b)?.role !== 'drop') };
     return this.solidsCache.list;
   }
   isCreatureBody(b: MBody) { return extraOf(b)?.role === 'critter'; }
@@ -622,7 +722,8 @@ export class Simulation {
         case 'balloon': {
           // buoyancy: net upward acceleration, slightly more than gravity
           // buoyancy needs air: in a vacuum a balloon simply falls
-          this.push(inst.main, 0, -this.gravity * 1.55 * this.air);
+          // (a heavier balloon from the ball lab gets less lift for its weight: lift ∝ 1/density)
+          this.push(inst.main, 0, -this.gravity * 1.55 * this.air * (0.0006 / inst.main.density));
           break;
         }
         case 'fan': {
@@ -791,6 +892,31 @@ export class Simulation {
           }
           break;
         }
+        case 'zone':
+          inst.s.in = dyn.some((b) => inZone(inst.p, b.position.x, b.position.y)) ? 1 : 0;
+          break;
+        case 'bell':
+          if (inst.s.ring > 0.002) inst.s.ring *= 0.985; else inst.s.ring = 0;
+          inst.s.ph = (inst.s.ph ?? 0) + 0.32;
+          break;
+        case 'cannon': {
+          if (inst.s.fired) { inst.s.kick *= 0.9; break; }
+          // anything moving that pushes the lever at the back sets it off
+          const lp = { x: inst.p.x - (inst.p.f ? -30 : 30), y: inst.p.y + 4 };
+          const zone = Bodies.rectangle(lp.x, lp.y, 24, 30, {});
+          if (Query.collides(zone, dyn).length > 0) { inst.on = true; this.fx.push({ kind: 'press', x: lp.x, y: lp.y }); }
+          if (inst.on) this.fireCannon(inst);
+          break;
+        }
+        case 'tap': {
+          if (!inst.on || (this.steps + inst.id) % WATER_DROPS.every !== 0) break;
+          const sp = toWorld(inst.p, 24, 22);
+          this.addDrop(inst, sp.x, sp.y, (inst.p.f ? -1 : 1) * 0.3, 1.2);
+          break;
+        }
+        case 'spring':
+          this.stepSpring(inst, dyn);
+          break;
         case 'balloon': {
           // pop on cactus contact
           const near = Query.collides(inst.main, this.alive('cactus').map((c) => c.main));
@@ -800,6 +926,7 @@ export class Simulation {
         }
       }
     }
+    this.flowWater();
     this.driveGears();
     this.updateCircuit();
     if (this.steps % 2 === 0) this.traceRays(true);
@@ -851,6 +978,135 @@ export class Simulation {
     Composite.remove(this.engine.world, inst.main);
     this.fx.push({ kind: 'pop', x: inst.main.position.x, y: inst.main.position.y });
     this.loud(inst.main.position.x, inst.main.position.y);
+  }
+
+  // ---------------------------------------------------------------- party & water
+  /** the confetti cannon goes off (once): a burst of confetti and a light little ball */
+  private fireCannon(inst: PartInstance) {
+    if (inst.s.fired) return;
+    inst.s.fired = 1;
+    inst.s.kick = 1;
+    const d = cannonDir(inst.p);
+    const m = { x: inst.p.x + d.x * 66, y: inst.p.y + d.y * 66 };
+    this.fx.push({ kind: 'confetti', x: inst.p.x + d.x * 46, y: inst.p.y + d.y * 46, dir: Math.atan2(d.y, d.x) });
+    this.loud(m.x, m.y);
+    // the "pompom" is a light ball from the ball lab, so it flies far and the fan blows it around
+    const ball = this.addPart({ t: 'ball', x: m.x, y: m.y, wt: -1 });
+    ball.s.fromCannon = 1;
+    ball.main.frictionAir *= this.air;
+    Body.setVelocity(ball.main, { x: d.x * 15, y: d.y * 15 });
+  }
+
+  /**
+   * Spring pad: a one-dimensional spring (Hooke's law) whose plate carries whatever rests on
+   * it. Things landing on it share their momentum with the plate (it squashes), the spring
+   * pushes back harder the more it is squashed, and when it gets back to its rest length it
+   * hands the stored energy to whatever is on top. Deterministic and nearly loss-free, unlike
+   * stacked contacts in the solver.
+   */
+  private springRiders = new Map<PartInstance, Set<MBody>>();
+  private stepSpring(inst: PartInstance, dyn: MBody[]) {
+    const s = inst.s, n = { x: s.nx, y: s.ny };
+    const top = { x: s.rx - n.x * s.c + n.x * 6, y: s.ry - n.y * s.c + n.y * 6 };
+    const t = { x: -n.y, y: n.x };
+    const sticky = this.springRiders.get(inst) ?? new Set<MBody>();
+    // riders: moving things whose underside (toward the spring) is on the plate
+    const riders: { b: MBody; vn: number }[] = [];
+    for (const b of dyn) {
+      const c = b.position;
+      if (Math.abs((c.x - top.x) * t.x + (c.y - top.y) * t.y) > 50) continue;
+      let pen = -Infinity;
+      for (const q of [b.bounds.min, b.bounds.max, { x: b.bounds.min.x, y: b.bounds.max.y }, { x: b.bounds.max.x, y: b.bounds.min.y }]) pen = Math.max(pen, -((q.x - top.x) * n.x + (q.y - top.y) * n.y));
+      if ((c.x - top.x) * n.x + (c.y - top.y) * n.y < 0 || pen > 16 || (pen < -4 && !(sticky.has(b) && pen > -14))) continue;
+      const v = vel(b);
+      riders.push({ b, vn: -(v.x * n.x + v.y * n.y) });
+    }
+    const mp = 0.3;
+    let M = 0, P = mp * s.w;
+    // whatever lands faster than the plate is squashing joins it (they move together from now on)
+    const joined = riders.filter((r) => r.vn >= s.w - 0.5 || sticky.has(r.b));
+    for (const r of joined) { M += r.b.mass; P += r.b.mass * Math.max(r.vn, s.w); }
+    s.w = P / (mp + M);
+    // in Matter's units (px per 1/60 s): gravity is 0.2778 px per frame², one step is half a frame
+    const G = 0.001 * (1000 / 60) ** 2;
+    const k = SPRING.k * s.c * (1 + SPRING.stiffen * (s.c / SPRING.max) ** 2);
+    s.w += ((G * (M * this.gravity * -n.y - k)) / (mp + M)) * 0.5;
+    if (!M) s.w *= 0.96; // an empty plate settles quickly
+    const c0 = s.c;
+    s.c += s.w * 0.5;
+    let launch = 0;
+    if (s.c < 0) {
+      // back at its rest length: the stored energy goes to whatever is on top
+      if (s.w < -2.5 && M) { launch = -s.w; this.fx.push({ kind: 'boing', x: top.x, y: top.y, power: launch }); s.squash = 1; }
+      s.c = 0; s.w = 0;
+    }
+    if (s.c > SPRING.max) { s.c = SPRING.max; if (s.w > 0) s.w = 0; }
+    if (s.c > s.maxc) s.maxc = s.c;
+    const dc = s.c - c0;
+    Body.setPosition(inst.main, { x: s.rx - n.x * s.c, y: s.ry - n.y * s.c });
+    // riders move with the plate (or fly off it when it springs back)
+    const next = new Set<MBody>();
+    for (const r of joined) {
+      const v = vel(r.b), vt = v.x * t.x + v.y * t.y, along = launch || -s.w;
+      Body.setPosition(r.b, { x: r.b.position.x - n.x * dc, y: r.b.position.y - n.y * dc });
+      Body.setVelocity(r.b, { x: t.x * vt + n.x * along, y: t.y * vt + n.y * along });
+      if (!launch) next.add(r.b);
+    }
+    this.springRiders.set(inst, next);
+  }
+
+  private addDrop(src: PartInstance, x: number, y: number, vx: number, vy: number) {
+    if (this.drops.length >= WATER_DROPS.cap) return false;
+    const b = Bodies.circle(x, y, WATER_DROPS.r, { density: 0.0006, friction: 0, frictionStatic: 0, frictionAir: 0.01, restitution: 0.05, collisionFilter: { group: DROP_GROUP } });
+    tag(b, src, 'water', 'drop');
+    Composite.add(this.engine.world, b);
+    Body.setVelocity(b, { x: vx, y: vy });
+    this.drops.push({ b, born: this.steps });
+    return true;
+  }
+
+  /** where water drops end up: buckets, plants, pipe funnels, tanks, the floor */
+  private flowWater() {
+    if (!this.drops.length && !this.pipeQueue.length) return;
+    const catchers = this.parts.filter((p) => p.alive && (p.type === 'bucket' || p.type === 'plant' || p.type === 'pipe' || p.type === 'water'));
+    const keep: { b: MBody; born: number }[] = [];
+    for (const d of this.drops) {
+      const { x, y } = d.b.position;
+      let gone = this.steps - d.born > WATER_DROPS.life || x < -30 || x > BOARD_W + 30 || y > FLOOR_Y - WATER_DROPS.r - 1;
+      if (y > FLOOR_Y - WATER_DROPS.r - 1 && this.steps % 4 === 0) this.fx.push({ kind: 'drip', x, y: FLOOR_Y, power: 0 });
+      for (const c of gone ? [] : catchers) {
+        const dx = x - c.p.x, dy = y - c.p.y;
+        if (c.type === 'bucket' && Math.abs(dx) < 29 && dy > -32 && dy < 24) {
+          c.s.water++;
+          if (c.s.water === WATER_DROPS.bucketFull) this.fx.push({ kind: 'fill', x: c.p.x, y: c.p.y - 20 });
+          else if (c.s.water % 3 === 0) this.fx.push({ kind: 'drip', x, y, power: 1 });
+          gone = true;
+        } else if (c.type === 'plant' && Math.abs(dx) < 30 && dy > -52 && dy < 14) {
+          c.s.water++;
+          if (c.s.water === WATER_DROPS.plantNeed) this.fx.push({ kind: 'bloom', x: c.p.x, y: c.p.y - 30 });
+          else if (c.s.water % 3 === 0) this.fx.push({ kind: 'drip', x, y, power: 1 });
+          gone = true;
+        } else if (c.type === 'pipe') {
+          const m = pipeMouth(c.p);
+          if (Math.hypot(x - m.x, y - m.y) < 22) {
+            // into the funnel: it comes out of the other end a moment later
+            if (this.pipeQueue.length < 200) this.pipeQueue.push({ pipe: c, at: this.steps + Math.ceil((c.p.w ?? 160) / 12) });
+            gone = true;
+          }
+        } else if (c.type === 'water' && Math.abs(dx) < (c.p.w ?? 240) / 2 && dy > -64 && dy < 70) gone = true;
+        if (gone) break;
+      }
+      if (gone) Composite.remove(this.engine.world, d.b); else keep.push(d);
+    }
+    this.drops = keep;
+    // drops leaving pipes, in order (they wait inside while the board is full of water)
+    while (this.pipeQueue.length && this.pipeQueue[0].at <= this.steps) {
+      const { pipe } = this.pipeQueue[0];
+      const o = pipeOutlet(pipe.p), a = (pipe.p.a ?? 0) * DEG;
+      if (!this.addDrop(pipe, o.x, o.y, Math.cos(a) * 1.4, Math.sin(a) * 1.4 + 0.5)) break;
+      pipe.s.flow = this.steps;
+      this.pipeQueue.shift();
+    }
   }
 
   // ---------------------------------------------------------------- gears
@@ -942,34 +1198,64 @@ export class Simulation {
     this.rays = [];
     // a wired solar panel only gives current while a beam is on it right now
     if (live) for (const s of this.parts) if (s.type === 'solar' && s.s.wired) s.s.lit = 0;
-    const bodies = Composite.allBodies(this.engine.world).filter((b) => !b.isSensor);
+    this.hot = [];
+    const bodies = Composite.allBodies(this.engine.world).filter((b) => !b.isSensor && extraOf(b)?.role !== 'drop');
     for (const fl of this.parts) {
       if (fl.type !== 'flashlight' || !fl.on) continue;
       const ang = fl.main.angle;
       let o = { x: fl.main.position.x + Math.cos(ang) * 30, y: fl.main.position.y + Math.sin(ang) * 30 };
       let d = { x: Math.cos(ang), y: Math.sin(ang) };
       const pts = [o];
+      /** after a magnifier: its focus point (the light is concentrated there) */
+      let focus: { x: number; y: number } | null = null, lensAt = { x: 0, y: 0, a: 0 };
+      let skip: MBody | null = null;
       for (let bounce = 0; bounce < 8; bounce++) {
         let best = 2400, hit: { b: MBody; n: { x: number; y: number } } | null = null;
         for (const b of bodies) {
-          if (b === fl.main) continue;
-          for (const part of b.parts.length > 1 ? b.parts.slice(1) : b.parts) {
-            const vs = part.vertices;
+          if (b === fl.main || b === skip) continue;
+          for (const part of (b.parts.length > 1 ? b.parts.slice(1) : b.parts) as MBody[]) {
+            const vs: Matter.Vector[] = part.vertices;
             for (let i = 0; i < vs.length; i++) {
-              const a1 = vs[i], a2 = vs[(i + 1) % vs.length];
+              const a1: Matter.Vector = vs[i], a2: Matter.Vector = vs[(i + 1) % vs.length];
               const t = raySeg(o, d, a1, a2);
               if (t !== null && t > 0.5 && t < best) {
                 best = t;
-                const ex = a2.x - a1.x, ey = a2.y - a1.y, len = Math.hypot(ex, ey) || 1;
+                const ex: number = a2.x - a1.x, ey: number = a2.y - a1.y, len: number = Math.hypot(ex, ey) || 1;
                 hit = { b, n: { x: -ey / len, y: ex / len } };
               }
             }
           }
         }
         const end = { x: o.x + d.x * best, y: o.y + d.y * best };
+        if (focus) {
+          // the beam reaches its focus (or stops right at it): a hot spot
+          const toF = (focus.x - o.x) * d.x + (focus.y - o.y) * d.y;
+          const near = Math.hypot(end.x - focus.x, end.y - focus.y) < LENS.spot;
+          if (toF > 0 && (toF < best || near)) this.hot.push({ x: near && toF >= best ? end.x : focus.x, y: near && toF >= best ? end.y : focus.y, on: near, lens: lensAt });
+          // and a balloon right at the hot spot warms up until it pops (no flames: just heat)
+          const hx = hit ? extraOf(hit.b) : undefined;
+          if (live && near && hx?.inst.type === 'balloon' && hx.inst.alive) {
+            hx.inst.s.heat = (hx.inst.s.heat ?? 0) + 1;
+            if (hx.inst.s.heat % 8 === 1) this.fx.push({ kind: 'sizzle', x: end.x, y: end.y });
+            if (hx.inst.s.heat >= LENS.popHeat) this.pop(hx.inst);
+          }
+        }
         pts.push(end);
         if (!hit) break;
         const ex = extraOf(hit.b);
+        if (ex?.role === 'lens') {
+          // a magnifier bends the light toward its focus, on the far side of the glass
+          const la = hit.b.angle, ax = { x: Math.cos(la), y: Math.sin(la) };
+          const side = d.x * ax.x + d.y * ax.y >= 0 ? 1 : -1;
+          focus = { x: hit.b.position.x + ax.x * side * LENS.focal, y: hit.b.position.y + ax.y * side * LENS.focal };
+          lensAt = { x: hit.b.position.x, y: hit.b.position.y, a: la };
+          const fx = focus.x - end.x, fy = focus.y - end.y, fl2 = Math.hypot(fx, fy);
+          if (fl2 > 1) d = { x: fx / fl2, y: fy / fl2 };
+          o = { x: end.x + d.x * 0.6, y: end.y + d.y * 0.6 };
+          skip = hit.b;
+          continue;
+        }
+        skip = null;
         if (ex?.role === 'mirror') {
           const dot = d.x * hit.n.x + d.y * hit.n.y;
           d = { x: d.x - 2 * dot * hit.n.x, y: d.y - 2 * dot * hit.n.y };
@@ -1043,7 +1329,7 @@ export class Simulation {
   activateDevices() {
     for (const d of this.parts) {
       if (d.s.wired) continue; // a device with a cable listens only to its circuit
-      if (d.type === 'lamp' || ((CATALOG[d.type].switchable) && !d.on)) {
+      if (d.type === 'lamp' || d.type === 'cannon' || ((CATALOG[d.type].switchable) && !d.on)) {
         if (!d.on) {
           d.on = true;
           this.fx.push({ kind: 'switch', x: d.p.x, y: d.p.y });
@@ -1055,7 +1341,7 @@ export class Simulation {
   private onCollisionStart(e: Matter.IEventCollision<Matter.Engine>) {
     for (const pair of e.pairs) {
       const A = extraOf(pair.bodyA), B = extraOf(pair.bodyB);
-      if (!A || !B) continue;
+      if (!A || !B || A.role === 'drop' || B.role === 'drop') continue;
       // at collisionStart Matter's body.velocity is per-substep; normalise it
       const va = vel(pair.bodyA), vb = vel(pair.bodyB);
       const rel = Math.hypot(va.x - vb.x, va.y - vb.y);
@@ -1067,6 +1353,18 @@ export class Simulation {
           const vin = -(v.x * n.x + v.y * n.y);
           if (vin > 0.5) this.bounceQueue.push({ body: b, inst: X.inst, vin });
           this.fx.push({ kind: 'boing', x: body.position.x, y: body.position.y, power: rel });
+        }
+      }
+      // a bell rings when something moving hits it hard enough (and the noise wakes the hamster)
+      for (const [X, Y] of [[A, B], [B, A]] as const) {
+        if (X.role !== 'bell' || !CATALOG[Y.inst.type].dynamic || rel < BELL_MIN) continue;
+        const bell = X.inst;
+        bell.s.rung = 1;
+        bell.s.ring = Math.min(1, Math.max(bell.s.ring, rel / 10));
+        if (this.steps - (bell.s.last ?? -99) > 40) {
+          bell.s.last = this.steps;
+          this.fx.push({ kind: 'ding', x: bell.p.x, y: bell.p.y, power: rel });
+          this.loud(bell.p.x, bell.p.y);
         }
       }
       // animals: a cactus scares them (never hurts them); something landing on the wheel wakes the hamster
@@ -1116,6 +1414,17 @@ export class Simulation {
         return this.parts.some((p) => p.type === 'lamp' && p.on);
       case 'happy':
         return this.critters.happy(g.who);
+      case 'ringBell': return this.allOf('bell', (b) => !!b.s.rung);
+      case 'fillBucket': return this.allOf('bucket', (b) => b.s.water >= WATER_DROPS.bucketFull);
+      case 'waterPlant': return this.allOf('plant', (b) => b.s.water >= WATER_DROPS.plantNeed);
+      case 'fireConfetti': return this.allOf('cannon', (b) => !!b.s.fired);
+      case 'knockPins': return this.allOf('pin', (b) => Math.abs(Math.atan2(Math.sin(b.main.angle), Math.cos(b.main.angle))) > 35 * DEG);
+      case 'reachZone': {
+        // the object has to arrive and stay (almost still) inside the zone
+        const zones = this.parts.filter((p) => p.type === 'zone');
+        return this.parts.some((c) => c.alive && CATALOG[c.type].dynamic && (!g.target || c.type === g.target) && Math.hypot(vel(c.main).x, vel(c.main).y) < 1
+          && zones.some((z) => inZone(z.p, c.main.position.x, c.main.position.y)));
+      }
       case 'dominoes': {
         const all = this.parts.filter((p) => p.type === 'domino');
         return all.length > 0 && all.every((d) => {
@@ -1124,6 +1433,21 @@ export class Simulation {
         });
       }
     }
+  }
+
+  /** there is at least one part of this type and every one of them passes the test */
+  private allOf(t: PartType, ok: (p: PartInstance) => boolean) {
+    const all = this.parts.filter((p) => p.type === t);
+    return all.length > 0 && all.every(ok);
+  }
+
+  /** how far along a counted goal is (water caught), for the HUD */
+  goalProgress(g: Goal): { n: number; of: number } | null {
+    if (g.type !== 'fillBucket' && g.type !== 'waterPlant') return null;
+    const all = this.parts.filter((p) => p.type === (g.type === 'fillBucket' ? 'bucket' : 'plant'));
+    if (!all.length) return null;
+    const of = g.type === 'fillBucket' ? WATER_DROPS.bucketFull : WATER_DROPS.plantNeed;
+    return { n: Math.min(of, Math.min(...all.map((p) => p.s.water ?? 0))), of };
   }
 
   private checkGoals() {
@@ -1148,6 +1472,20 @@ function raySeg(o: { x: number; y: number }, d: { x: number; y: number }, a: { x
   const t = ((a.x - o.x) * ey - (a.y - o.y) * ex) / den;
   const u = ((a.x - o.x) * d.y - (a.y - o.y) * d.x) / den;
   return u >= 0 && u <= 1 && t > 0 ? t : null;
+}
+
+/** where a confetti cannon aims: up and forward by default, turned by its rotation */
+export function cannonDir(p: Placement) {
+  const a = (-45 + (p.a ?? 0)) * DEG;
+  return { x: Math.cos(a) * (p.f ? -1 : 1), y: Math.sin(a) };
+}
+/** a pipe's funnel (water goes in here) and outlet (it comes out here) */
+export function pipeMouth(p: Placement) { const e = toWorld(p, -(p.w ?? 160) / 2, 0); return { x: e.x, y: e.y - 18 }; }
+export function pipeOutlet(p: Placement) { return toWorld(p, (p.w ?? 160) / 2 + 8, 0); }
+/** is the point inside a star zone? */
+export function inZone(z: Placement, x: number, y: number) {
+  const w = z.w ?? 160;
+  return Math.abs(x - z.x) < w / 2 && Math.abs(y - z.y) < (w * 0.7) / 2;
 }
 
 export function runHeadless(spec: SimSpec, seconds = 20) {

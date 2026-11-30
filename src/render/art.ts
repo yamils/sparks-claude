@@ -1,5 +1,5 @@
 import type { PartInstance } from '../core/simulation';
-import { DEG } from '../core/simulation';
+import { DEG, WATER_DROPS } from '../core/simulation';
 import { beltPath, cableCurve } from '../core/links';
 import type { Placement } from '../core/types';
 
@@ -592,6 +592,16 @@ export function drawPart(c: C, p: Placement, pose: Pose, t: number, inst?: PartI
       shine(c, -16, -9, 8, 2.5, 0.35);
       break;
     }
+    case 'bell': drawBell(c, t, inst); break;
+    case 'bucket': drawBucket(c, inst); break;
+    case 'tap': drawTap(c, on, t); break;
+    case 'pipe': drawPipe(c, p, pose.angle); break;
+    case 'plant': drawPlant(c, t, inst); break;
+    case 'cannon': drawCannon(c, p, pose.angle, t, inst); break;
+    case 'pin': drawPin(c); break;
+    case 'zone': drawZone(c, p, t, inst); break;
+    case 'spring': drawSpring(c, inst); break;
+    case 'lens': drawLens(c); break;
     case 'puppy': drawPuppy(c, p, t, inst); break;
     case 'bone': drawBone(c); break;
     case 'hamster': drawHamster(c, p, pose.angle, t, inst); break;
@@ -1396,4 +1406,265 @@ export function drawBird(c: C, p: Placement, t: number, inst?: PartInstance) {
     const k = (inst.s.dir ?? 1) * (p.f ? -1 : 1);
     c.save(); if (k < 0) c.scale(-1, 1); bubbleMark(c, 0, -36, '!', 20, '#ffd166'); c.restore();
   }
+}
+
+// ------------------------------------------------------------------ party & garden parts
+const WATER_FULL = WATER_DROPS.bucketFull, PLANT_NEED = WATER_DROPS.plantNeed;
+
+function drawBell(c: C, t: number, inst?: PartInstance) {
+  // the bracket it hangs from
+  rr(c, -24, -44, 48, 9, 4); fillStroke(c, '#a0522d', 2.5);
+  c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-18, -41); c.lineTo(18, -41); c.stroke();
+  const ring = inst?.s.ring ?? 0;
+  const sw = Math.sin((inst?.s.ph ?? 0)) * ring * 0.32;
+  c.save();
+  c.translate(0, -35);
+  c.rotate(sw);
+  circle(c, 0, 0, 5); c.lineWidth = 3.5; c.strokeStyle = INK; c.stroke();
+  c.translate(0, 35);
+  // clapper
+  c.beginPath(); c.moveTo(0, 20); c.lineTo(Math.sin(sw * 3) * 6, 34); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+  circle(c, Math.sin(sw * 3) * 6, 37, 6); fillStroke(c, '#b08900', 2.5);
+  // the bell itself
+  c.beginPath();
+  c.moveTo(-8, -30);
+  c.bezierCurveTo(-22, -28, -20, 4, -24, 22);
+  c.quadraticCurveTo(-30, 30, -26, 34);
+  c.lineTo(26, 34);
+  c.quadraticCurveTo(30, 30, 24, 22);
+  c.bezierCurveTo(20, 4, 22, -28, 8, -30);
+  c.closePath();
+  const g = c.createLinearGradient(-26, 0, 26, 0);
+  g.addColorStop(0, '#e9a800'); g.addColorStop(0.35, '#ffe066'); g.addColorStop(1, '#d08c00');
+  fillStroke(c, g);
+  c.strokeStyle = '#b07a00'; c.lineWidth = 3;
+  c.beginPath(); c.moveTo(-23, 22); c.quadraticCurveTo(0, 27, 23, 22); c.stroke();
+  shine(c, -9, -10, 4, 11, 0.6);
+  c.restore();
+  // sound lines while it rings
+  if (ring > 0.08) {
+    c.save();
+    c.globalAlpha = Math.min(1, ring * 2);
+    c.strokeStyle = '#ff9f1c'; c.lineWidth = 3.5;
+    for (const k of [1, 2]) {
+      const r = 30 + k * 9 + ((t * 30) % 9);
+      for (const sgn of [-1, 1]) { c.beginPath(); c.arc(0, 4, r, sgn > 0 ? -0.5 : Math.PI - 0.5, sgn > 0 ? 0.5 : Math.PI + 0.5); c.stroke(); }
+    }
+    c.restore();
+  }
+}
+
+function drawBucket(c: C, inst?: PartInstance) {
+  const fill = Math.min(1, (inst?.s.water ?? 0) / WATER_FULL);
+  // handle
+  c.beginPath(); c.arc(0, -26, 34, Math.PI * 1.08, Math.PI * 1.92); c.lineWidth = 4; c.strokeStyle = INK; c.stroke();
+  c.beginPath(); c.arc(0, -26, 34, Math.PI * 1.08, Math.PI * 1.92); c.lineWidth = 2; c.strokeStyle = '#c0c4d8'; c.stroke();
+  const pail = () => { c.beginPath(); c.moveTo(-37, -32); c.lineTo(37, -32); c.lineTo(31, 33); c.lineTo(-31, 33); c.closePath(); };
+  pail();
+  const g = c.createLinearGradient(-37, 0, 37, 0);
+  g.addColorStop(0, '#ff8fab'); g.addColorStop(0.4, '#ffc2d1'); g.addColorStop(1, '#ef476f');
+  fillStroke(c, g);
+  // the water level rising inside (a see-through plastic pail)
+  if (fill > 0) {
+    c.save(); pail(); c.clip();
+    const top = 31 - fill * 60;
+    c.fillStyle = 'rgba(76,201,240,.92)'; c.fillRect(-40, top, 80, 70);
+    c.strokeStyle = '#e0fbfc'; c.lineWidth = 3; c.beginPath();
+    for (let x = -38; x <= 38; x += 4) c.lineTo(x, top + Math.sin(x * 0.35) * 1.5);
+    c.stroke();
+    c.restore();
+    pail(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+  }
+  c.strokeStyle = 'rgba(45,35,71,.45)'; c.lineWidth = 3;
+  for (const y of [-18, 20]) { c.beginPath(); c.moveTo(-36 + (y + 32) * 0.09, y); c.lineTo(36 - (y + 32) * 0.09, y); c.stroke(); }
+  rr(c, -40, -36, 80, 8, 4); fillStroke(c, '#ffd166', 2.5);
+  circle(c, -34, -26, 3); fillStroke(c, '#8d99ae', 2); circle(c, 34, -26, 3); fillStroke(c, '#8d99ae', 2);
+  shine(c, -22, -6, 3, 12, 0.45);
+  if (fill >= 1) { c.fillStyle = '#ffd60a'; star(c, 0, -2, 11, 5, 5); fillStroke(c, '#ffd60a', 2); }
+}
+
+function drawTap(c: C, on: boolean, t: number) {
+  rr(c, -33, -28, 10, 36, 3); fillStroke(c, '#8d99ae', 2.5);
+  rr(c, -26, -18, 46, 16, 6); fillStroke(c, '#c0c4d8');
+  // spout bending down
+  c.beginPath(); c.moveTo(12, -18); c.quadraticCurveTo(32, -18, 31, 4); c.lineTo(31, 16); c.lineTo(17, 16); c.lineTo(17, 6); c.quadraticCurveTo(17, -2, 12, -2); c.closePath();
+  fillStroke(c, '#c0c4d8');
+  rr(c, 15, 14, 18, 6, 2); fillStroke(c, '#8d99ae', 2);
+  shine(c, -6, -14, 10, 2, 0.6);
+  // the valve: a little wheel on a stem
+  rr(c, -4, -27, 8, 10, 2); fillStroke(c, '#8d99ae', 2);
+  c.save(); c.translate(0, -30); c.rotate(on ? t * 0.6 : 0);
+  for (let i = 0; i < 4; i++) { c.save(); c.rotate((i * Math.PI) / 2); rr(c, -3, -13, 6, 11, 3); fillStroke(c, on ? '#4cc9f0' : '#ef476f', 2); c.restore(); }
+  circle(c, 0, 0, 5); fillStroke(c, '#fff', 2);
+  c.restore();
+  if (on) { // a drop forming at the spout
+    const k = (t * 3) % 1;
+    c.beginPath(); c.ellipse(24, 21 + k * 3, 3 + k, 3 + k * 1.5, 0, 0, 7); c.fillStyle = '#4cc9f0'; c.fill(); c.lineWidth = 1.5; c.strokeStyle = INK; c.stroke();
+  }
+}
+
+function drawPipe(c: C, p: Placement, angle: number) {
+  const w = p.w ?? 160;
+  // a clear tube (you can see the water travel inside) with rings at the joints
+  rr(c, -w / 2, -11, w, 22, 9);
+  c.fillStyle = 'rgba(202,240,248,.75)'; c.fill();
+  c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 3; c.beginPath(); c.moveTo(-w / 2 + 10, -5); c.lineTo(w / 2 - 10, -5); c.stroke();
+  for (let x = -w / 2 + 40; x < w / 2 - 20; x += 60) { rr(c, x - 4, -13, 8, 26, 3); fillStroke(c, '#8ecae6', 2.5); }
+  rr(c, w / 2 - 6, -14, 10, 28, 3); fillStroke(c, '#219ebc', 2.5);
+  // the funnel at the inlet always opens upward
+  c.save();
+  c.translate(-w / 2 + 2, 0);
+  c.rotate(-angle);
+  c.beginPath(); c.moveTo(-22, -38); c.lineTo(22, -38); c.lineTo(9, -10); c.lineTo(-9, -10); c.closePath();
+  const g = c.createLinearGradient(-22, 0, 22, 0); g.addColorStop(0, '#ffb703'); g.addColorStop(0.5, '#ffe066'); g.addColorStop(1, '#fb8500');
+  fillStroke(c, g);
+  rr(c, -24, -42, 48, 7, 3); fillStroke(c, '#fb8500', 2.5);
+  rr(c, -9, -12, 18, 14, 3); fillStroke(c, '#ffb703', 2.5);
+  c.restore();
+}
+
+function drawPlant(c: C, t: number, inst?: PartInstance) {
+  // (an icon or a hint, with no simulation behind it, shows the plant in bloom)
+  const w = inst ? inst.s.water ?? 0 : PLANT_NEED;
+  const g = Math.min(1, w / PLANT_NEED);
+  const bloom = g >= 1;
+  const sway = Math.sin(t * 2) * 0.04;
+  // stem and leaves grow with the water (droopy while thirsty)
+  const h = 16 + g * 30;
+  c.save();
+  c.translate(0, 12); c.rotate(sway);
+  c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-4, -h / 2, 0, -h);
+  c.lineWidth = 7; c.strokeStyle = INK; c.stroke(); c.lineWidth = 4; c.strokeStyle = '#43aa8b'; c.stroke();
+  const droop = (1 - g) * 0.7;
+  for (const [side, y, sz] of [[-1, -h * 0.35, 1], [1, -h * 0.6, 0.85]] as const) {
+    c.save(); c.translate(0, y); c.rotate(side * (0.5 + droop)); c.scale(side, 1);
+    c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(10 * sz, -12 * sz, 22 * sz, -2 * sz); c.quadraticCurveTo(10 * sz, 6 * sz, 0, 0);
+    fillStroke(c, '#90be6d', 2.5); c.restore();
+  }
+  c.translate(0, -h);
+  if (bloom) {
+    for (let i = 0; i < 6; i++) { c.save(); c.rotate((i / 6) * Math.PI * 2 + t * 0.3); c.beginPath(); c.ellipse(0, -10, 6, 9, 0, 0, 7); fillStroke(c, i % 2 ? '#ff6fae' : '#ff8fab', 2); c.restore(); }
+    circle(c, 0, 0, 7); fillStroke(c, '#ffd166', 2);
+  } else {
+    c.beginPath(); c.ellipse(0, -4, 5 + g * 3, 7 + g * 3, 0, 0, 7); fillStroke(c, '#06d6a0', 2.5); // a bud
+  }
+  c.restore();
+  // pot with a little face
+  c.beginPath(); c.moveTo(-26, 12); c.lineTo(26, 12); c.lineTo(20, 44); c.lineTo(-20, 44); c.closePath(); fillStroke(c, '#e07a5f');
+  rr(c, -29, 8, 58, 10, 4); fillStroke(c, '#c8553d', 2.5);
+  c.fillStyle = '#6b4226'; c.fillRect(-24, 9, 48, 3);
+  c.fillStyle = INK;
+  if (bloom) {
+    c.lineWidth = 2.5; c.strokeStyle = INK;
+    for (const x of [-8, 8]) { c.beginPath(); c.arc(x, 26, 3, Math.PI, 0); c.stroke(); }
+    c.beginPath(); c.arc(0, 30, 6, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    c.fillStyle = 'rgba(255,111,174,.5)'; circle(c, -14, 32, 3); c.fill(); circle(c, 14, 32, 3); c.fill();
+  } else {
+    circle(c, -8, 26, 2.4); c.fill(); circle(c, 8, 26, 2.4); c.fill();
+    c.lineWidth = 2.5; c.strokeStyle = INK; c.beginPath(); c.arc(0, 37, 5, 1.15 * Math.PI, 1.85 * Math.PI); c.stroke();
+    if (w === 0) { c.fillStyle = '#4cc9f0'; c.beginPath(); c.moveTo(20, 16); c.quadraticCurveTo(25, 24, 20, 27); c.quadraticCurveTo(15, 24, 20, 16); c.fill(); }
+  }
+}
+
+const CONFETTI = ['#ff6fae', '#ffd166', '#06d6a0', '#3fa9f5', '#8e7dff'];
+function drawCannon(c: C, p: Placement, angle: number, t: number, inst?: PartInstance) {
+  // the cart never turns (only the barrel aims): undo the part's rotation
+  c.rotate(p.f ? angle : -angle);
+  const fired = !!inst?.s.fired;
+  const kick = inst?.s.kick ?? 0;
+  // lever at the back
+  c.save(); c.translate(-30, 18); c.rotate(fired ? -0.2 : -0.9);
+  rr(c, -3, -26, 6, 26, 3); fillStroke(c, '#8d99ae', 2.5);
+  circle(c, 0, -27, 6); fillStroke(c, fired ? '#06d6a0' : '#ef476f', 2.5);
+  c.restore();
+  // barrel: a striped party tube
+  const a = (-45 + (p.a ?? 0)) * DEG;
+  c.save();
+  c.rotate(a);
+  c.translate(-kick * 8, 0);
+  c.beginPath(); c.moveTo(-10, -11); c.lineTo(46, -15); c.lineTo(46, 15); c.lineTo(-10, 11); c.closePath();
+  c.save(); c.clip();
+  for (let i = -2; i < 8; i++) { c.fillStyle = CONFETTI[(i + 10) % 5]; c.beginPath(); c.moveTo(i * 9, -20); c.lineTo(i * 9 + 9, -20); c.lineTo(i * 9 - 3, 20); c.lineTo(i * 9 - 12, 20); c.closePath(); c.fill(); }
+  c.restore();
+  c.beginPath(); c.moveTo(-10, -11); c.lineTo(46, -15); c.lineTo(46, 15); c.lineTo(-10, 11); c.closePath();
+  c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+  rr(c, 42, -18, 9, 36, 4); fillStroke(c, '#fff', 2.5);
+  if (!fired) {
+    // the pompom ball, ready to go
+    circle(c, 50, 0, 10); fillStroke(c, '#ffd166', 2.5);
+    c.fillStyle = '#ff6fae'; for (const [x, y] of [[47, -4], [53, 3], [49, 5]]) { circle(c, x, y, 2); c.fill(); }
+  } else {
+    // streamers left hanging out of the barrel
+    c.lineWidth = 3;
+    for (let i = 0; i < 3; i++) { c.strokeStyle = CONFETTI[i + 1]; c.beginPath(); c.moveTo(49, -8 + i * 8); c.bezierCurveTo(58, -10 + i * 8 + Math.sin(t * 5 + i) * 4, 62, 2 + i * 8, 66, -4 + i * 10); c.stroke(); }
+  }
+  c.restore();
+  // the cart
+  rr(c, -34, 16, 68, 20, 7); fillStroke(c, '#8e7dff');
+  c.fillStyle = '#ffd166'; star(c, 0, 26, 6, 2.6, 5); c.fill();
+  circle(c, -6, 0, 9); fillStroke(c, '#5b5f97', 2.5);
+  for (const x of [-22, 22]) { circle(c, x, 38, 8); fillStroke(c, '#3d405b', 2.5); circle(c, x, 38, 3); fillStroke(c, '#c0c4d8', 2); }
+}
+
+function drawPin(c: C) {
+  c.beginPath();
+  c.moveTo(-6, 31);
+  c.bezierCurveTo(-13, 18, -12, 6, -8, -4);
+  c.bezierCurveTo(-4, -12, -4, -16, -5, -20);
+  c.bezierCurveTo(-9, -26, -6, -33, 0, -33);
+  c.bezierCurveTo(6, -33, 9, -26, 5, -20);
+  c.bezierCurveTo(4, -16, 4, -12, 8, -4);
+  c.bezierCurveTo(12, 6, 13, 18, 6, 31);
+  c.closePath();
+  fillStroke(c, '#fdfdfd');
+  c.fillStyle = '#ef233c';
+  c.fillRect(-5, -15, 10, 3); c.fillRect(-5, -10, 10, 3);
+  shine(c, -4, 8, 2.5, 9, 0.5);
+}
+
+function drawZone(c: C, p: Placement, t: number, inst?: PartInstance) {
+  const w = p.w ?? 160, h = Math.round(w * 0.7);
+  const inside = !!inst?.s.in;
+  rr(c, -w / 2, -h / 2, w, h, 18);
+  c.fillStyle = inside ? 'rgba(6,214,160,.22)' : 'rgba(255,214,10,.14)'; c.fill();
+  c.setLineDash([12, 9]); c.lineDashOffset = -t * 20;
+  c.lineWidth = 5; c.strokeStyle = 'rgba(45,35,71,.55)'; c.stroke();
+  c.lineWidth = 3; c.strokeStyle = inside ? '#06d6a0' : '#ffd60a'; c.stroke();
+  c.setLineDash([]);
+  // a big faint star in the middle and little ones in the corners
+  c.save(); c.globalAlpha = 0.35; c.fillStyle = inside ? '#06d6a0' : '#ffd60a';
+  star(c, 0, 0, Math.min(w, h) * 0.32, Math.min(w, h) * 0.14, 5); c.fill(); c.restore();
+  c.fillStyle = '#ffd60a';
+  for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { star(c, x * (w / 2 - 14), y * (h / 2 - 14), 7, 3, 5); fillStroke(c, '#ffd60a', 2); }
+}
+
+function drawSpring(c: C, inst?: PartInstance) {
+  const sq = inst?.s.c ?? 0;
+  const plateY = -18 + sq;
+  rr(c, -48, 16, 96, 12, 4); fillStroke(c, '#5b5f97');
+  // the coil: tighter the more it is squashed
+  const top = plateY + 6, bot = 16, n = 5;
+  c.beginPath();
+  for (let i = 0; i <= n * 2; i++) {
+    const y = bot - ((bot - top) * i) / (n * 2);
+    const x = i === 0 || i === n * 2 ? 0 : i % 2 ? -30 : 30;
+    if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+  }
+  c.lineWidth = 8; c.strokeStyle = INK; c.stroke();
+  c.lineWidth = 4.5; c.strokeStyle = sq > 18 ? '#ff9f1c' : '#c0c4d8'; c.stroke();
+  // plate with a rubber top
+  rr(c, -42, plateY - 6, 84, 12, 5); fillStroke(c, '#ef476f');
+  c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(-34, plateY - 2); c.lineTo(34, plateY - 2); c.stroke();
+}
+
+function drawLens(c: C) {
+  // handle below, then the round glass seen from the side (thick in the middle: it bends light)
+  rr(c, -5, 36, 10, 24, 4); fillStroke(c, '#a0522d', 2.5);
+  rr(c, -7, 32, 14, 8, 3); fillStroke(c, '#5b5f97', 2.5);
+  c.beginPath(); c.ellipse(0, 0, 11, 40, 0, 0, Math.PI * 2); fillStroke(c, '#5b5f97');
+  c.beginPath(); c.ellipse(0, 0, 7, 36, 0, 0, Math.PI * 2);
+  const g = c.createLinearGradient(-7, 0, 7, 0); g.addColorStop(0, 'rgba(173,232,244,.9)'); g.addColorStop(0.5, 'rgba(255,255,255,.95)'); g.addColorStop(1, 'rgba(144,224,239,.9)');
+  fillStroke(c, g, 2);
+  shine(c, -2, -16, 1.5, 9, 0.9);
 }

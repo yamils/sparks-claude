@@ -1,4 +1,4 @@
-import { CATALOG } from './core/catalog';
+import { BALL_LAB, CATALOG } from './core/catalog';
 import type { CustomLevel, Placement } from './core/types';
 
 const PREFIX = 'CHISPA1:';
@@ -10,7 +10,7 @@ const b64 = {
 
 /** Turns a custom level into a short text code that can be pasted anywhere. */
 export function encodeLevel(c: CustomLevel) {
-  const body = { n: c.name, g: c.goals, p: c.parts.map(({ t, x, y, a, w, f, off, x2, y2, px, py }) => ({ t, x, y, a, w, f, off, x2, y2, px, py })), i: c.inventory, gr: c.gravity, ai: c.air };
+  const body = { n: c.name, g: c.goals, p: c.parts.map(({ t, x, y, a, w, f, off, x2, y2, px, py, wt, bo }) => ({ t, x, y, a, w, f, off, x2, y2, px, py, wt, bo })), i: c.inventory, gr: c.gravity, ai: c.air };
   return PREFIX + b64.enc(JSON.stringify(body));
 }
 
@@ -29,6 +29,11 @@ export function decodeLevel(code: string): CustomLevel | null {
       if (Number.isFinite(p.w)) q.w = Math.max(40, Math.min(480, +p.w));
       if (p.f) q.f = true;
       if (p.off) q.off = true;
+      // ball lab steps (only known, non-normal values on parts that have them)
+      if (BALL_LAB.parts.has(q.t)) {
+        if (p.wt && BALL_LAB.weight.some((s) => s.v === p.wt)) q.wt = p.wt;
+        if (p.bo && BALL_LAB.bounce.some((s) => s.v === p.bo)) q.bo = p.bo;
+      }
       // links (belt, cord): the second end and the wheel a cord runs over
       if (CATALOG[q.t].link) {
         if (!Number.isFinite(p.x2) || !Number.isFinite(p.y2)) return null;
@@ -38,8 +43,10 @@ export function decodeLevel(code: string): CustomLevel | null {
       parts.push(q);
     }
     const WHO = ['puppy', 'hamster', 'bird'];
-    const goals = o.g.filter((g: any) => g && (['inBasket', 'popBalloons', 'lampOn', 'dominoes'].includes(g.type) || (g.type === 'happy' && WHO.includes(g.who))))
-      .map((g: any) => (g.type === 'inBasket' && Object.prototype.hasOwnProperty.call(CATALOG, g.target) ? { type: 'inBasket', target: g.target } : g.type === 'happy' ? { type: 'happy', who: g.who } : { type: g.type }));
+    const SIMPLE = ['inBasket', 'popBalloons', 'lampOn', 'dominoes', 'ringBell', 'fillBucket', 'waterPlant', 'fireConfetti', 'reachZone', 'knockPins'];
+    const targeted = (g: any) => (g.type === 'inBasket' || g.type === 'reachZone') && Object.prototype.hasOwnProperty.call(CATALOG, g.target) && CATALOG[g.target as keyof typeof CATALOG].dynamic;
+    const goals = o.g.filter((g: any) => g && (SIMPLE.includes(g.type) || (g.type === 'happy' && WHO.includes(g.who))))
+      .map((g: any) => (targeted(g) ? { type: g.type, target: g.target } : g.type === 'happy' ? { type: 'happy', who: g.who } : { type: g.type }));
     const inventory: CustomLevel['inventory'] = {};
     for (const [k, v] of Object.entries(o.i ?? {})) if (Object.prototype.hasOwnProperty.call(CATALOG, k) && Number.isFinite(v)) inventory[k as keyof typeof CATALOG] = Math.max(0, Math.min(9, Number(v)));
     return {

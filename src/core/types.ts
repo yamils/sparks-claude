@@ -10,7 +10,9 @@ export type PartType =
   | 'water' | 'gear' | 'motor' | 'barmagnet' | 'flashlight' | 'mirror' | 'solar'
   | 'wheel' | 'belt' | 'cord'
   | 'generator' | 'windmill' | 'switch' | 'battery' | 'cable'
-  | 'puppy' | 'bone' | 'hamster' | 'bird';
+  | 'puppy' | 'bone' | 'hamster' | 'bird'
+  // party & garden workshop: sound, water, aim, springs and focused light
+  | 'bell' | 'bucket' | 'tap' | 'pipe' | 'plant' | 'cannon' | 'pin' | 'zone' | 'spring' | 'lens';
 
 /** the workshop's animal friends (see core/creatures.ts) */
 export type Creature = 'puppy' | 'hamster' | 'bird';
@@ -42,6 +44,13 @@ export interface Placement {
   /** a cord may pass over a wheel (pulley) on its way: the point on that wheel */
   px?: number;
   py?: number;
+  /**
+   * Ball lab (ball, steel ball, balloon): weight and bounciness steps, 0/absent = normal.
+   * wt: -1 light, 1 heavy, 2 very heavy · bo: -1 no bounce, 1 bouncier, 2 super bounce.
+   * See BALL_LAB in core/catalog.ts.
+   */
+  wt?: number;
+  bo?: number;
 }
 
 export type Goal =
@@ -50,7 +59,19 @@ export type Goal =
   | { type: 'lampOn' }
   | { type: 'dominoes' }
   /** an animal friend is happy: the puppy reached its bone, the hamster runs, the bird perches on a lit lamp */
-  | { type: 'happy'; who: Creature };
+  | { type: 'happy'; who: Creature }
+  /** every bell rang (something hit it hard enough) */
+  | { type: 'ringBell' }
+  /** every bucket caught enough water */
+  | { type: 'fillBucket' }
+  /** every plant got enough water to bloom */
+  | { type: 'waterPlant' }
+  /** every confetti cannon went off */
+  | { type: 'fireConfetti' }
+  /** an object (of the given type) rests inside a star zone */
+  | { type: 'reachZone'; target?: PartType }
+  /** every bowling pin is knocked over */
+  | { type: 'knockPins' };
 
 export interface Concept {
   title: LStr;

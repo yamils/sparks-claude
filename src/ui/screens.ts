@@ -577,9 +577,12 @@ export function editorScreen(existing?: CustomLevel) {
       { type: 'inBasket', target: 'ball' }, { type: 'inBasket', target: 'steelball' }, { type: 'inBasket', target: 'crate' },
       { type: 'inBasket', target: 'balloon' }, { type: 'inBasket' }, { type: 'popBalloons' }, { type: 'lampOn' }, { type: 'dominoes' },
       { type: 'happy', who: 'puppy' }, { type: 'happy', who: 'hamster' }, { type: 'happy', who: 'bird' },
+      { type: 'ringBell' }, { type: 'fillBucket' }, { type: 'waterPlant' }, { type: 'fireConfetti' }, { type: 'knockPins' },
+      { type: 'reachZone', target: 'ball' }, { type: 'reachZone', target: 'crate' }, { type: 'reachZone', target: 'puppy' }, { type: 'reachZone' },
     ];
     const key = (g: Goal) => JSON.stringify(g);
-    const box = h('div', { class: 'panel' }, h('h3', {}, `🎯 ${T('goals')}`));
+    const list = h('div', { class: 'goalgrid' });
+    const box = h('div', { class: 'panel' }, h('h3', {}, `🎯 ${T('goals')}`), list);
     for (const o of opts) {
       const id = `g-${key(o)}`;
       const cb = h('input', { type: 'checkbox', id, checked: c.goals.some((x) => key(x) === key(o)) }) as HTMLInputElement;
@@ -588,7 +591,7 @@ export function editorScreen(existing?: CustomLevel) {
         if (cb.checked) c.goals.push(o);
         g.el.querySelector('.goals')!.innerHTML = c.goals.map((x) => `<span class="goal">🎯 ${goalText(x)}</span>`).join('');
       });
-      box.append(h('label', { class: 'check', for: id }, cb, ' ', goalText(o)));
+      list.append(h('label', { class: 'check', for: id }, cb, ' ', goalText(o)));
     }
     modal(box);
   }

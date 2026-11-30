@@ -22,7 +22,8 @@ export const BELT_PARTS: ReadonlySet<PartType> = new Set<PartType>(['motor', 'ge
  * network (graph) and current flows along it from every working source:
  *  - sources: battery (always), generator (only while its rotor turns), solar panel (only
  *    while a light beam hits it);
- *  - devices: lamp, fan, conveyor, magnet, motor, flashlight — they let the current through
+ *  - devices: lamp, fan, conveyor, magnet, motor, flashlight, tap (an electric valve) and
+ *    confetti cannon (it goes off when the current arrives) — they let the current through
  *    to the next cable too, so devices can be chained;
  *  - switch: passes the current only once it is closed (a moving object pushes its lever).
  * One cable stands for the pair of wires of a real circuit, so a single cable "closes" it.
@@ -30,16 +31,17 @@ export const BELT_PARTS: ReadonlySet<PartType> = new Set<PartType>(['motor', 'ge
  * device with no cable behaves exactly as before (its own on/off, buttons, solar panels).
  */
 export const POWER_SOURCES: ReadonlySet<PartType> = new Set<PartType>(['battery', 'generator', 'solar']);
-export const POWERED_DEVICES: ReadonlySet<PartType> = new Set<PartType>(['lamp', 'fan', 'conveyor', 'magnet', 'motor', 'flashlight']);
+export const POWERED_DEVICES: ReadonlySet<PartType> = new Set<PartType>(['lamp', 'fan', 'conveyor', 'magnet', 'motor', 'flashlight', 'tap', 'cannon']);
 export const isElectric = (t: PartType) => POWER_SOURCES.has(t) || POWERED_DEVICES.has(t) || t === 'switch';
 /** where a cable plugs into each electric part (local coordinates, inside its outline) */
 const PLUGS: Partial<Record<PartType, V>> = {
   battery: { x: 28, y: 0 }, generator: { x: 22, y: 40 }, solar: { x: 0, y: 4 }, switch: { x: 0, y: 6 },
   lamp: { x: 0, y: 36 }, fan: { x: 0, y: 32 }, conveyor: { x: 0, y: 4 }, magnet: { x: 0, y: 18 }, motor: { x: 0, y: 28 }, flashlight: { x: -20, y: 0 },
+  tap: { x: -24, y: 0 }, cannon: { x: 0, y: 30 },
 };
 export const plugPoint = (q: Placement): V => { const l = PLUGS[q.t] ?? { x: 0, y: 0 }; return toWorld(q, l.x, l.y); };
 /** fixed parts a cord can be tied to (moving objects are always fine) */
-const CORD_NO: ReadonlySet<PartType> = new Set<PartType>(['seesaw', 'water', 'spark', 'rope', 'pulley', 'scissors', 'belt', 'cord']);
+const CORD_NO: ReadonlySet<PartType> = new Set<PartType>(['seesaw', 'water', 'spark', 'rope', 'pulley', 'scissors', 'belt', 'cord', 'zone', 'spring']);
 
 export function linkEligible(kind: LinkKind, q: Placement) {
   if (isLink(q)) return false;

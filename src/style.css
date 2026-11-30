@@ -780,3 +780,30 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 .world-pickers { display: flex; gap: 6px; margin-left: auto; }
 .world-pickers select { max-width: 170px; }
 @media (max-width: 800px) { .world-pickers select { max-width: 118px; font-size: 13px; } }
+
+/* ball lab: weight & bounce steps for a selected ball (free workshop / editor), in one compact row */
+.actionbar.has-lab { align-items: flex-end; }
+.actionbar .lab { display: flex; gap: 8px; align-items: flex-end; border-left: 2px dashed rgba(45,35,71,.25); padding-left: 8px; }
+.lab-g { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.lab-k { font-size: 12px; font-weight: 800; color: var(--ink); line-height: 1.1; white-space: nowrap; }
+.lab .chips { display: flex; gap: 3px; }
+.lab .chip {
+  width: 40px; height: 40px; border-radius: 12px; border: 3px solid var(--ink); background: #fff; font-size: 20px; line-height: 1;
+  display: grid; place-items: center; padding: 0; cursor: pointer; box-shadow: 0 3px 0 var(--ink);
+}
+.lab .chip.on { background: #ffd166; transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.lab .chip:focus-visible { outline: 3px solid #118ab2; outline-offset: 2px; }
+@media (max-height: 560px) {
+  .lab .chip { width: 34px; height: 34px; font-size: 17px; border-radius: 10px; border-width: 2.5px; }
+  .lab-k { font-size: 11px; }
+  .actionbar.has-lab { padding: 4px 6px; gap: 4px; }
+  .actionbar.has-lab > .btn { width: 38px; min-width: 38px; min-height: 38px; }
+  .actionbar .lab { gap: 5px; padding-left: 5px; }
+}
+.goal .gprog { font-weight: 800; color: #118ab2; }
+.goalgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 2px 14px; }
+/* a bubble that should not cover the bottom of the board (e.g. the ball lab tip) */
+.bubble.top { top: 10px; bottom: auto; align-items: flex-start; }
+.bubble.top p { margin: 22px 0 0; border-radius: 4px 18px 18px 18px; }
+@media (max-height: 560px) { .bubble.top { top: 6px; bottom: auto; } .bubble.top p { font-size: 14px; padding: 8px 12px; margin: 14px 0 0; } }
+.actionbar .lab:first-child { border-left: 0; padding-left: 0; }
