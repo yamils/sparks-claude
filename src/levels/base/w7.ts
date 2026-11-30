@@ -13,7 +13,7 @@ export const BASE_W7_LEVELS: LevelData[] = [
     title: { es: 'Paseo lunar', en: 'Moonwalk' },
     intro: { es: '¡Estamos en la Luna, {n}! Acá todo pesa seis veces menos. Ojo: los saltos se vuelven enormes.', en: 'We’re on the Moon, {n}! Everything weighs six times less here. Careful: jumps get huge.' },
     goals: [{ type: 'inBasket', target: 'ball' }],
-    parts: [{ t: 'ball', x: 120, y: 90 }, { t: 'wall', x: 560, y: 590, w: 360, a: 90, lock: true }, { ...B, x: 1000, y: 740 }, { t: 'wall', x: 1080, y: 620, w: 240, a: 90, lock: true }, S(330, 260), S(800, 260)],
+    parts: [{ t: 'ball', x: 120, y: 90 }, { t: 'wall', x: 560, y: 590, w: 360, a: 90, lock: true }, { ...B, x: 1000, y: 740 }, { t: 'wall', x: 1080, y: 620, w: 240, a: 90, lock: true }, S(185, 125), S(800, 260)],
     inventory: { trampoline: 1, plank: 2, fan: 1 },
     hint: { es: 'Con tan poca gravedad, un trampolín apenas inclinado manda la pelota lejísimos.', en: 'With so little gravity, a barely tilted trampoline sends the ball really far.' },
     concept: {
@@ -31,7 +31,7 @@ export const BASE_W7_LEVELS: LevelData[] = [
     parts: [
       { t: 'steelball', x: 300, y: 80 }, { t: 'ball', x: 980, y: 80 },
       { t: 'wall', x: 640, y: 600, w: 240, lock: true }, { ...B, x: 640, y: 548 },
-      { t: 'wall', x: 640, y: 690, w: 140, a: 90, lock: true }, S(440, 380), S(860, 300),
+      { t: 'wall', x: 640, y: 690, w: 140, a: 90, lock: true }, S(440, 380), S(850, 212),
     ],
     inventory: { magnet: 1, trampoline: 1, plank: 2, fan: 1 },
     hint: { es: 'El imán solo atrae al acero. Para la pelota de goma, pensá en un rebote.', en: 'The magnet only pulls steel. For the rubber ball, think of a bounce.' },
@@ -50,7 +50,7 @@ export const BASE_W7_LEVELS: LevelData[] = [
     parts: [
       { t: 'crate', x: 200, y: 90 }, { t: 'plank', x: 640, y: 200, w: 560, lock: true },
       { t: 'fan', x: 420, y: 250, off: true, lock: true }, { t: 'balloon', x: 520, y: 330 }, { t: 'cactus', x: 880, y: 240, a: 180, lock: true },
-      { t: 'button', x: 980, y: 760, lock: true }, { t: 'lamp', x: 1200, y: 732, lock: true }, S(300, 480), S(760, 640),
+      { t: 'button', x: 980, y: 760, lock: true }, { t: 'lamp', x: 1200, y: 732, lock: true }, S(330, 372), S(760, 640),
     ],
     inventory: { conveyor: 1, plank: 2, trampoline: 1 },
     hint: { es: 'La caja no rueda: necesita algo que la arrastre hasta el botón.', en: 'The crate doesn’t roll: it needs something to drag it to the button.' },

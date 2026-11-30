@@ -13,7 +13,7 @@ export const BASE_W3_LEVELS: LevelData[] = [
     title: { es: 'Globo para arriba', en: 'Balloon goes up' },
     intro: { es: 'Los globos de helio no se caen… ¡se suben! Reventá el globo antes de que se escape.', en: 'Helium balloons don’t fall… they rise! Pop the balloon before it floats away.' },
     goals: [{ type: 'popBalloons' }],
-    parts: [{ t: 'balloon', x: 640, y: 660 }, { t: 'plank', x: 760, y: 300, a: 345, w: 360, lock: true }, S(700, 520), S(880, 300)],
+    parts: [{ t: 'balloon', x: 640, y: 660 }, { t: 'plank', x: 760, y: 300, a: 345, w: 360, lock: true }, S(640, 500), S(880, 300)],
     inventory: { cactus: 1 },
     hint: { es: 'El globo sube y la tabla lo desvía hacia un costado. Poné el cactus donde el globo termine (lo podés dar vuelta).', en: 'The balloon rises and the plank steers it to one side. Put the cactus where the balloon ends up (you can turn it upside down).' },
     concept: {
@@ -46,7 +46,7 @@ export const BASE_W3_LEVELS: LevelData[] = [
     title: { es: 'La cinta del súper', en: 'Checkout belt' },
     intro: { es: 'Esta caja cae justo en el lugar equivocado. ¿Quién la lleva hasta la canasta?', en: 'This crate falls in exactly the wrong place. Who will carry it to the basket?' },
     goals: [{ type: 'inBasket', target: 'crate' }],
-    parts: [{ t: 'crate', x: 220, y: 100 }, { t: 'wall', x: 480, y: 670, w: 200, a: 90, lock: true }, { ...B, x: 760, y: 738 }, S(220, 380), S(560, 440)],
+    parts: [{ t: 'crate', x: 220, y: 100 }, { t: 'wall', x: 480, y: 670, w: 200, a: 90, lock: true }, { ...B, x: 760, y: 738 }, S(220, 290), S(660, 445)],
     inventory: { conveyor: 1 },
     hint: { es: 'Poné la cinta debajo de la caja: la va a llevar hacia la derecha y la va a dejar caer en la canasta.', en: 'Put the belt under the crate: it will carry it right and drop it into the basket.' },
     concept: {
@@ -73,20 +73,22 @@ export const BASE_W3_LEVELS: LevelData[] = [
   },
   {
     id: 'w3-5', world: 3,
-    title: { es: 'El botón del viento', en: 'The wind button' },
-    intro: { es: 'Ese ventilador está apagado. Si algo aprieta el botón… ¡se prende!', en: 'That fan is switched off. If something presses the button… it turns on!' },
+    title: { es: 'El interruptor del viento', en: 'The wind switch' },
+    intro: { es: '¡Piezas nuevas! La pila da electricidad, los cables la llevan, y el interruptor la deja pasar cuando algo empuja su palanca. Ese ventilador está apagado… ¿quién empuja la palanca?', en: 'New parts! The battery makes electricity, cables carry it, and the switch lets it through when something pushes its lever. That fan is off… who will push the lever?' },
     goals: [{ type: 'popBalloons' }],
     parts: [
       { t: 'balloon', x: 520, y: 330 }, { t: 'plank', x: 760, y: 260, w: 760, lock: true },
       { t: 'fan', x: 430, y: 330, off: true, lock: true }, { t: 'cactus', x: 1020, y: 300, a: 180, lock: true },
-      { t: 'button', x: 900, y: 760, lock: true }, { t: 'ball', x: 120, y: 80 }, S(300, 520), S(760, 640),
+      { t: 'switch', x: 900, y: 756, lock: true }, { t: 'battery', x: 1080, y: 755, lock: true },
+      { t: 'cable', x: 1060, y: 755, x2: 900, y2: 750, lock: true }, { t: 'cable', x: 900, y: 750, x2: 430, y2: 340, lock: true },
+      { t: 'ball', x: 120, y: 80 }, S(410, 450), S(760, 640),
     ],
     inventory: { plank: 2, trampoline: 1 },
-    hint: { es: 'Guiá la pelota hasta el botón con las tablas. El botón prende el ventilador.', en: 'Guide the ball to the button with the planks. The button turns on the fan.' },
+    hint: { es: 'Con las dos tablas hacé un camino en zigzag para que la pelota baje hasta la palanca del interruptor. Así la corriente de la pila llega al ventilador.', en: 'Use the two planks to make a zigzag path so the ball rolls down to the switch’s lever. Then the battery’s current reaches the fan.' },
     concept: {
       title: { es: 'Circuitos y energía eléctrica', en: 'Circuits and electricity' },
-      text: { es: 'El botón cierra un circuito: deja pasar la electricidad hasta el ventilador. Así una cosa chiquita (apretar un botón) puede provocar algo grande. ¡Como el timbre de tu casa!', en: 'The button closes a circuit: it lets electricity flow to the fan. That way something tiny (pressing a button) can cause something big. Like your doorbell!' },
-      home: { es: 'Buscá en tu casa tres aparatos que se prendan con un botón. ¿Qué pasa adentro cuando lo apretás?', en: 'Find three things at home that turn on with a button. What happens inside when you press it?' },
+      text: { es: 'La electricidad necesita un camino cerrado, un circuito: de la pila, por los cables, hasta el ventilador. El interruptor es una puerta en ese camino: cuando la pelota empuja la palanca, la puerta se cierra y la corriente pasa. Así una cosa chiquita puede provocar algo grande. ¡Como la tecla de la luz de tu casa!', en: 'Electricity needs a closed path, a circuit: from the battery, along the cables, to the fan. The switch is a gate on that path: when the ball pushes the lever, the gate closes and the current flows. That way something tiny can cause something big. Like the light switch in your home!' },
+      home: { es: 'Buscá en tu casa tres aparatos que se prendan con un botón o una tecla. ¿Qué pasa adentro cuando lo apretás?', en: 'Find three things at home that turn on with a button or a switch. What happens inside when you press it?' },
     },
     solution: [{ t: 'plank', x: 260, y: 400, a: 30, w: 360 }, { t: 'plank', x: 480, y: 600, a: 15, w: 320 }],
   },
@@ -118,7 +120,7 @@ export const BASE_W3_BRIEFS: Record<string, Brief> = {
     diff: 3,
   },
   'w3-5': {
-    idea: { es: 'Un botón cierra un circuito: deja pasar la electricidad y enciende los aparatos.', en: 'A button closes a circuit: it lets electricity flow and turns devices on.' },
+    idea: { es: 'Un interruptor cierra un circuito: deja pasar la electricidad de la pila y enciende los aparatos.', en: 'A switch closes a circuit: it lets the battery’s electricity flow and turns devices on.' },
     ask: { es: '¿Qué tiene que pasar primero para que el globo se mueva?', en: 'What has to happen first for the balloon to move?' },
     fact: { es: 'La electricidad viaja por los cables casi a la velocidad de la luz: por eso la lámpara se prende apenas tocás la tecla.', en: 'Electrical signals travel through wires at nearly the speed of light: that’s why the lamp turns on the moment you flip the switch.' },
     diff: 3,
@@ -149,7 +151,7 @@ export const BASE_W3_CLUES: Record<string, [LStr, LStr, LStr]> = {
   ],
   'w3-5': [
     { es: 'El ventilador está apagado. ¿Qué tiene que pasar para que se prenda?', en: 'The fan is switched off. What has to happen for it to turn on?' },
-    { es: 'El botón cierra un circuito: una cosa chiquita provoca algo grande. ¿Quién podría apretarlo en este invento?', en: 'The button closes a circuit: something small causes something big. Who could press it in this invention?' },
-    { es: 'La pelota está lejos del botón. Pensá un camino de rampas para llevarla… ¿te hacen falta todas las piezas de la caja?', en: 'The ball is far from the button. Plan a path of ramps to get it there… do you need every part in the box?' },
+    { es: 'Seguí los cables con el dedo: de la pila al interruptor, y del interruptor al ventilador. ¿Dónde está cortado el camino de la corriente?', en: 'Trace the cables with your finger: from the battery to the switch, and from the switch to the fan. Where is the current’s path broken?' },
+    { es: 'La pelota está lejos de la palanca. Pensá un camino de rampas para llevarla… ¿te hacen falta todas las piezas de la caja?', en: 'The ball is far from the lever. Plan a path of ramps to get it there… do you need every part in the box?' },
   ],
 };

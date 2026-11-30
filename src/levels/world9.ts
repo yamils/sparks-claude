@@ -1,9 +1,21 @@
-import type { LStr, LevelData } from '../core/types';
+import type { LStr, LevelData, Placement } from '../core/types';
 import type { Brief } from './briefs';
+import { plugPoint } from '../core/links';
 
 // World 9 levels. Designed and verified with the headless simulation (see tests/levels.test.ts).
 const B = { t: 'basket' as const };
 const S = (x: number, y: number) => ({ t: 'spark' as const, x, y });
+/** a cable from one part's plug to another's (the way the editor stores it) */
+const wire = (a: Placement, b: Placement, lock = true): Placement => {
+  const p = plugPoint(a), q = plugPoint(b);
+  return { t: 'cable', x: Math.round(p.x), y: Math.round(p.y), x2: Math.round(q.x), y2: Math.round(q.y), ...(lock ? { lock: true } : {}) };
+};
+// w9-3: the dome's solar panel is already wired to the lamp; the electric magnet still needs its cable
+const r3 = {
+  mag: { t: 'magnet', x: 380, y: 497, off: true, lock: true } as Placement,
+  solar: { t: 'solar', x: 1000, y: 300, a: 90, lock: true } as Placement,
+  lamp: { t: 'lamp', x: 1200, y: 732, lock: true } as Placement,
+};
 
 export const WORLD9_LEVELS: LevelData[] = [
   // ======================================================== WORLD 9: the observatory (light, magnets and space)
@@ -11,8 +23,8 @@ export const WORLD9_LEVELS: LevelData[] = [
     id: 'w9-1', world: 9,
     title: { es: 'Escalera de luz', en: 'Light staircase' },
     intro: {
-      es: '¡Llegamos al Observatorio, {n}! Hace mucho, acá la gente miraba las estrellas para saber la hora. Buscamos la Lente Estelar, pero primero hay que despertar la cúpula: la luz tiene que llegar al panel solar… ¡que está arriba de la columna!',
-      en: 'We made it to the Observatory, {n}! Long ago, people here watched the stars to tell the time. We’re looking for the Star Lens, but first we have to wake up the dome: the light has to reach the solar panel… and it’s on top of the pillar!',
+      es: 'Para seguir buscando la Lente Estelar hay que despertar la cúpula, {n}: la luz tiene que llegar al panel solar… ¡que está arriba de la columna!',
+      en: 'To keep looking for the Star Lens we have to wake up the dome, {n}: the light has to reach the solar panel… and it’s on top of the pillar!',
     },
     goals: [{ type: 'lampOn' }, { type: 'inBasket', target: 'steelball' }],
     parts: [
@@ -46,8 +58,8 @@ export const WORLD9_LEVELS: LevelData[] = [
     id: 'w9-2', world: 9, air: 0,
     title: { es: 'La cámara de vacío', en: 'The vacuum chamber' },
     intro: {
-      es: 'En esta cámara del Observatorio sacaron todo el aire. La pluma espera sobre una cinta apagada y hay un ventilador listo para soplarla… ¿la va a desviar? Llevá la luz al panel solar y descubrilo.',
-      en: 'In this Observatory chamber all the air has been pumped out. The feather waits on a switched-off belt and there’s a fan ready to blow it… will it push it off course? Get the light to the solar panel and find out.',
+      es: '¡Llegamos al Observatorio, {n}! Hace mucho, acá la gente miraba las estrellas para saber la hora, y en algún lugar está escondida la Lente Estelar. En esta primera cámara sacaron todo el aire. La pluma espera sobre una cinta apagada y hay un ventilador listo para soplarla… ¿la va a desviar? Llevá la luz al panel solar y descubrilo.',
+      en: 'We made it to the Observatory, {n}! Long ago, people here watched the stars to tell the time, and somewhere the Star Lens is hidden. In this first chamber all the air has been pumped out. The feather waits on a switched-off belt and there’s a fan ready to blow it… will it push it off course? Get the light to the solar panel and find out.',
     },
     goals: [{ type: 'inBasket', target: 'feather' }, { type: 'lampOn' }],
     parts: [
@@ -83,36 +95,35 @@ export const WORLD9_LEVELS: LevelData[] = [
     id: 'w9-3', world: 9,
     title: { es: 'Polos en la cúpula', en: 'Poles in the dome' },
     intro: {
-      es: 'Este imán eléctrico se prende con luz. Poné el imán de barra en el estante para que, cuando se prenda, salga disparado hacia la canasta. ¡Fijate bien qué polo queda de cada lado!',
-      en: 'This electric magnet switches on with light. Put the bar magnet on the shelf so that, when it switches on, the bar shoots off toward the basket. Pay attention to which pole ends up on each side!',
+      es: 'El panel solar de la cúpula ya tiene su cable a la lámpara, pero el imán eléctrico quedó desenchufado. Poné el imán de barra en el estante para que, cuando el imán se prenda, la barra salga disparada contra la campana. ¡Fijate bien qué polo queda de cada lado!',
+      en: 'The dome’s solar panel is already wired to the lamp, but the electric magnet got unplugged. Put the bar magnet on the shelf so that, when the magnet switches on, the bar shoots off into the bell. Pay attention to which pole ends up on each side!',
     },
-    goals: [{ type: 'inBasket', target: 'barmagnet' }, { type: 'lampOn' }],
+    goals: [{ type: 'ringBell' }, { type: 'lampOn' }],
     parts: [
       { t: 'flashlight', x: 100, y: 100, lock: true },
-      { t: 'magnet', x: 380, y: 497, off: true, lock: true },
+      r3.mag,
       { t: 'plank', x: 600, y: 530, w: 320, lock: true },
-      { ...B, x: 960, y: 740 }, { t: 'wall', x: 1040, y: 620, w: 240, a: 90, lock: true },
-      { t: 'solar', x: 1000, y: 300, a: 90, lock: true },
-      { t: 'lamp', x: 1200, y: 732, lock: true },
+      { t: 'bell', x: 990, y: 640, lock: true }, { t: 'wall', x: 1040, y: 620, w: 240, a: 90, lock: true },
+      r3.solar, r3.lamp, wire(r3.solar, r3.lamp),
       S(700, 509), S(900, 570),
     ],
-    inventory: { barmagnet: 1, mirror: 2, steelball: 1 },
+    inventory: { barmagnet: 1, mirror: 2, cable: 1, steelball: 1 },
     hint: {
-      es: 'Poné la barra en el estante, cerca del imán eléctrico, con el polo igual mirando hacia él (si se pega, dala vuelta). Después, un espejo arriba a la derecha baja la luz y otro la manda hacia la izquierda, al panel.',
-      en: 'Put the bar on the shelf, close to the electric magnet, with the matching pole facing it (if it sticks, flip it). Then one mirror at the top right sends the light down and another sends it left, to the panel.',
+      es: 'Poné la barra en el estante, cerca del imán eléctrico, con el polo igual mirando hacia él (si se pega, dala vuelta). Un espejo arriba a la derecha baja la luz y otro la manda hacia la izquierda, al panel. Y un cable del panel solar al imán eléctrico.',
+      en: 'Put the bar on the shelf, close to the electric magnet, with the matching pole facing it (if it sticks, flip it). One mirror at the top right sends the light down and another sends it left, to the panel. And a cable from the solar panel to the electric magnet.',
     },
     concept: {
       title: { es: 'Electroimanes y polos', en: 'Electromagnets and poles' },
       text: {
-        es: 'Un electroimán se prende y se apaga con electricidad, pero tiene polos como cualquier imán. Si enfrenta a la barra con el polo igual, la empuja; si la enfrenta con el polo distinto, la atrae. Las grúas de los desarmaderos usan electroimanes gigantes para levantar autos y soltarlos.',
-        en: 'An electromagnet switches on and off with electricity, but it has poles like any magnet. If it faces the bar with the same pole, it pushes it; with the opposite pole, it pulls it. Scrapyard cranes use giant electromagnets to lift cars and drop them.',
+        es: 'Un electroimán se prende y se apaga con electricidad, pero tiene polos como cualquier imán. Si enfrenta a la barra con el polo igual, la empuja y la barra vuela hasta la campana; si la enfrenta con el polo distinto, la atrae. Las grúas de los desarmaderos usan electroimanes gigantes para levantar autos y soltarlos.',
+        en: 'An electromagnet switches on and off with electricity, but it has poles like any magnet. If it faces the bar with the same pole, it pushes it and the bar flies into the bell; with the opposite pole, it pulls it. Scrapyard cranes use giant electromagnets to lift cars and drop them.',
       },
       home: {
         es: 'Con dos imanes, dejá uno sobre la mesa y tratá de empujarlo con el otro sin tocarlo. ¿De qué lado tenés que acercarlo para que se escape?',
         en: 'With two magnets, leave one on the table and try to push it with the other without touching it. Which side do you have to bring close to make it run away?',
       },
     },
-    solution: [{ t: 'barmagnet', x: 480, y: 509, f: true }, { t: 'mirror', x: 1150, y: 100, a: 45 }, { t: 'mirror', x: 1150, y: 300, a: 315 }],
+    solution: [{ t: 'barmagnet', x: 480, y: 509, f: true }, { t: 'mirror', x: 1150, y: 100, a: 45 }, { t: 'mirror', x: 1150, y: 300, a: 315 }, wire(r3.solar, r3.mag, false)],
   },
   {
     id: 'w9-4', world: 9, gravity: 0, air: 0,
@@ -234,7 +245,7 @@ export const WORLD9_CLUES: Record<string, [LStr, LStr, LStr]> = {
   'w9-3': [
     { es: 'Cuando el imán eléctrico se prenda, ¿la barra se va a acercar o se va a alejar?', en: 'When the electric magnet switches on, will the bar move closer or away?' },
     { es: 'La barra tiene un polo rojo y uno azul. ¿Qué pasa cuando se enfrentan dos polos iguales? ¿Y dos distintos?', en: 'The bar has a red pole and a blue pole. What happens when two matching poles face each other? And two different ones?' },
-    { es: 'Son dos problemas: llevar la luz al panel y acomodar la barra en el estante. El panel mira a la derecha: la luz le tiene que llegar desde ese lado.', en: 'There are two problems: getting light to the panel and setting the bar on the shelf. The panel faces right, so the light has to reach it from that side.' },
+    { es: 'Son tres problemas: llevar la luz al panel, llevar la corriente del panel al imán y acomodar la barra en el estante. El panel mira a la derecha: la luz le tiene que llegar desde ese lado.', en: 'There are three problems: getting light to the panel, getting the panel’s current to the magnet and setting the bar on the shelf. The panel faces right, so the light has to reach it from that side.' },
   ],
   'w9-4': [
     { es: '¿Qué está tapando la luz de la linterna? ¿Se va a mover solo?', en: 'What is blocking the flashlight beam? Will it move on its own?' },

@@ -157,7 +157,7 @@ export const PLUS_W10_BRIEFS: Record<string, Brief> = {
     idea: { es: 'Los animales también pueden ser parte de un invento: Tornillo camina hacia lo que ve, y Rulo corre cuando algo lo asusta.', en: 'Animals can be part of an invention too: Tornillo walks toward what he sees, and Rulo runs when something startles him.' },
     ask: { es: 'Si el hueso queda antes del interruptor, ¿Tornillo lo va a pisar?', en: 'If the bone lands before the switch, will Tornillo ever step on it?' },
     fact: { es: 'Muchos relojes de torre tienen autómatas: muñecos que salen y golpean la campana a cada hora. ¡El de Praga funciona desde 1410!', en: 'Many tower clocks have automatons: figures that come out and strike the bell every hour. The one in Prague has been working since 1410!' },
-    diff: 5,
+    diff: 4,
   },
   'w10-7': {
     idea: { es: 'Una pesa que baja guarda energía y la va soltando: puede mover una rueda, levantar otra cosa y hasta hacer electricidad.', en: 'A falling weight stores energy and lets it out: it can turn a wheel, lift something else and even make electricity.' },
@@ -192,4 +192,4 @@ export const PLUS_W10_CLUES: Record<string, [LStr, LStr, LStr]> = {
 };
 
 /** Play order of world 10 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
-export const ORDER_W10: string[] = ['w10-1', 'w10-2', 'w10-3', 'w10-4', 'w10-5', 'w10-6', 'w10-7', 'w10-8'];
+export const ORDER_W10: string[] = ['w10-4', 'w10-6', 'w10-2', 'w10-7', 'w10-1', 'w10-3', 'w10-5', 'w10-8'];

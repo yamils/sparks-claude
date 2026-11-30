@@ -13,7 +13,7 @@ export const BASE_W2_LEVELS: LevelData[] = [
     title: { es: '¡Boing!', en: 'Boing!' },
     intro: { es: '¡Un muro gigante! Por ahí no se pasa caminando… pero saltando, quizás sí.', en: 'A giant wall! You can’t walk past it… but maybe you can jump.' },
     goals: [{ type: 'inBasket', target: 'ball' }],
-    parts: [{ t: 'ball', x: 260, y: 90 }, { t: 'wall', x: 620, y: 650, w: 240, a: 90, lock: true }, { ...B, x: 1214, y: 740 }, S(260, 500), S(700, 300)],
+    parts: [{ t: 'ball', x: 260, y: 90 }, { t: 'wall', x: 620, y: 650, w: 240, a: 90, lock: true }, { ...B, x: 1214, y: 740 }, S(260, 500), S(740, 224)],
     inventory: { trampoline: 1 },
     hint: { es: 'Poné el trampolín debajo de la pelota y giralo un poquito hacia el muro.', en: 'Put the trampoline under the ball and tilt it a little toward the wall.' },
     concept: {
@@ -30,7 +30,7 @@ export const BASE_W2_LEVELS: LevelData[] = [
     goals: [{ type: 'inBasket', target: 'ball' }],
     parts: [
       { t: 'ball', x: 160, y: 80 }, { t: 'plank', x: 640, y: 300, w: 560, lock: true },
-      { ...B, x: 1080, y: 738 }, { t: 'wall', x: 860, y: 640, w: 240, a: 90, lock: true }, S(430, 500), S(1080, 450),
+      { ...B, x: 1080, y: 738 }, { t: 'wall', x: 860, y: 640, w: 240, a: 90, lock: true }, S(340, 270), S(1024, 430),
     ],
     inventory: { plank: 1, trampoline: 1 },
     hint: { es: 'Con el trampolín inclinado podés lanzar la pelota por encima de todo. Usá la tabla para que no se escape.', en: 'A tilted trampoline can launch the ball over everything. Use the plank so it doesn’t get away.' },
@@ -44,11 +44,11 @@ export const BASE_W2_LEVELS: LevelData[] = [
   {
     id: 'w2-3', world: 2,
     title: { es: 'Sube y baja', en: 'Up and down' },
-    intro: { es: 'La pelota tiene que bajar… ¡y después subir hasta la canasta del estante!', en: 'The ball has to go down… and then climb up to the basket on the shelf!' },
-    goals: [{ type: 'inBasket', target: 'ball' }],
-    parts: [{ t: 'ball', x: 100, y: 120 }, { t: 'wall', x: 1080, y: 742, w: 280, lock: true }, { ...B, x: 1100, y: 690 }, { t: 'wall', x: 1190, y: 600, w: 200, a: 90, lock: true }, S(420, 640), S(880, 560)],
+    intro: { es: 'La pelota tiene que bajar… ¡y después subir hasta el estante y quedarse quieta en la zona ⭐!', en: 'The ball has to go down… and then climb up to the shelf and stop in the ⭐ zone!' },
+    goals: [{ type: 'reachZone', target: 'ball' }],
+    parts: [{ t: 'ball', x: 100, y: 120 }, { t: 'wall', x: 1080, y: 742, w: 280, lock: true }, { t: 'zone', x: 1070, y: 680, w: 200, lock: true }, { t: 'wall', x: 1190, y: 600, w: 200, a: 90, lock: true }, S(420, 655), S(900, 640)],
     inventory: { plank: 2 },
-    hint: { es: 'Hacé una bajada larga y después una subida más corta, como un skatepark. La subida no puede ser más alta que el punto de partida.', en: 'Make a long slope down and then a shorter one up, like a skatepark. The climb can’t be higher than where it started.' },
+    hint: { es: 'Hacé una bajada larga y empinada y después una subida suave que termine justo arriba del estante, como un skatepark. La subida no puede ser más alta que el punto de partida.', en: 'Make a long, steep slope down and then a gentle one up that ends right above the shelf, like a skatepark. The climb can’t be higher than where it started.' },
     concept: {
       title: { es: 'La energía se transforma', en: 'Energy changes form' },
       text: { es: 'Arriba, la pelota tiene energía de altura. Al bajar, se convierte en energía de movimiento (velocidad). Al subir, vuelve a ser energía de altura. ¡Nunca puede subir más alto de donde salió!', en: 'Up high, the ball has height energy. Going down, it turns into motion energy (speed). Going up, it turns back into height energy. It can never climb higher than where it started!' },
@@ -61,7 +61,7 @@ export const BASE_W2_LEVELS: LevelData[] = [
     title: { es: 'Escalera de saltos', en: 'Bounce staircase' },
     intro: { es: '¡Dos trampolines para llegar bien alto! Este nivel es para expertos en saltos.', en: 'Two trampolines to get really high! This level is for jumping experts.' },
     goals: [{ type: 'inBasket', target: 'ball' }],
-    parts: [{ t: 'ball', x: 120, y: 100 }, { t: 'wall', x: 1140, y: 440, w: 280, lock: true }, { t: 'wall', x: 1040, y: 610, w: 300, a: 90, lock: true }, { ...B, x: 1214, y: 388 }, S(400, 300), S(860, 220)],
+    parts: [{ t: 'ball', x: 120, y: 100 }, { t: 'wall', x: 1140, y: 440, w: 280, lock: true }, { t: 'wall', x: 1040, y: 610, w: 300, a: 90, lock: true }, { ...B, x: 1214, y: 388 }, S(450, 206), S(830, 347)],
     inventory: { trampoline: 2, plank: 1 },
     hint: { es: 'El primer trampolín manda la pelota hacia adelante; el segundo, más lejos, la lanza bien alto hacia la canasta.', en: 'The first trampoline sends the ball forward; the second one, farther along, launches it high toward the basket.' },
     concept: {
@@ -76,7 +76,7 @@ export const BASE_W2_LEVELS: LevelData[] = [
     title: { es: 'El acero no rebota', en: 'Steel doesn’t bounce' },
     intro: { es: 'Si soltás la pelota de goma, rebota. Si soltás la bola de acero… ¡clonc! Se queda ahí. ¿Podés meter las dos en la canasta?', en: 'Drop the rubber ball and it bounces. Drop the steel ball… clonk! It just stops. Can you get both into the basket?' },
     goals: [{ type: 'inBasket', target: 'steelball' }, { type: 'inBasket', target: 'ball' }],
-    parts: [{ t: 'steelball', x: 160, y: 100 }, { t: 'ball', x: 440, y: 100 }, { t: 'wall', x: 1140, y: 620, w: 280, lock: true }, { ...B, x: 1214, y: 568 }, S(440, 420), S(800, 300)],
+    parts: [{ t: 'steelball', x: 160, y: 100 }, { t: 'ball', x: 440, y: 100 }, { t: 'wall', x: 1140, y: 620, w: 280, lock: true }, { ...B, x: 1214, y: 568 }, S(440, 420), S(830, 220)],
     inventory: { trampoline: 2 },
     hint: { es: 'Un trampolín debajo de cada bola. ¡El resorte hace saltar hasta al acero!', en: 'One trampoline under each ball. The spring makes even steel jump!' },
     concept: {
@@ -134,7 +134,7 @@ export const BASE_W2_CLUES: Record<string, [LStr, LStr, LStr]> = {
     { es: 'Primero hacé que la pelota pase por encima de todo, aunque se pase de largo. Después mirá con el rastro por dónde se escapa: ahí hay trabajo para la tabla.', en: 'First get the ball over everything, even if it overshoots. Then use trails to see where it escapes: that’s a job for the plank.' },
   ],
   'w2-3': [
-    { es: 'Mirá la altura de la pelota y la del estante con la canasta. ¿Cuál está más arriba?', en: 'Compare the ball’s height with the shelf’s height. Which one is higher?' },
+    { es: 'Mirá la altura de la pelota y la del estante con la zona ⭐. ¿Cuál está más arriba?', en: 'Compare the ball’s height with the height of the shelf with the ⭐ zone. Which one is higher?' },
     { es: 'Bajando, la altura se vuelve velocidad; subiendo, la velocidad se vuelve altura. ¿Puede subir más alto de donde salió?', en: 'Going down, height turns into speed; going up, speed turns back into height. Can it climb higher than where it started?' },
     { es: 'Pensá en un skatepark: ¿qué necesita la pelota antes de empezar a subir?', en: 'Think of a skatepark: what does the ball need before it starts climbing?' },
   ],

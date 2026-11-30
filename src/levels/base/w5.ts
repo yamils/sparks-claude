@@ -11,11 +11,11 @@ export const BASE_W5_LEVELS: LevelData[] = [
   {
     id: 'w5-1', world: 5,
     title: { es: 'El péndulo', en: 'The pendulum' },
-    intro: { es: '¡Una hamaca con una pelota! Va y viene, va y viene… {n}, ¿en qué momento la soltarías?', en: 'A swing with a ball! Back and forth, back and forth… {n}, when would you let it go?' },
-    goals: [{ type: 'inBasket', target: 'ball' }],
-    parts: [{ t: 'rope', x: 500, y: 120, a: 60, w: 260, lock: true }, { t: 'ball', x: 275, y: 250 }, { ...B, x: 1000, y: 740 }, { t: 'wall', x: 1080, y: 620, w: 240, a: 90, lock: true }, S(500, 400), S(760, 420)],
+    intro: { es: '¡El bowling de la feria! La pelota cuelga de una cuerda y va y viene, va y viene… {n}, ¿en qué momento la soltarías para voltear los tres bolos?', en: 'The fair’s bowling game! The ball hangs from a rope and goes back and forth, back and forth… {n}, when would you let it go to knock down all three pins?' },
+    goals: [{ type: 'knockPins' }],
+    parts: [{ t: 'rope', x: 500, y: 120, a: 60, w: 260, lock: true }, { t: 'ball', x: 275, y: 250 }, ...[790, 830, 870].map((x) => ({ t: 'pin' as const, x, y: 740, lock: true })), { t: 'wall', x: 1080, y: 620, w: 240, a: 90, lock: true }, S(500, 400), S(695, 555)],
     inventory: { scissors: 1 },
-    hint: { es: 'Poné la tijera en el camino de la cuerda. Si corta cuando la pelota va rápido hacia la derecha, ¡sale volando!', en: 'Put the scissors in the rope’s path. If it cuts while the ball is speeding right, off it flies!' },
+    hint: { es: 'Poné la tijera en el camino de la cuerda. Si corta cuando la pelota va rápido hacia la derecha, ¡sale volando hacia los bolos!', en: 'Put the scissors in the rope’s path. If it cuts while the ball is speeding right, off it flies toward the pins!' },
     concept: {
       title: { es: 'El péndulo', en: 'The pendulum' },
       text: { es: 'Un péndulo cambia energía de altura por velocidad y al revés: va más rápido abajo de todo y casi se frena en las puntas. Si cortás la cuerda, la pelota sigue en la dirección en que iba en ese instante.', en: 'A pendulum trades height for speed and back again: it’s fastest at the bottom and nearly stops at the ends. Cut the rope and the ball keeps going in the direction it had at that instant.' },
@@ -45,17 +45,17 @@ export const BASE_W5_LEVELS: LevelData[] = [
   {
     id: 'w5-3', world: 5,
     title: { es: '¡Despegue!', en: 'Lift-off!' },
-    intro: { es: 'La canasta está en lo más alto. Nada rueda ni rebota hasta ahí… pero un cohete sí puede volar.', en: 'The basket is way up high. Nothing rolls or bounces up there… but a rocket can fly.' },
-    goals: [{ type: 'inBasket', target: 'rocket' }],
-    parts: [{ t: 'wall', x: 1140, y: 380, w: 280, lock: true }, { ...B, x: 1214, y: 328 }, { t: 'wall', x: 700, y: 610, w: 320, a: 90, lock: true }, S(500, 360), S(900, 200)],
+    intro: { es: '¡La campana de la torre de la feria está altísima! Nada rueda ni rebota hasta ahí… pero un cohete sí puede volar y hacerla sonar.', en: 'The fair tower’s bell is way up high! Nothing rolls or bounces up there… but a rocket can fly and make it ring.' },
+    goals: [{ type: 'ringBell' }],
+    parts: [{ t: 'plank', x: 1000, y: 101, w: 80, lock: true }, { t: 'bell', x: 1000, y: 150, lock: true }, { t: 'wall', x: 1000, y: 512, w: 520, a: 90, lock: true }, { t: 'wall', x: 700, y: 610, w: 320, a: 90, lock: true }, S(566, 440), S(900, 222)],
     inventory: { rocket: 1, fan: 1 },
-    hint: { es: 'Inclinalo hacia la canasta. Cuanto más lo inclines, más lejos va y menos alto sube.', en: 'Tilt it toward the basket. The more you tilt it, the farther it goes and the less high it climbs.' },
+    hint: { es: 'Inclinalo hacia la campana. Cuanto más lo inclines, más lejos va y menos alto sube.', en: 'Tilt it toward the bell. The more you tilt it, the farther it goes and the less high it climbs.' },
     concept: {
       title: { es: 'Acción y reacción', en: 'Action and reaction' },
       text: { es: 'El cohete empuja los gases para atrás y los gases empujan al cohete para adelante, con la misma fuerza. Es la tercera ley de Newton, y funciona hasta en el espacio, donde no hay aire contra el cual empujar.', en: 'The rocket pushes gas backward and the gas pushes the rocket forward, just as hard. That’s Newton’s third law, and it even works in space, where there’s no air to push against.' },
       home: { es: 'Inflá un globo, no lo ates y soltalo. El aire sale para un lado y el globo sale disparado para el otro.', en: 'Blow up a balloon, don’t tie it, and let it go. The air rushes one way and the balloon zooms the other.' },
     },
-    solution: [{ t: 'rocket', x: 620, y: 540, a: 45 }],
+    solution: [{ t: 'rocket', x: 400, y: 340, a: 30 }],
   },
   {
     id: 'w5-4', world: 5, air: 0,
@@ -106,19 +106,19 @@ export const BASE_W5_BRIEFS: Record<string, Brief> = {
     idea: { es: 'En una polea, si un lado baja el otro sube. Gana el lado más pesado.', en: 'In a pulley, when one side goes down the other goes up. The heavier side wins.' },
     ask: { es: '¿Qué pasa si colgás algo más liviano que la caja?', en: 'What happens if you hang something lighter than the crate?' },
     fact: { es: 'Las pirámides y los castillos se construyeron con poleas y palancas, sin motores.', en: 'Pyramids and castles were built with pulleys and levers, without motors.' },
-    diff: 2,
+    diff: 3,
   },
   'w5-3': {
     idea: { es: 'El cohete empuja gas hacia atrás y el gas lo empuja hacia adelante: acción y reacción.', en: 'The rocket pushes gas backward and the gas pushes it forward: action and reaction.' },
-    ask: { es: 'Si lo ponés derechito para arriba, ¿llega a la canasta?', en: 'If you point it straight up, will it reach the basket?' },
+    ask: { es: 'Si lo ponés derechito para arriba, debajo de la campana, ¿la llega a golpear?', en: 'If you point it straight up, under the bell, will it hit it?' },
     fact: { es: 'Para llegar a la órbita, un cohete tiene que ir a unos 28.000 km/h: ¡daría la vuelta a la Tierra en hora y media!', en: 'To reach orbit, a rocket must go about 28,000 km/h: it would circle the Earth in an hour and a half!' },
-    diff: 3,
+    diff: 2,
   },
   'w5-4': {
     idea: { es: 'Sin aire no hay rozamiento del aire, ni viento, ni flotación.', en: 'Without air there’s no air drag, no wind and no floating.' },
     ask: { es: 'Sin aire, ¿el globo sube, baja o se queda quieto?', en: 'Without air, does the balloon go up, down or stay still?' },
     fact: { es: 'En el espacio no hay aire: por eso los astronautas usan trajes con su propio aire, y no se escucha ningún sonido.', en: 'There’s no air in space: that’s why astronauts wear suits with their own air, and no sound can be heard.' },
-    diff: 3,
+    diff: 4,
   },
   'w5-5': {
     idea: { es: 'Cortar en el momento justo decide hacia dónde vuela la bola. El resto lo hace la cadena.', en: 'Cutting at the right moment decides where the ball flies. The chain does the rest.' },
@@ -132,7 +132,7 @@ export const BASE_W5_CLUES: Record<string, [LStr, LStr, LStr]> = {
   // ======================================================== WORLD 5: the fair (ropes, pulleys, pendulums, rockets)
   'w5-1': [
     { es: 'Mirá la pelota hamacándose. ¿En qué parte del viaje va más rápido? ¿Y para qué lado?', en: 'Watch the ball swing. Where in its trip is it fastest? And which way is it going?' },
-    { es: 'Si la cuerda se corta, la pelota sigue en la dirección que llevaba en ese instante. ¿Qué dirección te conviene?', en: 'If the rope is cut, the ball keeps going the way it was moving at that instant. Which direction do you want?' },
+    { es: 'Si la cuerda se corta, la pelota sigue en la dirección que llevaba en ese instante. ¿Qué dirección te conviene para llegar a los bolos?', en: 'If the rope is cut, the ball keeps going the way it was moving at that instant. Which direction gets it to the pins?' },
     { es: 'La tijera corta cuando la cuerda pasa por ella. ¿En qué lugar del recorrido la pondrías?', en: 'The scissors cut when the rope swings through them. Where along the swing would you put them?' },
   ],
   'w5-2': [
@@ -141,9 +141,9 @@ export const BASE_W5_CLUES: Record<string, [LStr, LStr, LStr]> = {
     { es: 'Tenés tres cosas en la caja. Comparalas con la caja de madera: ¿cuál podría ganarle?', en: 'You have three things in the box. Compare them with the wooden crate: which could beat it?' },
   ],
   'w5-3': [
-    { es: 'La canasta está en lo más alto, detrás de un muro. ¿Qué pieza puede subir sola, sin rampas ni rebotes?', en: 'The basket is way up high, behind a wall. Which part can go up on its own, without ramps or bounces?' },
+    { es: 'La campana está en lo más alto, arriba de una torre. ¿Qué pieza puede subir sola, sin rampas ni rebotes?', en: 'The bell is way up high, on top of a tower. Which part can go up on its own, without ramps or bounces?' },
     { es: 'El cohete empuja los gases para atrás y los gases lo empujan para adelante. ¿Hacia dónde apunta "adelante"?', en: 'The rocket pushes gas backward and the gas pushes it forward. Which way is “forward”?' },
-    { es: 'Si apunta derecho para arriba, sube y sube pero no avanza. ¿Qué pasa si lo inclinás? ¿Te sirven todas las piezas?', en: 'Pointing straight up, it climbs and climbs but doesn’t move sideways. What if you tilt it? Do you need every part?' },
+    { es: 'Si apunta derecho para arriba, sube y sube pero no avanza, y la torre le tapa el camino. ¿Qué pasa si lo inclinás? ¿Te sirven todas las piezas?', en: 'Pointing straight up, it climbs and climbs but doesn’t move sideways, and the tower is in the way. What if you tilt it? Do you need every part?' },
   ],
   'w5-4': [
     { es: 'Acá no hay aire{n,}. En la Tierra la pluma baja flotando despacito… ¿y acá, qué camino va a hacer?', en: 'There’s no air here{n,}. On Earth the feather floats down slowly… what path will it take here?' },

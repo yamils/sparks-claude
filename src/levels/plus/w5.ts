@@ -123,13 +123,13 @@ export const PLUS_W5_BRIEFS: Record<string, Brief> = {
     idea: { es: 'En una polea, lo que baja de un lado sube del otro, y gana el lado más pesado.', en: 'On a pulley, what goes down on one side goes up on the other, and the heavier side wins.' },
     ask: { es: 'Si atás la pelota de goma del otro lado de la rueda, ¿va a subir la caja o la pelota?', en: 'If you tie the rubber ball on the other side of the wheel, will the crate go up, or the ball?' },
     fact: { es: 'Los ascensores de los edificios cuelgan de cables que pasan por una polea, con un contrapeso del otro lado que pesa casi lo mismo que la cabina.', en: 'Building elevators hang from cables that run over a pulley, with a counterweight on the other side that weighs almost as much as the car.' },
-    diff: 4,
+    diff: 3,
   },
   'w5-8': {
     idea: { es: 'Un ruido fuerte despierta a Rulo; su carrera mueve el generador y el generador hace la luz.', en: 'A loud noise wakes Rulo; his running turns the generator and the generator makes light.' },
     ask: { es: 'Si el globo sube y nadie lo revienta, ¿se va a despertar Rulo?', en: 'If the balloon floats up and nobody pops it, will Rulo wake up?' },
     fact: { es: 'Un hámster puede correr varios kilómetros en una sola noche dentro de su rueda… ¡sin moverse de su jaula!', en: 'A hamster can run several kilometres in a single night inside its wheel… without leaving its cage!' },
-    diff: 4,
+    diff: 3,
   },
 };
 
@@ -152,4 +152,4 @@ export const PLUS_W5_CLUES: Record<string, [LStr, LStr, LStr]> = {
 };
 
 /** Play order of world 5 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
-export const ORDER_W5: string[] = ['w5-1', 'w5-2', 'w5-3', 'w5-4', 'w5-5', 'w5-6', 'w5-7', 'w5-8'];
+export const ORDER_W5: string[] = ['w5-1', 'w5-3', 'w5-2', 'w5-6', 'w5-7', 'w5-8', 'w5-4', 'w5-5'];

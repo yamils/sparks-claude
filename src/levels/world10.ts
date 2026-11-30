@@ -1,10 +1,23 @@
-import type { LStr, LevelData } from '../core/types';
+import type { LStr, LevelData, Placement } from '../core/types';
+import { plugPoint } from '../core/links';
 import type { Brief } from './briefs';
 
 // World 10 levels. Designed and verified with the headless simulation (see tests/levels.test.ts).
 const B = { t: 'basket' as const };
 const S = (x: number, y: number) => ({ t: 'spark' as const, x, y });
 const T = (es: string, en: string): LStr => ({ es, en });
+/** a cable from one part's plug to another's (the way the editor stores it) */
+const wire = (a: Placement, b: Placement, lock = true): Placement => {
+  const p = plugPoint(a), q = plugPoint(b);
+  return { t: 'cable', x: Math.round(p.x), y: Math.round(p.y), x2: Math.round(q.x), y2: Math.round(q.y), ...(lock ? { lock: true } : {}) };
+};
+// w10-2: the switch at the bottom of the pool is wired to the battery and the lamp; the fan still needs its cable
+const r2 = {
+  sw: { t: 'switch', x: 750, y: 758, lock: true } as Placement,
+  bat: { t: 'battery', x: 1060, y: 755, lock: true } as Placement,
+  lamp: { t: 'lamp', x: 1200, y: 732, lock: true } as Placement,
+  fan: { t: 'fan', x: 940, y: 620, f: true, off: true, lock: true } as Placement,
+};
 
 // ======================================================== WORLD 10: the clock tower (everything together)
 export const WORLD10_LEVELS: LevelData[] = [
@@ -13,8 +26,8 @@ export const WORLD10_LEVELS: LevelData[] = [
     id: 'w10-1', world: 10,
     title: T('Los engranajes dormidos', 'The sleeping gears'),
     intro: T(
-      '¡Llegamos a la Torre del Reloj, {n}! El reloj del pueblo se paró. El motor gira al revés que las agujas, pero la paleta tiene que girar como las agujas del reloj para tirar los dominós. ¿Cuántos engranajes hacen falta?',
-      'We made it to the Clock Tower, {n}! The town clock has stopped. The motor turns the opposite way to the clock hands, but the paddle must turn like the clock hands to knock the dominoes over. How many gears do you need?',
+      'El reloj del pueblo sigue parado, {n}. El motor gira al revés que las agujas, pero la paleta tiene que girar como las agujas del reloj para tirar los dominós. ¿Cuántos engranajes hacen falta?',
+      'The town clock is still stopped, {n}. The motor turns the opposite way to the clock hands, but the paddle must turn like the clock hands to knock the dominoes over. How many gears do you need?',
     ),
     goals: [{ type: 'dominoes' }, { type: 'lampOn' }],
     parts: [
@@ -47,35 +60,35 @@ export const WORLD10_LEVELS: LevelData[] = [
     id: 'w10-2', world: 10,
     title: T('El péndulo y la pileta', 'The pendulum and the pool'),
     intro: T(
-      'El péndulo del reloj se balancea sin parar. El botón que prende el ventilador está en el fondo de la pileta. ¿Qué cuerda cortás, y en qué momento?',
-      'The clock’s pendulum keeps swinging. The button that starts the fan is at the bottom of the pool. Which rope will you cut, and when?',
+      'El péndulo del reloj se balancea sin parar. En el fondo de la pileta hay un interruptor que ya está cableado a la pila y a la lámpara, pero el ventilador quedó sin enchufar. ¿Qué cuerda cortás, y en qué momento?',
+      'The clock’s pendulum keeps swinging. At the bottom of the pool there’s a switch already wired to the battery and the lamp, but the fan was left unplugged. Which rope will you cut, and when?',
     ),
     goals: [{ type: 'lampOn' }, { type: 'inBasket', target: 'ball' }],
     parts: [
       { t: 'rope', x: 300, y: 60, a: 60, w: 260, lock: true }, { t: 'steelball', x: 75, y: 190 },
-      { t: 'rope', x: 780, y: 60, w: 200, lock: true }, { t: 'crate', x: 780, y: 260 },
-      { t: 'water', x: 760, y: 702, w: 240, lock: true }, { t: 'button', x: 750, y: 760, lock: true }, { t: 'ball', x: 820, y: 630 },
-      { t: 'wall', x: 940, y: 678, w: 80, lock: true }, { t: 'fan', x: 940, y: 620, f: true, off: true, lock: true },
-      { ...B, x: 580, y: 740 }, { t: 'lamp', x: 1200, y: 732, lock: true },
+      { t: 'rope', x: 850, y: 60, w: 200, lock: true }, { t: 'crate', x: 850, y: 260 },
+      { t: 'water', x: 760, y: 702, w: 240, lock: true }, r2.sw, { t: 'ball', x: 820, y: 630 },
+      { t: 'wall', x: 940, y: 678, w: 80, lock: true }, r2.fan,
+      { ...B, x: 580, y: 740 }, r2.bat, r2.lamp, wire(r2.bat, r2.sw), wire(r2.sw, r2.lamp),
       S(420, 360), S(700, 628),
     ],
-    inventory: { scissors: 1, plank: 1, trampoline: 1 },
+    inventory: { scissors: 1, plank: 1, cable: 1, trampoline: 1 },
     hint: T(
-      'La caja flota: no sirve. Poné la tijera justo debajo del clavo del péndulo de acero, para cortarlo cuando pasa por abajo. Y una tabla parada a la izquierda de la canasta, para frenar la pelota.',
-      'The crate floats: it won’t work. Put the scissors right under the steel pendulum’s nail, so it cuts when the ball swings through the bottom. And stand a plank up just left of the basket to stop the ball.',
+      'La caja flota: no sirve. Poné la tijera justo debajo del clavo del péndulo de acero, para cortarlo cuando pasa por abajo. Un cable de la lámpara al ventilador. Y una tabla parada a la izquierda de la canasta, para frenar la pelota.',
+      'The crate floats: it won’t work. Put the scissors right under the steel pendulum’s nail, so it cuts when the ball swings through the bottom. A cable from the lamp to the fan. And stand a plank up just left of the basket to stop the ball.',
     ),
     concept: {
       title: T('Péndulos, cortes y densidad', 'Pendulums, cuts and density'),
       text: T(
-        'Un péndulo va más rápido en la parte de abajo de su vaivén. Si cortás la cuerda justo ahí, la bola sale disparada hacia adelante y va cayendo en curva. El acero es mucho más denso que el agua, así que se hunde y aprieta el botón; la pelota de goma y la caja de madera son menos densas y flotan.',
-        'A pendulum moves fastest at the bottom of its swing. Cut the rope right there and the ball shoots forward, falling along a curve. Steel is much denser than water, so it sinks and presses the button; the rubber ball and the wooden crate are less dense, so they float.',
+        'Un péndulo va más rápido en la parte de abajo de su vaivén. Si cortás la cuerda justo ahí, la bola sale disparada hacia adelante y va cayendo en curva. El acero es mucho más denso que el agua, así que se hunde y cierra el interruptor: la corriente de la pila llega a la lámpara y, por tu cable, al ventilador. La pelota de goma y la caja de madera son menos densas y flotan.',
+        'A pendulum moves fastest at the bottom of its swing. Cut the rope right there and the ball shoots forward, falling along a curve. Steel is much denser than water, so it sinks and closes the switch: the battery’s current reaches the lamp and, through your cable, the fan. The rubber ball and the wooden crate are less dense, so they float.',
       ),
       home: T(
         'Atá una goma de borrar a un hilo y hacela balancear. ¿En qué punto va más rápido? Después, con un adulto, soltá el hilo en distintos momentos (sobre una cama) y mirá dónde cae.',
         'Tie an eraser to a string and let it swing. Where does it go fastest? Then, with an adult, let go of the string at different moments (over a bed) and see where it lands.',
       ),
     },
-    solution: [{ t: 'scissors', x: 310, y: 240 }, { t: 'plank', x: 500, y: 650, a: 90, w: 120 }],
+    solution: [{ t: 'scissors', x: 310, y: 240 }, { t: 'plank', x: 500, y: 650, a: 90, w: 120 }, wire(r2.lamp, r2.fan, false)],
   },
   {
     // a balloon blocks the light: free it, route the beam with two mirrors, and the fan pops the balloon
@@ -117,28 +130,28 @@ export const WORLD10_LEVELS: LevelData[] = [
     id: 'w10-4', world: 10,
     title: T('El martillo de la campana', 'The bell hammer'),
     intro: T(
-      'La cuerda del martillo está vacía{n,}. Lo que cuelgues va a golpear la caja contra el botón. ¿Cualquier cosa sirve como martillo?',
-      'The hammer rope is empty{n,}. Whatever you hang on it will smash the crate into the button. Will anything work as a hammer?',
+      '¡Llegamos a la Torre del Reloj, {n}! El reloj del pueblo se paró y la campana de las horas está muda. La cuerda del martillo está vacía: lo que cuelgues va a golpear la caja contra el botón, y el botón arranca la cinta que lleva la pelota hasta la campana de las horas. ¿Cualquier cosa sirve como martillo?',
+      'We made it to the Clock Tower, {n}! The town clock has stopped and the hour bell is silent. The hammer rope is empty: whatever you hang on it will smash the crate into the button, and the button starts the belt that carries the ball to the hour bell. Will anything work as a hammer?',
     ),
-    goals: [{ type: 'lampOn' }, { type: 'inBasket', target: 'ball' }],
+    goals: [{ type: 'lampOn' }, { type: 'ringBell' }],
     parts: [
       { t: 'rope', x: 300, y: 60, a: 60, w: 300, lock: true },
       { t: 'plank', x: 350, y: 402, w: 60, lock: true }, { t: 'crate', x: 350, y: 365 },
       { t: 'button', x: 406, y: 375, a: 270, lock: true }, { t: 'wall', x: 440, y: 300, w: 200, a: 90, lock: true }, { t: 'plank', x: 373, y: 316, w: 90, lock: true },
       { t: 'conveyor', x: 820, y: 400, w: 280, off: true, lock: true },
-      { ...B, x: 800, y: 740 }, { t: 'lamp', x: 140, y: 732, lock: true },
+      { t: 'bell', x: 790, y: 690, lock: true }, { t: 'lamp', x: 140, y: 732, lock: true },
       S(160, 320), S(1000, 420),
     ],
     inventory: { steelball: 1, ball: 1, balloon: 1, plank: 1 },
     hint: T(
-      'Colgá la bola de acero en la punta de la cuerda: la pelota de goma es muy liviana para mover la caja. Poné la pelota sobre la cinta y una tabla inclinada después de la cinta que la devuelva hacia la canasta.',
-      'Hang the steel ball on the end of the rope: the rubber ball is too light to move the crate. Put the ball on the belt, and a tilted plank past the belt that sends it back toward the basket.',
+      'Colgá la bola de acero en la punta de la cuerda: la pelota de goma es muy liviana para mover la caja. Poné la pelota sobre la cinta y una tabla inclinada después de la cinta que la haga rebotar de vuelta contra la campana.',
+      'Hang the steel ball on the end of the rope: the rubber ball is too light to move the crate. Put the ball on the belt, and a tilted plank past the belt that bounces it back into the bell.',
     ),
     concept: {
       title: T('Cantidad de movimiento', 'Momentum'),
       text: T(
-        'Todos los péndulos de igual largo llegan abajo con la misma velocidad, pesen lo que pesen. Pero el pesado lleva más "cantidad de movimiento" (masa por velocidad), así que empuja mucho más fuerte cuando choca. Una pelota liviana rebota contra la caja; la bola de acero la manda volando.',
-        'Pendulums of the same length all reach the bottom at the same speed, however heavy they are. But the heavy one carries more momentum (mass times speed), so it pushes much harder when it hits. A light ball bounces off the crate; the steel ball sends it flying.',
+        'Todos los péndulos de igual largo llegan abajo con la misma velocidad, pesen lo que pesen. Pero el pesado lleva más "cantidad de movimiento" (masa por velocidad), así que empuja mucho más fuerte cuando choca. Una pelota liviana rebota contra la caja; la bola de acero la manda volando. Al final, la pelota choca la campana: el golpe hace vibrar el metal y esa vibración es el sonido.',
+        'Pendulums of the same length all reach the bottom at the same speed, however heavy they are. But the heavy one carries more momentum (mass times speed), so it pushes much harder when it hits. A light ball bounces off the crate; the steel ball sends it flying. At the end, the ball hits the bell: the blow makes the metal vibrate, and that vibration is the sound.',
       ),
       home: T(
         'Poné una caja de fósforos vacía sobre la mesa. Hacé rodar hacia ella una pelotita de papel y después una canica, desde la misma rampa de libros. ¿Cuál la empuja más lejos?',
@@ -152,8 +165,8 @@ export const WORLD10_LEVELS: LevelData[] = [
     id: 'w10-5', world: 10,
     title: T('¡La Campana del Tiempo!', 'The Bell of Time!'),
     intro: T(
-      '¡El gran final, {n}! Un solo rayo de luz tiene que despertar a todo el reloj: el motor, los engranajes, el ventilador y la Campana del Tiempo. Pensalo de atrás para adelante.',
-      'The grand finale, {n}! A single beam of light has to wake up the whole clock: the motor, the gears, the fan and the Bell of Time. Plan it backwards.',
+      '¡La gran prueba, {n}! Un solo rayo de luz tiene que despertar a todo el reloj: el motor, los engranajes, el ventilador y la Campana del Tiempo. Pensalo de atrás para adelante.',
+      'The big test, {n}! A single beam of light has to wake up the whole clock: the motor, the gears, the fan and the Bell of Time. Plan it backwards.',
     ),
     goals: [{ type: 'lampOn' }, { type: 'inBasket', target: 'ball' }, { type: 'popBalloons' }],
     parts: [
@@ -192,7 +205,7 @@ export const WORLD10_BRIEFS: Record<string, Brief> = {
     idea: T('Dos engranajes que se tocan giran al revés. En una fila, el sentido se alterna con cada engranaje.', 'Two touching gears turn opposite ways. In a row, the direction switches with every gear.'),
     ask: T('Si el motor gira al revés que las agujas del reloj y ponés un engranaje en el medio, ¿hacia dónde gira la paleta?', 'If the motor turns opposite to the clock hands and you put one gear in the middle, which way does the paddle turn?'),
     fact: T('El reloj Big Ben de Londres tiene engranajes que mueven agujas de más de 4 metros. ¡Funciona desde 1859!', 'London’s Big Ben clock has gears that move hands over 4 meters long. It has been running since 1859!'),
-    diff: 4,
+    diff: 5,
   },
   'w10-2': {
     idea: T('Un péndulo va más rápido abajo de todo. Lo denso se hunde y lo liviano flota.', 'A pendulum is fastest at the very bottom. Dense things sink and light ones float.'),
@@ -210,7 +223,7 @@ export const WORLD10_BRIEFS: Record<string, Brief> = {
     idea: T('Lo pesado que se mueve empuja más fuerte: lleva más cantidad de movimiento.', 'Heavy moving things push harder: they carry more momentum.'),
     ask: T('Una pelota de goma y una bola de acero se balancean desde la misma altura. ¿Cuál llega más rápido abajo? ¿Cuál golpea más fuerte?', 'A rubber ball and a steel ball swing from the same height. Which reaches the bottom faster? Which hits harder?'),
     fact: T('Las campanas grandes se tocan con un badajo pesado de metal: ¡la Campana de la Libertad de Filadelfia pesa casi una tonelada!', 'Big bells are rung with a heavy metal clapper: the Liberty Bell in Philadelphia weighs almost a ton!'),
-    diff: 5,
+    diff: 4,
   },
   'w10-5': {
     idea: T('Un invento grande es una cadena de inventos chicos: cada uno le pasa la energía al siguiente.', 'A big invention is a chain of small ones: each passes its energy to the next.'),
@@ -228,7 +241,7 @@ export const WORLD10_CLUES: Record<string, [LStr, LStr, LStr]> = {
     T('Probá el invento con un engranaje y mirá la paleta. Si gira para el lado equivocado, ¿cuántos engranajes cambiarían eso? Y no te olvides de la fila de dominós.', 'Try the invention with one gear and watch the paddle. If it turns the wrong way, how many gears would change that? And don’t forget the domino row.'),
   ],
   'w10-2': [
-    T('Hay dos cosas colgando. ¿Cuál de las dos llegaría al fondo de la pileta para apretar el botón?', 'Two things are hanging. Which one could reach the bottom of the pool to press the button?'),
+    T('Hay dos cosas colgando. ¿Cuál de las dos llegaría al fondo de la pileta para cerrar el interruptor?', 'Two things are hanging. Which one could reach the bottom of the pool to close the switch?'),
     T('El péndulo va más rápido abajo de todo. Si la cuerda se corta en ese momento, ¿para dónde sigue la bola?', 'The pendulum is fastest at the bottom. If the rope is cut at that moment, which way does the ball keep going?'),
     T('Cuando el ventilador sople, la pelota va a salir rápido de la pileta. ¿Qué podría frenarla justo arriba de la canasta?', 'When the fan blows, the ball will leave the pool fast. What could stop it right above the basket?'),
   ],
@@ -240,7 +253,7 @@ export const WORLD10_CLUES: Record<string, [LStr, LStr, LStr]> = {
   'w10-4': [
     T('¿Qué hay en la punta de la cuerda del martillo? ¿Qué pasa si la dejás así?', 'What’s on the end of the hammer rope? What happens if you leave it like that?'),
     T('Algo liviano rebota contra la caja; algo pesado la empuja. ¿Cuál de tus objetos tiene más masa?', 'Something light bounces off the crate; something heavy pushes it. Which of your objects has the most mass?'),
-    T('El botón enciende la cinta. ¿Qué querés que lleve la cinta, y adónde cae cuando se termina?', 'The button turns on the belt. What do you want the belt to carry, and where does it fall when the belt ends?'),
+    T('El botón enciende la cinta. ¿Qué querés que lleve la cinta, y adónde cae cuando se termina? La campana está del otro lado.', 'The button turns on the belt. What do you want the belt to carry, and where does it fall when the belt ends? The bell is back the other way.'),
   ],
   'w10-5': [
     T('Empezá por el final: ¿qué hace que la paleta gire? ¿Y qué enciende al motor?', 'Start from the end: what makes the paddle spin? And what switches the motor on?'),

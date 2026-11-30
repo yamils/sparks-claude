@@ -31,22 +31,22 @@ export const WORLD8_LEVELS: LevelData[] = [
   {
     id: 'w8-2', world: 8,
     title: { es: 'El ascensor minero', en: 'The mine elevator' },
-    intro: { es: 'En las minas, los ascensores suben con contrapeso. Si la caja llega al botón del techo, se prende la luz y arranca la cinta de la vagoneta. ¿Adónde va a ir a parar?', en: 'In mines, elevators go up with a counterweight. If the crate reaches the ceiling button, the light comes on and the cart’s belt starts. Where will the cart end up?' },
+    intro: { es: 'En las minas, los ascensores suben con contrapeso. Acá el ascensor se rompió: solo quedó la rueda del techo y la caja en el piso. Armalo de nuevo con la soga, {n}. Si la caja llega al botón del techo, se prende la luz y arranca la cinta de la vagoneta. ¿Adónde va a ir a parar?', en: 'In mines, elevators go up with a counterweight. This one is broken: only the ceiling wheel and the crate on the floor are left. Rebuild it with the cord, {n}. If the crate reaches the ceiling button, the light comes on and the cart’s belt starts. Where will the cart end up?' },
     goals: [{ type: 'lampOn' }, { type: 'inBasket', target: 'crate' }],
     parts: [
-      { t: 'pulley', x: 260, y: 100, w: 320, lock: true }, { t: 'crate', x: 234, y: 420 },
+      { t: 'wheel', x: 280, y: 100, w: 40, lock: true }, { t: 'crate', x: 240, y: 744 },
       { t: 'plank', x: 234, y: 208, w: 120, lock: true }, { t: 'button', x: 234, y: 230, a: 180, lock: true },
       { t: 'conveyor', x: 800, y: 300, w: 320, off: true, lock: true }, { t: 'crate', x: 700, y: 259 },
       { ...B, x: 700, y: 740 }, { t: 'lamp', x: 460, y: 732, lock: true }, S(290, 510), S(1025, 360),
     ],
-    inventory: { steelball: 1, ball: 1, plank: 1 },
-    hint: { es: 'Colgá la bola de acero en el gancho libre de la polea: pesa más que la caja. Después poné la tabla inclinada debajo del final de la cinta, bajando hacia la canasta.', en: 'Hang the steel ball on the pulley’s free hook: it weighs more than the crate. Then put the plank at a slant under the end of the belt, sloping down toward the basket.' },
+    inventory: { steelball: 1, ball: 1, cord: 1, plank: 1 },
+    hint: { es: 'Poné la bola de acero en el aire, a la derecha de la rueda, y atá la soga de la caja, pasando por arriba de la rueda, hasta la bola: pesa más que la caja. Después poné la tabla inclinada debajo del final de la cinta, bajando hacia la canasta.', en: 'Put the steel ball in the air to the right of the wheel and tie the cord from the crate, over the top of the wheel, to the ball: it weighs more than the crate. Then put the plank at a slant under the end of the belt, sloping down toward the basket.' },
     concept: {
       title: { es: 'El contrapeso', en: 'The counterweight' },
-      text: { es: 'En una polea, el lado más pesado baja y el otro sube. La bola de acero que baja (energía de altura) levanta la caja, la caja aprieta el botón (electricidad) y la cinta mueve la vagoneta (movimiento). Los ascensores de verdad usan un contrapeso para gastar mucha menos energía.', en: 'In a pulley, the heavier side goes down and the other goes up. The falling steel ball (height energy) lifts the crate, the crate presses the button (electricity) and the belt moves the cart (motion). Real elevators use a counterweight so they need much less energy.' },
+      text: { es: 'Con una soga sobre una rueda (una polea), el lado más pesado baja y el otro sube. La bola de acero que baja (energía de altura) levanta la caja, la caja aprieta el botón (electricidad) y la cinta mueve la vagoneta (movimiento). Los ascensores de verdad usan un contrapeso para gastar mucha menos energía.', en: 'With a cord over a wheel (a pulley), the heavier side goes down and the other goes up. The falling steel ball (height energy) lifts the crate, the crate presses the button (electricity) and the belt moves the cart (motion). Real elevators use a counterweight so they need much less energy.' },
       home: { es: 'Pasá un hilo por el respaldo de una silla y atá un vasito de plástico en cada punta. Poné una goma en uno y andá sumando monedas en el otro. ¿Con cuántas sube la goma?', en: 'Run a string over the back of a chair and tie a plastic cup to each end. Put an eraser in one and keep adding coins to the other. How many coins lift the eraser?' },
     },
-    solution: [{ t: 'steelball', x: 296, y: 420 }, { t: 'plank', x: 940, y: 500, a: 330, w: 360 }],
+    solution: [{ t: 'steelball', x: 320, y: 220 }, { t: 'cord', x: 240, y: 744, px: 280, py: 100, x2: 320, y2: 220 }, { t: 'plank', x: 940, y: 500, a: 330, w: 360 }],
   },
   {
     id: 'w8-3', world: 8,
@@ -115,11 +115,11 @@ export const WORLD8_BRIEFS: Record<string, Brief> = {
     idea: { es: 'Un solo rebote puede arrancar un invento larguísimo: cada parte le pasa la energía a la siguiente.', en: 'A single bounce can start a very long invention: each part passes its energy to the next.' },
     ask: { es: 'La repisa está un poco más baja que la pelota. ¿Podría una pelota rebotar más alto que desde donde cayó?', en: 'The ledge is a bit lower than the ball. Could a ball ever bounce higher than where it fell from?' },
     fact: { es: 'Los mineros de antes usaban la lámpara de Davy (1815): una llama encerrada en una malla de metal para que no encendiera los gases de la mina.', en: 'Miners long ago used the Davy lamp (1815): a flame inside a metal mesh so it wouldn’t ignite the mine’s gases.' },
-    diff: 3,
+    diff: 4,
   },
   'w8-2': {
     idea: { es: 'En una polea gana el lado más pesado. ¡Elegí bien qué colgar!', en: 'In a pulley the heavier side wins. Choose carefully what to hang!' },
-    ask: { es: '¿Qué pesa más: la caja, la pelota de goma o la bola de acero? ¿Cuál puede levantar la caja?', en: 'What weighs more: the crate, the rubber ball or the steel ball? Which one can lift the crate?' },
+    ask: { es: '¿Qué pesa más: la caja, la pelota de goma o la bola de acero? Si la atás del otro lado de la rueda, ¿cuál puede levantar la caja?', en: 'What weighs more: the crate, the rubber ball or the steel ball? If you tie it on the other side of the wheel, which one can lift the crate?' },
     fact: { es: 'Algunas minas de oro de Sudáfrica llegan a casi 4 kilómetros de profundidad. ¡Los mineros bajan en ascensores gigantes con contrapesos!', en: 'Some gold mines in South Africa go almost 4 kilometres deep. Miners ride down in giant elevators with counterweights!' },
     diff: 4,
   },
@@ -152,8 +152,8 @@ export const WORLD8_CLUES: Record<string, [LStr, LStr, LStr]> = {
   ],
   'w8-2': [
     { es: '¿Qué tiene que tocar el botón del techo? ¿Y qué le pasa a la vagoneta cuando la cinta arranca?', en: 'What has to touch the ceiling button? And what happens to the cart when the belt starts?' },
-    { es: 'En una polea la cuerda une los dos lados: si uno baja, el otro sube. Gana el que pesa más.', en: 'In a pulley the rope joins both sides: when one goes down, the other goes up. The heavier one wins.' },
-    { es: 'Hay dos problemas: algo pesado para el gancho vacío, y un camino para la vagoneta cuando se cae de la cinta.', en: 'There are two problems: something heavy for the empty hook, and a path for the cart when it falls off the belt.' },
+    { es: 'Una soga que pasa por arriba de una rueda une los dos lados: si uno baja, el otro sube. Gana el que pesa más.', en: 'A cord running over a wheel joins both sides: when one goes down, the other goes up. The heavier one wins.' },
+    { es: 'Hay dos problemas: algo pesado, bien alto, para el otro lado de la soga, y un camino para la vagoneta cuando se cae de la cinta.', en: 'There are two problems: something heavy, up high, for the other end of the cord, and a path for the cart when it falls off the belt.' },
   ],
   'w8-3': [
     { es: 'Mirá la bola un rato: ¿dónde va más rápido? ¿Y hacia dónde se mueve en ese momento?', en: 'Watch the ball for a while: where is it fastest? And which way is it moving at that moment?' },

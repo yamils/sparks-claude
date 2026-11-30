@@ -38,8 +38,8 @@ export const PLUS_W9_LEVELS: LevelData[] = [
     id: 'w9-6', world: 9,
     title: { es: 'El punto caliente', en: 'The hot spot' },
     intro: {
-      es: 'Con la Lente Estelar aprendimos un truco, {n}: una lupa junta la luz en un punto chiquito y caliente. Si el globo explota, el ruido despierta a Rulo… y Pipa está esperando que se prenda la luz de la cúpula.',
-      en: 'The Star Lens taught us a trick, {n}: a magnifier gathers light into a tiny hot spot. If the balloon pops, the noise wakes Rulo… and Pipa is waiting for the dome light to come on.',
+      es: 'Los astrónomos nos enseñaron un truco, {n}: una lupa junta la luz en un punto chiquito y caliente. Si el globo explota, el ruido despierta a Rulo… y Pipa está esperando que se prenda la luz de la cúpula.',
+      en: 'The astronomers taught us a trick, {n}: a magnifier gathers light into a tiny hot spot. If the balloon pops, the noise wakes Rulo… and Pipa is waiting for the dome light to come on.',
     },
     goals: [{ type: 'popBalloons' }, { type: 'lampOn' }, { type: 'happy', who: 'bird' }],
     parts: [
@@ -167,7 +167,7 @@ export const PLUS_W9_BRIEFS: Record<string, Brief> = {
     idea: { es: 'Un electroimán solo es imán mientras le pasa corriente. Seguí la luz y la corriente para ver dónde se corta.', en: 'An electromagnet is only a magnet while current flows through it. Follow the light and the current to see where they stop.' },
     ask: { es: 'Mirá el rayo de luz cuando arranca el invento. ¿Hasta dónde llega? ¿Llega al panel solar?', en: 'Watch the beam when the invention starts. How far does it get? Does it reach the solar panel?' },
     fact: { es: 'Los trenes maglev de Japón y China flotan sobre las vías gracias a electroimanes gigantes, ¡y pueden ir a más de 500 km por hora!', en: 'Maglev trains in Japan and China float above their tracks thanks to giant electromagnets, and they can go faster than 500 km per hour!' },
-    diff: 5,
+    diff: 4,
   },
 };
 
@@ -190,4 +190,4 @@ export const PLUS_W9_CLUES: Record<string, [LStr, LStr, LStr]> = {
 };
 
 /** Play order of world 9 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
-export const ORDER_W9: string[] = ['w9-1', 'w9-2', 'w9-3', 'w9-4', 'w9-5', 'w9-6', 'w9-7', 'w9-8'];
+export const ORDER_W9: string[] = ['w9-2', 'w9-8', 'w9-1', 'w9-3', 'w9-4', 'w9-6', 'w9-5', 'w9-7'];

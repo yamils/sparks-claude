@@ -27,7 +27,7 @@ export const PLUS_W1_LEVELS: LevelData[] = [
   {
     id: 'w1-7', world: 1,
     title: { es: '¡Arreglá el invento! La pista de la campana', en: 'Fix the invention! The bell run' },
-    intro: { es: 'Esta pista de canicas termina en una campana: suena cuando algo la golpea fuerte. Pero se cayó una rampa… ¿dónde iba?', en: 'This marble run ends at a bell: it rings when something hits it hard. But one ramp fell off… where did it go?' },
+    intro: { es: 'Esta pista de canicas termina en la campana. Pero se cayó una rampa… ¿dónde iba?', en: 'This marble run ends at the bell. But one ramp fell off… where did it go?' },
     goals: [{ type: 'ringBell' }],
     parts: [
       { t: 'ball', x: 150, y: 100, lock: true },

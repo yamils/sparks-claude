@@ -3,7 +3,7 @@ import type { Brief } from '../briefs';
 import { plugPoint } from '../../core/links';
 
 // Extra levels for world 8 (ids w8-6 .. w8-8), using the newer mechanics.
-// The Crystal Mine after the Singing Crystal was found: Rulo's wheel, the mine's ventilation
+// The Crystal Mine on the way to the Singing Crystal: Rulo's wheel, the mine's ventilation
 // and a whole chain of carts and bells. Every level is still a long chain of energy.
 const S = (x: number, y: number): Placement => ({ t: 'spark', x, y });
 /** a cable from one part's plug to another's (the way the editor stores it) */
@@ -44,8 +44,8 @@ export const PLUS_W8_LEVELS: LevelData[] = [
     id: 'w8-6', world: 8,
     title: { es: 'La rueda de Rulo', en: 'Rulo’s wheel' },
     intro: {
-      es: '¡Rulo vino con nosotros a la mina, {n}! Duerme en su rueda, pero si algo lo despierta corre como loco. Una correa lleva el giro de su rueda al generador, y con cables (de un enchufe a otro) la electricidad viaja a la lámpara y a la cinta de la vagoneta.',
-      en: 'Rulo came down the mine with us, {n}! He’s asleep in his wheel, but if something wakes him he runs like crazy. A belt carries his wheel’s turning to the generator, and with cables (from one plug to another) the electricity travels to the lamp and the cart’s conveyor.',
+      es: '¡Rulo nos acompaña en la mina, {n}! Duerme en su rueda, pero si algo lo despierta corre como loco. Una correa lleva el giro de su rueda al generador, y con cables (de un enchufe a otro) la electricidad viaja a la lámpara y a la cinta de la vagoneta.',
+      en: 'Rulo is keeping us company in the mine, {n}! He’s asleep in his wheel, but if something wakes him he runs like crazy. A belt carries his wheel’s turning to the generator, and with cables (from one plug to another) the electricity travels to the lamp and the cart’s conveyor.',
     },
     goals: [{ type: 'happy', who: 'hamster' }, { type: 'lampOn' }, { type: 'inBasket', target: 'crate' }],
     parts: [
@@ -121,8 +121,8 @@ export const PLUS_W8_LEVELS: LevelData[] = [
     id: 'w8-8', world: 8,
     title: { es: '¡Arreglá el invento! La línea de vagonetas', en: 'Fix the invention! The cart line' },
     intro: {
-      es: 'Los mineros armaron un invento larguísimo para festejar el Cristal Cantor, {n}, pero se rompió: la campana se cayó y la correa de Rulo se soltó. ¡Encontrá dónde iban!',
-      en: 'The miners built a super long invention to celebrate the Singing Crystal, {n}, but it broke: the bell fell down and Rulo’s belt came off. Find where they go!',
+      es: 'Los mineros armaron un invento larguísimo para avisar que sale la línea de vagonetas, {n}, y Rulo, el hámster del taller, corre en su rueda para mover la cinta. Pero se rompió: la campana se cayó y la correa de Rulo se soltó. ¡Encontrá dónde iban!',
+      en: 'The miners built a super long invention to announce that the cart line is leaving, {n}, and Rulo, the workshop’s hamster, runs in his wheel to move the conveyor. But it broke: the bell fell down and Rulo’s belt came off. Find where they go!',
     },
     goals: [{ type: 'ringBell' }, { type: 'lampOn' }, { type: 'fireConfetti' }],
     parts: [
@@ -173,7 +173,7 @@ export const PLUS_W8_BRIEFS: Record<string, Brief> = {
     idea: { es: 'Para arreglar una máquina, seguí la energía paso a paso y buscá dónde se corta la cadena.', en: 'To fix a machine, follow the energy step by step and look for where the chain breaks.' },
     ask: { es: 'Rulo se despierta con los ruidos fuertes. ¿Qué cosa del invento podría hacer un ruido fuerte cerca de él?', en: 'Rulo wakes up with loud noises. What in the invention could make a loud noise near him?' },
     fact: { es: 'En las minas de antes se usaban campanas para avisar a los mineros: un toque para subir, dos para bajar. ¡Era el “teléfono” de la mina!', en: 'Old mines used bells to signal the miners: one ring to go up, two to go down. It was the mine’s “telephone”!' },
-    diff: 5,
+    diff: 4,
   },
 };
 
@@ -196,4 +196,4 @@ export const PLUS_W8_CLUES: Record<string, [LStr, LStr, LStr]> = {
 };
 
 /** Play order of world 8 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
-export const ORDER_W8: string[] = ['w8-1', 'w8-2', 'w8-3', 'w8-4', 'w8-5', 'w8-6', 'w8-7', 'w8-8'];
+export const ORDER_W8: string[] = ['w8-1', 'w8-3', 'w8-8', 'w8-2', 'w8-4', 'w8-6', 'w8-7', 'w8-5'];

@@ -59,17 +59,17 @@ export const BASE_W4_LEVELS: LevelData[] = [
   {
     id: 'w4-4', world: 4,
     title: { es: 'Catapulta casera', en: 'Homemade catapult' },
-    intro: { es: 'Esta vez el balancín lo ponés vos. ¡Pensá bien dónde!', en: 'This time you place the seesaw. Think carefully about where!' },
-    goals: [{ type: 'inBasket', target: 'ball' }],
-    parts: [{ t: 'steelball', x: 560, y: 80 }, { t: 'plank', x: 760, y: 600, a: 30, w: 320, lock: true }, { ...B, x: 950, y: 740 }, { t: 'wall', x: 1030, y: 560, w: 280, a: 90, lock: true }, S(560, 300), S(820, 480)],
+    intro: { es: '¡Tornillo quedó del otro lado del paredón, {n}, y no ve su hueso! Esta vez el balancín lo ponés vos: con la bola de acero, lanzale el hueso por arriba. ¡Pensá bien dónde!', en: 'Tornillo is stuck on the other side of the big wall, {n}, and he can’t see his bone! This time you place the seesaw: use the steel ball to throw the bone over to him. Think carefully about where!' },
+    goals: [{ type: 'happy', who: 'puppy' }],
+    parts: [{ t: 'steelball', x: 560, y: 80, wt: 2 }, { t: 'wall', x: 760, y: 652, w: 240, a: 90, lock: true }, { t: 'puppy', x: 1150, y: 750, f: true, lock: true }, { t: 'bone', x: 400, y: 600, lock: true }, S(560, 300), S(660, 160)],
     inventory: { seesaw: 1, ball: 1, plank: 1 },
-    hint: { es: 'La bola de acero va a caer derecho. Poné el balancín con la punta DERECHA justo debajo, y la pelota en la punta izquierda.', en: 'The steel ball will drop straight down. Put the seesaw with its RIGHT end right under it, and the ball on the left end.' },
+    hint: { es: 'El hueso y la bola de acero caen derecho. Poné el balancín entre los dos: el hueso tiene que caer en la punta IZQUIERDA y la bola de acero en la DERECHA.', en: 'The bone and the steel ball both drop straight down. Put the seesaw between them: the bone must land on the LEFT end and the steel ball on the RIGHT end.' },
     concept: {
       title: { es: 'Fuerza y velocidad', en: 'Force and speed' },
-      text: { es: 'Del lado donde cae la bola pesada hay mucha fuerza. Del otro lado, la palanca la convierte en velocidad. Cuanto más alto cae la bola de acero, ¡más lejos vuela la pelota!', en: 'On the side where the heavy ball lands there is a lot of force. On the other side, the lever turns it into speed. The higher the steel ball falls from, the farther the ball flies!' },
+      text: { es: 'Del lado donde cae la bola pesada hay mucha fuerza. Del otro lado, la palanca la convierte en velocidad. Cuanto más alto y más pesado cae el peso, ¡más lejos vuela lo que está del otro lado!', en: 'On the side where the heavy ball lands there is a lot of force. On the other side, the lever turns it into speed. The higher and heavier the falling weight, the farther the thing on the other end flies!' },
       home: { es: 'Con la catapulta de regla, probá soltar la goma desde más alto. ¿Llega más lejos?', en: 'With your ruler catapult, try dropping the eraser from higher up. Does it go farther?' },
     },
-    solution: [{ t: 'seesaw', x: 470, y: 700 }, { t: 'ball', x: 380, y: 640 }],
+    solution: [{ t: 'seesaw', x: 490, y: 680 }],
   },
   {
     id: 'w4-5', world: 4,
@@ -106,13 +106,13 @@ export const BASE_W4_BRIEFS: Record<string, Brief> = {
     idea: { es: 'En un invento en cadena, cada paso provoca el siguiente. Pensá de atrás para adelante.', en: 'In a chain invention, each step causes the next. Think backwards from the goal.' },
     ask: { es: '¿Qué tiene que apretar el botón? ¿Y qué tiene que mover a eso?', en: 'What has to press the button? And what has to move that?' },
     fact: { es: 'Los ingenieros usan "diagramas de causa y efecto" para encontrar fallas: preguntan "¿por qué?" paso a paso, igual que vos.', en: 'Engineers use “cause and effect diagrams” to find faults: they ask “why?” step by step, just like you.' },
-    diff: 2,
+    diff: 1,
   },
   'w4-4': {
     idea: { es: 'La catapulta lanza hacia el lado donde cae el peso. ¡Ubicala con cuidado!', en: 'A catapult launches toward the side where the weight lands. Place it carefully!' },
-    ask: { es: '¿De qué lado del balancín tiene que caer la bola de acero?', en: 'On which side of the seesaw should the steel ball land?' },
+    ask: { es: '¿De qué lado del balancín tiene que caer la bola de acero para que el hueso vuele hacia Tornillo?', en: 'On which side of the seesaw should the steel ball land so the bone flies toward Tornillo?' },
     fact: { es: 'Hace casi 2.000 años ya existían catapultas que lanzaban piedras a cientos de metros, usando palancas y cuerdas retorcidas.', en: 'Almost 2,000 years ago, catapults could hurl stones hundreds of meters using levers and twisted ropes.' },
-    diff: 3,
+    diff: 2,
   },
   'w4-5': {
     idea: { es: 'Gravedad, dominós, electricidad y viento, todo junto. Seguí el camino de la energía.', en: 'Gravity, dominoes, electricity and wind, all together. Follow the path of the energy.' },
@@ -142,7 +142,7 @@ export const BASE_W4_CLUES: Record<string, [LStr, LStr, LStr]> = {
   'w4-4': [
     { es: '¿Para dónde va a caer la bola de acero? Fijate bien qué hay justo debajo.', en: 'Where will the steel ball fall? Look closely at what’s right below it.' },
     { es: 'La palanca convierte la fuerza de la bola pesada en velocidad del otro lado. ¿Qué necesita haber en ese otro lado?', en: 'The lever turns the heavy ball’s force into speed on the other side. What needs to be on that other side?' },
-    { es: 'Probá varias posiciones del balancín y mirá hacia dónde sale disparada la pelota. ¿La tabla fija te puede ayudar?', en: 'Try a few seesaw positions and watch where the ball shoots off. Can the fixed plank help you?' },
+    { es: 'Tornillo solo camina hacia el hueso cuando lo ve. ¿Qué tiene que pasar por arriba del paredón? ¿Te sirven todas las piezas de la caja?', en: 'Tornillo only walks to his bone once he sees it. What has to fly over the big wall? Do you need every part in the box?' },
   ],
   'w4-5': [
     { es: '¿Qué cosa prende el ventilador y la luz? Seguí los pasos del invento desde el final.', en: 'What turns on the fan and the light? Follow the invention’s steps from the end.' },

@@ -11,8 +11,8 @@ export const PLUS_W4_LEVELS: LevelData[] = [
     id: 'w4-6', world: 4,
     title: { es: 'La correa de la fábrica', en: 'The factory belt' },
     intro: {
-      es: '¡Bienvenido a la fábrica, {n}! La pelota espera sobre la cinta, pero la cinta no tiene motor. Una correa lleva el giro de una rueda a otra: poné el motor, arrastrá la correa hasta el motor y después tocá la cinta.',
-      en: 'Welcome to the factory, {n}! The ball is waiting on the conveyor, but the conveyor has no motor. A belt carries turning from one wheel to another: place the motor, drag the belt onto the motor, then tap the conveyor.',
+      es: '¡Las máquinas de la fábrica también hacen cadenas, {n}! La pelota espera sobre la cinta, pero la cinta no tiene motor. Poné el motor y uní su rueda con la cinta usando la correa.',
+      en: 'Factory machines make chains too, {n}! The ball is waiting on the conveyor, but the conveyor has no motor. Place the motor and join it to the conveyor with the belt.',
     },
     goals: [{ type: 'dominoes' }],
     parts: [
@@ -22,7 +22,7 @@ export const PLUS_W4_LEVELS: LevelData[] = [
       ...[820, 870, 920, 970, 1020, 1070, 1120].map((x) => ({ t: 'domino' as const, x, y: 737, lock: true })),
       S(560, 520), S(790, 690),
     ],
-    inventory: { motor: 1, belt: 1, wheel: 1, gear: 1 },
+    inventory: { motor: 1, belt: 1, gear: 1, fan: 1 },
     hint: {
       es: 'Poné el motor a la izquierda, más arriba que la cinta. Arrastrá la correa al motor y tocá el rodillo izquierdo de la cinta.',
       en: 'Put the motor on the left, higher than the conveyor. Drag the belt onto the motor and tap the conveyor’s left roller.',
@@ -44,8 +44,8 @@ export const PLUS_W4_LEVELS: LevelData[] = [
     id: 'w4-7', world: 4,
     title: { es: 'La dínamo de la palanca', en: 'The lever dynamo' },
     intro: {
-      es: 'La palanca ya está lista: la bola cae, el balancín lanza la pelota y la pelota aprieta el botón que prende el motor. Un generador convierte giro en electricidad, y un cable la lleva: arrastrá el cable hasta el generador y después tocá una lámpara.',
-      en: 'The lever is ready: the ball drops, the seesaw throws the ball and the ball presses the button that starts the motor. A generator turns spinning into electricity, and a cable carries it: drag the cable onto the generator, then tap a lamp.',
+      es: 'La palanca ya está lista: la bola cae, el balancín lanza la pelota y la pelota aprieta el botón que prende el motor. Pero el motor solo gira… ¿cómo llega esa energía hasta las lámparas?',
+      en: 'The lever is ready: the ball drops, the seesaw throws the ball and the ball presses the button that starts the motor. But the motor only spins… how does that energy get to the lamps?',
     },
     goals: [{ type: 'lampOn' }],
     parts: [
@@ -56,7 +56,7 @@ export const PLUS_W4_LEVELS: LevelData[] = [
       { t: 'cable', x: 1020, y: 768, x2: 1180, y2: 768, lock: true },
       S(500, 420), S(700, 575),
     ],
-    inventory: { generator: 1, cable: 1, wheel: 1, spring: 1 },
+    inventory: { generator: 1, cable: 1, gear: 1, spring: 1 },
     hint: {
       es: 'Poné el generador justo debajo del motor, tocándolo, para que el motor lo haga girar. Después arrastrá el cable al generador y tocá una lámpara.',
       en: 'Put the generator right under the motor, touching it, so the motor turns it. Then drag the cable onto the generator and tap a lamp.',
@@ -78,8 +78,8 @@ export const PLUS_W4_LEVELS: LevelData[] = [
     id: 'w4-8', world: 4,
     title: { es: '¡Arreglá el invento! La cinta al revés', en: 'Fix the invention! The backward belt' },
     intro: {
-      es: '¡Uy, {n}! Alguien desarmó la línea de montaje. El motor gira para el lado equivocado: si la caja va hacia la izquierda, nunca llega al interruptor. ¿Qué le falta al invento?',
-      en: 'Oops, {n}! Someone took the assembly line apart. The motor turns the wrong way: if the crate goes left, it never reaches the switch. What is the invention missing?',
+      es: '¡Uy, {n}! Alguien desarmó la línea de montaje. El motor gira para el lado equivocado: si la caja va hacia la izquierda, nunca llega al interruptor. Pieza nueva: la rueda gira libre en su eje, y la mueve algo que gira tocándola o una correa. ¿Qué le falta al invento?',
+      en: 'Oops, {n}! Someone took the assembly line apart. The motor turns the wrong way: if the crate goes left, it never reaches the switch. New part: the wheel spins freely on its axle, turned by something spinning that touches it or by a belt. What is the invention missing?',
     },
     goals: [{ type: 'lampOn' }, { type: 'fireConfetti' }],
     parts: [
@@ -118,7 +118,7 @@ export const PLUS_W4_BRIEFS: Record<string, Brief> = {
     idea: { es: 'Una correa pasa el giro de una rueda a otra, y las dos giran para el mismo lado.', en: 'A belt passes turning from one wheel to another, and both turn the same way.' },
     ask: { es: 'Si el motor gira como las agujas del reloj, ¿para qué lado va a llevar la cinta a la pelota?', en: 'If the motor turns clockwise, which way will the conveyor carry the ball?' },
     fact: { es: 'Las primeras fábricas tenían un solo motor enorme y decenas de correas que llevaban el giro a todas las máquinas a la vez.', en: 'The first factories had one huge engine and dozens of belts carrying its turning to every machine at once.' },
-    diff: 3,
+    diff: 1,
   },
   'w4-7': {
     idea: { es: 'Un generador solo da electricidad mientras gira, y la corriente necesita un cable para llegar.', en: 'A generator only makes electricity while it turns, and the current needs a cable to get anywhere.' },
@@ -153,4 +153,4 @@ export const PLUS_W4_CLUES: Record<string, [LStr, LStr, LStr]> = {
 };
 
 /** Play order of world 4 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
-export const ORDER_W4: string[] = ['w4-1', 'w4-2', 'w4-3', 'w4-4', 'w4-5', 'w4-6', 'w4-7', 'w4-8'];
+export const ORDER_W4: string[] = ['w4-1', 'w4-6', 'w4-3', 'w4-2', 'w4-4', 'w4-7', 'w4-8', 'w4-5'];
