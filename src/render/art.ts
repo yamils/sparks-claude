@@ -1,5 +1,6 @@
 import type { PartInstance } from '../core/simulation';
 import { DEG } from '../core/simulation';
+import { beltPath } from '../core/links';
 import type { Placement } from '../core/types';
 
 export const INK = '#2d2347';
@@ -45,7 +46,8 @@ export function drawPart(c: C, p: Placement, pose: Pose, t: number, inst?: PartI
   if (p.f) c.scale(-1, 1);
   c.lineJoin = 'round';
   c.lineCap = 'round';
-  const on = inst ? inst.on : !p.off;
+  // a conveyor or fan with a belt has no motor of its own: it is "on" while the belt turns it
+  const on = inst ? (inst.s.belted ? Math.abs(inst.s.w ?? 0) > 0.005 : inst.on) : !p.off;
   const skin = partSkins[p.t];
   if (skin && drawSkin(c, p, skin, pose, t, inst)) { c.restore(); return; }
 
@@ -280,12 +282,18 @@ export function drawPart(c: C, p: Placement, pose: Pose, t: number, inst?: PartI
         circle(c, x, 0, 6);
         fillStroke(c, '#c0c4d8', 2);
       }
-      // direction arrow
-      c.fillStyle = on ? '#fff' : '#ccd';
-      c.beginPath();
-      c.moveTo(w / 2 - 6, -20); c.lineTo(w / 2 - 18, -26); c.lineTo(w / 2 - 18, -14); c.closePath();
-      c.fill();
-      c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+      // direction arrow (a belted conveyor goes whichever way its belt turns it)
+      const dir = inst?.s.belted ? Math.sign(inst.s.w ?? 0) * (p.f ? -1 : 1) : 1;
+      if (dir !== 0 || !inst?.s.belted) {
+        c.save();
+        if (dir < 0) c.scale(-1, 1);
+        c.fillStyle = on ? '#fff' : '#ccd';
+        c.beginPath();
+        c.moveTo(w / 2 - 6, -20); c.lineTo(w / 2 - 18, -26); c.lineTo(w / 2 - 18, -14); c.closePath();
+        c.fill();
+        c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+        c.restore();
+      }
       break;
     }
     case 'magnet': {
@@ -463,6 +471,22 @@ export function drawPart(c: C, p: Placement, pose: Pose, t: number, inst?: PartI
       if (p.t === 'gear') { rr(c, r * 0.4, -6, r - r * 0.4 + 38, 12, 5); fillStroke(c, '#ef476f', 2.5); }
       circle(c, 0, 0, 7); fillStroke(c, '#5b5f97', 2.5);
       if (p.t === 'motor') { c.rotate(-pose.angle); c.fillStyle = on ? '#06d6a0' : '#ef476f'; circle(c, 22, -22, 5); c.fill(); }
+      break;
+    }
+    case 'wheel': {
+      const r = p.w ?? 40;
+      // rubber tyre, wooden disc, spokes that spin and a little crank knob
+      circle(c, 0, 0, r + 3); fillStroke(c, '#3d405b');
+      circle(c, 0, 0, r - 4); fillStroke(c, '#ffd166', 2.5);
+      c.strokeStyle = '#d68c45'; c.lineWidth = Math.max(3, r / 9);
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2;
+        c.beginPath(); c.moveTo(Math.cos(a) * 8, Math.sin(a) * 8); c.lineTo(Math.cos(a) * (r - 7), Math.sin(a) * (r - 7)); c.stroke();
+      }
+      circle(c, 0, 0, r - 4); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+      circle(c, r * 0.62, 0, Math.max(4, r * 0.14)); fillStroke(c, '#ef476f', 2.5);
+      circle(c, 0, 0, 8); fillStroke(c, '#5b5f97', 2.5);
+      shine(c, -r * 0.4, -r * 0.45, r * 0.22, r * 0.1, 0.45);
       break;
     }
     case 'barmagnet': {
@@ -816,6 +840,94 @@ export function drawTie(c: C, p: Placement, ends: { x: number; y: number }[], t:
     // ceiling bracket
     c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(p.x, p.y - 34); c.strokeStyle = INK; c.lineWidth = 4; c.stroke();
     rr(c, p.x - 16, p.y - 40, 32, 8, 3); fillStroke(c, '#8d99ae', 2.5);
+  }
+  c.restore();
+}
+
+type Wheel = { x: number; y: number; r: number };
+type Pt = { x: number; y: number };
+
+/** A belt: a rubber band wrapped around two pulleys, with dashes that travel as it runs. */
+export function drawBelt(c: C, a: Wheel, b: Wheel, travel: number, hubs: [boolean, boolean] = [false, false], loose = false) {
+  c.save();
+  c.lineJoin = 'round';
+  c.lineCap = 'round';
+  const A = { ...a, r: a.r + 4 }, B = { ...b, r: b.r + 4 };
+  // little pulleys on parts that don't show one (conveyor roller, fan hub)
+  [A, B].forEach((w, i) => {
+    if (!hubs[i]) return;
+    circle(c, w.x, w.y, w.r - 3); fillStroke(c, '#c0c4d8', 2.5);
+    c.save(); c.translate(w.x, w.y); c.rotate(travel / Math.max(4, w.r)); c.strokeStyle = '#5b5f97'; c.lineWidth = 2.5;
+    for (let k = 0; k < 3; k++) { c.rotate(Math.PI / 3); c.beginPath(); c.moveTo(-(w.r - 6), 0); c.lineTo(w.r - 6, 0); c.stroke(); }
+    c.restore();
+  });
+  const { th, phi } = beltPath(A, B);
+  const path = () => {
+    c.beginPath();
+    c.arc(A.x, A.y, A.r, th + phi, th - phi + Math.PI * 2);
+    c.arc(B.x, B.y, B.r, th - phi, th + phi);
+    c.closePath();
+  };
+  if (loose) c.globalAlpha = 0.45;
+  path(); c.strokeStyle = INK; c.lineWidth = 10; c.stroke();
+  path(); c.strokeStyle = '#7a4e2d'; c.lineWidth = 5.5; c.stroke();
+  // the dashes follow the belt the way the first wheel turns it
+  path(); c.strokeStyle = '#ffd166'; c.lineWidth = 2.5; c.setLineDash([9, 11]); c.lineDashOffset = -travel; c.stroke();
+  c.restore();
+}
+
+function ropeLine(c: C, pts: Pt[]) {
+  if (pts.length < 2) return;
+  const trace = () => { c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y))); };
+  trace(); c.strokeStyle = INK; c.lineWidth = 5; c.stroke();
+  trace(); c.strokeStyle = '#d4a373'; c.lineWidth = 2.5; c.setLineDash([5, 4]); c.stroke(); c.setLineDash([]);
+}
+function knot(c: C, q: Pt) { circle(c, q.x, q.y, 5); fillStroke(c, '#d4a373', 2.5); }
+
+/**
+ * A tied cord: straight spans between its ends, or over the top of a wheel
+ * (`over`: wheel centre and the rim points where each side leaves it).
+ */
+export function drawCord(c: C, a: Pt, b: Pt, over?: { x: number; y: number; r: number; rim: Pt[] }, loose = false) {
+  c.save();
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+  if (loose) c.globalAlpha = 0.45;
+  if (over) {
+    const [r0, r1] = over.rim;
+    const pts: Pt[] = [a, r0];
+    // over the top of the wheel, from one rim point to the other
+    const a0 = Math.atan2(r0.y - over.y, r0.x - over.x), a1 = Math.atan2(r1.y - over.y, r1.x - over.x);
+    const ccw = r0.x > r1.x;
+    let span = ccw ? a0 - a1 : a1 - a0;
+    while (span < 0) span += Math.PI * 2;
+    const R = over.r + 2;
+    for (let i = 1; i < 16; i++) { const t = a0 + (ccw ? -1 : 1) * span * (i / 16); pts.push({ x: over.x + Math.cos(t) * R, y: over.y + Math.sin(t) * R }); }
+    pts.push(r1, b);
+    ropeLine(c, pts);
+  } else ropeLine(c, [a, b]);
+  knot(c, a); knot(c, b);
+  c.restore();
+}
+
+/** Toolbox icons for the two links. */
+export function drawLinkIcon(c: C, t: 'belt' | 'cord') {
+  c.save();
+  c.lineJoin = 'round';
+  if (t === 'belt') {
+    for (const [x, r] of [[-24, 18], [26, 12]] as const) {
+      circle(c, x, 4, r); fillStroke(c, '#ffd166', 2.5);
+      circle(c, x, 4, 4); fillStroke(c, '#5b5f97', 2);
+    }
+    drawBelt(c, { x: -24, y: 4, r: 18 }, { x: 26, y: 4, r: 12 }, 0);
+  } else {
+    rr(c, -30, -26, 22, 18, 3); fillStroke(c, '#d9a066', 2.5);
+    rr(c, 10, 8, 22, 18, 3); fillStroke(c, '#d9a066', 2.5);
+    c.lineCap = 'round';
+    const pts: Pt[] = [];
+    for (let i = 0; i <= 12; i++) { const k = i / 12; pts.push({ x: -19 + k * 40, y: -17 + k * 34 + Math.sin(k * Math.PI) * 10 }); }
+    ropeLine(c, pts);
+    knot(c, pts[0]); knot(c, pts[pts.length - 1]);
   }
   c.restore();
 }

@@ -230,6 +230,22 @@ const S = {
   tabGame: { es: 'Juego', en: 'Game' },
   tabA11y: { es: 'Accesibilidad', en: 'Accessibility' },
   install: { es: 'Instalar app', en: 'Install app' },
+  // belts and cords (player-made connections)
+  beltFirst: { es: '🔗 Tocá la primera pieza que gira: rueda, engranaje, motor, cinta o ventilador', en: '🔗 Tap the first spinning part: wheel, gear, motor, conveyor or fan' },
+  beltSecond: { es: '🔗 Ahora tocá la otra pieza que va a girar', en: '🔗 Now tap the other part that should turn' },
+  cordFirst: { es: '🪢 Tocá un objeto o una estructura para atar la soga', en: '🪢 Tap an object or a structure to tie the cord to' },
+  cordSecond: { es: '🪢 Ahora tocá dónde atar la otra punta (o una rueda para pasarla por arriba)', en: '🪢 Now tap where to tie the other end (or a wheel to run it over)' },
+  cordOver: { es: '🪢 ¡Pasa por la rueda! Ahora tocá dónde atar la otra punta', en: '🪢 It runs over the wheel! Now tap where to tie the other end' },
+  cancel: { es: 'Cancelar', en: 'Cancel' },
+  linkCancel: { es: 'Listo, no la enganchamos', en: 'OK, not hooked up' },
+  linkLoose: { es: 'Una conexión se soltó: sus piezas ya no llegan', en: 'A connection came off: its parts no longer reach' },
+  linkMove: { es: 'Las conexiones siguen a sus piezas. Para cambiar una, sacala y armá otra', en: 'Connections follow their parts. To change one, remove it and make a new one' },
+  beltNo: { es: 'La correa solo va en piezas que giran', en: 'A belt only goes on parts that spin' },
+  cordNo: { es: 'La soga se ata a objetos o a estructuras firmes', en: 'A cord ties to objects or to solid structures' },
+  linkSame: { es: 'Tiene que ir a otra pieza', en: 'It has to go to a different part' },
+  linkClose: { es: 'Están muy pegadas: separalas un poco', en: 'They are too close: move them apart a little' },
+  linkStill: { es: 'Atá al menos un objeto que se pueda mover', en: 'Tie at least one object that can move' },
+  linkShort: { es: 'Muy cortita: alejá las puntas', en: 'Too short: move the ends apart' },
   of: { es: 'de', en: 'of' },
 } satisfies Record<string, LStr>;
 

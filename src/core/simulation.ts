@@ -1,5 +1,6 @@
 import Matter from 'matter-js';
 import { CATALOG } from './catalog';
+import { beltWheel, linkPoints, linkProblem, resolveLink, segDist } from './links';
 import type { Goal, PartType, Placement } from './types';
 
 const { Engine, Bodies, Body, Composite, Constraint, Events, Query } = Matter;
@@ -36,9 +37,34 @@ export interface PartInstance {
   s: Record<string, number>;
   /** ropes and pulleys: fixed anchor points, the bodies hanging from them and the total rope length */
   tie?: Tie;
+  /** belts and cords: the parts they connect (absent when an end isn't on a suitable part) */
+  link?: LinkState;
 }
 
-export interface Tie { anchors: { x: number; y: number }[]; bodies: (MBody | null)[]; len: number; ends: { x: number; y: number }[] }
+export interface Tie {
+  anchors: { x: number; y: number }[];
+  bodies: (MBody | null)[];
+  len: number;
+  ends: { x: number; y: number }[];
+  /** a cord tied straight between two moving bodies (no anchors) */
+  pair?: boolean;
+  /** how close a body may get to its anchor, on top of its half-size (default 30) */
+  gap?: number;
+}
+
+export interface LinkState {
+  a: PartInstance;
+  b: PartInstance;
+  /** cords: the wheel they run over */
+  via?: PartInstance;
+  /** belts: pulley centre + radius at each end */
+  wa?: { x: number; y: number; r: number };
+  wb?: { x: number; y: number; r: number };
+  /** cords: fixed points for ends that are tied to a structure (null for moving bodies) */
+  fixed?: ({ x: number; y: number } | null)[];
+  /** cords over a wheel: where the cord leaves the wheel on each side */
+  rim?: { x: number; y: number }[];
+}
 
 interface Extra { inst: PartInstance; material: Material; role?: string }
 
@@ -113,6 +139,7 @@ export class Simulation {
     this.addBounds();
     spec.parts.forEach((p, i) => this.addPart(p, i));
     this.resolveTies();
+    this.resolveLinks(spec.parts);
     this.linkGears();
     this.traceRays(false); // show where the light goes while building
     // air resistance scales with air density (vacuum = no drag at all)
@@ -267,6 +294,20 @@ export class Simulation {
         inst.s.r = r;
         break;
       }
+      case 'wheel': {
+        // a free wheel on a fixed axle: belts and cords run over it, things can turn it
+        const r = p.w ?? 40;
+        const body = add(Bodies.circle(p.x, p.y, r, { density: 0.002, friction: 0.9, frictionStatic: 1, restitution: 0.2, frictionAir: 0.02, collisionFilter: { group: GEAR_GROUP } }), 'wood', 'gear');
+        Composite.add(this.engine.world, Constraint.create({ bodyA: body, pointA: { x: 0, y: 0 }, pointB: { x: p.x, y: p.y }, length: 0, stiffness: 1 }));
+        inst.main = body;
+        inst.s.r = r;
+        break;
+      }
+      case 'belt':
+      case 'cord':
+        // the link itself is not a body: a marker keeps the instance uniform
+        inst.main = add(Bodies.circle(p.x, p.y, 4, { isStatic: true, isSensor: true, collisionFilter: { mask: 0 } }), 'metal');
+        break;
       case 'barmagnet':
         inst.main = add(Bodies.rectangle(p.x, p.y, 64, 22, { density: 0.003, friction: 0, frictionStatic: 0, frictionAir: 0.01, restitution: 0.1, angle: a, chamfer: { radius: 6 } }), 'metal');
         break;
@@ -294,7 +335,7 @@ export class Simulation {
   private resolveTies() {
     for (const inst of this.parts) {
       const t = inst.tie;
-      if (!t) continue;
+      if (!t || inst.type === 'cord') continue;
       t.ends.forEach((e, i) => {
         let best: MBody | null = null, bd = 40;
         for (const b of this.dynamic) {
@@ -306,11 +347,99 @@ export class Simulation {
     }
   }
 
+  /** belt edges between rotating parts: same direction, speed ratio by radius */
+  private belts: { a: PartInstance; b: PartInstance; ra: number; rb: number; inst: PartInstance }[] = [];
+
+  /** Hooks belts and cords to the parts under their ends. */
+  private resolveLinks(placements: Placement[]) {
+    const byP = new Map(this.parts.map((i) => [i.p, i] as const));
+    for (const inst of this.parts) {
+      if (!CATALOG[inst.type].link) continue;
+      const r = linkProblem(inst.p, placements) === null ? resolveLink(inst.p, placements) : null;
+      const A = r && byP.get(r.a), B = r && byP.get(r.b), W = r?.via ? byP.get(r.via) : undefined;
+      if (!r || !A || !B || (r.via && !W)) continue;
+      const pts = linkPoints(inst.p);
+      const p0 = pts[0], p1 = pts[pts.length - 1];
+      if (inst.type === 'belt') {
+        const wa = beltWheel(A.p, p0), wb = beltWheel(B.p, p1);
+        inst.link = { a: A, b: B, wa, wb };
+        for (const X of [A, B]) if (X.type === 'conveyor' || X.type === 'fan') X.s.belted = 1;
+        this.belts.push({ a: A, b: B, ra: wa.r, rb: wb.r, inst });
+        continue;
+      }
+      // cord: a moving body is held by its centre, a structure by the spot it was tied to
+      const dyn = (X: PartInstance) => CATALOG[X.type].dynamic;
+      const fixed = [dyn(A) ? null : { ...p0 }, dyn(B) ? null : { ...p1 }];
+      const ends = [A, B];
+      const link: LinkState = { a: A, b: B, via: W, fixed };
+      inst.link = link;
+      const pos = (i: number) => fixed[i] ?? ends[i].main.position;
+      if (W) {
+        // over a wheel: each side leaves the wheel at its rim, like a pulley
+        const c = W.main.position, rad = W.s.r;
+        let s0 = Math.sign(pos(0).x - c.x) || -1, s1 = Math.sign(pos(1).x - c.x) || 1;
+        if (s0 === s1) { if (pos(0).x <= pos(1).x) { s0 = -1; s1 = 1; } else { s0 = 1; s1 = -1; } }
+        const rim = [{ x: c.x + s0 * rad, y: c.y }, { x: c.x + s1 * rad, y: c.y }];
+        link.rim = rim;
+        const items = [0, 1].filter((i) => !fixed[i]);
+        inst.tie = {
+          anchors: items.map((i) => rim[i]),
+          bodies: items.map((i) => ends[i].main),
+          len: items.reduce((acc, i) => acc + Math.hypot(pos(i).x - rim[i].x, pos(i).y - rim[i].y), 0),
+          ends: items.map((i) => ({ ...pos(i) })),
+          gap: 4,
+        };
+      } else if (!fixed[0] && !fixed[1]) {
+        inst.tie = { anchors: [], bodies: [A.main, B.main], len: Math.hypot(A.main.position.x - B.main.position.x, A.main.position.y - B.main.position.y), ends: [], pair: true };
+      } else {
+        const i = fixed[0] ? 1 : 0, f = fixed[1 - i]!;
+        inst.tie = { anchors: [f], bodies: [ends[i].main], len: Math.hypot(pos(i).x - f.x, pos(i).y - f.y), ends: [{ ...pos(i) }], gap: 4 };
+      }
+    }
+  }
+
+  /** a cord tied straight between two moving bodies: it pulls them together, never pushes */
+  private solvePair(t: Tie) {
+    const [A, B] = t.bodies;
+    if (!A || !B || !extraOf(A)?.inst.alive || !extraOf(B)?.inst.alive) return;
+    const dx = B.position.x - A.position.x, dy = B.position.y - A.position.y;
+    const d = Math.hypot(dx, dy) || 1;
+    const C = d - t.len;
+    if (C <= 0) return;
+    const ux = dx / d, uy = dy / d, wA = 1 / A.mass, wB = 1 / B.mass, W = wA + wB;
+    Body.setPosition(A, { x: A.position.x + ux * C * wA / W, y: A.position.y + uy * C * wA / W });
+    Body.setPosition(B, { x: B.position.x - ux * C * wB / W, y: B.position.y - uy * C * wB / W });
+    const rel = (B.velocity.x - A.velocity.x) * ux + (B.velocity.y - A.velocity.y) * uy;
+    if (rel > 0) {
+      const lam = rel / W;
+      Body.setVelocity(A, { x: A.velocity.x + ux * lam * wA, y: A.velocity.y + uy * lam * wA });
+      Body.setVelocity(B, { x: B.velocity.x - ux * lam * wB, y: B.velocity.y - uy * lam * wB });
+    }
+  }
+
+  /** a cord running over a free wheel turns it as it slides */
+  private spinUnderCord(inst: PartInstance) {
+    const l = inst.link, t = inst.tie;
+    if (!l?.via || !l.rim || !t || this.gearLinks.get(l.via)?.length) return;
+    const c = l.via.main.position;
+    let w = 0;
+    t.bodies.forEach((b, k) => {
+      if (!b) return;
+      const a = t.anchors[k];
+      const dx = b.position.x - a.x, dy = b.position.y - a.y, d = Math.hypot(dx, dy) || 1;
+      const v = vel(b), grow = (v.x * dx + v.y * dy) / d;
+      // the strand on the right getting longer means the cord slides clockwise
+      w += (a.x >= c.x ? 1 : -1) * grow / l.via!.s.r;
+    });
+    Body.setAngularVelocity(l.via.main, w / Math.max(1, t.bodies.length));
+  }
+
   /**
    * Inextensible rope constraint shared by ropes (1 body) and pulleys (2 bodies):
    * the sum of the rope segments can't exceed the rope length. Slack ropes don't push.
    */
   private solveTie(t: Tie) {
+    if (t.pair) return this.solvePair(t);
     const items: { b: MBody; a: { x: number; y: number }; w: number }[] = [];
     let fixedLen = 0;
     t.bodies.forEach((b, i) => {
@@ -330,7 +459,7 @@ export class Simulation {
       // nothing can be pulled up into the wheel / nail
       items.forEach(({ b, a }, k) => {
         const d = Math.hypot(b.position.x - a.x, b.position.y - a.y);
-        const min = 30 + Math.max(b.bounds.max.y - b.bounds.min.y, 20) / 2;
+        const min = (t.gap ?? 30) + Math.max(b.bounds.max.y - b.bounds.min.y, 20) / 2;
         if (d < min) {
           Body.setPosition(b, { x: a.x + u[k].x * min, y: a.y + u[k].y * min });
           const vin = b.velocity.x * u[k].x + b.velocity.y * u[k].y;
@@ -397,8 +526,10 @@ export class Simulation {
           break;
         }
         case 'fan': {
-          if (!inst.on) break;
-          inst.s.spin = (inst.s.spin ?? 0) + 0.5;
+          // a fan with a belt has no motor of its own: it blows only while the belt turns it
+          const pw = inst.s.belted ? Math.min(1.3, (Math.abs(inst.s.w ?? 0) * 12) / 2.8) : inst.on ? 1 : 0;
+          if (pw < 0.05) break;
+          inst.s.spin = (inst.s.spin ?? 0) + 0.5 * pw;
           const range = 420;
           for (const b of dyn) {
             const l = toLocal(inst.p, b.position.x, b.position.y);
@@ -406,7 +537,7 @@ export class Simulation {
             const fall = 1 - (l.x / range) * 0.55;
             // same wind force for everyone: light objects accelerate more (F = m·a)
             const r = Math.max(b.bounds.max.x - b.bounds.min.x, b.bounds.max.y - b.bounds.min.y) / 2;
-            const force = 0.066 * r * fall * this.engine.gravity.scale * this.air;
+            const force = 0.066 * r * fall * this.engine.gravity.scale * this.air * pw;
             const dir = toWorld({ ...inst.p, x: 0, y: 0 }, 1, 0);
             b.force.x += dir.x * force;
             b.force.y += dir.y * force;
@@ -496,10 +627,13 @@ export class Simulation {
           break;
         }
         case 'conveyor': {
-          if (!inst.on) break;
-          inst.s.roll = (inst.s.roll ?? 0) + (inst.p.f ? -1 : 1);
+          // a conveyor with a belt runs only while the belt turns its roller (at the belt's speed)
+          const belted = !!inst.s.belted;
+          if (!belted && !inst.on) break;
+          const target = belted ? Math.max(-7, Math.min(7, (inst.s.w ?? 0) * 13 * 1.15)) : (inst.p.f ? -1 : 1) * 3.2;
+          if (Math.abs(target) < 0.05) break;
+          inst.s.roll = (inst.s.roll ?? 0) + (belted ? (target / 3.2) * (inst.p.f ? -1 : 1) : inst.p.f ? -1 : 1);
           const w = inst.p.w ?? 240;
-          const target = (inst.p.f ? -1 : 1) * 3.2;
           for (const b of dyn) {
             const lx = b.position.x - inst.p.x;
             if (Math.abs(lx) > w / 2 + 6) continue;
@@ -543,18 +677,26 @@ export class Simulation {
     this.driveGears();
     if (this.steps % 2 === 0) this.traceRays(true);
     // ropes & pulleys, then scissors cut any rope segment touching their blades
-    for (const inst of this.parts) if (inst.alive && inst.tie) this.solveTie(inst.tie);
+    for (const inst of this.parts) if (inst.alive && inst.tie) { this.solveTie(inst.tie); if (inst.type === 'cord') this.spinUnderCord(inst); }
     for (const sc of this.parts) {
       if (sc.type !== 'scissors' || !sc.alive) continue;
       const blade = toWorld(sc.p, 8, 0);
       for (const r of this.parts) {
         if (!r.alive || !r.tie) continue;
+        if (r.tie.pair) {
+          const [A, B] = r.tie.bodies;
+          if (A && B && segDist(blade, A.position, B.position) < 14) {
+            r.alive = false;
+            this.fx.push({ kind: 'snip', x: blade.x, y: blade.y });
+          }
+          continue;
+        }
         r.tie.anchors.forEach((a, i) => {
           const b = r.tie!.bodies[i];
           if (!b) return;
           if (segDist(blade, a, b.position) < 14) {
             r.tie!.bodies[i] = null;
-            if (r.type === 'rope') r.alive = false;
+            if (r.type === 'rope' || r.type === 'cord') r.alive = false;
             this.fx.push({ kind: 'snip', x: blade.x, y: blade.y });
           }
         });
@@ -584,13 +726,32 @@ export class Simulation {
   }
 
   // ---------------------------------------------------------------- gears
+  /** who turns whom: meshing gears (k < 0, opposite direction) and belts (k > 0, same direction) */
   private gearLinks = new Map<PartInstance, PartInstance[]>();
+  private drive = new Map<PartInstance, { o: PartInstance; k: number }[]>();
   private linkGears() {
-    const gears = this.parts.filter((p) => p.type === 'gear' || p.type === 'motor');
-    for (const g of gears) this.gearLinks.set(g, gears.filter((o) => o !== g && Math.abs(Math.hypot(o.p.x - g.p.x, o.p.y - g.p.y) - (o.s.r + g.s.r)) <= 14));
+    const gears = this.parts.filter((p) => p.type === 'gear' || p.type === 'motor' || p.type === 'wheel');
+    for (const g of gears) {
+      const mesh = gears.filter((o) => o !== g && Math.abs(Math.hypot(o.p.x - g.p.x, o.p.y - g.p.y) - (o.s.r + g.s.r)) <= 14);
+      this.gearLinks.set(g, mesh);
+      this.drive.set(g, mesh.map((o) => ({ o, k: -g.s.r / o.s.r })));
+    }
+    // a belt keeps the direction; the rim speed is shared, so a bigger wheel turns slower
+    for (const b of this.belts) {
+      const add = (x: PartInstance, o: PartInstance, k: number) => { if (!this.drive.has(x)) this.drive.set(x, []); this.drive.get(x)!.push({ o, k }); };
+      add(b.a, b.b, b.ra / b.rb);
+      add(b.b, b.a, b.rb / b.ra);
+    }
+  }
+  private isBody(g: PartInstance) { return g.type === 'gear' || g.type === 'motor' || g.type === 'wheel'; }
+  private spinOf(g: PartInstance) { return this.isBody(g) ? Body.getAngularVelocity(g.main) : g.s.w ?? 0; }
+  private setSpin(g: PartInstance, w: number) {
+    if (this.isBody(g)) Body.setAngularVelocity(g.main, w);
+    else g.s.w = w;
   }
   /** a running motor turns every gear it touches, alternating direction, slower for bigger gears */
   private driveGears() {
+    for (const b of this.belts) { if (!this.isBody(b.a)) b.a.s.w = 0; if (!this.isBody(b.b)) b.b.s.w = 0; }
     const seen = new Set<PartInstance>();
     for (const m of this.parts) {
       if (m.type !== 'motor' || !m.on) continue;
@@ -599,10 +760,30 @@ export class Simulation {
         const [g, w] = queue.shift()!;
         if (seen.has(g)) continue;
         seen.add(g);
-        Body.setAngularVelocity(g.main, w);
-        for (const o of this.gearLinks.get(g) ?? []) if (!seen.has(o)) queue.push([o, (-w * g.s.r) / o.s.r]);
+        this.setSpin(g, w);
+        for (const { o, k } of this.drive.get(g) ?? []) if (!seen.has(o)) queue.push([o, w * k]);
       }
     }
+    // Trains with belts or wheels and no motor: they turn together, sharing the spin that
+    // whatever pushed them gave (angular momentum spreads over the whole train).
+    for (const g of this.drive.keys()) {
+      if (seen.has(g) || (g.type !== 'wheel' && !this.belts.some((b) => b.a === g || b.b === g))) continue;
+      const train: [PartInstance, number][] = [];
+      const queue: [PartInstance, number][] = [[g, 1]];
+      while (queue.length) {
+        const [n, k] = queue.shift()!;
+        if (seen.has(n)) continue;
+        seen.add(n);
+        train.push([n, k]);
+        for (const { o, k: kk } of this.drive.get(n) ?? []) if (!seen.has(o)) queue.push([o, k * kk]);
+      }
+      let num = 0, den = 0;
+      for (const [n, k] of train) if (this.isBody(n)) { num += n.main.inertia * k * this.spinOf(n); den += n.main.inertia * k * k; }
+      const w0 = den > 0 ? num / den : 0;
+      for (const [n, k] of train) this.setSpin(n, w0 * k);
+    }
+    // belt travel (for the moving dashes): rim speed of the first wheel
+    for (const b of this.belts) b.inst.s.travel = (b.inst.s.travel ?? 0) + this.spinOf(b.a) * b.ra;
   }
 
   // ---------------------------------------------------------------- light
@@ -755,12 +936,6 @@ function raySeg(o: { x: number; y: number }, d: { x: number; y: number }, a: { x
   const t = ((a.x - o.x) * ey - (a.y - o.y) * ex) / den;
   const u = ((a.x - o.x) * d.y - (a.y - o.y) * d.x) / den;
   return u >= 0 && u <= 1 && t > 0 ? t : null;
-}
-
-function segDist(p: { x: number; y: number }, a: { x: number; y: number }, b: { x: number; y: number }) {
-  const vx = b.x - a.x, vy = b.y - a.y;
-  const t = Math.max(0, Math.min(1, ((p.x - a.x) * vx + (p.y - a.y) * vy) / (vx * vx + vy * vy || 1)));
-  return Math.hypot(p.x - (a.x + vx * t), p.y - (a.y + vy * t));
 }
 
 export function runHeadless(spec: SimSpec, seconds = 20) {

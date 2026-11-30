@@ -1,7 +1,8 @@
 import { CATALOG } from '../core/catalog';
 import { BOARD_H, BOARD_W, FLOOR_Y, Simulation, toWorld, type FxEvent, type PartInstance } from '../core/simulation';
 import type { Placement } from '../core/types';
-import { INK, deg, drawPart, drawSeesaw, drawTie, star } from './art';
+import { INK, deg, drawBelt, drawCord, drawPart, drawSeesaw, drawTie, star } from './art';
+import { beltWheel, linkPoints, resolveLink } from '../core/links';
 import { mulberry } from './renderer.math';
 
 type C = CanvasRenderingContext2D;
@@ -22,6 +23,18 @@ export interface Overlay {
   highlight?: Placement[];
   /** no frame/border: thumbnails and the title backdrop */
   thumb?: boolean;
+  /** a belt or cord being hooked up: its ends so far, the finger, and the parts that can take it */
+  link?: LinkDraft | null;
+}
+
+export interface LinkDraft {
+  kind: 'belt' | 'cord';
+  /** ends already hooked (first end, then the wheel a cord runs over) */
+  pts: { x: number; y: number }[];
+  finger: { x: number; y: number } | null;
+  /** null: over nothing, true: over a part that can take it, false: over a part that can't */
+  ok: boolean | null;
+  targets: Placement[];
 }
 
 /** accessibility preferences that affect drawing */
@@ -274,8 +287,9 @@ export class Renderer {
     if (ov.trails) this.drawTrails(sim, running);
     if (running && !renderPrefs.calm) { this.updateSquash(sim); this.drawSpeedLines(sim); }
 
-    // draw order: goals & static first, then dynamic
-    const order = [...sim.parts].sort((a, b) => Number(CATALOG[a.type].dynamic) - Number(CATALOG[b.type].dynamic));
+    // draw order: goals & static first, then belts and cords, then dynamic
+    const layer = (t: PartInstance['type']) => (CATALOG[t].dynamic ? 2 : CATALOG[t].link ? 1 : 0);
+    const order = [...sim.parts].sort((a, b) => layer(a.type) - layer(b.type));
     this.drawRays(sim, t);
     for (const inst of order) {
       if (!inst.alive && inst.type !== 'rope') continue;
@@ -286,7 +300,7 @@ export class Renderer {
     for (const inst of sim.parts) if (inst.type === 'water') this.drawInstance(inst, t);
     if (renderPrefs.colorblind) for (const inst of sim.parts) this.stateBadge(inst);
     if (ov.highlight) for (const p of ov.highlight) this.ring(p, t);
-    if (ov.ghosts) for (const p of ov.ghosts) this.ghost(p, t);
+    if (ov.ghosts) for (const p of ov.ghosts) this.ghost(p, t, sim.parts.map((i) => i.p));
     if (ov.editorLocks) for (const inst of sim.parts) if (inst.p.lock) this.lockBadge(inst.p);
     if (ov.arrows && running) this.drawArrows(sim);
     if (ov.ghost) {
@@ -299,6 +313,7 @@ export class Renderer {
       this.outline(p, p === ov.invalid ? '#ef233c' : '#ffffff');
     }
     if (ov.ghost && ov.invalid === ov.ghost) this.outline(ov.ghost, '#ef233c');
+    if (ov.link) this.drawLinkDraft(ov.link, t);
     this.drawParticles();
     c.restore();
     if (ov.thumb) return;
@@ -337,7 +352,8 @@ export class Renderer {
     c.restore();
   }
 
-  drawPlacement(p: Placement, t: number) {
+  drawPlacement(p: Placement, t: number, all?: Placement[]) {
+    if (CATALOG[p.t].link) return this.drawLinkRaw(p, all ?? [], t);
     if (p.t === 'rope') return drawTie(this.c, p, [toWorld(p, 0, p.w ?? 160)], t);
     if (p.t === 'pulley') { const l = p.w ?? 180; return drawTie(this.c, p, [{ x: p.x - 26, y: p.y + l }, { x: p.x + 26, y: p.y + l }], t); }
     if (p.t === 'seesaw') drawSeesaw(this.c, p, 0);
@@ -346,8 +362,9 @@ export class Renderer {
 
   private drawInstance(inst: PartInstance, t: number) {
     const p = inst.p;
+    if (CATALOG[p.t].link) return this.drawLink(inst, t);
     if (p.t === 'seesaw') return drawSeesaw(this.c, p, inst.main.angle, inst.main.position);
-    if (p.t === 'gear' || p.t === 'motor') return drawPart(this.c, p, { x: p.x, y: p.y, angle: inst.main.angle }, t, inst);
+    if (p.t === 'gear' || p.t === 'motor' || p.t === 'wheel') return drawPart(this.c, p, { x: p.x, y: p.y, angle: inst.main.angle }, t, inst);
     if (inst.tie) {
       const tie = inst.tie;
       const ends = tie.bodies.map((b, i) => {
@@ -477,16 +494,18 @@ export class Renderer {
     const c = this.c;
     const at = inst.type === 'lamp' ? { x: inst.p.x, y: inst.p.y - 48 } : toWorld(inst.p, 0, -(m.size(inst.p).h / 2) - 14);
     c.save();
+    const on = inst.s.belted ? Math.abs(inst.s.w ?? 0) > 0.005 : inst.on;
     c.beginPath(); c.arc(at.x, at.y, 11, 0, 7);
-    c.fillStyle = inst.on ? '#0072b2' : '#fff'; c.fill();
+    c.fillStyle = on ? '#0072b2' : '#fff'; c.fill();
     c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
-    c.fillStyle = inst.on ? '#fff' : INK;
+    c.fillStyle = on ? '#fff' : INK;
     c.font = 'bold 14px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText(inst.on ? '✓' : '✕', at.x, at.y + 1);
+    c.fillText(on ? '✓' : '✕', at.x, at.y + 1);
     c.restore();
   }
 
   private ring(p: Placement, t: number) {
+    if (CATALOG[p.t].link) return;
     const c = this.c;
     const s = CATALOG[p.t].size(p);
     const r = Math.max(s.w, s.h) / 2 + 16 + Math.sin(t * 6) * 4;
@@ -500,11 +519,11 @@ export class Renderer {
     c.restore();
   }
 
-  private ghost(p: Placement, t: number) {
+  private ghost(p: Placement, t: number, all: Placement[] = []) {
     const c = this.c;
     c.save();
     c.globalAlpha = 0.35 + Math.sin(t * 4) * 0.15;
-    this.drawPlacement(p, t);
+    this.drawPlacement(p, t, all);
     c.restore();
     this.outline(p, '#8ecae6');
   }
@@ -512,7 +531,7 @@ export class Renderer {
   private lockBadge(p: Placement) {
     const c = this.c;
     const s = CATALOG[p.t].size(p);
-    const at = toWorld(p, s.w / 2 - 4, -(s.h / 2) + (s.oy ?? 0) - 4);
+    const at = CATALOG[p.t].link ? linkMid(p) : toWorld(p, s.w / 2 - 4, -(s.h / 2) + (s.oy ?? 0) - 4);
     c.save();
     c.fillStyle = '#2d2347';
     c.beginPath(); c.arc(at.x, at.y, 11, 0, 7); c.fill();
@@ -525,6 +544,20 @@ export class Renderer {
 
   outline(p: Placement, color: string) {
     const c = this.c;
+    if (CATALOG[p.t].link) {
+      // a link is selected along its spans, with a handle on each end
+      const pts = linkPoints(p);
+      c.save();
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      const trace = () => { c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y))); };
+      c.setLineDash([8, 6]);
+      trace(); c.lineWidth = 9; c.strokeStyle = INK; c.stroke();
+      c.lineDashOffset = 7; trace(); c.lineWidth = 5; c.strokeStyle = color; c.stroke();
+      c.setLineDash([]);
+      for (const q of pts) { c.beginPath(); c.arc(q.x, q.y, 9, 0, 7); c.fillStyle = color; c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke(); }
+      c.restore();
+      return;
+    }
     const s = CATALOG[p.t].size(p);
     c.save();
     c.translate(p.x, p.y);
@@ -539,6 +572,71 @@ export class Renderer {
     c.strokeStyle = color;
     c.stroke();
     if (color === '#ef233c') { c.fillStyle = 'rgba(239,35,60,.15)'; c.fill(); }
+    c.restore();
+  }
+
+  /** a belt or cord in the simulation (hooked to its parts), or loose when an end lost its part */
+  private drawLink(inst: PartInstance, t: number) {
+    const l = inst.link;
+    if (!l) return this.drawLinkRaw(inst.p, [], t, true);
+    if (inst.type === 'belt') {
+      drawBelt(this.c, l.wa!, l.wb!, inst.s.travel ?? 0, [!isSpinner(l.a.type), !isSpinner(l.b.type)]);
+      return;
+    }
+    const end = (i: number) => l.fixed?.[i] ?? (i ? l.b : l.a).main.position;
+    const over = l.via && l.rim ? { x: l.via.main.position.x, y: l.via.main.position.y, r: l.via.s.r, rim: l.rim } : undefined;
+    drawCord(this.c, end(0), end(1), over);
+  }
+
+  /** a link drawn straight from its placement (ghost hints, or while its parts are being moved) */
+  private drawLinkRaw(p: Placement, all: Placement[], _t: number, loose = false) {
+    const pts = linkPoints(p);
+    if (p.t === 'belt') {
+      const r = all.length ? resolveLink(p, all) : null;
+      const wa = r ? beltWheel(r.a, pts[0]) : { ...pts[0], r: 14 }, wb = r ? beltWheel(r.b, pts[pts.length - 1]) : { ...pts[pts.length - 1], r: 14 };
+      drawBelt(this.c, wa, wb, 0, [false, false], loose);
+    } else drawCord(this.c, pts[0], pts[pts.length - 1], undefined, loose);
+  }
+
+  /** Hooking up a link: eligible parts glow, a stretchy line follows the finger. */
+  private drawLinkDraft(d: LinkDraft, t: number) {
+    const c = this.c;
+    c.save();
+    // glow around every part that can take this link
+    for (const q of d.targets) {
+      const s = CATALOG[q.t].size(q);
+      const pad = 8 + Math.sin(t * 6) * 2.5;
+      const round = q.t === 'gear' || q.t === 'motor' || q.t === 'wheel';
+      c.save();
+      c.translate(q.x, q.y);
+      c.rotate(deg(q.a));
+      c.beginPath();
+      if (round) c.arc(0, 0, s.w / 2 + pad, 0, 7);
+      else c.roundRect(-s.w / 2 - pad, -s.h / 2 + (s.oy ?? 0) - pad, s.w + pad * 2, s.h + pad * 2, 14);
+      c.fillStyle = 'rgba(6,214,160,.22)'; c.fill();
+      c.lineWidth = 4; c.strokeStyle = 'rgba(6,214,160,.95)';
+      c.setLineDash([10, 8]); c.lineDashOffset = -t * 24; c.stroke();
+      c.restore();
+    }
+    c.lineCap = 'round';
+    const last = d.pts[d.pts.length - 1];
+    if (last && d.finger) {
+      // the stretchy line from the last hooked end to the finger
+      const col = d.ok === false ? '#ef233c' : d.kind === 'belt' ? '#7a4e2d' : '#d4a373';
+      c.beginPath(); d.pts.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y))); c.lineTo(d.finger.x, d.finger.y);
+      c.strokeStyle = INK; c.lineWidth = 8; c.stroke();
+      c.strokeStyle = col; c.lineWidth = 4.5; c.setLineDash([12, 8]); c.lineDashOffset = -t * 40; c.stroke();
+      c.setLineDash([]);
+    }
+    for (const q of d.pts) { c.beginPath(); c.arc(q.x, q.y, 9, 0, 7); c.fillStyle = '#06d6a0'; c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke(); }
+    if (d.finger) {
+      const f = d.finger;
+      c.beginPath(); c.arc(f.x, f.y, 14 + Math.sin(t * 8) * 2, 0, 7);
+      c.fillStyle = d.ok === true ? 'rgba(6,214,160,.85)' : d.ok === false ? 'rgba(239,35,60,.85)' : 'rgba(255,255,255,.85)';
+      c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+      c.fillStyle = INK; c.font = 'bold 16px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(d.ok === false ? '✕' : d.ok ? '✓' : '+', f.x, f.y + 1);
+    }
     c.restore();
   }
 
@@ -650,6 +748,12 @@ export class Renderer {
       c.restore();
     }
   }
+}
+
+const isSpinner = (t: Placement['t']) => t === 'motor' || t === 'gear' || t === 'wheel';
+function linkMid(p: Placement) {
+  const pts = linkPoints(p), a = pts[0], b = pts[pts.length - 1];
+  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 }
 
 function cloud(c: C, x: number, y: number, s: number) {

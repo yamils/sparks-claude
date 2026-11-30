@@ -1,10 +1,11 @@
 import { audio } from './audio';
 import { CATALOG, TOOLBOX_ORDER } from './core/catalog';
 import { hitDistance, placementValid } from './core/geometry';
-import { BOARD_W, DEG, FLOOR_Y, STEPS_PER_SEC, Simulation } from './core/simulation';
+import { BOARD_W, DEG, FLOOR_Y, STEPS_PER_SEC, Simulation, toLocal, toWorld } from './core/simulation';
+import { isLink, linkEligible, linkKind, linkPoints, linkProblem, linkValid, resolveLink, snapEnd, type LinkKind, type LinkProblem } from './core/links';
 import type { Goal, LevelData, PartType, Placement } from './core/types';
 import { L, NOUN, T } from './i18n';
-import { drawPart, drawSeesaw, chispaSVG } from './render/art';
+import { drawLinkIcon, drawPart, drawSeesaw, chispaSVG } from './render/art';
 import { Renderer } from './render/renderer';
 import { h, icon, toast } from './ui/dom';
 import type { Brief } from './levels/briefs';
@@ -66,7 +67,17 @@ export class GameView {
   running = false;
   private won = false;
   private selected: Placement | null = null;
-  private drag: { p: Placement; dx: number; dy: number; ox: number; oy: number; isNew: boolean; moved: boolean; startX: number; startY: number } | null = null;
+  private drag: { p: Placement; dx: number; dy: number; ox: number; oy: number; isNew: boolean; moved: boolean; startX: number; startY: number; att: Attachment[]; orig: Placement } | null = null;
+  /** a belt or cord being hooked up (see startLink) */
+  private linking: {
+    t: PartType; kind: LinkKind;
+    /** ends hooked so far (first end, then the wheel a cord runs over) and their parts */
+    pts: { x: number; y: number }[]; hooked: Placement[];
+    finger: { x: number; y: number } | null; ok: boolean | null;
+    /** the finger is down; `hookedNow` = this press hooked an end (so lifting it there doesn't count as a tap) */
+    down: boolean; hookedNow: boolean;
+  } | null = null;
+  private linkBar: HTMLElement;
   private invalid: Placement | null = null;
   private raf = 0;
   private last = 0;
@@ -117,6 +128,7 @@ export class GameView {
     this.toolbox = h('div', { class: 'toolbox', role: 'toolbar', 'aria-label': T('parts') });
     this.goalsEl = h('div', { class: 'goals' });
     this.bubble = h('div', { class: 'bubble hidden' });
+    this.linkBar = h('div', { class: 'linkbar hidden', role: 'status', 'aria-live': 'polite' });
 
     const header = h('header', { class: 'gamebar' },
       h('button', { class: 'btn icon round', 'aria-label': T('back'), html: icon('back'), onclick: () => this.exit() }),
@@ -140,7 +152,8 @@ export class GameView {
       toggle('trail', T('trails'), () => this.trails, (v) => { this.trails = v; if (!v) this.r.resetFx(); else track('trails', 1, 'max'); }),
       ...(o.mode !== 'puzzle' ? [toggle('arrow', T('arrows'), () => this.arrows, (v) => (this.arrows = v))] : []),
     );
-    if (o.mode !== 'puzzle') controls.append(this.gravityPicker(), this.airPicker());
+    // world settings live in the header so the bottom bar fits on small phones
+    if (o.mode !== 'puzzle') header.append(h('div', { class: 'world-pickers' }, this.gravityPicker(), this.airPicker()));
     if (o.mode === 'puzzle') controls.append(h('button', { class: 'btn icon', title: T('clearAll'), 'aria-label': T('clearAll'), html: icon('reset'), onclick: () => this.clearMine() }));
     // always-visible switch between the floating menu and two-finger gestures
     const gestureBox = h('input', { type: 'checkbox', checked: this.gestureMode, 'aria-label': T('controlsGestures') }) as HTMLInputElement;
@@ -166,6 +179,7 @@ export class GameView {
 
     this.coachEl = h('div', { class: 'coach hidden', role: 'status', 'aria-live': 'polite' });
     const stage = h('div', { class: 'stage' }, this.canvas, this.actionBar, this.bubble, this.coachEl);
+    header.append(this.linkBar);
     this.stageEl = stage;
     const rotate = h('div', { class: 'rotate-hint', role: 'status' }, h('div', { class: 'mascot', html: chispaSVG(110) }), h('p', {}, `🔄 ${T('rotatePhone')}`),
       h('button', { class: 'btn ghost', onclick: () => this.exit() }, `◀ ${T('back')}`));
@@ -364,6 +378,7 @@ export class GameView {
   }
 
   start() {
+    this.cancelLink(false);
     this.select(null);
     this.briefEl?.remove();
     this.briefEl = null;
@@ -457,6 +472,7 @@ export class GameView {
       editorLocks: this.o.mode === 'editor',
       ghosts: !this.running && this.now < this.ghostUntil ? this.ghosts : undefined,
       highlight: !this.running && !this.briefEl && this.now < this.highlightUntil ? this.goalTargets() : undefined,
+      link: this.linking && !this.running ? { kind: this.linking.kind, pts: this.linking.pts, finger: this.linking.finger, ok: this.linking.ok, targets: this.linkTargets() } : null,
     }, this.running);
     this.raf = requestAnimationFrame((t) => this.frame(t));
   }
@@ -600,7 +616,8 @@ export class GameView {
       const d = hitDistance(p, x, y);
       const editable = this.canEdit(p);
       if (d > (editable ? tol : 4)) continue;
-      const score = (editable ? 0 : 1e6) + d * 10 + (p === this.selected ? -5 : 0) + (CATALOG[p.t].dynamic ? 0 : 1);
+      // links lose against the parts they hook (their ends sit on those parts)
+      const score = (editable ? 0 : 1e6) + d * 10 + (p === this.selected ? -5 : 0) + (CATALOG[p.t].dynamic ? 0 : 1) + (isLink(p) ? 150 : 0);
       if (score < bestScore) { bestScore = score; best = p; }
     }
     return best;
@@ -609,7 +626,7 @@ export class GameView {
   /** Touch controls: 'menu' = floating buttons, 'gestures' = two-finger move / rotate / pinch-to-resize. */
   get gestureMode() { return store().controls === 'gestures'; }
   private pointers = new Map<number, { x: number; y: number }>();
-  private gesture: { p: Placement; start: Placement; a0: number; d0: number; m0: { x: number; y: number }; isNew: boolean } | null = null;
+  private gesture: { p: Placement; start: Placement; a0: number; d0: number; m0: { x: number; y: number }; isNew: boolean; att: Attachment[] } | null = null;
 
   private bindPointer(stage: HTMLElement) {
     const toBoard = (cx: number, cy: number) => {
@@ -628,7 +645,7 @@ export class GameView {
     };
     /** a second finger turns the current drag/selection into a two-finger gesture */
     const maybeStartGesture = () => {
-      if (!this.gestureMode || this.running || this.pointers.size !== 2) return false;
+      if (!this.gestureMode || this.running || this.linking || this.pointers.size !== 2) return false;
       const g = twoFinger();
       // fingers usually land around a part, not on it: use the part nearest to their midpoint
       let target = this.drag?.p ?? this.pick(g.mid.x, g.mid.y) ?? this.selected;
@@ -640,11 +657,10 @@ export class GameView {
           if (d < best) { best = d; target = q; }
         }
       }
-      if (!target || !this.canEdit(target)) return false;
+      if (!target || !this.canEdit(target) || isLink(target)) return false;
+      if (this.drag) { Object.assign(target, { x: this.drag.ox, y: this.drag.oy }); this.followLinks(target, this.drag.att); }
       this.select(target);
-      this.gesture = { p: target, start: this.drag ? { ...target, x: this.drag.ox, y: this.drag.oy } : { ...target }, a0: g.ang, d0: Math.max(20, g.dist), m0: g.mid, isNew: !!this.drag?.isNew };
-      // keep the part where it currently is as the base of the gesture
-      this.gesture.start = { ...this.gesture.start, x: target.x, y: target.y };
+      this.gesture = { p: target, start: { ...target }, a0: g.ang, d0: Math.max(20, g.dist), m0: g.mid, isNew: !!this.drag?.isNew, att: this.attachedLinks(target) };
       this.drag = null;
       this.actionBar.classList.add('hidden');
       return true;
@@ -654,13 +670,14 @@ export class GameView {
       this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (this.running) return;
       this.canvas.setPointerCapture(e.pointerId);
+      if (this.linking) { if (this.pointers.size === 1) this.linkDown(pos(e)); return; }
       if (maybeStartGesture()) return;
       if (this.pointers.size > 1) return;
       const b = pos(e);
       const p = this.pick(b.x, b.y);
       if (!p) { this.select(null); return; }
       if (!this.canEdit(p)) { this.select(null); toast(`${L(CATALOG[p.t].name)} · ${T('fixedPart')}`, 1800); return; }
-      this.drag = { p, dx: b.x - p.x, dy: b.y - p.y, ox: p.x, oy: p.y, isNew: false, moved: false, startX: e.clientX, startY: e.clientY };
+      this.drag = { p, dx: b.x - p.x, dy: b.y - p.y, ox: p.x, oy: p.y, isNew: false, moved: false, startX: e.clientX, startY: e.clientY, att: isLink(p) ? [] : this.attachedLinks(p), orig: { ...p } };
       this.select(p);
       audio.ui('pick');
     });
@@ -672,6 +689,7 @@ export class GameView {
         const m = CATALOG[gs.p.t];
         const q = gs.p;
         q.x = snap(gs.start.x + (g.mid.x - gs.m0.x));
+        // (links hooked to the part follow it: see followLinks below)
         q.y = snap(gs.start.y + (g.mid.y - gs.m0.y));
         if (m.rotStep) q.a = norm((gs.start.a ?? 0) + Math.round((g.ang - gs.a0) / m.rotStep) * m.rotStep);
         if (m.resizable) {
@@ -679,19 +697,28 @@ export class GameView {
           const w = (gs.start.w ?? rz.def) * (g.dist / gs.d0);
           q.w = Math.max(rz.min, Math.min(rz.max, Math.round(w / rz.step) * rz.step));
         }
+        this.followLinks(q, gs.att);
         this.invalid = placementValid(q, this.all) ? null : q;
         this.rebuild();
         return;
       }
+      if (this.linking) { this.linkMove(pos(e), overToolbox(e)); return; }
       if (!this.drag) return;
       if (Math.hypot(e.clientX - this.drag.startX, e.clientY - this.drag.startY) > 4) this.drag.moved = true;
       const b = pos(e);
       const d = this.drag;
-      d.p.x = snap(b.x - d.dx);
-      d.p.y = snap(b.y - d.dy);
+      if (isLink(d.p)) {
+        // a link is carried along as a whole (only to put it away in the toolbox)
+        const ddx = snap(b.x - d.dx) - d.orig.x, ddy = snap(b.y - d.dy) - d.orig.y;
+        shiftLink(d.p, d.orig, ddx, ddy);
+      } else {
+        d.p.x = snap(b.x - d.dx);
+        d.p.y = snap(b.y - d.dy);
+        this.followLinks(d.p, d.att);
+      }
       const toBox = d.moved && overToolbox(e) && this.mine.includes(d.p);
       this.toolbox.classList.toggle('drop-remove', toBox);
-      this.invalid = toBox || placementValid(d.p, this.all) ? null : d.p;
+      this.invalid = toBox || isLink(d.p) || placementValid(d.p, this.all) ? null : d.p;
       this.actionBar.classList.add('hidden');
       this.rebuild();
     };
@@ -703,7 +730,7 @@ export class GameView {
         this.gesture = null;
         if (!placementValid(gs.p, this.all)) {
           if (gs.isNew) this.removePart(gs.p, false);
-          else Object.assign(gs.p, gs.start);
+          else { Object.assign(gs.p, gs.start); this.followLinks(gs.p, gs.att); }
           audio.ui('error');
           toast(T('cantPlace'), 1500);
         } else { audio.ui('drop'); this.select(gs.p); }
@@ -712,6 +739,7 @@ export class GameView {
         this.changed();
         return;
       }
+      if (this.linking) { this.linkUp(pos(e), overToolbox(e)); return; }
       if (!this.drag) return;
       const d = this.drag;
       this.drag = null;
@@ -724,11 +752,16 @@ export class GameView {
       } else if (d.moved && overToolbox(e) && this.mine.includes(d.p)) {
         // dropping a part back on the toolbox puts it away
         this.removePart(d.p);
+      } else if (isLink(d.p)) {
+        // links stay hooked to their parts: dragging one elsewhere puts it back
+        Object.assign(d.p, d.orig);
+        if (d.moved) toast(T('linkMove'), 2200);
+        this.select(d.p);
       } else if (!inside && d.isNew) {
         this.removePart(d.p, false);
       } else if (!placementValid(d.p, this.all)) {
         if (d.isNew) { this.removePart(d.p, false); }
-        else { d.p.x = d.ox; d.p.y = d.oy; }
+        else { d.p.x = d.ox; d.p.y = d.oy; this.followLinks(d.p, d.att); }
         audio.ui('error');
         toast(T('cantPlace'), 1800);
       } else {
@@ -741,7 +774,7 @@ export class GameView {
     // mouse wheel on a computer: rotate, Shift+wheel: resize (gesture mode)
     this.canvas.addEventListener('wheel', (e) => {
       const p = this.selected;
-      if (!this.gestureMode || !p || this.running) return;
+      if (!this.gestureMode || !p || this.running || isLink(p)) return;
       e.preventDefault();
       const m = CATALOG[p.t];
       const dir = e.deltaY > 0 ? 1 : -1;
@@ -751,7 +784,7 @@ export class GameView {
     // a second finger landing anywhere on the stage (not only on the canvas) also counts
     stage.addEventListener('pointerdown', (e) => {
       if (e.target === this.canvas) return;
-      if ((e.target as HTMLElement).closest('.actionbar, .briefing, .bubble')) return;
+      if ((e.target as HTMLElement).closest('.actionbar, .briefing, .bubble, .linkbar')) return;
       this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       maybeStartGesture();
     });
@@ -768,6 +801,8 @@ export class GameView {
     e.preventDefault();
     if (this.running) this.stop();
     if (this.inventoryLeft(t) <= 0) { this.partInfo(t); return; }
+    if (CATALOG[t].link) { this.startLink(t); return; }
+    this.cancelLink(false);
     const r = this.canvas.getBoundingClientRect();
     const b = this.r.toBoard(e.clientX - r.left, e.clientY - r.top);
     const meta = CATALOG[t];
@@ -775,11 +810,198 @@ export class GameView {
     if (meta.resizable) p.w = meta.resizable.def;
     if (this.o.mode === 'editor') p.lock = true;
     this.mine.push(p);
-    this.drag = { p, dx: 0, dy: 0, ox: p.x, oy: p.y, isNew: true, moved: false, startX: e.clientX, startY: e.clientY };
+    this.drag = { p, dx: 0, dy: 0, ox: p.x, oy: p.y, isNew: true, moved: false, startX: e.clientX, startY: e.clientY, att: [], orig: { ...p } };
     this.select(p);
     this.rebuild();
     this.renderToolbox();
     audio.ui('pick');
+  }
+
+  // ------------------------------------------------------------ links (belt, cord)
+  /**
+   * Hooking up a link: drag it from the toolbox onto the first part (or tap the tool and
+   * then tap the part), then tap/release on the second part. A cord may pass over a wheel
+   * first. Suitable parts glow; a stretchy line follows the finger.
+   */
+  private startLink(t: PartType) {
+    const kind = linkKind(t)!;
+    this.cancelLink(false);
+    this.select(null);
+    this.bubble.classList.add('hidden');
+    this.linking = { t, kind, pts: [], hooked: [], finger: null, ok: null, down: true, hookedNow: false };
+    audio.ui('pick');
+    this.renderLinkBar();
+  }
+
+  private cancelLink(tell = true) {
+    if (!this.linking) return;
+    this.linking = null;
+    this.linkBar.classList.add('hidden');
+    if (tell) { toast(T('linkCancel'), 1400); audio.ui('click'); }
+  }
+
+  private renderLinkBar() {
+    const lk = this.linking;
+    if (!lk) { this.linkBar.classList.add('hidden'); return; }
+    const msg = lk.kind === 'belt' ? (lk.pts.length ? T('beltSecond') : T('beltFirst'))
+      : lk.hooked.some((q) => q.t === 'wheel') && lk.hooked.length > 1 ? T('cordOver') : lk.pts.length ? T('cordSecond') : T('cordFirst');
+    this.linkBar.innerHTML = '';
+    this.linkBar.append(h('p', {}, msg), h('button', { class: 'btn small', onclick: () => this.cancelLink() }, `✕ ${T('cancel')}`));
+    this.linkBar.classList.remove('hidden');
+  }
+
+  /** the link being hooked, as a placement, with its last end at `end` */
+  private linkCandidate(end: { x: number; y: number }): Placement {
+    const lk = this.linking!;
+    const c: Placement = { t: lk.t, x: lk.pts[0].x, y: lk.pts[0].y, x2: end.x, y2: end.y };
+    if (lk.pts[1]) { c.px = lk.pts[1].x; c.py = lk.pts[1].y; }
+    return c;
+  }
+
+  /** parts that can take the link being hooked */
+  private linkTargets(): Placement[] {
+    const lk = this.linking;
+    if (!lk) return [];
+    return this.all.filter((q) => linkEligible(lk.kind, q) && !lk.hooked.includes(q));
+  }
+
+  /** the suitable part under the finger (generous, like pick()) */
+  private linkPartAt(b: { x: number; y: number }): Placement | null {
+    const lk = this.linking!;
+    const tol = Math.max(16, 26 / this.r.scale);
+    let best: Placement | null = null, bs = Infinity;
+    for (const q of this.all) {
+      if (isLink(q) || q.t === 'spark') continue;
+      const d = hitDistance(q, b.x, b.y);
+      if (d > tol) continue;
+      // suitable parts first, then the closest outline, then the closest centre
+      const score = (linkEligible(lk.kind, q) ? 0 : 1e6) + d * 100 + Math.hypot(q.x - b.x, q.y - b.y);
+      if (score < bs) { bs = score; best = q; }
+    }
+    return best;
+  }
+
+  /** would the part under the finger take the link? */
+  private linkVerdict(q: Placement | null, b: { x: number; y: number }): { ok: boolean | null; problem?: LinkProblem | 'no'; via?: boolean } {
+    const lk = this.linking!;
+    if (!q) return { ok: null };
+    if (!linkEligible(lk.kind, q)) return { ok: false, problem: 'no' };
+    if (!lk.pts.length) return { ok: true };
+    if (lk.hooked.includes(q)) return { ok: null };
+    // a cord's second tap on a wheel runs it over the wheel (once)
+    if (lk.kind === 'cord' && q.t === 'wheel' && lk.pts.length === 1) return { ok: true, via: true };
+    const problem = linkProblem(this.linkCandidate(snapEnd(lk.kind, q, b)), this.all);
+    return problem ? { ok: false, problem } : { ok: true };
+  }
+
+  private linkHook(q: Placement, b: { x: number; y: number }) {
+    const lk = this.linking!;
+    lk.pts.push(snapEnd(lk.kind, q, b));
+    lk.hooked.push(q);
+    lk.hookedNow = true;
+    audio.ui('pick');
+    this.renderLinkBar();
+  }
+
+  private linkDown(b: { x: number; y: number }) {
+    const lk = this.linking!;
+    lk.down = true;
+    lk.hookedNow = false;
+    lk.finger = b;
+    const q = this.linkPartAt(b);
+    // pressing on the first part hooks it at once, so the finger can drag on to the second one
+    if (!lk.pts.length && q && linkEligible(lk.kind, q)) this.linkHook(q, b);
+    lk.ok = this.linkVerdict(this.linkPartAt(b), b).ok;
+  }
+
+  private linkMove(b: { x: number; y: number }, toBox: boolean) {
+    const lk = this.linking!;
+    lk.finger = b;
+    lk.ok = toBox ? false : this.linkVerdict(this.linkPartAt(b), b).ok;
+    this.toolbox.classList.toggle('drop-remove', lk.down && toBox);
+  }
+
+  private linkUp(b: { x: number; y: number }, toBox: boolean) {
+    const lk = this.linking!;
+    const wasDown = lk.down;
+    lk.down = false;
+    this.toolbox.classList.remove('drop-remove');
+    if (!wasDown) return;
+    if (toBox) {
+      // a tap on the tool (no drag) explains it and waits for the first part
+      // (the bar above says what to do; the fun fact comes once the link is made)
+      if (!lk.pts.length) return;
+      this.cancelLink();
+      return;
+    }
+    const q = this.linkPartAt(b);
+    const v = this.linkVerdict(q, b);
+    if (!q || v.ok === null) {
+      // lifting the finger where the first end was just hooked keeps waiting for the second one
+      // (a near miss while waiting for the second part keeps waiting too: the bar has a Cancel button)
+      lk.hookedNow = false;
+      if (!q && !lk.pts.length) this.cancelLink();
+      return;
+    }
+    lk.hookedNow = false;
+    if (!v.ok) {
+      audio.ui('error');
+      const msg = { no: lk.kind === 'belt' ? 'beltNo' : 'cordNo', ends: lk.kind === 'belt' ? 'beltNo' : 'cordNo', same: 'linkSame', close: 'linkClose', still: 'linkStill', short: 'linkShort' } as const;
+      toast(T(msg[v.problem ?? 'no']), 1800);
+      return;
+    }
+    if (!lk.pts.length || v.via) { this.linkHook(q, b); lk.hookedNow = false; return; }
+    // second end: the link is done
+    const p = this.linkCandidate(snapEnd(lk.kind, q, b));
+    if (this.o.mode === 'editor') p.lock = true;
+    this.mine.push(p);
+    this.linking = null;
+    this.linkBar.classList.add('hidden');
+    audio.ui('drop');
+    this.select(p);
+    this.changed();
+    if (!GameView.toldLink.has(p.t)) { GameView.toldLink.add(p.t); this.partInfo(p.t); }
+  }
+  /** link kinds whose fun fact was already shown this session */
+  private static toldLink = new Set<PartType>();
+
+  /** links whose ends sit on `p`, with each end in p's own frame (so they can follow it) */
+  private attachedLinks(p: Placement): Attachment[] {
+    const out: Attachment[] = [];
+    if (isLink(p)) return out;
+    for (const l of this.all) {
+      if (!isLink(l)) continue;
+      const r = resolveLink(l, this.all);
+      if (!r) continue;
+      const ends: [Attachment['k'], Placement | undefined][] = [['', r.a], ['2', r.b], ['p', r.via]];
+      for (const [k, q] of ends) {
+        if (q !== p) continue;
+        const [kx, ky] = END_KEYS[k];
+        const loc = toLocal(p, l[kx]!, l[ky]!);
+        out.push({ l, k, lx: loc.x, ly: loc.y });
+      }
+    }
+    return out;
+  }
+
+  /** moves/turns link ends along with the part they are hooked to */
+  private followLinks(p: Placement, att: Attachment[]) {
+    for (const a of att) {
+      // re-snapped, so a resized or turned part keeps the end on it (e.g. on the conveyor's end roller)
+      const w = snapEnd(linkKind(a.l.t)!, p, toWorld(p, a.lx, a.ly));
+      const [kx, ky] = END_KEYS[a.k];
+      a.l[kx] = Math.round(w.x);
+      a.l[ky] = Math.round(w.y);
+    }
+  }
+
+  /** a link whose parts were removed or no longer reach comes off cleanly */
+  private pruneLinks() {
+    const bad = this.mine.filter((l) => isLink(l) && !linkValid(l, this.all));
+    if (!bad.length) return;
+    for (const l of bad) this.mine.splice(this.mine.indexOf(l), 1);
+    if (this.selected && bad.includes(this.selected)) this.select(null);
+    toast(T('linkLoose'), 2200);
   }
 
   private partInfo(t: PartType) {
@@ -803,6 +1025,7 @@ export class GameView {
   }
 
   private changed() {
+    this.pruneLinks();
     this.rebuild();
     this.renderToolbox();
     this.o.onChange?.(this.mine);
@@ -816,10 +1039,13 @@ export class GameView {
 
   private mutate(p: Placement, fn: (q: Placement) => void) {
     const backup = { ...p };
+    const att = this.attachedLinks(p);
     fn(p);
+    this.followLinks(p, att);
     if (!placementValid(p, this.all)) {
       Object.assign(p, backup);
       if (backup.w === undefined) delete p.w;
+      this.followLinks(p, att);
       audio.ui('error');
       toast(T('cantPlace'), 1500);
     }
@@ -835,6 +1061,13 @@ export class GameView {
     const m = CATALOG[p.t];
     const btn = (ic: string, label: string, fn: () => void, cls = '') =>
       h('button', { class: `btn icon ${cls}`, title: label, 'aria-label': label, html: icon(ic), onclick: fn });
+    if (isLink(p)) {
+      // a belt or cord only needs a way to take it off (in both control modes)
+      bar.append(btn('trash', T('remove'), () => this.removePart(p), 'danger'));
+      bar.classList.remove('hidden');
+      this.placeActionBar();
+      return;
+    }
     if (this.gestureMode) {
       // gestures cover moving, rotating, resizing and removing (drag to the toolbox);
       // the menu only appears for actions a gesture can't do
@@ -866,7 +1099,16 @@ export class GameView {
     if (!p || this.running) return;
     const s = CATALOG[p.t].size(p);
     const ext = Math.max(s.w, s.h) / 2 + (s.oy ?? 0);
-    const sc = this.r.toScreen(p.x, p.y - Math.min(ext, 120) - 30);
+    let sc = this.r.toScreen(p.x, p.y - Math.min(ext, 120) - 30);
+    if (isLink(p)) {
+      // well above the link (or below it near the top), out of reach of the finger that tapped it
+      const pts = linkPoints(p), a = pts[0], b = pts[pts.length - 1];
+      const top = this.r.toScreen((a.x + b.x) / 2, Math.min(...pts.map((q) => q.y)));
+      const bottom = this.r.toScreen(0, Math.max(...pts.map((q) => q.y))).y;
+      const bh = this.actionBar.offsetHeight || 56;
+      sc = { x: top.x, y: top.y - 36 - bh + 40 };
+      if (sc.y - 40 < 8) sc.y = bottom + 36 + 40;
+    }
     const stageW = this.canvas.clientWidth;
     const bw = this.actionBar.offsetWidth || 200;
     const x = Math.max(bw / 2 + 6, Math.min(stageW - bw / 2 - 6, sc.x));
@@ -878,8 +1120,10 @@ export class GameView {
   private keyHandler(e: KeyboardEvent) {
     if ((e.target as HTMLElement)?.tagName === 'INPUT' || (e.target as HTMLElement)?.tagName === 'SELECT') return;
     if (e.key === ' ') { e.preventDefault(); this.toggleRun(); return; }
+    if (e.key === 'Escape' && this.linking) { this.cancelLink(); return; }
     const p = this.selected;
     if (!p || this.running) return;
+    if (isLink(p) && e.key !== 'Delete' && e.key !== 'Backspace') return;
     const m = CATALOG[p.t];
     if ((e.key === 'Delete' || e.key === 'Backspace')) { e.preventDefault(); this.removePart(p); }
     else if ((e.key === 'r' || e.key === 'R') && m.rotStep) this.mutate(p, (q) => { q.a = norm((q.a ?? 0) + (e.shiftKey ? -m.rotStep : m.rotStep)); });
@@ -937,6 +1181,19 @@ export class GameView {
 
 const norm = (a: number) => ((a % 360) + 360) % 360;
 
+/** a link end hooked to a part: which end ('' first, '2' second, 'p' the wheel) and where on the part */
+interface Attachment { l: Placement; k: '' | '2' | 'p'; lx: number; ly: number }
+const END_KEYS = { '': ['x', 'y'], '2': ['x2', 'y2'], p: ['px', 'py'] } as const;
+
+/** a whole link moved by (dx, dy) from its original placement */
+function shiftLink(p: Placement, orig: Placement, dx: number, dy: number) {
+  p.x = orig.x + dx; p.y = orig.y + dy;
+  if (orig.x2 !== undefined) p.x2 = orig.x2 + dx;
+  if (orig.y2 !== undefined) p.y2 = orig.y2 + dy;
+  if (orig.px !== undefined) p.px = orig.px + dx;
+  if (orig.py !== undefined) p.py = orig.py + dy;
+}
+
 /** Small canvas icon of a part for toolboxes and cards. */
 export function partIcon(t: PartType, size = 56): HTMLCanvasElement {
   const cv = document.createElement('canvas');
@@ -946,6 +1203,12 @@ export function partIcon(t: PartType, size = 56): HTMLCanvasElement {
   cv.className = 'picon';
   const c = cv.getContext('2d')!;
   const m = CATALOG[t];
+  if (m.link) {
+    const k = (size * 0.82) / 84;
+    c.scale(dpr, dpr); c.translate(size / 2, size / 2); c.scale(k, k);
+    drawLinkIcon(c, m.link);
+    return cv;
+  }
   const p: Placement = { t, x: 0, y: 0, w: m.resizable ? Math.min(m.resizable.def, 140) : undefined };
   const s = m.size(p);
   const ext = Math.max(s.w, s.h + Math.abs(s.oy ?? 0) * 2, t === 'fan' ? 90 : 0, t === 'basket' ? 150 : 0);

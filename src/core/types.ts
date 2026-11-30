@@ -7,7 +7,8 @@ export type PartType =
   | 'fan' | 'conveyor' | 'magnet' | 'button' | 'lamp'
   | 'basket' | 'spark'
   | 'rope' | 'pulley' | 'scissors' | 'rocket' | 'feather'
-  | 'water' | 'gear' | 'motor' | 'barmagnet' | 'flashlight' | 'mirror' | 'solar';
+  | 'water' | 'gear' | 'motor' | 'barmagnet' | 'flashlight' | 'mirror' | 'solar'
+  | 'wheel' | 'belt' | 'cord';
 
 /**
  * A part placed on the board. Kept deliberately compact because levels are
@@ -27,6 +28,15 @@ export interface Placement {
   off?: boolean;
   /** fixed by the level designer: player can't move it */
   lock?: boolean;
+  /**
+   * Links (belt, cord) connect two parts: (x, y) is the first end and (x2, y2) the
+   * second one. Each end is resolved to the part under it when the simulation is built.
+   */
+  x2?: number;
+  y2?: number;
+  /** a cord may pass over a wheel (pulley) on its way: the point on that wheel */
+  px?: number;
+  py?: number;
 }
 
 export type Goal =

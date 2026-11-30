@@ -19,6 +19,8 @@ export interface PartMeta {
   size(p: Placement): { w: number; h: number; ox?: number; oy?: number };
   /** whether it may overlap other parts in build mode */
   ghost?: boolean;
+  /** player-made connection between two parts (see core/links.ts) */
+  link?: 'belt' | 'cord';
 }
 
 const M = (m: PartMeta) => m;
@@ -126,7 +128,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     size: () => ({ w: 70, h: 76 }),
   }),
   conveyor: M({
-    type: 'conveyor', short: { es: 'Cinta', en: 'Belt' }, category: 'machine', dynamic: false, rotStep: 0, flippable: true, switchable: true,
+    type: 'conveyor', short: { es: 'Cinta', en: 'Conveyor' }, category: 'machine', dynamic: false, rotStep: 0, flippable: true, switchable: true,
     resizable: { min: 120, max: 480, step: 40, def: 240 },
     name: { es: 'Cinta transportadora', en: 'Conveyor belt' },
     fact: {
@@ -292,11 +294,39 @@ export const CATALOG: Record<PartType, PartMeta> = {
     },
     size: () => ({ w: 72, h: 22 }),
   }),
+  wheel: M({
+    type: 'wheel', short: { es: 'Rueda', en: 'Wheel' }, category: 'machine', dynamic: false, rotStep: 0, flippable: false, ghost: true,
+    resizable: { min: 20, max: 80, step: 10, def: 40 },
+    name: { es: 'Rueda de correa (polea)', en: 'Belt wheel (pulley)' },
+    fact: {
+      es: 'Gira libre sobre su eje. Con una correa le pasa el giro a otra rueda; si toca un engranaje, lo hace girar al revés. ¡Y una soga puede pasar por arriba como en una polea!',
+      en: 'It spins freely on its axle. A belt passes its turning on to another wheel; touching a gear turns it the other way. A cord can also run over it, like a pulley!',
+    },
+    size: (p) => ({ w: (p.w ?? 40) * 2 + 8, h: (p.w ?? 40) * 2 + 8 }),
+  }),
+  belt: M({
+    type: 'belt', short: { es: 'Correa', en: 'Belt' }, category: 'machine', dynamic: false, rotStep: 0, flippable: false, ghost: true, link: 'belt',
+    name: { es: 'Correa', en: 'Drive belt' },
+    fact: {
+      es: 'La correa lleva el giro de una rueda a otra para el MISMO lado (los engranajes lo dan vuelta). Si la rueda chica mueve a la grande, la grande gira más despacio pero con más fuerza.',
+      en: 'A belt carries turning from one wheel to another in the SAME direction (gears flip it). When a small wheel drives a big one, the big one turns slower but with more force.',
+    },
+    size: (p: Placement) => ({ w: Math.hypot((p.x2 ?? p.x) - p.x, (p.y2 ?? p.y) - p.y), h: 20 }),
+  }),
+  cord: M({
+    type: 'cord', short: { es: 'Soga', en: 'Cord' }, category: 'machine', dynamic: false, rotStep: 0, flippable: false, ghost: true, link: 'cord',
+    name: { es: 'Soga para atar', en: 'Tie cord' },
+    fact: {
+      es: 'Atá dos cosas: la soga tira (tensión) pero nunca empuja. Si la pasás por una rueda, funciona como una polea: el lado más pesado baja y el otro sube.',
+      en: 'Tie two things together: a cord pulls (tension) but never pushes. Run it over a wheel and it works like a pulley: the heavier side goes down, the other goes up.',
+    },
+    size: (p: Placement) => ({ w: Math.hypot((p.x2 ?? p.x) - p.x, (p.y2 ?? p.y) - p.y), h: 20 }),
+  }),
 };
 
 export const TOOLBOX_ORDER: PartType[] = [
   'ball', 'steelball', 'balloon', 'crate', 'domino', 'feather', 'rocket', 'barmagnet',
-  'plank', 'wall', 'trampoline', 'seesaw', 'rope', 'pulley', 'scissors', 'conveyor', 'fan', 'magnet',
-  'water', 'gear', 'motor', 'flashlight', 'mirror', 'solar',
+  'plank', 'wall', 'trampoline', 'seesaw', 'rope', 'pulley', 'cord', 'scissors', 'conveyor', 'fan', 'magnet',
+  'water', 'gear', 'motor', 'wheel', 'belt', 'flashlight', 'mirror', 'solar',
   'cactus', 'button', 'lamp', 'basket', 'spark',
 ];

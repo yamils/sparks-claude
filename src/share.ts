@@ -10,7 +10,7 @@ const b64 = {
 
 /** Turns a custom level into a short text code that can be pasted anywhere. */
 export function encodeLevel(c: CustomLevel) {
-  const body = { n: c.name, g: c.goals, p: c.parts.map(({ t, x, y, a, w, f, off }) => ({ t, x, y, a, w, f, off })), i: c.inventory, gr: c.gravity, ai: c.air };
+  const body = { n: c.name, g: c.goals, p: c.parts.map(({ t, x, y, a, w, f, off, x2, y2, px, py }) => ({ t, x, y, a, w, f, off, x2, y2, px, py })), i: c.inventory, gr: c.gravity, ai: c.air };
   return PREFIX + b64.enc(JSON.stringify(body));
 }
 
@@ -29,6 +29,12 @@ export function decodeLevel(code: string): CustomLevel | null {
       if (Number.isFinite(p.w)) q.w = Math.max(40, Math.min(480, +p.w));
       if (p.f) q.f = true;
       if (p.off) q.off = true;
+      // links (belt, cord): the second end and the wheel a cord runs over
+      if (CATALOG[q.t].link) {
+        if (!Number.isFinite(p.x2) || !Number.isFinite(p.y2)) return null;
+        q.x2 = +p.x2; q.y2 = +p.y2;
+        if (Number.isFinite(p.px) && Number.isFinite(p.py)) { q.px = +p.px; q.py = +p.py; }
+      }
       parts.push(q);
     }
     const goals = o.g.filter((g: any) => g && ['inBasket', 'popBalloons', 'lampOn', 'dominoes'].includes(g.type))

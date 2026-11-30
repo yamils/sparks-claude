@@ -1,4 +1,5 @@
 import { CATALOG } from './catalog';
+import { linkDistance, linkValid } from './links';
 import { BOARD_W, FLOOR_Y, toLocal, toWorld } from './simulation';
 import type { Placement } from './types';
 
@@ -39,6 +40,7 @@ export function polysOverlap(a: V[], b: V[], tol = 1) {
 }
 
 export function hitTest(p: Placement, x: number, y: number, pad = 6) {
+  if (CATALOG[p.t].link) return linkDistance(p, x, y) <= Math.max(pad, 12);
   const s = CATALOG[p.t].size(p);
   const l = toLocal({ ...p, f: false }, x, y);
   const minHalf = 18; // generous touch targets for small fingers
@@ -48,14 +50,17 @@ export function hitTest(p: Placement, x: number, y: number, pad = 6) {
 
 /** Distance (board units) from a point to a part's outline; 0 when the point is on the part. */
 export function hitDistance(p: Placement, x: number, y: number) {
+  if (CATALOG[p.t].link) return linkDistance(p, x, y);
   const s = CATALOG[p.t].size(p);
   const l = toLocal({ ...p, f: false }, x, y);
   const dx = Math.max(0, Math.abs(l.x) - s.w / 2), dy = Math.max(0, Math.abs(l.y - (s.oy ?? 0)) - s.h / 2);
   return Math.hypot(dx, dy);
 }
 
-/** A placement is valid if it is on the board and doesn't overlap other parts. */
+/** A placement is valid if it is on the board and doesn't overlap other parts (links: see core/links.ts). */
 export function placementValid(p: Placement, others: Placement[]) {
+  // links (belt, cord) never collide: they are valid when both ends sit on suitable parts
+  if (CATALOG[p.t].link) return linkValid(p, others);
   const poly = corners(p);
   for (const v of poly) {
     if (v.x < -2 || v.x > BOARD_W + 2 || v.y > FLOOR_Y + 3 || v.y < -60) return false;
