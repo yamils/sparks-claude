@@ -17,8 +17,10 @@ export const TIER_REWARD: Record<Tier, number> = { bronze: 3, silver: 6, gold: 1
 const S = () => store();
 export const levelStars = () => LEVELS.reduce((a, l) => a + (S().stars[l.id] ?? 0), 0);
 export const badgeStars = () => ACHIEVEMENTS.filter((a) => S().achievements[a.id]).reduce((acc, a) => acc + TIER_REWARD[a.tier], 0);
+/** stars for guessing right in "¿Va a funcionar?" (at most 3 per level, see game.ts) */
+export const predictStars = () => S().stats.predictStars ?? 0;
 /** everything ever earned */
-export const earned = () => levelStars() + badgeStars();
+export const earned = () => levelStars() + badgeStars() + predictStars();
 /** what can be spent right now */
 export const wallet = () => Math.max(0, earned() - (S().spent ?? 0));
 

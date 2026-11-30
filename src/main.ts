@@ -15,6 +15,7 @@ import { onUnlock } from './achievements';
 import { playIntro } from './ui/intro';
 import './ui/device';
 import { isNative } from './native';
+import { startWellbeing } from './ui/breaks';
 
 const s = load();
 setLang(s.lang);
@@ -23,6 +24,8 @@ audio.musicOn = s.music;
 document.addEventListener('pointerdown', () => audio.unlock(), { once: true });
 applyLook();
 onUnlock(celebrate);
+// healthy breaks: play time per day (on this device only), break suggestions, optional daily limit
+startWellbeing();
 
 // Deep links (also used by automated screenshot checks): ?level=w1-1[&solution=1]
 const params = new URLSearchParams(location.search);

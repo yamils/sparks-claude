@@ -1,7 +1,11 @@
 import { audio } from '../audio';
 import { L, T, getLang, setLang } from '../i18n';
 import { WORLDS } from '../levels/worlds';
-import { freshStart, resetProgress, save, store, type BatteryMode } from '../storage';
+import { BREAK_CHOICES, DAILY_CHOICES, freshStart, resetProgress, save, store, type BatteryMode } from '../storage';
+import { loadLevels } from '../levels/load';
+import { playToday } from '../wellbeing';
+import { fmtTime } from '../familyReport';
+import { LEARNED_TAB, learnedPanel } from './familyPanel';
 import { applyBattery, batteryActive } from './battery';
 import { speak, voiceAvailable } from '../voice';
 import { buzz, canVibrate } from '../haptics';
@@ -13,6 +17,17 @@ import { inGame, titleScreen, worldsScreen } from './screens';
 // Settings and the families section (loaded the first time one of them opens).
 
 // ------------------------------------------------------------------ settings
+const W = {
+  tab: { es: 'Pausas', en: 'Breaks' },
+  breakEvery: { es: 'Proponer una pausa cada', en: 'Suggest a break every' },
+  daily: { es: 'Límite diario', en: 'Daily limit' },
+  off: { es: 'No', en: 'Off' },
+  breakHelp: { es: 'Chispa propone una pausa en un buen momento (al ganar o al volver a un menú), nunca en medio de una prueba. Siempre se puede seguir un ratito.', en: 'Spark suggests a break at a good moment (after a win or back at a menu), never in the middle of a run. Kids can always keep going a bit.' },
+  dailyHelp: { es: 'Al llegar al límite, Chispa se despide hasta mañana. Solo un adulto puede seguir hoy. No se pierde nada.', en: 'When the limit is reached, Spark says goodbye until tomorrow. Only a grown-up can continue today. Nothing is lost.' },
+  today: { es: 'Hoy jugó {t}.', en: 'Played {t} today.' },
+};
+const w = (k: keyof typeof W, vars: Record<string, string> = {}) => L(W[k]).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
+
 export function settingsModal(tab = 0) {
   const s = store();
   let close = () => {};
@@ -53,6 +68,25 @@ export function settingsModal(tab = 0) {
         if (await confirmBox(`${T('freshWhatsNew')} ${T('freshKeeps')}`, T('freshGo'), T('back'), 'primary')) { freshStart(); titleScreen(); }
       } }, `✨ ${T('freshGo')}`)),
     ]],
+    [w('tab'), () => {
+      // changing the breaks or the daily limit is for grown-ups (parental gate)
+      const gated = (label: string, opts: number[], val: number, set: (v: number) => void) => {
+        const row = h('div', { class: 'seg' });
+        for (const v of opts) row.append(h('button', { class: `btn small ${v === val ? 'primary' : ''}`, onclick: async () => {
+          if (v === val) return;
+          close();
+          if (await adultGate()) { set(v); save(); }
+          settingsModal(tab);
+        } }, v ? `${v} min` : w('off')));
+        return h('div', { class: 'setting' }, h('span', {}, `🔒 ${label}`), row);
+      };
+      return [
+        gated(w('breakEvery'), BREAK_CHOICES, s.wellbeing.breakMin, (v) => { s.wellbeing.breakMin = v; }),
+        h('p', { class: 'setting-help' }, `☕ ${w('breakHelp')}`),
+        gated(w('daily'), DAILY_CHOICES, s.wellbeing.dailyMin, (v) => { s.wellbeing.dailyMin = v; }),
+        h('p', { class: 'setting-help' }, `🌙 ${w('dailyHelp')} ${w('today', { t: fmtTime(playToday(s.play, Date.now())) })}`),
+      ];
+    }],
     [T('tabA11y'), () => [
       onOff(T('a11yColor'), s.a11y.colorblind, (v) => { s.a11y.colorblind = v; save(); applyLook(); }),
       onOff(T('a11yBig'), s.a11y.big, (v) => { s.a11y.big = v; save(); applyLook(); }),
@@ -71,16 +105,23 @@ function rerender() {
   if (scr) titleScreen(); else if (!inGame()) worldsScreen();
 }
 
-export function familiesModal(tab = 0) {
+let familyPlayer = '';
+
+export async function familiesModal(tab = 0, player = familyPlayer) {
+  let close = () => {};
   const es = getLang() === 'es';
-  const pages: [string, HTMLElement[]][] = [
-    [es ? 'El juego' : 'The game', [
+  familyPlayer = player;
+  // the panel needs the level texts (concepts and experiments)
+  const levels = tab === 0 ? (await loadLevels()).LEVELS : [];
+  const pages: [string, () => HTMLElement[]][] = [
+    [L(LEARNED_TAB), () => [learnedPanel(levels, player, (id) => { close(); void familiesModal(0, id); })]],
+    [es ? 'El juego' : 'The game', () => [
       h('p', {}, es
         ? 'El Taller de Chispa es un juego de inventos: cada nivel es un problema que se resuelve armando un invento con piezas de la vida diaria. Está pensado para chicos de 8 a 12 años, idealmente jugando junto a un adulto.'
         : 'Spark\u2019s Workshop is an inventing game: each level is a problem solved by building a invention from everyday parts. It\u2019s designed for kids aged 8 to 12, ideally playing alongside an adult.'),
       h('ul', { class: 'compact' }, ...WORLDS.map((w) => h('li', {}, h('strong', {}, `${w.emoji} ${L(w.name)}: `), L(w.topic)))),
     ]],
-    [es ? 'Aprender' : 'Learning', [
+    [es ? 'Aprender' : 'Learning', () => [
       h('p', {}, es
         ? 'Antes de cada nivel, una ficha muestra la idea clave y una pregunta para predecir. Cada nivel ganado desbloquea un experimento en el Cuaderno de inventos, con la explicación y algo para probar en casa.'
         : 'Before each level, a card shows the key idea and a prediction question. Every level won unlocks an experiment in the Inventions notebook, with the explanation and something to try at home.'),
@@ -89,20 +130,20 @@ export function familiesModal(tab = 0) {
         h('li', {}, es ? 'Si no sale, no es un error: es un experimento. ¿Qué cambiamos?' : 'If it fails, it\u2019s not a mistake, it\u2019s an experiment. What should we change?'),
         h('li', {}, es ? 'Marquen en el Cuaderno los experimentos que prueben en casa: ¡suman puntos!' : 'Mark the experiments you try at home in the notebook: they earn points!')),
     ]],
-    [es ? 'Privacidad' : 'Privacy', [
+    [es ? 'Privacidad' : 'Privacy', () => [
       h('p', {}, es
         ? 'Sin publicidad, sin compras dentro del juego, sin cuentas y sin recolección de datos. El nombre y todo el progreso se guardan solo en este dispositivo.'
         : 'No ads, no in-app purchases, no accounts and no data collection. The name and all progress are stored only on this device.'),
-      h('p', {}, es ? 'Tampoco hay rachas diarias, temporizadores ni rankings: se juega al ritmo de cada chico.' : 'There are no daily streaks, timers or leaderboards either: kids play at their own pace.'),
+      h('p', {}, es ? 'Tampoco hay rachas diarias, cuentas regresivas ni rankings: se juega al ritmo de cada chico. El tiempo de juego y el panel “Lo que aprendió” se calculan solo en este dispositivo; las pausas sugeridas y el límite diario opcional se ajustan en Ajustes › Pausas.' : 'There are no daily streaks, countdowns or leaderboards either: kids play at their own pace. Play time and the “What they learned” panel are worked out on this device only; suggested breaks and the optional daily limit are in Settings › Breaks.'),
       // leaves the app: behind the parental gate (a pass from a moment ago counts)
       h('p', {}, h('a', { href: './privacidad.html', target: '_blank', rel: 'noopener', onclick: (e: Event) => { e.preventDefault(); openExternal('./privacidad.html'); } }, es ? 'Leer la política de privacidad completa' : 'Read the full privacy policy')),
     ]],
   ];
-  let close = () => {};
-  const box = h('div', { class: 'panel families' },
-    h('h3', {}, `👪 ${T('families')}`),
-    h('nav', { class: 'tabs small' }, ...pages.map(([label], i) => h('button', { class: `tab ${i === tab ? 'on' : ''}`, onclick: () => { close(); familiesModal(i); } }, label))),
-    ...pages[tab][1]);
+  const box = h('div', { class: `panel families ${tab === 0 ? 'fam-wide' : ''}` },
+    h('div', { class: 'fam-top' },
+      h('h3', {}, `👪 ${T('families')}`),
+      h('nav', { class: 'tabs small' }, ...pages.map(([label], i) => h('button', { class: `tab ${i === tab ? 'on' : ''}`, onclick: () => { close(); void familiesModal(i, player); } }, label)))),
+    ...pages[tab][1]());
   close = modal(box);
 }
 

@@ -161,7 +161,7 @@ test.describe('notebook', () => {
 });
 
 test.describe('settings and families', () => {
-  ['general', 'game', 'accessibility'].forEach((name, i) => {
+  ['general', 'game', 'breaks', 'accessibility'].forEach((name, i) => {
     test(`settings: ${name}`, async ({ page }) => {
       await open(page, SEED());
       await (await titleItem(page, /Ajustes|Settings/i)).click();
@@ -171,7 +171,7 @@ test.describe('settings and families', () => {
     });
   });
 
-  ['the game', 'learning', 'privacy'].forEach((name, i) => {
+  ['what they learned', 'the game', 'learning', 'privacy'].forEach((name, i) => {
     test(`families: ${name}`, async ({ page }) => {
       await open(page, SEED());
       await (await titleItem(page, /familias|families/i)).click();

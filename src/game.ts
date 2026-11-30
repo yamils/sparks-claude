@@ -20,6 +20,7 @@ import { save, store } from './storage';
 import type { TUTORIAL_STEPS } from './levels/tutorial';
 import { History, restore, snapshot } from './core/history';
 import { buzz, type Buzz } from './haptics';
+import { ApproachTracker, PathRecorder, probesOf, type Path, type Pt } from './core/learn';
 
 export type Mode = 'puzzle' | 'sandbox' | 'editor';
 
@@ -151,6 +152,18 @@ export class GameView {
   /** when to look for a link to explain next (not before the board is laid out and the briefing is up) */
   private linkTutAt = performance.now() / 1000 + 1.5;
   private linkTutTimer = 0;
+  // ---- failing is learning (see core/learn.ts)
+  /** closest approach to each goal during this run ("¡casi!") */
+  private approach: ApproachTracker | null = null;
+  /** paths of the moving parts during this run, and the ones from the previous attempt */
+  private recorder: PathRecorder | null = null;
+  private prevPaths: Path[] = [];
+  private showPrev = !store().stats.prevOff;
+  private nearMiss: { at: Pt; target?: Pt; t0: number } | null = null;
+  /** "¿Va a funcionar?": runs started here, the open prompt, and this run's guess */
+  private runsHere = 0;
+  private predictEl: HTMLElement | null = null;
+  private prediction: 'yes' | 'no' | 'maybe' | null = null;
   gravity: number;
   air: number;
 
@@ -199,6 +212,7 @@ export class GameView {
       this.undoBtn, this.redoBtn,
       this.speedButton(),
       toggle('trail', T('trails'), () => this.trails, (v) => { this.trails = v; if (!v) this.r.resetFx(); else track('trails', 1, 'max'); }),
+      this.prevToggle(),
       ...(o.mode !== 'puzzle' ? [toggle('arrow', T('arrows'), () => this.arrows, (v) => (this.arrows = v))] : []),
     );
     // world settings live in the header so the bottom bar fits on small phones
@@ -835,7 +849,80 @@ export class GameView {
 
   toggleRun() {
     audio.unlock();
-    if (this.running) this.stop(); else this.start();
+    if (this.predictEl) { this.closePredict(); this.start(); return; }
+    if (this.running) this.stop();
+    else if (this.wantsPrediction()) this.askPrediction();
+    else this.start();
+  }
+
+  /** "¿Va a funcionar?" now and then: the 1st run of an unsolved level, then every 3rd (never in the tutorial, sandbox or custom levels) */
+  private wantsPrediction() {
+    return this.o.mode === 'puzzle' && !this.o.coach && !!this.o.brief && !(store().stars[this.o.level.id] > 0) && this.runsHere % 3 === 0;
+  }
+
+  private askPrediction() {
+    this.closePredict();
+    this.cancelLink(false);
+    this.select(null);
+    this.briefEl?.remove();
+    this.briefEl = null;
+    this.closeClues();
+    this.bubble.classList.add('hidden');
+    const go = (p: 'yes' | 'no' | 'maybe' | null) => { audio.ui(p ? 'pick' : 'click'); this.closePredict(); this.start(); this.prediction = p; };
+    const choice = (p: 'yes' | 'no' | 'maybe', emoji: string, label: string) =>
+      h('button', { class: `btn predict-${p}`, onclick: () => go(p) }, h('span', { class: 'pe', 'aria-hidden': 'true' }, emoji), h('span', {}, label));
+    this.predictEl = h('div', { class: `predict${this.calm ? ' calm' : ''}`, role: 'dialog', 'aria-label': T('predictQ') },
+      h('div', { class: 'predict-head' }, h('div', { class: 'mascot', html: chispaSVG(44) }),
+        h('div', {}, h('strong', {}, T('predictQ')), h('span', {}, T('predictSub')))),
+      h('div', { class: 'predict-choices' }, choice('yes', '✅', T('predictYes')), choice('no', '❌', T('predictNo')), choice('maybe', '🤔', T('predictMaybe'))),
+      h('button', { class: 'btn ghost small predict-skip', onclick: () => go(null) }, `${T('predictSkip')} ⏭️`));
+    this.stageEl.append(this.predictEl);
+    speak(T('predictQ'));
+    fitPanel(this.predictEl, { min: 0.6, margin: 6 });
+    setTimeout(() => (this.predictEl?.querySelector('.predict-yes') as HTMLElement | null)?.focus(), 50);
+  }
+
+  private closePredict() { this.predictEl?.remove(); this.predictEl = null; }
+
+  /** the run ended (won, or came to rest): was the guess right? Returns Chispa's line, if any */
+  private judgePrediction(won: boolean, close: boolean): string {
+    const p = this.prediction;
+    this.prediction = null;
+    if (!p) return '';
+    const right = won ? p === 'yes' : p === 'no' || (p === 'maybe' && close);
+    if (!right) return won ? '' : chispa('predictWrong');
+    // +1 star in the wallet (see shop.ts earned()), at most 3 per level so it can't be farmed
+    const s = store().stats, k = `pred:${this.o.level.id}`;
+    if ((s[k] ?? 0) < 3) {
+      s[k] = (s[k] ?? 0) + 1;
+      track('predictStars', 1);
+      return `${chispa('predictRight')} ${T('predictStar')}`;
+    }
+    track('predictRight', 1);
+    return chispa('predictRight');
+  }
+
+  /** the "👻 previous attempt" switch (on by default) */
+  private prevToggle() {
+    const b = h('button', { class: `btn icon tog prev-tog${this.showPrev ? ' on' : ''}`, title: T('prevRun'), 'aria-label': T('prevRun'), 'aria-pressed': String(this.showPrev) }, '👻');
+    b.addEventListener('click', () => {
+      audio.ui('click');
+      this.showPrev = !this.showPrev;
+      store().stats.prevOff = this.showPrev ? 0 : 1;
+      save();
+      b.setAttribute('aria-pressed', String(this.showPrev));
+      b.classList.toggle('on', this.showPrev);
+      if (this.showPrev && this.prevPaths.length && !this.running) this.say(T('prevRunOn'), 4000);
+    });
+    return b;
+  }
+
+  /** what the learning helpers see each physics step (read-only) */
+  private observe() {
+    if (!this.approach && !this.recorder) return;
+    const w = probesOf(this.sim);
+    this.approach?.sample(w);
+    this.recorder?.sample(w);
   }
 
   start() {
@@ -848,11 +935,17 @@ export class GameView {
     this.ghosts = [];
     this.tries = this.o.onRun?.() ?? this.tries + 1;
     this.runPops = 0; this.runBoings = 0; this.runDominoes = 0;
+    this.runsHere++;
+    this.prediction = null;
+    this.closePredict();
+    this.nearMiss = null;
     if (this.gravity < 0.5) track('lowgrav', 1, 'max');
     if (this.air === 0) track('vacuum', 1, 'max');
     this.r.resetFx();
     this.rebuild();
     this.travel = []; this.lastPos = [];
+    this.approach = this.o.mode === 'puzzle' ? new ApproachTracker(this.o.level.goals) : null;
+    this.recorder = new PathRecorder();
     this.running = true;
     this.won = false;
     this.restFrames = 0;
@@ -867,6 +960,11 @@ export class GameView {
   }
 
   stop() {
+    // keep this attempt's paths: they show as the "ghost" while the player changes things
+    if (this.running && this.recorder) { const paths = this.recorder.result(); if (paths.length) this.prevPaths = paths; }
+    this.recorder = null;
+    this.approach = null;
+    this.prediction = null;
     this.running = false;
     this.rebuild();
     this.updatePlayBtn();
@@ -909,7 +1007,7 @@ export class GameView {
     if (this.running) {
       this.acc += dt * STEPS_PER_SEC * this.speed;
       let n = 0;
-      while (this.acc >= 1 && n < 20) { this.sim.step(); this.acc -= 1; n++; }
+      while (this.acc >= 1 && n < 20) { this.sim.step(); this.observe(); this.acc -= 1; n++; }
       if (this.acc > 20) this.acc = 0;
       if (n) this.measureTravel();
       for (const e of this.sim.fx) {
@@ -928,6 +1026,9 @@ export class GameView {
         this.won = true;
         this.haptic('win');
         this.renderGoals();
+        this.approach = null;
+        const guess = this.judgePrediction(true, false);
+        if (guess) this.say(guess, 2600);
         const stars = 1 + Math.min(2, this.sim.sparksGot);
         const fire = () => !this.destroyed && this.o.onWin?.(stars, this.sim);
         // during the slow-motion replay the win dialog waits until the replay is over
@@ -947,6 +1048,9 @@ export class GameView {
       grid: !this.running,
       editorLocks: this.o.mode === 'editor',
       ghosts: !this.running && this.now < this.ghostUntil ? this.ghosts : undefined,
+      prevPaths: this.showPrev && this.o.mode !== 'editor' ? this.prevPaths : undefined,
+      prevAlpha: this.running ? 0.45 : 1,
+      nearMiss: this.nearMiss && this.now - this.nearMiss.t0 < 4 ? { at: this.nearMiss.at, target: this.nearMiss.target, age: this.now - this.nearMiss.t0 } : null,
       highlight: !this.running && !this.briefEl && this.now < this.highlightUntil ? this.goalTargets() : undefined,
       link: this.linking && !this.running ? { kind: this.linking.kind, pts: this.linking.pts, finger: this.linking.finger, ok: this.linking.ok, targets: this.linkTargets() } : null,
     }, this.running);
@@ -1085,14 +1189,30 @@ export class GameView {
       this.toldNotYet = true;
       // adaptive help: after many tries Chispa shows the ghost part on her own
       // adaptive help: clues are offered from the 7th try, the ghost part only from the 10th
+      const met = this.sim.goalStatus();
+      const miss = this.approach?.nearMisses(met)[0];
+      this.approach = null;
+      const guess = this.judgePrediction(false, !!miss || met.some(Boolean));
       if (this.tries >= 10 && this.hintBtn && this.hintStep < 2 && this.o.level.solution?.length) {
+        // the adaptive help comes first: no "¡casi!" on top of it
         setTimeout(() => { if (!this.running) this.ghostHelp(); }, 1200);
         this.say(T('autoGhost'), 5000);
         return;
       }
+      // "¡Casi!": where the run passed closest to a goal (not the answer, just where it went)
+      let line = chispa('notYet');
+      if (miss) {
+        const a = miss.a;
+        this.nearMiss = { at: a.at, target: a.kind === 'dist' ? a.target : undefined, t0: this.now };
+        line = a.kind === 'count' ? chispa('nearMissCount', { a: a.n, b: a.of }) : chispa('nearMiss');
+        this.haptic('pick');
+      }
+      if (guess) line = miss ? `${guess} ${line}` : guess;
       // Chispa doesn't suggest asking for clues before the 7th try
       const offer = this.tries >= 7 && this.hintBtn && this.hintStep < 2;
-      this.say(offer ? `${chispa('notYet')} ${chispa('offerHint')}` : chispa('notYet'), 5500);
+      // Chispa's bubble moves to the top when the marker is in the bottom half, so it doesn't cover it
+      const top = !!this.nearMiss && this.r.toScreen(this.nearMiss.at.x, this.nearMiss.at.y).y > this.canvas.clientHeight * 0.45;
+      this.say(offer ? `${line} ${chispa('offerHint')}` : line, miss || offer ? 6500 : 5500, top);
       if (offer) this.hintBtn!.classList.add('pulse');
     }
   }

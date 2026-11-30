@@ -61,7 +61,18 @@ export interface SaveData {
   a11y: { colorblind: boolean; big: boolean; calm: boolean };
   /** battery saver (lighter drawing on slow devices; the physics never change): 'auto' detects slow devices */
   battery: BatteryMode;
+  /** active play time per local day ('YYYY-MM-DD' -> seconds), only the last ~8 weeks (see wellbeing.ts) */
+  play: Record<string, number>;
+  /** all active play time ever counted on this device, in seconds */
+  playAll: number;
+  /** healthy breaks, set by a grown-up: minutes of continuous play before Chispa suggests a break (0 = off),
+   * optional daily limit in minutes (0 = off) and the day a grown-up lifted today's limit */
+  wellbeing: Wellbeing;
 }
+
+export interface Wellbeing { breakMin: number; dailyMin: number; unlockedDay: string }
+export const BREAK_CHOICES = [0, 20, 30, 45, 60];
+export const DAILY_CHOICES = [0, 30, 45, 60, 90];
 
 export type BatteryMode = 'auto' | 'on' | 'off';
 
@@ -75,7 +86,7 @@ const keyOf = (id: string) => `chispa.save.v1:${id}`;
 
 function defaults(): SaveData {
   const nav = typeof navigator !== 'undefined' ? navigator.language : 'es';
-  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, prefsV: 3, contentV: CONTENT_VERSION, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, otherWay: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, vibrate: true, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, battery: 'auto', profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
+  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, prefsV: 3, contentV: CONTENT_VERSION, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, otherWay: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, vibrate: true, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, battery: 'auto', play: {}, playAll: 0, wellbeing: { breakMin: 30, dailyMin: 0, unlockedDay: '' }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
 }
 
 let data: SaveData = defaults();
@@ -97,6 +108,15 @@ function parse(raw: string | null): SaveData {
   // battery saver came later: automatic unless the player chose
   if (out.battery !== 'on' && out.battery !== 'off') out.battery = 'auto';
   if (!out.otherWay || typeof out.otherWay !== 'object') out.otherWay = {};
+  // play time and healthy breaks came later: start counting from now, breaks suggested every 30 min, no daily limit
+  out.play = isObj(loaded.play) ? Object.fromEntries(Object.entries(loaded.play).filter(([k, v]) => /^\d{4}-\d{2}-\d{2}$/.test(k) && typeof v === 'number' && isFinite(v) && v > 0)) as Record<string, number> : {};
+  if (typeof out.playAll !== 'number' || !isFinite(out.playAll) || out.playAll < 0) out.playAll = 0;
+  const wb = isObj(loaded.wellbeing) ? loaded.wellbeing : {};
+  out.wellbeing = {
+    breakMin: BREAK_CHOICES.includes(wb.breakMin) ? wb.breakMin : d.wellbeing.breakMin,
+    dailyMin: DAILY_CHOICES.includes(wb.dailyMin) ? wb.dailyMin : d.wellbeing.dailyMin,
+    unlockedDay: typeof wb.unlockedDay === 'string' ? wb.unlockedDay : '',
+  };
   // sound and music start on; Chispa's voice starts off and is opt-in (checkbox on the game screen)
   if ((loaded.prefsV ?? 0) < 3) { out.sound = true; out.music = true; out.voice = false; out.prefsV = 3; }
   // before the star shop, looks were free rewards: whatever the player wears stays theirs
@@ -144,7 +164,7 @@ export function switchPlayer(id: string) {
 /** New player: keeps this device's language, sound and controls preferences. */
 export function createPlayer() {
   save();
-  const prefs = { lang: data.lang, sound: data.sound, music: data.music, controls: data.controls, voice: data.voice, vibrate: data.vibrate, a11y: { ...data.a11y }, battery: data.battery };
+  const prefs = { lang: data.lang, sound: data.sound, music: data.music, controls: data.controls, voice: data.voice, vibrate: data.vibrate, a11y: { ...data.a11y }, battery: data.battery, wellbeing: { ...data.wellbeing, unlockedDay: '' } };
   let n = index.ids.length + 1;
   while (index.ids.includes(`p${n}`)) n++;
   const id = `p${n}`;
@@ -165,6 +185,12 @@ export function deletePlayer(id: string) {
 }
 
 export const store = () => data;
+
+/** Another player's save on this device (read only; used by the families panel). */
+export function readPlayer(id: string): SaveData {
+  if (id === index.current) return data;
+  try { return parse(localStorage.getItem(keyOf(id))); } catch { return defaults(); }
+}
 
 export function setStars(id: string, stars: number) {
   if ((data.stars[id] ?? 0) < stars) { data.stars[id] = stars; save(); }
@@ -256,12 +282,12 @@ export const backupFileName = (d = new Date()) =>
   `taller-de-chispa-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
 
 /** Fields that must be plain objects: anything else (a hand-edited file) falls back to the default. */
-const RECORDS = ['stars', 'drafts', 'tries', 'elegant', 'otherWay', 'achievements', 'seen', 'tried', 'stats', 'owned', 'skins', 'scenes'] as const;
+const RECORDS = ['stars', 'drafts', 'tries', 'elegant', 'otherWay', 'achievements', 'seen', 'tried', 'stats', 'owned', 'skins', 'scenes', 'play'] as const;
 function sanitize(raw: Record<string, any>): Record<string, any> {
   const out: Record<string, any> = { ...raw };
   for (const k of RECORDS) if (k in out && !isObj(out[k])) delete out[k];
   if (isObj(out.stars)) out.stars = Object.fromEntries(Object.entries(out.stars).filter(([, v]) => typeof v === 'number' && v >= 0 && v <= 3));
-  for (const k of ['profile', 'look', 'a11y']) if (k in out && !isObj(out[k])) delete out[k];
+  for (const k of ['profile', 'look', 'a11y', 'wellbeing']) if (k in out && !isObj(out[k])) delete out[k];
   if (isObj(out.profile) && typeof out.profile.name !== 'string') out.profile = { ...out.profile, name: '' };
   if (!Array.isArray(out.custom)) delete out.custom;
   if (typeof out.spent !== 'number' || !isFinite(out.spent)) delete out.spent;

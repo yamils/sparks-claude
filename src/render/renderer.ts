@@ -29,6 +29,12 @@ export interface Overlay {
   thumb?: boolean;
   /** a belt or cord being hooked up: its ends so far, the finger, and the parts that can take it */
   link?: LinkDraft | null;
+  /** "ghost of the previous attempt": where the moving parts went last run (faint grey dots) */
+  prevPaths?: { pts: { x: number; y: number }[] }[];
+  /** how strong to draw them (0..1): fainter while the new run plays */
+  prevAlpha?: number;
+  /** "¡casi!": the closest point a failed run got to a goal, with a dotted line to the goal */
+  nearMiss?: { at: { x: number; y: number }; target?: { x: number; y: number }; age: number } | null;
 }
 
 export interface LinkDraft {
@@ -209,6 +215,7 @@ export class Renderer {
 
     if (ov.grid && !running) this.drawGrid();
     if (!renderPrefs.calm && !ov.thumb) this.drawAmbient(t);
+    if (ov.prevPaths?.length) this.drawPrevPaths(ov.prevPaths, ov.prevAlpha ?? 1);
     if (ov.trails) this.drawTrails(sim, running);
     if (running && !renderPrefs.calm) { this.updateSquash(sim); if (!renderPrefs.lite) this.drawSpeedLines(sim); }
 
@@ -233,6 +240,7 @@ export class Renderer {
     if (ov.highlight) for (const p of ov.highlight) this.ring(p, t);
     if (ov.ghosts) for (const p of ov.ghosts) this.ghost(p, t, sim.parts.map((i) => i.p));
     if (ov.editorLocks) for (const inst of sim.parts) if (inst.p.lock) this.lockBadge(inst.p);
+    if (ov.nearMiss) this.drawNearMiss(ov.nearMiss, t);
     if (ov.arrows && running) this.drawArrows(sim);
     if (ov.ghost) {
       c.globalAlpha = 0.75;
@@ -749,6 +757,73 @@ export class Renderer {
         c.arc(q.x, q.y, 2.6, 0, 7);
         c.fill();
       });
+    }
+    c.restore();
+  }
+
+  /** the previous attempt's paths: small grey dots with a soft light halo so they read on any background */
+  private drawPrevPaths(paths: { pts: { x: number; y: number }[] }[], a: number) {
+    const c = this.c;
+    // sized in screen pixels, so the dots read the same on a phone and on a big tablet
+    const px = 1 / Math.max(0.2, this.scale);
+    const r = Math.max(2.6, 2.6 * px), gap = Math.max(14, 11 * px);
+    c.save();
+    for (const path of paths) {
+      let last: { x: number; y: number } | null = null;
+      for (const q of path.pts) {
+        if (last && Math.hypot(q.x - last.x, q.y - last.y) < gap) continue;
+        last = q;
+        c.fillStyle = `rgba(255,255,255,${0.55 * a})`;
+        c.beginPath(); c.arc(q.x, q.y, r + 1.4 * px, 0, 7); c.fill();
+        c.fillStyle = `rgba(80,86,100,${0.7 * a})`;
+        c.beginPath(); c.arc(q.x, q.y, r, 0, 7); c.fill();
+      }
+    }
+    c.restore();
+  }
+
+  /** "¡casi!": a pulsing marker where the run came closest, a dotted line to the goal (fades out) */
+  private drawNearMiss(nm: { at: { x: number; y: number }; target?: { x: number; y: number }; age: number }, t: number) {
+    const c = this.c;
+    const fade = nm.age < 0.3 ? nm.age / 0.3 : nm.age > 3.4 ? Math.max(0, (4 - nm.age) / 0.6) : 1;
+    if (fade <= 0) return;
+    const calm = renderPrefs.calm;
+    // sized in screen pixels (at least), so it reads on a small phone too
+    const px = Math.max(1, 1 / Math.max(0.2, this.scale));
+    const pulse = calm ? 0 : Math.sin(t * 7);
+    c.save();
+    c.globalAlpha = fade;
+    c.lineCap = 'round';
+    const { at, target } = nm;
+    if (target && Math.hypot(target.x - at.x, target.y - at.y) > 10 * px) {
+      c.setLineDash([0.1, 9 * px]);
+      c.lineDashOffset = calm ? 0 : -t * 24 * px;
+      c.strokeStyle = 'rgba(255,255,255,.95)';
+      c.lineWidth = 7 * px;
+      c.beginPath(); c.moveTo(at.x, at.y); c.lineTo(target.x, target.y); c.stroke();
+      c.strokeStyle = '#ff6b35';
+      c.lineWidth = 4 * px;
+      c.beginPath(); c.moveTo(at.x, at.y); c.lineTo(target.x, target.y); c.stroke();
+      c.setLineDash([]);
+      c.fillStyle = '#fff';
+      c.beginPath(); c.arc(target.x, target.y, 6 * px, 0, 7); c.fill();
+      c.fillStyle = '#ff6b35';
+      c.beginPath(); c.arc(target.x, target.y, 4 * px, 0, 7); c.fill();
+    }
+    const r = Math.max(22, 15 * px) + pulse * 2.5 * px;
+    c.setLineDash([]);
+    c.lineWidth = 7 * px;
+    c.strokeStyle = 'rgba(255,255,255,.9)';
+    c.beginPath(); c.arc(at.x, at.y, r, 0, 7); c.stroke();
+    c.lineWidth = 4 * px;
+    c.strokeStyle = '#ff6b35';
+    c.beginPath(); c.arc(at.x, at.y, r, 0, 7); c.stroke();
+    if (!calm) {
+      // an expanding ripple
+      const k = (t * 1.2) % 1;
+      c.globalAlpha = fade * (1 - k) * 0.8;
+      c.lineWidth = 3 * px;
+      c.beginPath(); c.arc(at.x, at.y, r + k * 14 * px, 0, 7); c.stroke();
     }
     c.restore();
   }

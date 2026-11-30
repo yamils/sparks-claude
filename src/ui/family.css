@@ -1,0 +1,104 @@
+/* families panel "Lo que aprendió" (src/ui/familyPanel.ts) and healthy breaks (src/ui/breaks.ts) */
+
+/* the panel tab uses a wider dialog with a fixed height: the cards are paged to fit */
+.modal:has(> .fam-wide) { max-width: 1040px; }
+.panel.families.fam-wide { display: flex; flex-direction: column; height: min(680px, calc(100dvh - 84px)); }
+.fam-top { flex: 0 0 auto; }
+.fam-wide .fam-top { display: flex; align-items: center; gap: 4px 16px; flex-wrap: wrap; margin-bottom: 8px; }
+.fam-wide .fam-top h3 { margin: 0; }
+.fam-wide .fam-top .tabs { margin: 0; flex: 1; justify-content: flex-end; }
+.fam-learned { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.fam-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; }
+.fam-who { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 19px; }
+.fam-kid { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.fam-kid-face { display: inline-flex; }
+.fam-local { margin: 0; font-size: 14px !important; color: var(--muted); font-weight: 700; }
+.fam-learned .pager-view { padding: 8px 4px 6px; }
+
+.fam-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); grid-auto-rows: 206px; gap: 12px; }
+.fam-card {
+  background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink);
+  padding: 10px 14px; overflow: hidden; display: flex; flex-direction: column; gap: 6px; min-width: 0;
+}
+.fam-card h4 { margin: 0 !important; font-size: 18px !important; line-height: 1.15; border-bottom: 2px dashed rgba(45,35,71,.18); padding-bottom: 5px; }
+.fam-card p, .fam-card li { font-size: 16px !important; line-height: 1.35 !important; }
+.fam-card p { margin: 0; }
+.fam-note { color: var(--muted); font-weight: 600; font-size: 14px !important; }
+.fam-facts, .fam-list, .fam-chips { list-style: none; margin: 0; padding: 0; }
+.fam-facts li { margin: 0 0 1px; }
+.fam-facts li:first-child { font-size: 19px !important; }
+.fam-facts b { font-family: var(--font-display); font-size: 1.15em; }
+.fam-list li { margin: 2px 0; }
+.fam-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.fam-chips li { background: #fff4d6; border: 2px solid var(--ink); border-radius: 999px; padding: 1px 10px; font-weight: 700; font-size: 15px !important; }
+.fam-chips li.more, .fam-list li.more { background: none; border-color: transparent; color: var(--muted); }
+.fam-count { font-weight: 800; }
+
+.fam-time-nums { display: flex; gap: 18px; }
+.fam-time-nums small { display: block; color: var(--muted); font-weight: 800; font-size: 13px; }
+.fam-time-nums b { font-family: var(--font-display); font-size: 22px; line-height: 1.1; }
+.fam-bars { flex: 1; min-height: 34px; display: flex; align-items: flex-end; gap: 6px; }
+.fam-bar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 2px; }
+.fam-bar i { display: block; width: 100%; min-height: 3px; background: var(--accent); border: 2px solid var(--ink); border-radius: 6px 6px 2px 2px; }
+.fam-bar:last-child i { background: var(--primary); }
+.fam-bar span { font-size: 12px; font-weight: 800; color: var(--muted); line-height: 1; }
+
+.fam-idea { background: #e9fbf7; }
+.fam-idea-row { display: flex; gap: 10px; align-items: flex-start; min-height: 0; }
+.fam-idea-chispa { flex: 0 0 auto; display: inline-flex; }
+.fam-idea p { font-size: 15px !important; }
+.fam-idea strong { display: block; font-size: 16px; margin-bottom: 2px; }
+.fam-home { color: var(--ink); }
+.fam-stuck { background: #fff9ef; }
+
+@media (max-height: 560px) {
+  .panel.families.fam-wide { height: calc(100dvh - 68px); }
+  .fam-wide .fam-top { margin-bottom: 4px; }
+  .fam-wide .fam-top h3 { font-size: 20px; }
+  .fam-local { font-size: 12px !important; }
+  .fam-cards { grid-auto-rows: 170px; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .fam-card { padding: 6px 12px; gap: 4px; }
+  .fam-card h4 { font-size: 16px !important; padding-bottom: 3px; }
+  .fam-card p, .fam-card li { font-size: 14px !important; }
+  .fam-chips li { font-size: 13px !important; padding: 0 8px; }
+  .fam-facts li:first-child { font-size: 16px !important; }
+  .fam-time-nums b { font-size: 18px; }
+  .fam-idea-chispa svg { width: 40px; height: 40px; }
+  .fam-kid { min-height: 40px; }
+  .fam-who { font-size: 16px; }
+}
+
+/* break suggestion */
+.wb-break { display: flex; gap: 16px; align-items: center; max-width: 600px; }
+.wb-chispa { flex: 0 0 auto; display: inline-flex; animation: wb-bob 2.4s ease-in-out infinite; }
+.wb-talk h2 { margin: 0 0 6px; font-size: 28px; }
+.wb-talk p { margin: 0 0 14px; font-size: 19px; line-height: 1.4; font-weight: 700; }
+.wb-actions { justify-content: flex-end; }
+.wb-actions .btn { min-height: 54px; font-size: 19px; }
+@keyframes wb-bob { 50% { transform: translateY(-5px) rotate(-2deg); } }
+@media (prefers-reduced-motion: reduce) { .wb-chispa { animation: none; } }
+.a11y-calm .wb-chispa { animation: none; }
+
+/* end of the day (daily limit): calm full screen above the menu, below dialogs (the parental gate) */
+.wb-day {
+  position: fixed; inset: 0; z-index: 48; display: grid; place-items: center; padding: 12px;
+  background: radial-gradient(circle at 70% 20%, #fff3dc, #ffd9a8 55%, #c9b6e4); animation: fade .3s;
+}
+.wb-day-card {
+  display: flex; align-items: center; gap: 22px; max-width: 820px; width: 100%;
+  background: var(--paper); border: 4px solid var(--ink); border-radius: 28px; box-shadow: 0 8px 0 var(--ink); padding: 22px 26px;
+}
+.wb-day-chispa { flex: 0 0 auto; display: inline-flex; }
+.wb-day-body h2 { margin: 0 0 8px; font-size: 32px; }
+.wb-day-body p { margin: 0 0 10px; font-size: 19px; line-height: 1.4; font-weight: 700; }
+.wb-day-idea { margin: 0 0 10px; padding: 8px 12px; }
+.wb-bye { font-family: var(--font-display); font-size: 24px !important; margin: 4px 0 6px !important; }
+.wb-adult { min-height: 48px; font-size: 15px; opacity: .85; }
+@media (max-height: 560px) {
+  .wb-day-card { padding: 14px 18px; gap: 14px; }
+  .wb-day-chispa svg { width: 110px; height: 110px; }
+  .wb-day-body h2 { font-size: 26px; }
+  .wb-day-body p { font-size: 17px; }
+  .wb-talk h2 { font-size: 24px; }
+  .wb-talk p { font-size: 17px; }
+}

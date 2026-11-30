@@ -21,6 +21,24 @@ const LINES = {
     es: ['Casi{n,}. Mirá qué pasó y cambiá una sola cosa.', 'Los inventores se equivocan un montón. ¿Qué probamos ahora{n,}?', 'Interesante… no salió, pero aprendimos algo. ¿Movemos una pieza?', 'Probá con la cámara lenta para ver bien qué pasa{n,}.'],
     en: ['Close{n,}. Look at what happened and change just one thing.', 'Inventors get things wrong all the time. What shall we try next{n,}?', 'Interesting… it didn’t work, but we learned something. Shall we move a part?', 'Try slow motion to see exactly what happens{n,}.'],
   },
+  // the run failed but something got really close to a goal (see core/learn.ts): where it passed, not the answer
+  nearMiss: {
+    es: ['¡Uy, estuvo cerquita! Pasó por acá 👀', '¡Casi, casi{n,}! Mirá por dónde pasó 👀', '¡Faltó un poquito nomás! Fijate por dónde pasó 👀', '¡Cerquísima{n,}! Un cambio chiquito y capaz que sale 👀'],
+    en: ['Ooh, so close! It went right here 👀', 'Almost, almost{n,}! Look where it went 👀', 'Just a tiny bit short! See where it went 👀', 'So close{n,}! A small change and it might work 👀'],
+  },
+  nearMissCount: {
+    es: ['¡Casi{n,}! Salieron {a} de {b}. Mirá dónde se frenó 👀', '¡Uy, faltó poquito! {a} de {b}. Fijate acá 👀'],
+    en: ['Almost{n,}! {a} out of {b}. Look where it stopped 👀', 'Ooh, so close! {a} out of {b}. Check here 👀'],
+  },
+  // "¿Va a funcionar?": the player guessed right
+  predictRight: {
+    es: ['¡Lo predijiste! Así piensan los científicos 🔬', '¡Buen ojo{n,}! Adivinaste lo que iba a pasar.', '¡Predicción correcta! Pensar antes de probar es de {inv} 🧠'],
+    en: ['You predicted it! That’s how scientists think 🔬', 'Good eye{n,}! You guessed what would happen.', 'Right prediction! Thinking before trying is what inventors do 🧠'],
+  },
+  predictWrong: {
+    es: ['¡Uh, no era lo que pensabas! Eso también enseña: ¿qué te sorprendió?', 'La máquina te sorprendió{n,}. ¡Las sorpresas son pistas!'],
+    en: ['Huh, not what you expected! That teaches us too: what surprised you?', 'The machine surprised you{n,}. Surprises are clues!'],
+  },
   win: {
     es: ['¡Lo lograste, {n}!', '¡Genial, {n}!', '¡Qué invento, {n}!', '¡Funcionó, {n}!'],
     en: ['You did it, {n}!', 'Brilliant, {n}!', 'What an invention, {n}!', 'It worked, {n}!'],
