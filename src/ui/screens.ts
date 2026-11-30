@@ -50,6 +50,8 @@ const done = (lv: LevelData) => (store().stars[lv.id] ?? 0) > 0;
 function worldUnlocked(w: number) {
   if (!store().tutorialDone) return false;
   if (w === 1 || isExpert()) return true;
+  // a world stays open once the player has been there (new extra levels never lock progress)
+  if (levelsOfWorld(w).some(done) || store().scenes[`w${w}-in`]) return true;
   return levelsOfWorld(w - 1).every(done);
 }
 function levelUnlocked(lv: LevelData) {
@@ -272,10 +274,10 @@ export function worldsScreen() {
     grid.append(card);
   }
   const strip = h('div', { class: 'gi-strip', title: T('greatInvention') }, h('span', {}, `🔧 ${T('greatInvention')}:`),
-    ...Object.entries(PIECES).map(([w, pc]) => h('span', { class: `gi ${levelsOfWorld(+w).every(done) ? 'on' : ''}`, title: L(pc.name) }, pc.icon)),
+    ...Object.entries(PIECES).map(([w, pc]) => h('span', { class: `gi ${levelsOfWorld(+w).every(done) || store().scenes[`w${w}-out`] ? 'on' : ''}`, title: L(pc.name) }, pc.icon)),
     // the second arc shows up once the lab is done
-    ...(levelsOfWorld(7).every(done) ? [h('span', { class: 'gi-sep' }, `🕰️ ${T('greatClock')}:`),
-      ...Object.entries(CLOCK_PIECES).map(([w, pc]) => h('span', { class: `gi ${levelsOfWorld(+w).every(done) ? 'on' : ''}`, title: L(pc.name) }, pc.icon))] : []));
+    ...(levelsOfWorld(7).every(done) || store().scenes['w7-out'] ? [h('span', { class: 'gi-sep' }, `🕰️ ${T('greatClock')}:`),
+      ...Object.entries(CLOCK_PIECES).map(([w, pc]) => h('span', { class: `gi ${levelsOfWorld(+w).every(done) || store().scenes[`w${w}-out`] ? 'on' : ''}`, title: L(pc.name) }, pc.icon))] : []));
   mount(h('main', { class: 'screen' },
     topbar(T('worlds'), () => titleScreen(), h('div', { class: 'pill' }, h('span', { html: icon('star') }), ` ${got} / ${total}`)),
     strip,

@@ -12,6 +12,7 @@ export interface Brief { idea: LStr; ask: LStr; fact: LStr; diff: number }
 import { WORLD8_BRIEFS } from './world8';
 import { WORLD9_BRIEFS } from './world9';
 import { WORLD10_BRIEFS } from './world10';
+import { PLUS_BRIEFS } from './plus';
 
 const BASE_BRIEFS: Record<string, Brief> = {
   'w1-1': {
@@ -226,4 +227,4 @@ const BASE_BRIEFS: Record<string, Brief> = {
   },
 };
 
-export const BRIEFS: Record<string, Brief> = { ...BASE_BRIEFS, ...WORLD8_BRIEFS, ...WORLD9_BRIEFS, ...WORLD10_BRIEFS };
+export const BRIEFS: Record<string, Brief> = { ...BASE_BRIEFS, ...WORLD8_BRIEFS, ...WORLD9_BRIEFS, ...WORLD10_BRIEFS, ...PLUS_BRIEFS };

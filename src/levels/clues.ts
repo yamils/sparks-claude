@@ -2,6 +2,7 @@ import type { LStr } from '../core/types';
 import { WORLD8_CLUES } from './world8';
 import { WORLD9_CLUES } from './world9';
 import { WORLD10_CLUES } from './world10';
+import { PLUS_CLUES } from './plus';
 
 /**
  * Chispa's clues: up to three per level, asked for by the player.
@@ -195,4 +196,4 @@ export const BASE_CLUES: Record<string, [LStr, LStr, LStr]> = {
   ],
 };
 
-export const CLUES: Record<string, [LStr, LStr, LStr]> = { ...BASE_CLUES, ...WORLD8_CLUES, ...WORLD9_CLUES, ...WORLD10_CLUES };
+export const CLUES: Record<string, [LStr, LStr, LStr]> = { ...BASE_CLUES, ...WORLD8_CLUES, ...WORLD9_CLUES, ...WORLD10_CLUES, ...PLUS_CLUES };

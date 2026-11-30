@@ -2,6 +2,7 @@ import type { LStr, LevelData } from '../core/types';
 import { WORLD8_LEVELS } from './world8';
 import { WORLD9_LEVELS } from './world9';
 import { WORLD10_LEVELS } from './world10';
+import { PLUS_LEVELS } from './plus';
 
 export interface World {
   n: number;
@@ -620,6 +621,7 @@ export const LEVELS: LevelData[] = [
   ...WORLD8_LEVELS,
   ...WORLD9_LEVELS,
   ...WORLD10_LEVELS,
+  ...PLUS_LEVELS,
 ];
 
 export const levelById = (id: string) => LEVELS.find((l) => l.id === id);
