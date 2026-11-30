@@ -355,12 +355,15 @@ export class GameView {
   private renderGoals() {
     this.goalsEl.innerHTML = '';
     const goals = this.o.level.goals;
+    this.goalsEl.classList.toggle('many', goals.length >= 3);
     const status = this.sim && this.running ? this.sim.goalStatus() : goals.map(() => false);
     if (goals.length === 0) this.goalsEl.append(h('span', { class: 'goal' }, T('gFree')));
     goals.forEach((g, i) => {
       // water goals show how much has been caught so far
       const pr = this.sim && this.running ? this.sim.goalProgress(g) : null;
-      this.goalsEl.append(h('span', { class: `goal ${status[i] ? 'done' : ''}` }, status[i] ? '✔ ' : '🎯 ', goalText(g),
+      const txt = goalText(g);
+      // with many goals, chips are compact on small screens; tapping one shows the full text
+      this.goalsEl.append(h('span', { class: `goal ${status[i] ? 'done' : ''}`, title: txt, onclick: goals.length >= 3 ? () => toast(`🎯 ${txt}`, 2500) : undefined }, status[i] ? '✔ ' : '🎯 ', h('span', { class: 'gtxt' }, txt),
         pr && !status[i] ? h('span', { class: 'gprog' }, ` 💧${pr.n}/${pr.of}`) : null));
     });
     if (this.o.mode === 'puzzle' && this.sim.sparksTotal) {

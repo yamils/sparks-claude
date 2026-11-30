@@ -102,3 +102,12 @@ Decisiones éticas, pensando en chicos: sin rachas diarias, sin temporizadores, 
 Después del Laboratorio sigue una segunda historia: el reloj de la torre del pueblo está parado y la Abuela Tuerca vuelve a casa cuando suene de nuevo. Cada mundo da una pieza: el Cristal Cantor (la Mina de Cristal, inventos largos en cadena), la Lente Estelar (el Observatorio: luz, polos, vacío y otras gravedades) y la Campana del Tiempo (la Torre del Reloj: todo junto). Cada nivel está en su propio archivo (`src/levels/world8.ts`, `world9.ts`, `world10.ts`).
 
 La dificultad sube sostenidamente y lo controlan los tests: desde el mundo 7, cada mundo tiene en promedio más dificultad y más complejidad (piezas a colocar + objetivos) que el anterior. Todos los niveles siguen cumpliendo las reglas de siempre: no se ganan sin el jugador, tienen solución verificada y perdonan errores de ±10 px.
+
+## Mecánicas al estilo de los clásicos del género
+
+- **Conexiones que arma el jugador** (`src/core/links.ts`): correas entre piezas que giran (mantienen el sentido; los engranajes lo invierten; la rueda chica hace girar más rápido a la grande al revés), cuerdas atadas entre objetos o a estructuras, con o sin rueda/polea, y cables.
+- **Electricidad visible**: batería, generador (solo da corriente mientras gira), molino (gira con el viento de un ventilador), panel solar, interruptor (se cierra con un golpe). Un aparato con cable solo funciona si le llega corriente; sin cable se comporta como antes. No hay energía gratis: un motor no puede alimentar el generador que lo mueve.
+- **Personajes propios** (`src/core/creatures.ts`), con reglas simples y deterministas: Tornillo (perrito que va a su hueso si lo ve), Rulo (hámster que corre en su rueda cuando lo despierta un ruido, un golpe o una linterna) y Pipa (pájaro que vuela a una lámpara prendida y se asusta con el viento).
+- **Objetivos nuevos**: campana, balde, planta, cañón de confeti, zona ⭐, bolos y hacer feliz a cada personaje.
+- **Pelota ajustable** en el Taller libre: peso y rebote en pasos grandes, para experimentar cambiando una sola variable.
+- **«¡Arreglá el invento!»**: cada mundo tiene niveles 6 a 8 con las mecánicas nuevas; al menos uno por mundo es una máquina casi completa a la que le falta una pieza clave. Un mundo que ya se visitó nunca se vuelve a cerrar al sumar niveles.

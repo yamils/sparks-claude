@@ -27,7 +27,7 @@ export const PLUS_W2_LEVELS: LevelData[] = [
   {
     id: 'w2-7', world: 2,
     title: { es: 'Superrebote', en: 'Super bounce' },
-    intro: { es: 'Esta pelota es superrebotadora: cada vez que pica, vuelve a subir casi hasta donde estaba. ¿Podés mandarla de un rebote a los bolos del estante?', en: 'This ball is super bouncy: every time it lands, it goes back up almost to where it was. Can you send it with one bounce to the pins on the shelf?' },
+    intro: { es: 'Esta pelota es superrebotadora: cada vez que pica, vuelve a subir casi hasta donde estaba. ¿Podés mandarla de un rebote a voltear los bolos del estante?', en: 'This ball is super bouncy: every time it lands, it goes back up almost to where it was. Can you send it with one bounce to the pins on the shelf?' },
     goals: [{ type: 'knockPins' }],
     parts: [
       { t: 'ball', x: 200, y: 100, bo: 2, lock: true },
@@ -76,7 +76,7 @@ export const PLUS_W2_BRIEFS: Record<string, Brief> = {
   'w2-7': {
     idea: { es: 'Rebota con el mismo ángulo con que llega: inclinando la tabla elegís hacia dónde sale.', en: 'It bounces off at the angle it arrives: tilting the plank chooses where it goes.' },
     ask: { es: 'Si la tabla está muy acostada, ¿la pelota sale más para arriba o más para el costado?', en: 'If the plank is almost flat, does the ball shoot off more upward or more sideways?' },
-    fact: { es: 'Las pelotitas superrebotadoras se inventaron en 1965 con una goma especial muy apretada. ¡Si las tirás fuerte contra el piso pueden pasar por arriba de una casa!', en: 'Super bouncy balls were invented in 1965 from a special tightly-packed rubber. Throw one hard at the ground and it can fly over a house!' },
+    fact: { es: 'Las pelotitas superrebotadoras se inventaron en 1965 con una goma especial muy apretada. ¡Tiradas fuerte contra el piso, pueden rebotar más alto que una casa!', en: 'Super bouncy balls were invented in 1965 from a special tightly-packed rubber. Thrown hard at the ground, one can bounce higher than a house!' },
     diff: 3,
   },
   'w2-8': {

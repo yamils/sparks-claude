@@ -28,7 +28,7 @@ export const PLUS_W3_LEVELS: LevelData[] = [
   {
     id: 'w3-7', world: 3,
     title: { es: '¡Arreglá el invento! La luz de Pipa', en: 'Fix the invention! Pipa’s light' },
-    intro: { es: 'Te presento a Pipa: esta pajarita vuela hasta una lámpara prendida, pero si le llega el viento de un ventilador se asusta y se la lleva el aire. El globo tendría que apretar el interruptor del techo… y falta una pieza.', en: 'Meet Pipa: this little bird flies to a lit lamp, but if a fan’s wind reaches her she gets scared and the air carries her off. The balloon should press the switch on the ceiling… and a part is missing.' },
+    intro: { es: 'Te presento a Pipa: esta pajarita vuela hasta una lámpara prendida, pero si le llega el viento de un ventilador se asusta y se la lleva el aire. La pila prende la lámpara cuando algo empuja la palanca del interruptor del techo… y para que el globo llegue falta una pieza.', en: 'Meet Pipa: this little bird flies to a lit lamp, but if a fan’s wind reaches her she gets scared and the air carries her off. The battery lights the lamp when something pushes the lever of the switch on the ceiling… and a part is missing for the balloon to get there.' },
     goals: [{ type: 'happy', who: 'bird' }],
     parts: [
       { t: 'plank', x: 500, y: 200, w: 480, lock: true }, { t: 'balloon', x: 380, y: 420, lock: true },
@@ -50,7 +50,7 @@ export const PLUS_W3_LEVELS: LevelData[] = [
   {
     id: 'w3-8', world: 3,
     title: { es: 'Fiesta sin tocar', en: 'A party without touching' },
-    intro: { es: 'La bola de acero cuelga quieta de una soga. Si empuja la palanca del interruptor, la pila manda corriente… pero falta el cable hasta el cañón de confeti: tocá el interruptor y después el cañón. ¿Y quién mueve la bola sin tocarla?', en: 'The steel ball hangs still from a cord. If it pushes the switch’s lever, the battery sends current… but the cable to the confetti cannon is missing: tap the switch and then the cannon. And who will move the ball without touching it?' },
+    intro: { es: 'La bola de acero cuelga quieta de una soga. Si empuja la palanca del interruptor, la pila manda corriente… pero falta el cable hasta el cañón de confeti, que se dispara cuando le llega la corriente: tocá el interruptor y después el cañón. ¿Y quién mueve la bola sin tocarla?', en: 'The steel ball hangs still from a cord. If it pushes the switch’s lever, the battery sends current… but the cable to the confetti cannon, which fires when the current reaches it, is missing: tap the switch and then the cannon. And who will move the ball without touching it?' },
     goals: [{ type: 'fireConfetti' }, { type: 'ringBell' }],
     parts: [
       { t: 'plank', x: 500, y: 191, w: 240, lock: true }, { t: 'steelball', x: 500, y: 400, lock: true },
@@ -71,5 +71,41 @@ export const PLUS_W3_LEVELS: LevelData[] = [
   },
 ];
 
-export const PLUS_W3_BRIEFS: Record<string, Brief> = {};
-export const PLUS_W3_CLUES: Record<string, [LStr, LStr, LStr]> = {};
+export const PLUS_W3_BRIEFS: Record<string, Brief> = {
+  'w3-6': {
+    idea: { es: 'El aire en movimiento empuja: el viento hace girar el molino, y el giro se puede volver electricidad.', en: 'Moving air pushes: wind turns the windmill, and the turning can become electricity.' },
+    ask: { es: 'Si el ventilador sopla desde muy lejos o desde muy abajo, ¿el molino va a girar igual?', en: 'If the fan blows from very far away or from too low, will the windmill still turn?' },
+    fact: { es: 'Un solo molino gigante de los que hay en el mar puede dar electricidad a miles de casas. ¡Las aspas de los más grandes son casi tan largas como una cancha de fútbol!', en: 'A single giant offshore wind turbine can power thousands of homes. The biggest ones have blades almost as long as a soccer field!' },
+    diff: 2,
+  },
+  'w3-7': {
+    idea: { es: 'La misma fuerza mueve mucho a lo liviano y poco a lo pesado.', en: 'The same force moves light things a lot and heavy things a little.' },
+    ask: { es: 'Si ponés el ventilador cerca de Pipa, ¿qué le va a pasar cuando quiera volar?', en: 'If you put the fan near Pipa, what will happen when she tries to fly?' },
+    fact: { es: 'Los pájaros de verdad aprovechan el viento: las gaviotas y los cóndores planean horas sin mover las alas, subiendo con corrientes de aire.', en: 'Real birds use the wind: gulls and condors glide for hours without flapping, rising on air currents.' },
+    diff: 3,
+  },
+  'w3-8': {
+    idea: { es: 'El imán tira del acero sin tocarlo, y su fuerza es más grande cuanto más cerca está.', en: 'A magnet pulls steel without touching it, and its pull gets stronger the closer it is.' },
+    ask: { es: '¿Qué va a mover más a la bola de acero: el viento de un ventilador o un imán?', en: 'What will move the steel ball more: a fan’s wind or a magnet?' },
+    fact: { es: 'Las grúas de los desarmaderos usan electroimanes gigantes para levantar autos enteros, ¡y los sueltan con solo apagar la corriente!', en: 'Scrapyard cranes use giant electromagnets to lift whole cars, and drop them just by switching off the current!' },
+    diff: 3,
+  },
+};
+
+export const PLUS_W3_CLUES: Record<string, [LStr, LStr, LStr]> = {
+  'w3-6': [
+    { es: 'Seguí el camino de la energía al revés: ¿qué mueve la cinta? ¿Y qué tendría que mover al generador?', en: 'Follow the energy path backwards: what runs the conveyor? And what should turn the generator?' },
+    { es: 'El molino solo gira si el viento le pega en las aspas. ¿Desde dónde tiene que soplar?', en: 'The windmill only turns if the wind hits its blades. Where should it blow from?' },
+    { es: 'Aunque el molino gire, el generador está solo. ¿Qué pieza pasa el giro de una rueda a otra?', en: 'Even if the windmill turns, the generator is on its own. Which part passes the turning from one wheel to another?' },
+  ],
+  'w3-7': [
+    { es: '¿Qué tiene que pasar para que se prenda la lámpara? Fijate en la palanca del techo.', en: 'What has to happen for the lamp to light up? Look at the lever on the ceiling.' },
+    { es: 'El globo sube solo, pero no se mueve para el costado. ¿Qué cosa empuja sin tocar a algo tan liviano?', en: 'The balloon rises by itself, but it doesn’t move sideways. What can push something so light without touching it?' },
+    { es: 'El viento asusta a Pipa. ¿Dónde podrías poner el ventilador para que le llegue al globo y no a ella?', en: 'Wind scares Pipa. Where could you put the fan so it reaches the balloon but not her?' },
+  ],
+  'w3-8': [
+    { es: 'Mirá la palanca del interruptor: ¿hacia qué lado tiene que moverse la bola para empujarla?', en: 'Look at the switch’s lever: which way does the ball need to move to push it?' },
+    { es: 'El acero es pesado: el viento casi no lo mueve. ¿Qué fuerza atrae al acero aunque no lo toque?', en: 'Steel is heavy: wind hardly moves it. Which force pulls steel even without touching it?' },
+    { es: 'Aunque el interruptor se cierre, ¿la corriente puede llegar al cañón? Revisá qué está conectado con qué.', en: 'Even if the switch closes, can the current reach the cannon? Check what is connected to what.' },
+  ],
+};

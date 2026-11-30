@@ -807,3 +807,8 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 .bubble.top p { margin: 22px 0 0; border-radius: 4px 18px 18px 18px; }
 @media (max-height: 560px) { .bubble.top { top: 6px; bottom: auto; } .bubble.top p { font-size: 14px; padding: 8px 12px; margin: 14px 0 0; } }
 .actionbar .lab:first-child { border-left: 0; padding-left: 0; }
+@media (max-height: 520px) {
+  .goals.many { gap: 3px; }
+  .goals.many .goal { font-size: 11px; padding: 0 6px; max-width: 128px; display: inline-flex; white-space: nowrap; overflow: hidden; cursor: pointer; }
+  .goals.many .goal .gtxt { overflow: hidden; text-overflow: ellipsis; }
+}

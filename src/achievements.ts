@@ -39,6 +39,7 @@ const STAR_TIERS: [number, Tier, LStr][] = [
   [90, 'special', { es: 'Galaxia completa', en: 'Whole galaxy' }],
   [120, 'gold', { es: 'Supernova', en: 'Supernova' }],
   [150, 'special', { es: 'Universo entero', en: 'The whole universe' }],
+  [240, 'special', { es: 'Todas las estrellas', en: 'Every single star' }],
 ];
 
 /** the level editor is paused for now: its badges are hidden until it comes back */
