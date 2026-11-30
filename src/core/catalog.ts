@@ -20,7 +20,7 @@ export interface PartMeta {
   /** whether it may overlap other parts in build mode */
   ghost?: boolean;
   /** player-made connection between two parts (see core/links.ts) */
-  link?: 'belt' | 'cord';
+  link?: 'belt' | 'cord' | 'cable';
 }
 
 const M = (m: PartMeta) => m;
@@ -159,8 +159,8 @@ export const CATALOG: Record<PartType, PartMeta> = {
     type: 'lamp', short: { es: 'Lámpara', en: 'Lamp' }, category: 'goal', dynamic: false, rotStep: 0, flippable: false,
     name: { es: 'Lámpara', en: 'Lamp' },
     fact: {
-      es: 'La lamparita se prende cuando le llega electricidad desde un botón.',
-      en: 'The bulb lights up when electricity reaches it from a button.',
+      es: 'La lamparita se prende cuando le llega electricidad: desde un botón, o por un cable desde una pila o un generador.',
+      en: 'The bulb lights up when electricity reaches it: from a button, or through a cable from a battery or a generator.',
     },
     size: () => ({ w: 46, h: 80 }),
   }),
@@ -289,8 +289,8 @@ export const CATALOG: Record<PartType, PartMeta> = {
     type: 'solar', short: { es: 'Panel solar', en: 'Solar panel' }, category: 'machine', dynamic: false, rotStep: 90, flippable: false,
     name: { es: 'Panel solar', en: 'Solar panel' },
     fact: {
-      es: 'Convierte la luz en electricidad: cuando lo ilumina un rayo, enciende los aparatos apagados.',
-      en: 'It turns light into electricity: when a beam hits it, it switches on the devices that are off.',
+      es: 'Convierte la luz en electricidad: cuando lo ilumina un rayo, enciende los aparatos apagados. Con un cable, alimenta solo lo que tenga enchufado, y mientras le dé la luz.',
+      en: 'It turns light into electricity: when a beam hits it, it switches on the devices that are off. With a cable, it powers only what is plugged into it, while the light is on it.',
     },
     size: () => ({ w: 72, h: 22 }),
   }),
@@ -322,11 +322,59 @@ export const CATALOG: Record<PartType, PartMeta> = {
     },
     size: (p: Placement) => ({ w: Math.hypot((p.x2 ?? p.x) - p.x, (p.y2 ?? p.y) - p.y), h: 20 }),
   }),
+  generator: M({
+    type: 'generator', short: { es: 'Generador', en: 'Generator' }, category: 'machine', dynamic: false, rotStep: 0, flippable: false, ghost: true,
+    name: { es: 'Generador (dínamo)', en: 'Generator (dynamo)' },
+    fact: {
+      es: 'Convierte movimiento en electricidad: solo da corriente mientras su rueda gira. Hacelo girar con una correa, un engranaje o algo que lo empuje, y llevá la corriente con un cable.',
+      en: 'It turns motion into electricity: it only makes current while its wheel is turning. Turn it with a belt, a gear or something that pushes it, and carry the current with a cable.',
+    },
+    // the rotor (r 26) sits on top of a box: from 30 above the centre to 52 below
+    size: () => ({ w: 76, h: 82, oy: 11 }),
+  }),
+  windmill: M({
+    type: 'windmill', short: { es: 'Molino', en: 'Windmill' }, category: 'machine', dynamic: false, rotStep: 0, flippable: false, ghost: true,
+    name: { es: 'Molino de viento', en: 'Windmill' },
+    fact: {
+      es: 'El viento empuja las aspas y el molino gira. Con una correa le pasa ese giro a un generador: ¡viento convertido en electricidad!',
+      en: 'Wind pushes the blades and the windmill turns. A belt passes that turning on to a generator: wind turned into electricity!',
+    },
+    // blades around the hub (x, y), mast down to the ground
+    size: () => ({ w: 116, h: 176, oy: 30 }),
+  }),
+  switch: M({
+    type: 'switch', short: { es: 'Interruptor', en: 'Switch' }, category: 'machine', dynamic: false, rotStep: 90, flippable: true,
+    name: { es: 'Interruptor', en: 'Switch' },
+    fact: {
+      es: 'Ponelo en el camino del cable. Empieza abierto: la corriente no pasa. Cuando algo empuja la palanca, se cierra el circuito y la electricidad sigue viaje.',
+      en: 'Put it along a cable path. It starts open: no current flows. When something pushes the lever, the circuit closes and electricity flows on.',
+    },
+    size: () => ({ w: 64, h: 56, oy: -14 }),
+  }),
+  battery: M({
+    type: 'battery', short: { es: 'Pila', en: 'Battery' }, category: 'machine', dynamic: false, rotStep: 90, flippable: false,
+    name: { es: 'Pila', en: 'Battery' },
+    fact: {
+      es: 'Guarda energía química y la entrega como electricidad todo el tiempo. Conectala con un cable a lo que quieras encender.',
+      en: 'It stores chemical energy and gives it out as electricity all the time. Connect it with a cable to whatever you want to switch on.',
+    },
+    size: () => ({ w: 64, h: 34 }),
+  }),
+  cable: M({
+    type: 'cable', short: { es: 'Cable', en: 'Cable' }, category: 'machine', dynamic: false, rotStep: 0, flippable: false, ghost: true, link: 'cable',
+    name: { es: 'Cable eléctrico', en: 'Electric cable' },
+    fact: {
+      es: 'El cable lleva la corriente de una pila, un generador o un panel solar hasta los aparatos. Si el camino se corta (o un interruptor está abierto), la corriente no llega: ¡el circuito tiene que estar cerrado!',
+      en: 'A cable carries current from a battery, a generator or a solar panel to devices. If the path is broken (or a switch is open), the current can’t get there: the circuit must be closed!',
+    },
+    size: (p: Placement) => ({ w: Math.hypot((p.x2 ?? p.x) - p.x, (p.y2 ?? p.y) - p.y), h: 20 }),
+  }),
 };
 
 export const TOOLBOX_ORDER: PartType[] = [
   'ball', 'steelball', 'balloon', 'crate', 'domino', 'feather', 'rocket', 'barmagnet',
   'plank', 'wall', 'trampoline', 'seesaw', 'rope', 'pulley', 'cord', 'scissors', 'conveyor', 'fan', 'magnet',
   'water', 'gear', 'motor', 'wheel', 'belt', 'flashlight', 'mirror', 'solar',
+  'battery', 'generator', 'windmill', 'cable', 'switch',
   'cactus', 'button', 'lamp', 'basket', 'spark',
 ];

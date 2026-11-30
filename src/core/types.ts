@@ -8,7 +8,8 @@ export type PartType =
   | 'basket' | 'spark'
   | 'rope' | 'pulley' | 'scissors' | 'rocket' | 'feather'
   | 'water' | 'gear' | 'motor' | 'barmagnet' | 'flashlight' | 'mirror' | 'solar'
-  | 'wheel' | 'belt' | 'cord';
+  | 'wheel' | 'belt' | 'cord'
+  | 'generator' | 'windmill' | 'switch' | 'battery' | 'cable';
 
 /**
  * A part placed on the board. Kept deliberately compact because levels are
@@ -29,7 +30,7 @@ export interface Placement {
   /** fixed by the level designer: player can't move it */
   lock?: boolean;
   /**
-   * Links (belt, cord) connect two parts: (x, y) is the first end and (x2, y2) the
+   * Links (belt, cord, cable) connect two parts: (x, y) is the first end and (x2, y2) the
    * second one. Each end is resolved to the part under it when the simulation is built.
    */
   x2?: number;

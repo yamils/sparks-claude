@@ -10,18 +10,41 @@ import type { PartType, Placement } from './types';
  */
 type V = { x: number; y: number };
 
-export type LinkKind = 'belt' | 'cord';
+export type LinkKind = 'belt' | 'cord' | 'cable';
 export const linkKind = (t: PartType): LinkKind | undefined => CATALOG[t].link;
 export const isLink = (p: Placement | PartType) => !!CATALOG[typeof p === 'string' ? p : p.t].link;
 
 /** parts a belt can wrap around */
-export const BELT_PARTS: ReadonlySet<PartType> = new Set<PartType>(['motor', 'gear', 'wheel', 'conveyor', 'fan']);
+export const BELT_PARTS: ReadonlySet<PartType> = new Set<PartType>(['motor', 'gear', 'wheel', 'conveyor', 'fan', 'generator', 'windmill']);
+
+/**
+ * Electricity ("cables"). A cable joins two electric parts; together the cables form a
+ * network (graph) and current flows along it from every working source:
+ *  - sources: battery (always), generator (only while its rotor turns), solar panel (only
+ *    while a light beam hits it);
+ *  - devices: lamp, fan, conveyor, magnet, motor, flashlight — they let the current through
+ *    to the next cable too, so devices can be chained;
+ *  - switch: passes the current only once it is closed (a moving object pushes its lever).
+ * One cable stands for the pair of wires of a real circuit, so a single cable "closes" it.
+ * Backward compatibility: only parts with a cable hooked to them follow these rules. A
+ * device with no cable behaves exactly as before (its own on/off, buttons, solar panels).
+ */
+export const POWER_SOURCES: ReadonlySet<PartType> = new Set<PartType>(['battery', 'generator', 'solar']);
+export const POWERED_DEVICES: ReadonlySet<PartType> = new Set<PartType>(['lamp', 'fan', 'conveyor', 'magnet', 'motor', 'flashlight']);
+export const isElectric = (t: PartType) => POWER_SOURCES.has(t) || POWERED_DEVICES.has(t) || t === 'switch';
+/** where a cable plugs into each electric part (local coordinates, inside its outline) */
+const PLUGS: Partial<Record<PartType, V>> = {
+  battery: { x: 28, y: 0 }, generator: { x: 22, y: 40 }, solar: { x: 0, y: 4 }, switch: { x: 0, y: 6 },
+  lamp: { x: 0, y: 36 }, fan: { x: 0, y: 32 }, conveyor: { x: 0, y: 4 }, magnet: { x: 0, y: 18 }, motor: { x: 0, y: 28 }, flashlight: { x: -20, y: 0 },
+};
+export const plugPoint = (q: Placement): V => { const l = PLUGS[q.t] ?? { x: 0, y: 0 }; return toWorld(q, l.x, l.y); };
 /** fixed parts a cord can be tied to (moving objects are always fine) */
 const CORD_NO: ReadonlySet<PartType> = new Set<PartType>(['seesaw', 'water', 'spark', 'rope', 'pulley', 'scissors', 'belt', 'cord']);
 
 export function linkEligible(kind: LinkKind, q: Placement) {
   if (isLink(q)) return false;
   if (kind === 'belt') return BELT_PARTS.has(q.t);
+  if (kind === 'cable') return isElectric(q.t);
   return CATALOG[q.t].dynamic || !CORD_NO.has(q.t);
 }
 
@@ -52,6 +75,8 @@ export function beltWheel(q: Placement, near: V): { x: number; y: number; r: num
     case 'motor': return { x: q.x, y: q.y, r: 40 };
     case 'gear': return { x: q.x, y: q.y, r: q.w ?? 50 };
     case 'wheel': return { x: q.x, y: q.y, r: q.w ?? 40 };
+    case 'generator': return { x: q.x, y: q.y, r: 26 };
+    case 'windmill': return { x: q.x, y: q.y, r: 16 };
     case 'fan': { const c = toWorld(q, -10, 2); return { ...c, r: 12 }; }
     case 'conveyor': {
       // the belt goes around the end roller closest to where it was hooked
@@ -70,11 +95,12 @@ export function beltWheel(q: Placement, near: V): { x: number; y: number; r: num
  * on a fixed structure (clamped onto it).
  */
 export function snapEnd(kind: LinkKind, q: Placement, at: V): V {
+  if (kind === 'cable') { const w = plugPoint(q); return { x: Math.round(w.x), y: Math.round(w.y) }; }
   if (kind === 'belt') {
     if (q.t === 'conveyor') { const w = beltWheel(q, at); return { x: Math.round(w.x), y: Math.round(w.y) }; }
     return { x: q.x, y: q.y };
   }
-  if (CATALOG[q.t].dynamic || q.t === 'wheel' || q.t === 'gear' || q.t === 'motor') return { x: q.x, y: q.y };
+  if (CATALOG[q.t].dynamic || q.t === 'wheel' || q.t === 'gear' || q.t === 'motor' || q.t === 'generator' || q.t === 'windmill') return { x: q.x, y: q.y };
   const s = CATALOG[q.t].size(q);
   const l = toLocal({ ...q, f: false }, at.x, at.y);
   const oy = s.oy ?? 0;
@@ -112,6 +138,10 @@ export function linkProblem(p: Placement, all: Placement[]): LinkProblem | null 
   if (p.t === 'belt') {
     const wa = beltWheel(r.a, { x: p.x, y: p.y }), wb = beltWheel(r.b, { x: p.x2 ?? p.x, y: p.y2 ?? p.y });
     if (Math.hypot(wa.x - wb.x, wa.y - wb.y) < wa.r + wb.r + 8) return 'close';
+  } else if (p.t === 'cable') {
+    // the two plugs must not sit on top of each other
+    const pts = linkPoints(p);
+    if (Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) < 30) return 'short';
   } else {
     if (!CATALOG[r.a.t].dynamic && !CATALOG[r.b.t].dynamic) return 'still';
     const pts = linkPoints(p);
@@ -124,9 +154,23 @@ export function linkProblem(p: Placement, all: Placement[]): LinkProblem | null 
 
 export const linkValid = (p: Placement, all: Placement[]) => linkProblem(p, all) === null;
 
-/** Distance from a point to the drawn link (its straight spans between parts). */
+/** points along a cable that sags a little between its plugs (how it is drawn) */
+export function cableCurve(a: V, b: V, n = 24): V[] {
+  const d = Math.hypot(b.x - a.x, b.y - a.y);
+  const sag = Math.min(60, 10 + d * 0.14);
+  const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + sag };
+  const pts: V[] = [];
+  for (let i = 0; i <= n; i++) {
+    const k = i / n, u = 1 - k;
+    pts.push({ x: u * u * a.x + 2 * u * k * m.x + k * k * b.x, y: u * u * a.y + 2 * u * k * m.y + k * k * b.y });
+  }
+  return pts;
+}
+
+/** Distance from a point to the drawn link (its straight spans between parts, or a cable's curve). */
 export function linkDistance(p: Placement, x: number, y: number) {
-  const pts = linkPoints(p);
+  const ends = linkPoints(p);
+  const pts = p.t === 'cable' ? cableCurve(ends[0], ends[ends.length - 1], 12) : ends;
   let best = Infinity;
   for (let i = 1; i < pts.length; i++) best = Math.min(best, segDist({ x, y }, pts[i - 1], pts[i]));
   return best;

@@ -33,7 +33,7 @@ export function decodeLevel(code: string): CustomLevel | null {
       if (CATALOG[q.t].link) {
         if (!Number.isFinite(p.x2) || !Number.isFinite(p.y2)) return null;
         q.x2 = +p.x2; q.y2 = +p.y2;
-        if (Number.isFinite(p.px) && Number.isFinite(p.py)) { q.px = +p.px; q.py = +p.py; }
+        if (q.t === 'cord' && Number.isFinite(p.px) && Number.isFinite(p.py)) { q.px = +p.px; q.py = +p.py; }
       }
       parts.push(q);
     }

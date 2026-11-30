@@ -1,6 +1,6 @@
 import type { PartInstance } from '../core/simulation';
 import { DEG } from '../core/simulation';
-import { beltPath } from '../core/links';
+import { beltPath, cableCurve } from '../core/links';
 import type { Placement } from '../core/types';
 
 export const INK = '#2d2347';
@@ -520,6 +520,78 @@ export function drawPart(c: C, p: Placement, pose: Pose, t: number, inst?: PartI
       if (lit) { c.fillStyle = '#ffd60a'; star(c, 0, -20, 8, 3.5, 5); c.fill(); }
       break;
     }
+    case 'generator': {
+      // the box stays still while the rotor (drawn in the body's frame) turns
+      const gen = !!inst?.s.gen;
+      c.save(); c.rotate(-pose.angle);
+      if (gen && inst) {
+        const g = c.createRadialGradient(0, 30, 6, 0, 30, 58);
+        g.addColorStop(0, 'rgba(255,214,10,.55)'); g.addColorStop(1, 'rgba(255,214,10,0)');
+        c.fillStyle = g; circle(c, 0, 30, 58); c.fill();
+      }
+      rr(c, -36, 8, 72, 44, 9); fillStroke(c, gen ? '#ff9f1c' : '#5b5f97');
+      rr(c, -28, 46, 12, 8, 2); fillStroke(c, '#3d405b', 2.5);
+      rr(c, 16, 46, 12, 8, 2); fillStroke(c, '#3d405b', 2.5);
+      // stand holding the axle
+      c.beginPath(); c.moveTo(-10, 10); c.lineTo(0, -2); c.lineTo(10, 10); c.closePath(); fillStroke(c, '#8d99ae', 2.5);
+      bolt(c, -19, 34, 10, gen ? '#ffe066' : '#c0c4d8');
+      c.restore();
+      // rotor: tyre, disc, spokes and a crank knob
+      circle(c, 0, 0, 27); fillStroke(c, '#3d405b');
+      circle(c, 0, 0, 21); fillStroke(c, '#4cc9f0', 2.5);
+      c.strokeStyle = '#1d6fa5'; c.lineWidth = 3.5;
+      for (let i = 0; i < 4; i++) { const a0 = (i / 4) * Math.PI * 2; c.beginPath(); c.moveTo(Math.cos(a0) * 6, Math.sin(a0) * 6); c.lineTo(Math.cos(a0) * 17, Math.sin(a0) * 17); c.stroke(); }
+      circle(c, 0, 0, 21); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+      circle(c, 15, 0, 4.5); fillStroke(c, '#ef476f', 2.5);
+      circle(c, 0, 0, 6); fillStroke(c, '#5b5f97', 2.5);
+      break;
+    }
+    case 'windmill': {
+      // mast and base stay put; the blades turn with the hub
+      c.save(); c.rotate(-pose.angle);
+      c.beginPath(); c.moveTo(-6, 4); c.lineTo(6, 4); c.lineTo(13, 112); c.lineTo(-13, 112); c.closePath(); fillStroke(c, '#f4f1de');
+      c.strokeStyle = '#d68c45'; c.lineWidth = 2;
+      for (const y of [36, 66, 96]) { c.beginPath(); c.moveTo(-5 - y * 0.06, y); c.lineTo(5 + y * 0.06, y); c.stroke(); }
+      rr(c, -24, 110, 48, 10, 4); fillStroke(c, '#8d99ae', 2.5);
+      c.restore();
+      for (let i = 0; i < 4; i++) {
+        c.save(); c.rotate((i * Math.PI) / 2);
+        c.beginPath(); c.moveTo(-3, -10); c.lineTo(-11, -54); c.quadraticCurveTo(0, -60, 11, -54); c.lineTo(3, -10); c.closePath();
+        fillStroke(c, i % 2 ? '#ef476f' : '#ffd166', 2.5);
+        c.strokeStyle = 'rgba(45,35,71,.35)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(0, -14); c.lineTo(0, -52); c.stroke();
+        c.restore();
+      }
+      circle(c, 0, 0, 16); fillStroke(c, '#06d6a0', 2.5);
+      circle(c, 0, 0, 6); fillStroke(c, '#5b5f97', 2.5);
+      break;
+    }
+    case 'switch': {
+      const closed = !!inst?.s.closed;
+      const live = !!inst?.s.power;
+      rr(c, -32, 2, 64, 12, 4); fillStroke(c, '#5b5f97');
+      // two contacts: the lever touches the right one when the switch is closed
+      rr(c, -26, -6, 10, 9, 2); fillStroke(c, '#ffb703', 2.5);
+      rr(c, 16, -6, 10, 9, 2); fillStroke(c, '#ffb703', 2.5);
+      c.save();
+      c.translate(-21, -4);
+      c.rotate(closed ? 0.12 : -0.85);
+      rr(c, 0, -4, 44, 8, 4); fillStroke(c, '#c0c4d8', 2.5);
+      circle(c, 44, 0, 6.5); fillStroke(c, closed ? '#06d6a0' : '#ef476f', 2.5);
+      c.restore();
+      circle(c, -21, -4, 4); fillStroke(c, '#3d405b', 2);
+      if (closed && live) { c.fillStyle = '#ffd60a'; star(c, 22, -16, 7, 3, 4); c.fill(); }
+      break;
+    }
+    case 'battery': {
+      rr(c, -30, -15, 44, 30, 6); fillStroke(c, '#3d405b');
+      rr(c, 10, -15, 20, 30, 5); fillStroke(c, '#ff9f1c');
+      rr(c, 29, -6, 6, 12, 2); fillStroke(c, '#c0c4d8', 2.5);
+      bolt(c, -8, 0, 9, '#ffd60a');
+      c.fillStyle = '#fff'; c.font = 'bold 13px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('+', 20, 1); c.fillText('−', -23, 0);
+      shine(c, -16, -9, 8, 2.5, 0.35);
+      break;
+    }
     case 'spark': {
       const pulse = 1 + Math.sin(t * 5 + p.x) * 0.08;
       const g = c.createRadialGradient(0, 0, 2, 0, 0, 30);
@@ -536,6 +608,14 @@ export function drawPart(c: C, p: Placement, pose: Pose, t: number, inst?: PartI
     }
   }
   c.restore();
+}
+
+/** a cartoon lightning bolt centred on (x, y) */
+export function bolt(c: C, x: number, y: number, s: number, fill: string, lw = 2.5) {
+  c.beginPath();
+  c.moveTo(x + s * 0.25, y - s); c.lineTo(x - s * 0.55, y + s * 0.12); c.lineTo(x - s * 0.02, y + s * 0.12);
+  c.lineTo(x - s * 0.3, y + s); c.lineTo(x + s * 0.6, y - s * 0.2); c.lineTo(x + s * 0.05, y - s * 0.2); c.closePath();
+  fillStroke(c, fill, lw);
 }
 
 export function star(c: C, x: number, y: number, R: number, r: number, n: number) {
@@ -910,11 +990,55 @@ export function drawCord(c: C, a: Pt, b: Pt, over?: { x: number; y: number; r: n
   c.restore();
 }
 
-/** Toolbox icons for the two links. */
-export function drawLinkIcon(c: C, t: 'belt' | 'cord') {
+function plug(c: C, q: Pt, toward: Pt, live: boolean) {
+  const ang = Math.atan2(toward.y - q.y, toward.x - q.x);
+  c.save();
+  c.translate(q.x, q.y); c.rotate(ang);
+  // the prongs point into the part, the body points along the wire
+  c.fillStyle = '#c0c4d8'; c.strokeStyle = INK; c.lineWidth = 2;
+  for (const y of [-3.5, 3.5]) { c.beginPath(); c.rect(-7, y - 1.5, 7, 3); c.fill(); c.stroke(); }
+  rr(c, 0, -6.5, 14, 13, 4); fillStroke(c, live ? '#ffd60a' : '#ef476f', 2.5);
+  c.restore();
+}
+
+/**
+ * An electric cable: a thick rounded wire with a plug at each end. While current flows,
+ * it glows and little sparks travel along it (from the source side, `flow` 1 = a → b).
+ */
+export function drawCable(c: C, a: Pt, b: Pt, t: number, live = false, flow = 1, loose = false) {
+  c.save();
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  if (loose) c.globalAlpha = 0.45;
+  const pts = cableCurve(a, b);
+  const trace = () => { c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y))); };
+  if (live) { trace(); c.strokeStyle = 'rgba(255,214,10,.45)'; c.lineWidth = 16; c.stroke(); }
+  trace(); c.strokeStyle = INK; c.lineWidth = 9; c.stroke();
+  trace(); c.strokeStyle = live ? '#ff9f1c' : '#e63946'; c.lineWidth = 4.5; c.stroke();
+  trace(); c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 1.5; c.setLineDash([2, 10]); c.stroke(); c.setLineDash([]);
+  plug(c, pts[0], pts[2], live);
+  plug(c, pts[pts.length - 1], pts[pts.length - 3], live);
+  if (live) {
+    // sparks run along the wire in the direction the current flows
+    for (let s = 0; s < 3; s++) {
+      let k = ((t * 0.9 + s / 3) % 1);
+      if (flow < 0) k = 1 - k;
+      const f = k * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)), r = f - i;
+      const q = { x: pts[i].x + (pts[i + 1].x - pts[i].x) * r, y: pts[i].y + (pts[i + 1].y - pts[i].y) * r };
+      const g = c.createRadialGradient(q.x, q.y, 1, q.x, q.y, 12);
+      g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,224,102,.95)'); g.addColorStop(1, 'rgba(255,214,10,0)');
+      c.fillStyle = g; circle(c, q.x, q.y, 12); c.fill();
+    }
+  }
+  c.restore();
+}
+
+/** Toolbox icons for the links. */
+export function drawLinkIcon(c: C, t: 'belt' | 'cord' | 'cable') {
   c.save();
   c.lineJoin = 'round';
-  if (t === 'belt') {
+  if (t === 'cable') {
+    drawCable(c, { x: -28, y: -14 }, { x: 28, y: -2 }, 0.15, true);
+  } else if (t === 'belt') {
     for (const [x, r] of [[-24, 18], [26, 12]] as const) {
       circle(c, x, 4, r); fillStroke(c, '#ffd166', 2.5);
       circle(c, x, 4, 4); fillStroke(c, '#5b5f97', 2);

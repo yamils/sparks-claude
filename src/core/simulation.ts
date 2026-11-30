@@ -1,6 +1,6 @@
 import Matter from 'matter-js';
 import { CATALOG } from './catalog';
-import { beltWheel, linkPoints, linkProblem, resolveLink, segDist } from './links';
+import { POWERED_DEVICES, beltWheel, linkPoints, linkProblem, resolveLink, segDist } from './links';
 import type { Goal, PartType, Placement } from './types';
 
 const { Engine, Bodies, Body, Composite, Constraint, Events, Query } = Matter;
@@ -65,6 +65,9 @@ export interface LinkState {
   /** cords over a wheel: where the cord leaves the wheel on each side */
   rim?: { x: number; y: number }[];
 }
+
+/** a cable between two electric parts (see the circuit rules in core/links.ts) */
+interface Wire { inst: PartInstance; a: PartInstance; b: PartInstance }
 
 interface Extra { inst: PartInstance; material: Material; role?: string }
 
@@ -140,7 +143,9 @@ export class Simulation {
     spec.parts.forEach((p, i) => this.addPart(p, i));
     this.resolveTies();
     this.resolveLinks(spec.parts);
+    this.numberNets();
     this.linkGears();
+    this.updateCircuit(true); // a battery already lights what it is wired to while building
     this.traceRays(false); // show where the light goes while building
     // air resistance scales with air density (vacuum = no drag at all)
     for (const b of this.dynamic) b.frictionAir *= this.air;
@@ -303,8 +308,39 @@ export class Simulation {
         inst.s.r = r;
         break;
       }
+      case 'generator': {
+        // a rotor on a fixed axle (belts and gears turn it, things can push it) on top of a box
+        const box = W(0, 30);
+        add(Bodies.rectangle(box.x, box.y, 72, 44, { isStatic: true, friction: 0.5, chamfer: { radius: 8 }, collisionFilter: { group: GEAR_GROUP } }), 'metal', 'base');
+        const body = add(Bodies.circle(p.x, p.y, 26, { density: 0.002, friction: 0.9, frictionStatic: 1, restitution: 0.2, frictionAir: 0.02, collisionFilter: { group: GEAR_GROUP } }), 'metal', 'gear');
+        Composite.add(this.engine.world, Constraint.create({ bodyA: body, pointA: { x: 0, y: 0 }, pointB: { x: p.x, y: p.y }, length: 0, stiffness: 1 }));
+        inst.main = body;
+        inst.s.r = 26;
+        break;
+      }
+      case 'windmill': {
+        // a mast with a hub on top: the blades are only drawn (the wind turns them), the hub is the pulley
+        const mast = W(0, 62);
+        add(Bodies.rectangle(mast.x, mast.y, 16, 112, { isStatic: true, friction: 0.4, collisionFilter: { group: GEAR_GROUP } }), 'wood', 'base');
+        const body = add(Bodies.circle(p.x, p.y, 16, { density: 0.002, friction: 0.6, restitution: 0.2, frictionAir: 0.03, collisionFilter: { group: GEAR_GROUP } }), 'wood', 'gear');
+        Composite.add(this.engine.world, Constraint.create({ bodyA: body, pointA: { x: 0, y: 0 }, pointB: { x: p.x, y: p.y }, length: 0, stiffness: 1 }));
+        inst.main = body;
+        inst.s.r = 16;
+        break;
+      }
+      case 'switch': {
+        // a base with a lever: anything moving that pushes the lever closes the circuit (and it stays closed)
+        const bp = W(0, 8);
+        inst.main = add(Bodies.rectangle(bp.x, bp.y, 64, 12, { isStatic: true, angle: a, friction: 0.5 }), 'metal', 'base');
+        inst.s.closed = 0;
+        break;
+      }
+      case 'battery':
+        inst.main = add(Bodies.rectangle(p.x, p.y, 60, 30, { isStatic: true, angle: a, friction: 0.5, chamfer: { radius: 6 } }), 'metal');
+        break;
       case 'belt':
       case 'cord':
+      case 'cable':
         // the link itself is not a body: a marker keeps the instance uniform
         inst.main = add(Bodies.circle(p.x, p.y, 4, { isStatic: true, isSensor: true, collisionFilter: { mask: 0 } }), 'metal');
         break;
@@ -360,6 +396,12 @@ export class Simulation {
       if (!r || !A || !B || (r.via && !W)) continue;
       const pts = linkPoints(inst.p);
       const p0 = pts[0], p1 = pts[pts.length - 1];
+      if (inst.type === 'cable') {
+        inst.link = { a: A, b: B };
+        A.s.wired = 1; B.s.wired = 1;
+        this.wires.push({ inst, a: A, b: B });
+        continue;
+      }
       if (inst.type === 'belt') {
         const wa = beltWheel(A.p, p0), wb = beltWheel(B.p, p1);
         inst.link = { a: A, b: B, wa, wb };
@@ -395,6 +437,20 @@ export class Simulation {
         const i = fixed[0] ? 1 : 0, f = fixed[1 - i]!;
         inst.tie = { anchors: [f], bodies: [ends[i].main], len: Math.hypot(pos(i).x - f.x, pos(i).y - f.y), ends: [{ ...pos(i) }], gap: 4 };
       }
+    }
+  }
+
+  /** numbers each separate cable network (its parts get the same s.net) */
+  private numberNets() {
+    let n = 0;
+    const adj = new Map<PartInstance, PartInstance[]>();
+    for (const w of this.wires) { for (const [x, o] of [[w.a, w.b], [w.b, w.a]]) { if (!adj.has(x)) adj.set(x, []); adj.get(x)!.push(o); } }
+    for (const start of adj.keys()) {
+      if (start.s.net !== undefined) continue;
+      const stack = [start];
+      start.s.net = n;
+      while (stack.length) for (const o of adj.get(stack.pop()!) ?? []) if (o.s.net === undefined) { o.s.net = n; stack.push(o); }
+      n++;
     }
   }
 
@@ -505,6 +561,8 @@ export class Simulation {
 
   private beforeUpdate() {
     const dyn = this.dynamic.filter((b) => (extraOf(b)?.inst.alive));
+    const mills = this.parts.filter((p) => p.type === 'windmill');
+    for (const m of mills) { m.s.wind = 0; m.s.windNet = -1; }
     for (const inst of this.parts) {
       if (!inst.alive) continue;
       switch (inst.type) {
@@ -541,6 +599,19 @@ export class Simulation {
             const dir = toWorld({ ...inst.p, x: 0, y: 0 }, 1, 0);
             b.force.x += dir.x * force;
             b.force.y += dir.y * force;
+          }
+          // the wind turns windmills in front of the fan (their blades are big: a wider cone)
+          for (const m of mills) {
+            const l = toLocal(inst.p, m.p.x, m.p.y);
+            if (l.x < 30 || l.x > range || Math.abs(l.y) > 80) continue;
+            const strength = pw * (1 - (l.x / range) * 0.55);
+            if (strength <= m.s.wind) continue;
+            m.s.wind = strength;
+            // wind blowing to the right turns the blades clockwise
+            const dir = toWorld({ ...inst.p, x: 0, y: 0 }, 1, 0);
+            m.s.windDir = dir.x >= -0.01 ? 1 : -1;
+            // which circuit the fan runs on, if any (see driveGears: no free energy)
+            m.s.windNet = inst.s.wired ? inst.s.net : -1;
           }
           break;
         }
@@ -656,6 +727,16 @@ export class Simulation {
           }
           break;
         }
+        case 'switch': {
+          if (inst.s.closed) break;
+          const zp = toWorld(inst.p, 0, -18);
+          const zone = Bodies.rectangle(zp.x, zp.y, 50, 36, { angle: (inst.p.a ?? 0) * DEG });
+          if (Query.collides(zone, dyn).length > 0) {
+            inst.s.closed = 1;
+            this.fx.push({ kind: 'press', x: inst.p.x, y: inst.p.y });
+          }
+          break;
+        }
         case 'spark': {
           if (Query.collides(inst.main, dyn).length > 0) {
             inst.alive = false;
@@ -675,6 +756,7 @@ export class Simulation {
       }
     }
     this.driveGears();
+    this.updateCircuit();
     if (this.steps % 2 === 0) this.traceRays(true);
     // ropes & pulleys, then scissors cut any rope segment touching their blades
     for (const inst of this.parts) if (inst.alive && inst.tie) { this.solveTie(inst.tie); if (inst.type === 'cord') this.spinUnderCord(inst); }
@@ -730,7 +812,7 @@ export class Simulation {
   private gearLinks = new Map<PartInstance, PartInstance[]>();
   private drive = new Map<PartInstance, { o: PartInstance; k: number }[]>();
   private linkGears() {
-    const gears = this.parts.filter((p) => p.type === 'gear' || p.type === 'motor' || p.type === 'wheel');
+    const gears = this.parts.filter((p) => this.isBody(p));
     for (const g of gears) {
       const mesh = gears.filter((o) => o !== g && Math.abs(Math.hypot(o.p.x - g.p.x, o.p.y - g.p.y) - (o.s.r + g.s.r)) <= 14);
       this.gearLinks.set(g, mesh);
@@ -743,7 +825,9 @@ export class Simulation {
       add(b.b, b.a, b.rb / b.ra);
     }
   }
-  private isBody(g: PartInstance) { return g.type === 'gear' || g.type === 'motor' || g.type === 'wheel'; }
+  private isBody(g: PartInstance) { return g.type === 'gear' || g.type === 'motor' || g.type === 'wheel' || g.type === 'generator' || g.type === 'windmill'; }
+  /** free-turning rotors: things (and belts) can turn them, and they keep turning by themselves */
+  private isFree(g: PartInstance) { return g.type === 'wheel' || g.type === 'generator' || g.type === 'windmill'; }
   private spinOf(g: PartInstance) { return this.isBody(g) ? Body.getAngularVelocity(g.main) : g.s.w ?? 0; }
   private setSpin(g: PartInstance, w: number) {
     if (this.isBody(g)) Body.setAngularVelocity(g.main, w);
@@ -753,21 +837,33 @@ export class Simulation {
   private driveGears() {
     for (const b of this.belts) { if (!this.isBody(b.a)) b.a.s.w = 0; if (!this.isBody(b.b)) b.b.s.w = 0; }
     const seen = new Set<PartInstance>();
-    for (const m of this.parts) {
-      if (m.type !== 'motor' || !m.on) continue;
-      const queue: [PartInstance, number][] = [[m, (m.p.f ? -1 : 1) * 0.07]];
+    // No free energy: a generator turned (through belts and gears) by a motor or fan that runs
+    // on the generator's own circuit makes no electricity. byNet = the circuit of whatever drives it.
+    for (const g of this.parts) if (g.type === 'generator') g.s.byNet = -1;
+    const spread = (m: PartInstance, w0: number, net: number) => {
+      const queue: [PartInstance, number][] = [[m, w0]];
       while (queue.length) {
         const [g, w] = queue.shift()!;
         if (seen.has(g)) continue;
         seen.add(g);
         this.setSpin(g, w);
+        if (g.type === 'generator') g.s.byNet = net;
         for (const { o, k } of this.drive.get(g) ?? []) if (!seen.has(o)) queue.push([o, w * k]);
       }
+    };
+    for (const m of this.parts) {
+      if (m.type !== 'motor' || !m.on) continue;
+      spread(m, (m.p.f ? -1 : 1) * 0.07, m.s.wired ? m.s.net : -1);
+    }
+    // wind turns a windmill (and whatever its belt or gears drive) at a speed set by the wind
+    for (const m of this.parts) {
+      if (m.type !== 'windmill' || !(m.s.wind > 0.05) || seen.has(m)) continue;
+      spread(m, (m.s.windDir ?? 1) * 0.06 * Math.min(1, m.s.wind), m.s.windNet ?? -1);
     }
     // Trains with belts or wheels and no motor: they turn together, sharing the spin that
     // whatever pushed them gave (angular momentum spreads over the whole train).
     for (const g of this.drive.keys()) {
-      if (seen.has(g) || (g.type !== 'wheel' && !this.belts.some((b) => b.a === g || b.b === g))) continue;
+      if (seen.has(g) || (!this.isFree(g) && !this.belts.some((b) => b.a === g || b.b === g))) continue;
       const train: [PartInstance, number][] = [];
       const queue: [PartInstance, number][] = [[g, 1]];
       while (queue.length) {
@@ -791,6 +887,8 @@ export class Simulation {
   rays: { x: number; y: number }[][] = [];
   private traceRays(live: boolean) {
     this.rays = [];
+    // a wired solar panel only gives current while a beam is on it right now
+    if (live) for (const s of this.parts) if (s.type === 'solar' && s.s.wired) s.s.lit = 0;
     const bodies = Composite.allBodies(this.engine.world).filter((b) => !b.isSensor);
     for (const fl of this.parts) {
       if (fl.type !== 'flashlight' || !fl.on) continue;
@@ -825,7 +923,8 @@ export class Simulation {
           o = { x: end.x + d.x * 0.6, y: end.y + d.y * 0.6 };
           continue;
         }
-        if (ex?.role === 'solar' && live && !ex.inst.s.lit) {
+        if (ex?.role === 'solar' && live && ex.inst.s.wired) ex.inst.s.lit = 1;
+        else if (ex?.role === 'solar' && live && !ex.inst.s.lit) {
           ex.inst.s.lit = 1;
           this.fx.push({ kind: 'switch', x: end.x, y: end.y });
           this.activateDevices();
@@ -836,8 +935,59 @@ export class Simulation {
     }
   }
 
+  // ---------------------------------------------------------------- electricity
+  /** cables between electric parts (the circuit graph) */
+  private wires: Wire[] = [];
+
+  /** is this source making electricity right now? */
+  sourceOn(n: PartInstance) {
+    if (!n.alive) return false;
+    switch (n.type) {
+      case 'battery': return true;
+      case 'generator': return Math.abs(Body.getAngularVelocity(n.main)) > 0.01 && !(n.s.byNet >= 0 && n.s.byNet === n.s.net);
+      case 'solar': return !!n.s.lit;
+      default: return false;
+    }
+  }
+
+  /**
+   * Current flows from every working source along the cables. Devices pass it on (so they
+   * can be chained); an open switch stops it. Wired devices run only while powered.
+   * See the rules in core/links.ts.
+   */
+  private updateCircuit(quiet = false) {
+    for (const g of this.parts) if (g.type === 'generator') g.s.gen = this.sourceOn(g) ? 1 : 0;
+    if (!this.wires.length) return;
+    const adj = new Map<PartInstance, { o: PartInstance; w: Wire }[]>();
+    const edge = (x: PartInstance, o: PartInstance, w: Wire) => { if (!adj.has(x)) adj.set(x, []); adj.get(x)!.push({ o, w }); };
+    for (const w of this.wires) { w.inst.s.live = 0; if (w.inst.alive) { edge(w.a, w.b, w); edge(w.b, w.a, w); } }
+    const live = new Set<PartInstance>();
+    const queue: PartInstance[] = [];
+    for (const n of adj.keys()) if (this.sourceOn(n)) { live.add(n); queue.push(n); }
+    const conducts = (n: PartInstance) => n.alive && (n.type !== 'switch' || !!n.s.closed);
+    while (queue.length) {
+      const n = queue.shift()!;
+      if (!conducts(n)) continue;
+      for (const { o, w } of adj.get(n) ?? []) {
+        if (!w.inst.s.live) { w.inst.s.live = 1; w.inst.s.flow = w.a === n ? 1 : -1; }
+        if (live.has(o)) continue;
+        live.add(o);
+        queue.push(o);
+      }
+    }
+    for (const n of adj.keys()) {
+      n.s.power = live.has(n) ? 1 : 0;
+      if (!POWERED_DEVICES.has(n.type)) continue;
+      const on = live.has(n);
+      if (on && !n.on && !quiet) this.fx.push({ kind: 'switch', x: n.p.x, y: n.p.y });
+      n.on = on;
+    }
+  }
+
+  /** buttons and unwired solar panels switch on every device that is off, except wired ones */
   activateDevices() {
     for (const d of this.parts) {
+      if (d.s.wired) continue; // a device with a cable listens only to its circuit
       if (d.type === 'lamp' || ((CATALOG[d.type].switchable) && !d.on)) {
         if (!d.on) {
           d.on = true;

@@ -1,8 +1,8 @@
 import { CATALOG } from '../core/catalog';
 import { BOARD_H, BOARD_W, FLOOR_Y, Simulation, toWorld, type FxEvent, type PartInstance } from '../core/simulation';
 import type { Placement } from '../core/types';
-import { INK, deg, drawBelt, drawCord, drawPart, drawSeesaw, drawTie, star } from './art';
-import { beltWheel, linkPoints, resolveLink } from '../core/links';
+import { INK, bolt, deg, drawBelt, drawCable, drawCord, drawPart, drawSeesaw, drawTie, star } from './art';
+import { POWERED_DEVICES, beltWheel, cableCurve, linkPoints, resolveLink } from '../core/links';
 import { mulberry } from './renderer.math';
 
 type C = CanvasRenderingContext2D;
@@ -28,7 +28,7 @@ export interface Overlay {
 }
 
 export interface LinkDraft {
-  kind: 'belt' | 'cord';
+  kind: 'belt' | 'cord' | 'cable';
   /** ends already hooked (first end, then the wheel a cord runs over) */
   pts: { x: number; y: number }[];
   finger: { x: number; y: number } | null;
@@ -298,6 +298,8 @@ export class Renderer {
     }
     // water on top, so floating and sunken things look like they're in it
     for (const inst of sim.parts) if (inst.type === 'water') this.drawInstance(inst, t);
+    // wired devices always show whether current reaches them (⚡ powered, grey ✕ not)
+    for (const inst of sim.parts) if (inst.s.wired && POWERED_DEVICES.has(inst.type)) this.powerBadge(inst);
     if (renderPrefs.colorblind) for (const inst of sim.parts) this.stateBadge(inst);
     if (ov.highlight) for (const p of ov.highlight) this.ring(p, t);
     if (ov.ghosts) for (const p of ov.ghosts) this.ghost(p, t, sim.parts.map((i) => i.p));
@@ -364,7 +366,7 @@ export class Renderer {
     const p = inst.p;
     if (CATALOG[p.t].link) return this.drawLink(inst, t);
     if (p.t === 'seesaw') return drawSeesaw(this.c, p, inst.main.angle, inst.main.position);
-    if (p.t === 'gear' || p.t === 'motor' || p.t === 'wheel') return drawPart(this.c, p, { x: p.x, y: p.y, angle: inst.main.angle }, t, inst);
+    if (p.t === 'gear' || p.t === 'motor' || p.t === 'wheel' || p.t === 'generator' || p.t === 'windmill') return drawPart(this.c, p, { x: p.x, y: p.y, angle: inst.main.angle }, t, inst);
     if (inst.tie) {
       const tie = inst.tie;
       const ends = tie.bodies.map((b, i) => {
@@ -490,6 +492,22 @@ export class Renderer {
   /** colour-blind mode: on/off is shown with a symbol, not only with colour */
   private stateBadge(inst: PartInstance) {
     const m = CATALOG[inst.type];
+    if (inst.s.wired && POWERED_DEVICES.has(inst.type)) return; // the power badge already uses symbols
+    if (inst.type === 'switch' || inst.type === 'generator') {
+      // switch: closed ✓ / open ✕; generator: ⚡ while it makes electricity
+      const on = inst.type === 'switch' ? !!inst.s.closed : !!inst.s.gen;
+      const at = inst.type === 'switch' ? toWorld(inst.p, 0, -50) : { x: inst.p.x + 30, y: inst.p.y - 30 };
+      const c = this.c;
+      c.save();
+      c.beginPath(); c.arc(at.x, at.y, 11, 0, 7);
+      c.fillStyle = on ? '#0072b2' : '#fff'; c.fill();
+      c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+      c.fillStyle = on ? '#fff' : INK;
+      c.font = 'bold 14px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText(on ? (inst.type === 'switch' ? '✓' : '⚡') : '✕', at.x, at.y + 1);
+      c.restore();
+      return;
+    }
     if (!m.switchable && inst.type !== 'lamp') return;
     const c = this.c;
     const at = inst.type === 'lamp' ? { x: inst.p.x, y: inst.p.y - 48 } : toWorld(inst.p, 0, -(m.size(inst.p).h / 2) - 14);
@@ -501,6 +519,25 @@ export class Renderer {
     c.fillStyle = on ? '#fff' : INK;
     c.font = 'bold 14px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.fillText(on ? '✓' : '✕', at.x, at.y + 1);
+    c.restore();
+  }
+
+  /** a device on a cable: a ⚡ badge while current reaches it, grey (with ✕) when it doesn't */
+  private powerBadge(inst: PartInstance) {
+    const m = CATALOG[inst.type];
+    const s = m.size(inst.p);
+    const at = inst.type === 'lamp' ? { x: inst.p.x + 26, y: inst.p.y - 36 } : toWorld({ ...inst.p, f: false }, s.w / 2 - 2, -(s.h / 2) + (s.oy ?? 0) + 2);
+    const on = !!inst.s.power;
+    const c = this.c;
+    c.save();
+    c.beginPath(); c.arc(at.x, at.y, 12, 0, 7);
+    c.fillStyle = on ? '#ffd60a' : '#cbd5e1'; c.fill();
+    c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke();
+    if (on) bolt(c, at.x, at.y, 7.5, '#fff', 2);
+    else {
+      c.strokeStyle = '#64748b'; c.lineWidth = 3; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(at.x - 4.5, at.y - 4.5); c.lineTo(at.x + 4.5, at.y + 4.5); c.moveTo(at.x + 4.5, at.y - 4.5); c.lineTo(at.x - 4.5, at.y + 4.5); c.stroke();
+    }
     c.restore();
   }
 
@@ -546,7 +583,8 @@ export class Renderer {
     const c = this.c;
     if (CATALOG[p.t].link) {
       // a link is selected along its spans, with a handle on each end
-      const pts = linkPoints(p);
+      const ends = linkPoints(p);
+      const pts = p.t === 'cable' ? cableCurve(ends[0], ends[ends.length - 1]) : ends;
       c.save();
       c.lineCap = 'round'; c.lineJoin = 'round';
       const trace = () => { c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y))); };
@@ -554,7 +592,7 @@ export class Renderer {
       trace(); c.lineWidth = 9; c.strokeStyle = INK; c.stroke();
       c.lineDashOffset = 7; trace(); c.lineWidth = 5; c.strokeStyle = color; c.stroke();
       c.setLineDash([]);
-      for (const q of pts) { c.beginPath(); c.arc(q.x, q.y, 9, 0, 7); c.fillStyle = color; c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke(); }
+      for (const q of ends) { c.beginPath(); c.arc(q.x, q.y, 9, 0, 7); c.fillStyle = color; c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke(); }
       c.restore();
       return;
     }
@@ -579,6 +617,10 @@ export class Renderer {
   private drawLink(inst: PartInstance, t: number) {
     const l = inst.link;
     if (!l) return this.drawLinkRaw(inst.p, [], t, true);
+    if (inst.type === 'cable') {
+      drawCable(this.c, { x: inst.p.x, y: inst.p.y }, { x: inst.p.x2 ?? inst.p.x, y: inst.p.y2 ?? inst.p.y }, t, !!inst.s.live && inst.alive, inst.s.flow ?? 1);
+      return;
+    }
     if (inst.type === 'belt') {
       drawBelt(this.c, l.wa!, l.wb!, inst.s.travel ?? 0, [!isSpinner(l.a.type), !isSpinner(l.b.type)]);
       return;
@@ -595,7 +637,8 @@ export class Renderer {
       const r = all.length ? resolveLink(p, all) : null;
       const wa = r ? beltWheel(r.a, pts[0]) : { ...pts[0], r: 14 }, wb = r ? beltWheel(r.b, pts[pts.length - 1]) : { ...pts[pts.length - 1], r: 14 };
       drawBelt(this.c, wa, wb, 0, [false, false], loose);
-    } else drawCord(this.c, pts[0], pts[pts.length - 1], undefined, loose);
+    } else if (p.t === 'cable') drawCable(this.c, pts[0], pts[pts.length - 1], _t, false, 1, loose);
+    else drawCord(this.c, pts[0], pts[pts.length - 1], undefined, loose);
   }
 
   /** Hooking up a link: eligible parts glow, a stretchy line follows the finger. */
@@ -622,7 +665,7 @@ export class Renderer {
     const last = d.pts[d.pts.length - 1];
     if (last && d.finger) {
       // the stretchy line from the last hooked end to the finger
-      const col = d.ok === false ? '#ef233c' : d.kind === 'belt' ? '#7a4e2d' : '#d4a373';
+      const col = d.ok === false ? '#ef233c' : d.kind === 'belt' ? '#7a4e2d' : d.kind === 'cable' ? '#ffb703' : '#d4a373';
       c.beginPath(); d.pts.forEach((q, i) => (i ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y))); c.lineTo(d.finger.x, d.finger.y);
       c.strokeStyle = INK; c.lineWidth = 8; c.stroke();
       c.strokeStyle = col; c.lineWidth = 4.5; c.setLineDash([12, 8]); c.lineDashOffset = -t * 40; c.stroke();
@@ -750,7 +793,7 @@ export class Renderer {
   }
 }
 
-const isSpinner = (t: Placement['t']) => t === 'motor' || t === 'gear' || t === 'wheel';
+const isSpinner = (t: Placement['t']) => t === 'motor' || t === 'gear' || t === 'wheel' || t === 'generator' || t === 'windmill';
 function linkMid(p: Placement) {
   const pts = linkPoints(p), a = pts[0], b = pts[pts.length - 1];
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };

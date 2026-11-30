@@ -844,6 +844,7 @@ export class GameView {
     const lk = this.linking;
     if (!lk) { this.linkBar.classList.add('hidden'); return; }
     const msg = lk.kind === 'belt' ? (lk.pts.length ? T('beltSecond') : T('beltFirst'))
+      : lk.kind === 'cable' ? (lk.pts.length ? T('cableSecond') : T('cableFirst'))
       : lk.hooked.some((q) => q.t === 'wheel') && lk.hooked.length > 1 ? T('cordOver') : lk.pts.length ? T('cordSecond') : T('cordFirst');
     this.linkBar.innerHTML = '';
     this.linkBar.append(h('p', {}, msg), h('button', { class: 'btn small', onclick: () => this.cancelLink() }, `✕ ${T('cancel')}`));
@@ -946,7 +947,8 @@ export class GameView {
     lk.hookedNow = false;
     if (!v.ok) {
       audio.ui('error');
-      const msg = { no: lk.kind === 'belt' ? 'beltNo' : 'cordNo', ends: lk.kind === 'belt' ? 'beltNo' : 'cordNo', same: 'linkSame', close: 'linkClose', still: 'linkStill', short: 'linkShort' } as const;
+      const no = lk.kind === 'belt' ? 'beltNo' : lk.kind === 'cable' ? 'cableNo' : 'cordNo';
+      const msg = { no, ends: no, same: 'linkSame', close: 'linkClose', still: 'linkStill', short: 'linkShort' } as const;
       toast(T(msg[v.problem ?? 'no']), 1800);
       return;
     }

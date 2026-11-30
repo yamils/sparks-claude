@@ -465,6 +465,7 @@ export function sandboxScreen() {
   });
   mount(g.el);
   current = g;
+  if (import.meta.env.DEV) (window as any).__game = g;
   if (!lv.parts.length) g.say(T('tapToPlace'), 4000);
 }
 
