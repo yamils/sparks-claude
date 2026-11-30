@@ -1,6 +1,6 @@
 :root {
   --ink: #2d2347;
-  --paper: #fff3dc;
+  --paper: #fff7e8;
   --paper2: #ffe6bd;
   --card: #ffffff;
   --primary: #ff8c42;
@@ -11,7 +11,9 @@
   --muted: #6b6385;
   --shadow: 0 4px 0 var(--ink);
   --radius: 18px;
-  --font: ui-rounded, 'SF Pro Rounded', 'Nunito', 'Varela Round', 'Segoe UI Rounded', 'Trebuchet MS', system-ui, sans-serif;
+  /* type system (docs/ESTILO.md): Baloo 2 for titles and calls to action, Nunito for reading */
+  --font: 'Nunito', ui-rounded, 'SF Pro Rounded', 'Segoe UI Rounded', system-ui, sans-serif;
+  --font-display: 'Baloo 2', 'Nunito', ui-rounded, system-ui, sans-serif;
   color-scheme: light;
 }
 
@@ -30,6 +32,8 @@ body {
 }
 #app { height: 100dvh; display: flex; flex-direction: column; }
 button { font: inherit; color: inherit; }
+h1, h2, h3, .btn, .tab, .chip, .wname, .gname, .lname, .intro-title, .wallet-big, .rankchip, .tag, .wnum, .coach-step, .clue-kind, .goal.sparks { font-family: var(--font-display); }
+h1, h2, h3 { letter-spacing: .2px; line-height: 1.1; }
 input, select, textarea { font: inherit; color: var(--ink); }
 textarea, input { -webkit-user-select: text; user-select: text; }
 .hidden { display: none !important; }
@@ -813,3 +817,9 @@ body.a11y-cb .btn.danger { background: #d55e00; }
   .goals.many .goal .gtxt { overflow: hidden; text-overflow: ellipsis; }
 }
 .fresh-start { max-width: 560px; } .fresh-start p { font-weight: 700; } .fresh-keep { color: var(--muted); font-size: 14px; }
+/* Baloo 2 is taller and wider than the old system font: keep the title clear of the player chip and buttons on one line */
+.title-panel { padding-top: 26px; }
+.title-hero h1 { line-height: 1; margin-top: 4px; }
+.menu-row .btn { white-space: nowrap; }
+@media (max-height: 560px) { .title-panel { padding-top: 22px; } }
+.btn .sub { font-family: var(--font); }

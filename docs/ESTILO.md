@@ -1,0 +1,41 @@
+# Guía de estilo visual
+
+Resumen del manual de identidad («El Taller de Chispa · Identidad visual», en la carpeta privada de Canva del autor). Todo el arte del juego sigue estas reglas.
+
+## Esencia
+Cálido, pícaro, seguro y sorprendente. Para chicos de 8 a 12. Nunca infantiliza, nunca da miedo.
+
+## Paleta
+| Nombre | Color | Uso |
+|---|---|---|
+| Chispa | `#ff8c42` | protagonista, acción, botón principal |
+| Turquesa | `#2ec4b6` | progreso, éxito |
+| Amarillo | `#ffd166` | estrellas, chispas, premios |
+| Coral | `#ef476f` | sorpresa, alertas suaves |
+| Celeste | `#4cc9f0` | aire, agua |
+| Violeta | `#8e7dff` | magia, apoyo |
+| Tinta | `#2d2347` | contornos y textos (nunca negro puro) |
+| Crema | `#fff7e8` | fondos |
+
+## Tipografía
+- **Baloo 2** (redondeada, gruesa): títulos, recompensas, llamados a la acción.
+- **Nunito**: textos y explicaciones.
+- Mínimos: 24 px en tablet, 22 px en celular para textos de lectura; botones 26 px en negrita.
+- Las fuentes van empaquetadas con el juego (funciona sin internet y sin pedir nada a terceros).
+
+## Cinco reglas de ilustración
+1. **Contorno grueso** en tinta `#2d2347` (≈ 6–8 % del tamaño del objeto; 3 px en piezas del tablero).
+2. **Formas blandas**: esquinas redondeadas, siluetas simples, nada puntiagudo ni amenazante.
+3. **Luz simple**: siempre desde arriba a la izquierda; un brillo y una sombra sólida por objeto (la sombra va abajo a la derecha, un tono más oscuro del color base).
+4. **Textura mínima**: detalle solo donde cuenta la historia del material (vetas de madera, remaches de metal, juntas de ladrillo, reflejo del agua).
+5. **Movimiento**: arcos, rebotes y squash & stretch en impactos y saltos.
+
+## Personajes
+- Chispa: cabeza ≈ 40 % del alto, ojos siempre visibles, manos grandes y simples, legible a 48 px. Accesorios: gorros, mochila, lupa.
+- Tornillo (perrito), Rulo (hámster), Pipa (pajarita) y la Abuela Tuerca: misma familia visual, cabezas grandes, poses expresivas.
+
+## Fondos de mundos
+Capas de profundidad suaves (lejos más claro y menos saturado), el tercio inferior despejado para el piso de juego, sin personajes ni texto. Cada mundo tiene su ambiente: Patio (juego), Juguetería (asombro), Taller del Viento (aire), Fábrica (ritmo), Feria (ruido), Faro (mar), Laboratorio (experimento), Mina de Cristal (brillo), Observatorio (espacio), Torre del Reloj (precisión).
+
+## Interfaz
+Botones grandes con sombra sólida de 8 px hacia abajo, tarjetas redondeadas, zonas táctiles de 48 px como mínimo y 16 px entre acciones. Estados: normal, pulsado y bloqueado.

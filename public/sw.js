@@ -3,13 +3,19 @@
 // works without internet after the very first visit. The cache only ever holds the
 // CURRENT version: old code bundles are deleted on each update, and pages are stored
 // once (not once per URL), so the installed app doesn't grow over time.
-const CACHE = 'chispa-v4';
+const CACHE = 'chispa-v5';
 const SHELL = ['./', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './privacidad.html'];
 const PAGE = new URL('./', self.location).href;
 
 async function currentAssets() {
   const html = await (await fetch('./index.html', { cache: 'no-store' })).text();
-  return [...html.matchAll(/(?:src|href)="(\.?\/?assets\/[^"]+)"/g)].map((m) => new URL(m[1], self.location).href);
+  const list = [...html.matchAll(/(?:src|href)="(\.?\/?assets\/[^"]+)"/g)].map((m) => new URL(m[1], self.location).href);
+  // stylesheets pull in more assets (the bundled fonts): cache those too
+  for (const css of list.filter((u) => u.endsWith('.css'))) {
+    const text = await (await fetch(css, { cache: 'no-store' })).text();
+    for (const m of text.matchAll(/url\(["']?([^"')]+)["']?\)/g)) if (!m[1].startsWith('data:') && !m[1].endsWith('.woff')) list.push(new URL(m[1], css).href);
+  }
+  return [...new Set(list)];
 }
 
 self.addEventListener('install', (e) => {

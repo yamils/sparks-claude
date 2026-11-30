@@ -1,3 +1,9 @@
+// fonts are bundled with the game (offline, nothing requested from third parties); both are SIL OFL
+import '@fontsource/baloo-2/latin-700.css';
+import '@fontsource/baloo-2/latin-800.css';
+import '@fontsource/nunito/latin-600.css';
+import '@fontsource/nunito/latin-700.css';
+import '@fontsource/nunito/latin-800.css';
 import './style.css';
 import { audio } from './audio';
 import { setLang } from './i18n';
