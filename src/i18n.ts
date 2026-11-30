@@ -74,6 +74,9 @@ const S = {
   gPop: { es: 'Reventá todos los globos', en: 'Pop every balloon' },
   gLamp: { es: 'Encendé la lámpara', en: 'Turn on the lamp' },
   gDomino: { es: 'Tirá todos los dominós', en: 'Knock down every domino' },
+  gPuppy: { es: 'Llevá a Tornillo hasta su hueso', en: 'Get Tornillo the puppy to his bone' },
+  gHamster: { es: 'Hacé correr a Rulo en su rueda', en: 'Get Rulo the hamster running in his wheel' },
+  gBird: { es: 'Hacé que Pipa se pose en una lámpara prendida', en: 'Get Pipa the bird to perch on a lit lamp' },
   gFree: { es: 'Inventá lo que quieras', en: 'Build anything you like' },
   // editor
   myLevels: { es: 'Mis niveles', en: 'My levels' },
@@ -266,4 +269,7 @@ export const NOUN: Record<string, LStr> = {
   balloon: { es: 'el globo', en: 'the balloon' },
   crate: { es: 'la caja', en: 'the crate' },
   domino: { es: 'un dominó', en: 'a domino' },
+  puppy: { es: 'a Tornillo', en: 'Tornillo the puppy' },
+  bird: { es: 'a Pipa', en: 'Pipa the bird' },
+  bone: { es: 'el hueso', en: 'the bone' },
 };

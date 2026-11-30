@@ -15,7 +15,7 @@ export const linkKind = (t: PartType): LinkKind | undefined => CATALOG[t].link;
 export const isLink = (p: Placement | PartType) => !!CATALOG[typeof p === 'string' ? p : p.t].link;
 
 /** parts a belt can wrap around */
-export const BELT_PARTS: ReadonlySet<PartType> = new Set<PartType>(['motor', 'gear', 'wheel', 'conveyor', 'fan', 'generator', 'windmill']);
+export const BELT_PARTS: ReadonlySet<PartType> = new Set<PartType>(['motor', 'gear', 'wheel', 'conveyor', 'fan', 'generator', 'windmill', 'hamster']);
 
 /**
  * Electricity ("cables"). A cable joins two electric parts; together the cables form a
@@ -77,6 +77,7 @@ export function beltWheel(q: Placement, near: V): { x: number; y: number; r: num
     case 'wheel': return { x: q.x, y: q.y, r: q.w ?? 40 };
     case 'generator': return { x: q.x, y: q.y, r: 26 };
     case 'windmill': return { x: q.x, y: q.y, r: 16 };
+    case 'hamster': return { x: q.x, y: q.y, r: 42 };
     case 'fan': { const c = toWorld(q, -10, 2); return { ...c, r: 12 }; }
     case 'conveyor': {
       // the belt goes around the end roller closest to where it was hooked
@@ -100,7 +101,7 @@ export function snapEnd(kind: LinkKind, q: Placement, at: V): V {
     if (q.t === 'conveyor') { const w = beltWheel(q, at); return { x: Math.round(w.x), y: Math.round(w.y) }; }
     return { x: q.x, y: q.y };
   }
-  if (CATALOG[q.t].dynamic || q.t === 'wheel' || q.t === 'gear' || q.t === 'motor' || q.t === 'generator' || q.t === 'windmill') return { x: q.x, y: q.y };
+  if (CATALOG[q.t].dynamic || q.t === 'wheel' || q.t === 'gear' || q.t === 'motor' || q.t === 'generator' || q.t === 'windmill' || q.t === 'hamster') return { x: q.x, y: q.y };
   const s = CATALOG[q.t].size(q);
   const l = toLocal({ ...q, f: false }, at.x, at.y);
   const oy = s.oy ?? 0;

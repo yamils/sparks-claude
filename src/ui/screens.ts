@@ -576,6 +576,7 @@ export function editorScreen(existing?: CustomLevel) {
     const opts: Goal[] = [
       { type: 'inBasket', target: 'ball' }, { type: 'inBasket', target: 'steelball' }, { type: 'inBasket', target: 'crate' },
       { type: 'inBasket', target: 'balloon' }, { type: 'inBasket' }, { type: 'popBalloons' }, { type: 'lampOn' }, { type: 'dominoes' },
+      { type: 'happy', who: 'puppy' }, { type: 'happy', who: 'hamster' }, { type: 'happy', who: 'bird' },
     ];
     const key = (g: Goal) => JSON.stringify(g);
     const box = h('div', { class: 'panel' }, h('h3', {}, `🎯 ${T('goals')}`));

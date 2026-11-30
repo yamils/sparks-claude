@@ -9,7 +9,11 @@ export type PartType =
   | 'rope' | 'pulley' | 'scissors' | 'rocket' | 'feather'
   | 'water' | 'gear' | 'motor' | 'barmagnet' | 'flashlight' | 'mirror' | 'solar'
   | 'wheel' | 'belt' | 'cord'
-  | 'generator' | 'windmill' | 'switch' | 'battery' | 'cable';
+  | 'generator' | 'windmill' | 'switch' | 'battery' | 'cable'
+  | 'puppy' | 'bone' | 'hamster' | 'bird';
+
+/** the workshop's animal friends (see core/creatures.ts) */
+export type Creature = 'puppy' | 'hamster' | 'bird';
 
 /**
  * A part placed on the board. Kept deliberately compact because levels are
@@ -44,7 +48,9 @@ export type Goal =
   | { type: 'inBasket'; target?: PartType }
   | { type: 'popBalloons' }
   | { type: 'lampOn' }
-  | { type: 'dominoes' };
+  | { type: 'dominoes' }
+  /** an animal friend is happy: the puppy reached its bone, the hamster runs, the bird perches on a lit lamp */
+  | { type: 'happy'; who: Creature };
 
 export interface Concept {
   title: LStr;

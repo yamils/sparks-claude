@@ -37,8 +37,9 @@ export function decodeLevel(code: string): CustomLevel | null {
       }
       parts.push(q);
     }
-    const goals = o.g.filter((g: any) => g && ['inBasket', 'popBalloons', 'lampOn', 'dominoes'].includes(g.type))
-      .map((g: any) => (g.type === 'inBasket' && Object.prototype.hasOwnProperty.call(CATALOG, g.target) ? { type: 'inBasket', target: g.target } : { type: g.type }));
+    const WHO = ['puppy', 'hamster', 'bird'];
+    const goals = o.g.filter((g: any) => g && (['inBasket', 'popBalloons', 'lampOn', 'dominoes'].includes(g.type) || (g.type === 'happy' && WHO.includes(g.who))))
+      .map((g: any) => (g.type === 'inBasket' && Object.prototype.hasOwnProperty.call(CATALOG, g.target) ? { type: 'inBasket', target: g.target } : g.type === 'happy' ? { type: 'happy', who: g.who } : { type: g.type }));
     const inventory: CustomLevel['inventory'] = {};
     for (const [k, v] of Object.entries(o.i ?? {})) if (Object.prototype.hasOwnProperty.call(CATALOG, k) && Number.isFinite(v)) inventory[k as keyof typeof CATALOG] = Math.max(0, Math.min(9, Number(v)));
     return {

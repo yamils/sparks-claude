@@ -4,10 +4,11 @@ import type { Placement } from '../core/types';
 import { INK, bolt, deg, drawBelt, drawCable, drawCord, drawPart, drawSeesaw, drawTie, star } from './art';
 import { POWERED_DEVICES, beltWheel, cableCurve, linkPoints, resolveLink } from '../core/links';
 import { mulberry } from './renderer.math';
+import { getLang } from '../i18n';
 
 type C = CanvasRenderingContext2D;
 
-interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; size: number; kind: 'dot' | 'star' | 'conf' ; rot: number }
+interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; size: number; kind: 'dot' | 'star' | 'conf' | 'heart' | 'drop' | 'text' | 'note'; rot: number; txt?: string }
 
 export interface Overlay {
   selected?: Placement | null;
@@ -366,7 +367,7 @@ export class Renderer {
     const p = inst.p;
     if (CATALOG[p.t].link) return this.drawLink(inst, t);
     if (p.t === 'seesaw') return drawSeesaw(this.c, p, inst.main.angle, inst.main.position);
-    if (p.t === 'gear' || p.t === 'motor' || p.t === 'wheel' || p.t === 'generator' || p.t === 'windmill') return drawPart(this.c, p, { x: p.x, y: p.y, angle: inst.main.angle }, t, inst);
+    if (p.t === 'gear' || p.t === 'motor' || p.t === 'wheel' || p.t === 'generator' || p.t === 'windmill' || p.t === 'hamster') return drawPart(this.c, p, { x: p.x, y: p.y, angle: inst.main.angle }, t, inst);
     if (inst.tie) {
       const tie = inst.tie;
       const ends = tie.bodies.map((b, i) => {
@@ -400,11 +401,11 @@ export class Renderer {
 
   private updateSquash(sim: Simulation) {
     for (const inst of sim.parts) {
-      if (!inst.alive || (inst.type !== 'ball' && inst.type !== 'balloon' && inst.type !== 'steelball')) continue;
+      if (!inst.alive || (inst.type !== 'ball' && inst.type !== 'balloon' && inst.type !== 'steelball' && inst.type !== 'puppy' && inst.type !== 'bird')) continue;
       const v = inst.main.velocity;
       const st = this.squash.get(inst.id) ?? { vx: v.x, vy: v.y, amt: 0, dir: 0 };
       const dvx = v.x - st.vx, dvy = v.y - st.vy, dv = Math.hypot(dvx, dvy);
-      if (dv > 2.5) { st.amt = Math.min(inst.type === 'steelball' ? 0.08 : 0.32, dv * 0.03); st.dir = Math.atan2(dvy, dvx); }
+      if (dv > 2.5) { st.amt = Math.min(inst.type === 'steelball' ? 0.08 : inst.type === 'puppy' || inst.type === 'bird' ? 0.2 : 0.32, dv * 0.03); st.dir = Math.atan2(dvy, dvx); }
       st.amt *= 0.82;
       st.vx = v.x; st.vy = v.y;
       this.squash.set(inst.id, st);
@@ -649,7 +650,7 @@ export class Renderer {
     for (const q of d.targets) {
       const s = CATALOG[q.t].size(q);
       const pad = 8 + Math.sin(t * 6) * 2.5;
-      const round = q.t === 'gear' || q.t === 'motor' || q.t === 'wheel';
+      const round = q.t === 'gear' || q.t === 'motor' || q.t === 'wheel' || q.t === 'hamster';
       c.save();
       c.translate(q.x, q.y);
       c.rotate(deg(q.a));
@@ -762,6 +763,14 @@ export class Renderer {
       case 'press': add(8, ['#06d6a0', '#fff'], 'dot', 3, 4); break;
       case 'switch': add(10, ['#ffe066', '#fff'], 'star', 3, 6); break;
       case 'hit': if ((e.power ?? 0) > 6) { add(4, ['rgba(255,255,255,.9)'], 'dot', 2, 3); if ((e.power ?? 0) > 10) this.shake = Math.max(this.shake, 3); } break;
+      // animal friends: floating hearts, drops of sweat, a bark, a squeak, a song
+      case 'heart': this.particles.push({ x: e.x + (Math.random() - 0.5) * 16, y: e.y, vx: (Math.random() - 0.5) * 0.6, vy: -1.1, life: 0, max: 70, color: '#ff4d8d', size: 11, kind: 'heart', rot: 0 }); break;
+      case 'sweat': for (const k of [-1, 1]) this.particles.push({ x: e.x + k * 6, y: e.y, vx: k * 1.4, vy: -2.2, life: 0, max: 34, color: '#4cc9f0', size: 7, kind: 'drop', rot: 0 }); break;
+      case 'woof': this.particles.push({ x: e.x, y: e.y - 20, vx: 0, vy: -0.7, life: 0, max: 70, color: '#ffd166', size: 26, kind: 'text', rot: 0, txt: getLang() === 'es' ? '¡Guau!' : 'Woof!' }); add(6, ['#ffd166', '#fff'], 'star', 3, 6); break;
+      case 'squeak': this.particles.push({ x: e.x, y: e.y - 10, vx: 0, vy: -0.6, life: 0, max: 60, color: '#ff8fab', size: 22, kind: 'text', rot: 0, txt: getLang() === 'es' ? '¡Iii!' : 'Eek!' }); add(5, ['#ffd166', '#fff'], 'star', 3, 5); break;
+      case 'chirp': for (let i = 0; i < 2; i++) this.particles.push({ x: e.x + i * 10, y: e.y - 6, vx: 0.4 + i * 0.3, vy: -1.2 - i * 0.3, life: 0, max: 60, color: '#8e7dff', size: 18, kind: 'note', rot: 0, txt: i ? '♫' : '♪' }); break;
+      case 'yelp': add(5, ['#fff'], 'dot', 2.5, 4); break;
+      case 'spot': this.particles.push({ x: e.x, y: e.y, vx: 0, vy: -0.5, life: 0, max: 45, color: '#ffd166', size: 26, kind: 'text', rot: 0, txt: '!' }); break;
       case 'win':
         for (let i = 0; i < 90; i++) {
           this.particles.push({ x: Math.random() * BOARD_W, y: -20 - Math.random() * 200, vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 3, life: 0, max: 200, color: ['#ff6fae', '#ffd166', '#06d6a0', '#3fa9f5', '#8e7dff'][i % 5], size: 9, kind: 'conf', rot: Math.random() * 6 });
@@ -777,13 +786,22 @@ export class Renderer {
       p.life++;
       p.x += p.vx;
       p.y += p.vy;
-      p.vy += p.kind === 'conf' ? 0.08 : 0.15;
+      p.vy += p.kind === 'conf' ? 0.08 : p.kind === 'heart' || p.kind === 'text' || p.kind === 'note' ? -0.004 : 0.15;
       p.vx *= 0.98;
       p.rot += 0.15;
       c.save();
       c.globalAlpha = Math.max(0, 1 - p.life / p.max);
       c.fillStyle = p.color;
       c.translate(p.x, p.y);
+      if (p.kind === 'heart') { heart(c, 0, 0, p.size * (p.life < 8 ? p.life / 8 : 1)); c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke(); c.restore(); continue; }
+      if (p.kind === 'drop') { c.beginPath(); c.moveTo(0, -p.size); c.quadraticCurveTo(p.size * 0.8, 0, 0, p.size * 0.6); c.quadraticCurveTo(-p.size * 0.8, 0, 0, -p.size); c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke(); c.restore(); continue; }
+      if (p.kind === 'text' || p.kind === 'note') {
+        const pop = p.life < 8 ? 0.6 + (p.life / 8) * 0.5 : 1.1 - Math.min(0.1, (p.life - 8) / 80);
+        c.scale(pop, pop); c.rotate(Math.sin(p.life * 0.15) * 0.08);
+        c.font = `900 ${p.size}px system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+        c.lineWidth = p.size * 0.24; c.strokeStyle = INK; c.strokeText(p.txt ?? '', 0, 0); c.fillText(p.txt ?? '', 0, 0);
+        c.restore(); continue;
+      }
       c.rotate(p.rot);
       if (p.kind === 'star') { star(c, 0, 0, p.size, p.size / 2.2, 5); c.fill(); }
       else if (p.kind === 'conf') c.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
@@ -793,12 +811,19 @@ export class Renderer {
   }
 }
 
-const isSpinner = (t: Placement['t']) => t === 'motor' || t === 'gear' || t === 'wheel' || t === 'generator' || t === 'windmill';
+const isSpinner = (t: Placement['t']) => t === 'motor' || t === 'gear' || t === 'wheel' || t === 'generator' || t === 'windmill' || t === 'hamster';
 function linkMid(p: Placement) {
   const pts = linkPoints(p), a = pts[0], b = pts[pts.length - 1];
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 }
 
+function heart(c: C, x: number, y: number, s: number) {
+  c.beginPath();
+  c.moveTo(x, y + s * 0.7);
+  c.bezierCurveTo(x - s * 1.2, y - s * 0.1, x - s * 0.6, y - s * 1.0, x, y - s * 0.35);
+  c.bezierCurveTo(x + s * 0.6, y - s * 1.0, x + s * 1.2, y - s * 0.1, x, y + s * 0.7);
+  c.closePath();
+}
 function cloud(c: C, x: number, y: number, s: number) {
   c.beginPath();
   c.arc(x, y, 28 * s, 0, 7);

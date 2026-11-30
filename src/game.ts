@@ -52,6 +52,7 @@ export function goalText(g: Goal) {
     case 'popBalloons': return T('gPop');
     case 'lampOn': return T('gLamp');
     case 'dominoes': return T('gDomino');
+    case 'happy': return T(g.who === 'puppy' ? 'gPuppy' : g.who === 'hamster' ? 'gHamster' : 'gBird');
   }
 }
 
@@ -577,6 +578,10 @@ export class GameView {
       if (g.type === 'popBalloons') out.push(...this.fixed.filter((p) => p.t === 'balloon' || p.t === 'cactus'));
       if (g.type === 'lampOn') out.push(...this.fixed.filter((p) => p.t === 'lamp' || p.t === 'button'));
       if (g.type === 'dominoes') out.push(...this.fixed.filter((p) => p.t === 'domino').slice(0, 1));
+      if (g.type === 'happy') {
+        const with_ = g.who === 'puppy' ? 'bone' : g.who === 'bird' ? 'lamp' : null;
+        out.push(...this.fixed.filter((p) => p.t === g.who || p.t === with_));
+      }
     }
     return [...new Set(out)];
   }
@@ -1213,13 +1218,15 @@ export function partIcon(t: PartType, size = 56): HTMLCanvasElement {
   }
   const p: Placement = { t, x: 0, y: 0, w: m.resizable ? Math.min(m.resizable.def, 140) : undefined };
   const s = m.size(p);
-  const ext = Math.max(s.w, s.h + Math.abs(s.oy ?? 0) * 2, t === 'fan' ? 90 : 0, t === 'basket' ? 150 : 0);
+  const ext = Math.max(s.w, s.h + Math.abs(s.oy ?? 0) * 2, t === 'fan' ? 90 : 0, t === 'basket' ? 150 : 0, t === 'puppy' ? 92 : 0, t === 'bird' ? 62 : 0);
   const k = (size * 0.82) / ext;
   c.scale(dpr, dpr);
   c.translate(size / 2, size / 2 - (s.oy ?? 0) * k);
   c.scale(k, k);
   if (t === 'seesaw') drawSeesaw(c, p, -0.2);
   else if (t === 'basket') { c.translate(-10, 14); drawPart(c, p, { x: 0, y: 0, angle: 0 }, 0); }
+  else if (t === 'puppy') { c.translate(-4, 4); drawPart(c, p, { x: 0, y: 0, angle: 0 }, 0); }
+  else if (t === 'bird') { c.translate(2, 6); drawPart(c, p, { x: 0, y: 0, angle: 0 }, 0); }
   else if (t === 'fan') { c.translate(-10, 0); drawPart(c, { ...p, off: true }, { x: 0, y: 0, angle: 0 }, 0); }
   else drawPart(c, p, { x: 0, y: 0, angle: t === 'plank' ? -0.35 : 0 }, 0);
   return cv;

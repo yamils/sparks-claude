@@ -1,5 +1,6 @@
 import Matter from 'matter-js';
 import { CATALOG } from './catalog';
+import { CREATURES, Critters, HAMSTER, PUPPY, BIRD } from './creatures';
 import { POWERED_DEVICES, beltWheel, linkPoints, linkProblem, resolveLink, segDist } from './links';
 import type { Goal, PartType, Placement } from './types';
 
@@ -15,10 +16,12 @@ export const STEPS_PER_SEC = 120;
 
 export const DEG = Math.PI / 180;
 
-export type Material = 'rubber' | 'steel' | 'wood' | 'stone' | 'balloon' | 'metal' | 'plant' | 'spring';
+export type Material = 'rubber' | 'steel' | 'wood' | 'stone' | 'balloon' | 'metal' | 'plant' | 'spring' | 'fur';
 
 export interface FxEvent {
-  kind: 'hit' | 'pop' | 'boing' | 'press' | 'spark' | 'switch' | 'win' | 'snip' | 'launch' | 'flame' | 'splash';
+  kind: 'hit' | 'pop' | 'boing' | 'press' | 'spark' | 'switch' | 'win' | 'snip' | 'launch' | 'flame' | 'splash'
+    // animal friends: a bark, a squeak, a chirp, a little fright, hearts, a drop of sweat, "I see it!"
+    | 'woof' | 'squeak' | 'chirp' | 'yelp' | 'heart' | 'sweat' | 'spot';
   x: number;
   y: number;
   power?: number;
@@ -126,6 +129,9 @@ export class Simulation {
   gravity: number;
   air: number;
   private dwell = 0;
+  /** the animal friends' brains (see core/creatures.ts) */
+  critters: Critters;
+  private solidsCache: { step: number; list: MBody[] } = { step: -1, list: [] };
   private bounceQueue: { body: MBody; inst: PartInstance; vin: number }[] = [];
   private lastHit = new Map<number, number>();
 
@@ -141,6 +147,8 @@ export class Simulation {
     });
     this.addBounds();
     spec.parts.forEach((p, i) => this.addPart(p, i));
+    this.critters = new Critters(this, this.parts.filter((p) => CREATURES.has(p.type)));
+    if (this.critters.any) this.critters.init(Composite.allBodies(this.engine.world));
     this.resolveTies();
     this.resolveLinks(spec.parts);
     this.numberNets();
@@ -356,6 +364,26 @@ export class Simulation {
       case 'solar':
         inst.main = add(Bodies.rectangle(p.x, p.y, 72, 20, { isStatic: true, angle: a }), 'metal', 'solar');
         break;
+      case 'puppy':
+        // a rounded body that stays upright (see core/creatures.ts for his brain)
+        inst.main = add(Bodies.rectangle(p.x, p.y, PUPPY.hw * 2, PUPPY.hh * 2, { density: 0.002, friction: 0, frictionStatic: 0, frictionAir: 0.01, restitution: 0.05, chamfer: { radius: 5 } }), 'fur', 'critter');
+        break;
+      case 'bone':
+        inst.main = add(Bodies.rectangle(p.x, p.y, 44, 14, { density: 0.0012, friction: 0.5, frictionAir: 0.006, restitution: 0.1, angle: a, chamfer: { radius: 6 } }), 'wood');
+        break;
+      case 'bird':
+        inst.main = add(Bodies.circle(p.x, p.y, BIRD.r, { density: 0.0009, friction: 0, frictionStatic: 0, frictionAir: 0.02, restitution: 0.2 }), 'fur', 'critter');
+        break;
+      case 'hamster': {
+        // a running wheel on a fixed axle (part of the rotation network) on a little stand
+        const base = W(0, 62);
+        add(Bodies.rectangle(base.x, base.y, 84, 14, { isStatic: true, friction: 0.5, chamfer: { radius: 5 }, collisionFilter: { group: GEAR_GROUP } }), 'metal', 'base');
+        const body = add(Bodies.circle(p.x, p.y, HAMSTER.r, { density: 0.002, friction: 0.9, frictionStatic: 1, restitution: 0.2, frictionAir: 0.02, collisionFilter: { group: GEAR_GROUP } }), 'metal', 'gear');
+        Composite.add(this.engine.world, Constraint.create({ bodyA: body, pointA: { x: 0, y: 0 }, pointB: { x: p.x, y: p.y }, length: 0, stiffness: 1 }));
+        inst.main = body;
+        inst.s.r = HAMSTER.r;
+        break;
+      }
       case 'spark':
         inst.main = add(Bodies.circle(p.x, p.y, 17, { isStatic: true, isSensor: true }), 'metal');
         this.sparksTotal++;
@@ -552,8 +580,21 @@ export class Simulation {
     return this.parts.filter((p) => p.alive && (!type || p.type === type));
   }
 
+  /** every solid (non-sensor) body this step, for the animals' "is there floor under my feet?" */
+  solids(): MBody[] {
+    if (this.solidsCache.step !== this.steps) this.solidsCache = { step: this.steps, list: Composite.allBodies(this.engine.world).filter((b) => !b.isSensor) };
+    return this.solidsCache.list;
+  }
+  isCreatureBody(b: MBody) { return extraOf(b)?.role === 'critter'; }
+  typeOf(b: MBody) { return extraOf(b)?.inst.type; }
+
+  /** something loud happened here: a sleeping hamster nearby wakes up and runs */
+  loud(x: number, y: number) {
+    for (const h of this.parts) if (h.type === 'hamster' && h.alive && Math.hypot(h.p.x - x, h.p.y - y) < HAMSTER.hear) this.critters.startle(h);
+  }
+
   /** forces are expressed as accelerations in "g" units so they match gravity integration */
-  private push(b: MBody, ax: number, ay: number) {
+  push(b: MBody, ax: number, ay: number) {
     const s = this.engine.gravity.scale * b.mass;
     b.force.x += ax * s;
     b.force.y += ay * s;
@@ -563,6 +604,7 @@ export class Simulation {
     const dyn = this.dynamic.filter((b) => (extraOf(b)?.inst.alive));
     const mills = this.parts.filter((p) => p.type === 'windmill');
     for (const m of mills) { m.s.wind = 0; m.s.windNet = -1; }
+    if (this.critters.any) this.critters.before();
     for (const inst of this.parts) {
       if (!inst.alive) continue;
       switch (inst.type) {
@@ -599,6 +641,9 @@ export class Simulation {
             const dir = toWorld({ ...inst.p, x: 0, y: 0 }, 1, 0);
             b.force.x += dir.x * force;
             b.force.y += dir.y * force;
+            // a bird in the wind gets scared (see core/creatures.ts)
+            const ex = extraOf(b);
+            if (ex?.inst.type === 'bird') ex.inst.s.windAt = this.steps;
           }
           // the wind turns windmills in front of the fan (their blades are big: a wider cone)
           for (const m of mills) {
@@ -618,7 +663,7 @@ export class Simulation {
         case 'rocket': {
           if (!inst.on || inst.s.fuel <= 0) break;
           if (inst.s.delay > 0) { inst.s.delay--; break; }
-          if (!inst.s.lit) { inst.s.lit = 1; this.fx.push({ kind: 'launch', x: inst.main.position.x, y: inst.main.position.y }); }
+          if (!inst.s.lit) { inst.s.lit = 1; this.fx.push({ kind: 'launch', x: inst.main.position.x, y: inst.main.position.y }); this.loud(inst.main.position.x, inst.main.position.y); }
           inst.s.fuel--;
           // thrust along the rocket's nose: gas goes back, rocket goes forward (Newton's third law)
           const b = inst.main;
@@ -805,6 +850,7 @@ export class Simulation {
     inst.s.popped = 1;
     Composite.remove(this.engine.world, inst.main);
     this.fx.push({ kind: 'pop', x: inst.main.position.x, y: inst.main.position.y });
+    this.loud(inst.main.position.x, inst.main.position.y);
   }
 
   // ---------------------------------------------------------------- gears
@@ -825,9 +871,9 @@ export class Simulation {
       add(b.b, b.a, b.rb / b.ra);
     }
   }
-  private isBody(g: PartInstance) { return g.type === 'gear' || g.type === 'motor' || g.type === 'wheel' || g.type === 'generator' || g.type === 'windmill'; }
+  private isBody(g: PartInstance) { return g.type === 'gear' || g.type === 'motor' || g.type === 'wheel' || g.type === 'generator' || g.type === 'windmill' || g.type === 'hamster'; }
   /** free-turning rotors: things (and belts) can turn them, and they keep turning by themselves */
-  private isFree(g: PartInstance) { return g.type === 'wheel' || g.type === 'generator' || g.type === 'windmill'; }
+  private isFree(g: PartInstance) { return g.type === 'wheel' || g.type === 'generator' || g.type === 'windmill' || g.type === 'hamster'; }
   private spinOf(g: PartInstance) { return this.isBody(g) ? Body.getAngularVelocity(g.main) : g.s.w ?? 0; }
   private setSpin(g: PartInstance, w: number) {
     if (this.isBody(g)) Body.setAngularVelocity(g.main, w);
@@ -859,6 +905,13 @@ export class Simulation {
     for (const m of this.parts) {
       if (m.type !== 'windmill' || !(m.s.wind > 0.05) || seen.has(m)) continue;
       spread(m, (m.s.windDir ?? 1) * 0.06 * Math.min(1, m.s.wind), m.s.windNet ?? -1);
+    }
+    // a running hamster drives his wheel (and whatever its belt or gears turn) like a little motor
+    for (const h of this.parts) {
+      if (h.type !== 'hamster' || !h.alive) continue;
+      const w = this.critters.hamsterSpin(h);
+      if (w === 0 || seen.has(h)) continue;
+      spread(h, w, -1);
     }
     // Trains with belts or wheels and no motor: they turn together, sharing the spin that
     // whatever pushed them gave (angular momentum spreads over the whole train).
@@ -923,6 +976,8 @@ export class Simulation {
           o = { x: end.x + d.x * 0.6, y: end.y + d.y * 0.6 };
           continue;
         }
+        // a flashlight beam in his eyes wakes the hamster up
+        if (ex?.inst.type === 'hamster' && live) this.critters.startle(ex.inst);
         if (ex?.role === 'solar' && live && ex.inst.s.wired) ex.inst.s.lit = 1;
         else if (ex?.role === 'solar' && live && !ex.inst.s.lit) {
           ex.inst.s.lit = 1;
@@ -1014,6 +1069,11 @@ export class Simulation {
           this.fx.push({ kind: 'boing', x: body.position.x, y: body.position.y, power: rel });
         }
       }
+      // animals: a cactus scares them (never hurts them); something landing on the wheel wakes the hamster
+      for (const [X, Y] of [[A, B], [B, A]] as const) {
+        if ((X.inst.type === 'puppy' || X.inst.type === 'bird') && Y.inst.type === 'cactus') this.critters.scare(X.inst, Y.inst.main.position);
+        if (X.inst.type === 'hamster' && X.role === 'gear' && CATALOG[Y.inst.type].dynamic && rel > 1.5) this.critters.startle(X.inst);
+      }
       if (rel > 2.2) {
         const mover = CATALOG[A.inst.type].dynamic ? A : B;
         const key = mover.inst.id;
@@ -1054,6 +1114,8 @@ export class Simulation {
       }
       case 'lampOn':
         return this.parts.some((p) => p.type === 'lamp' && p.on);
+      case 'happy':
+        return this.critters.happy(g.who);
       case 'dominoes': {
         const all = this.parts.filter((p) => p.type === 'domino');
         return all.length > 0 && all.every((d) => {

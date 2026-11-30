@@ -101,6 +101,7 @@ class Audio {
       case 'wood': this.noise(0.06, v * 1.6, 700, 2); this.tone(180, 0.06, { type: 'triangle', vol: v * 0.6 }); break;
       case 'balloon': this.tone(140, 0.12, { vol: v * 0.8, slide: 1.3 }); break;
       case 'plant': this.noise(0.05, v, 1500, 3); break;
+      case 'fur': this.tone(170, 0.08, { type: 'sine', vol: v * 0.7, slide: 0.7 }); break;
       default: this.noise(0.05, v * 1.2, 500, 1.5);
     }
   }
@@ -119,6 +120,13 @@ class Audio {
       case 'flame': break;
       case 'splash': this.noise(0.35, 0.4, 900, 0.6); this.tone(220, 0.15, { vol: 0.08, slide: 0.5 }); break;
       case 'win': this.fanfare(); break;
+      // animal friends: short and cute
+      case 'woof': this.tone(420, 0.09, { type: 'square', vol: 0.09, slide: 0.55 }); this.tone(380, 0.11, { type: 'square', vol: 0.09, slide: 0.5, delay: 0.14 }); this.noise(0.06, 0.12, 900, 2); break;
+      case 'squeak': this.tone(1700, 0.08, { type: 'sine', vol: 0.12, slide: 1.5 }); this.tone(2100, 0.1, { type: 'sine', vol: 0.1, slide: 1.3, delay: 0.09 }); break;
+      case 'chirp': [0, 0.09, 0.18].forEach((d, i) => this.tone(2300 + i * 300, 0.07, { type: 'sine', vol: 0.09, slide: 1.35, delay: d })); break;
+      case 'yelp': this.tone(900, 0.12, { type: 'triangle', vol: 0.1, slide: 1.6 }); break;
+      case 'spot': this.tone(880, 0.07, { type: 'triangle', vol: 0.1 }); this.tone(1320, 0.1, { type: 'triangle', vol: 0.1, delay: 0.06 }); break;
+      case 'heart': case 'sweat': break;
     }
   }
 

@@ -1,6 +1,6 @@
 import type { LStr, PartType, Placement } from './types';
 
-export type Category = 'object' | 'structure' | 'machine' | 'goal';
+export type Category = 'object' | 'structure' | 'machine' | 'goal' | 'animal';
 
 export interface PartMeta {
   type: PartType;
@@ -369,6 +369,43 @@ export const CATALOG: Record<PartType, PartMeta> = {
     },
     size: (p: Placement) => ({ w: Math.hypot((p.x2 ?? p.x) - p.x, (p.y2 ?? p.y) - p.y), h: 20 }),
   }),
+  puppy: M({
+    type: 'puppy', short: { es: 'Perrito', en: 'Puppy' }, category: 'animal', dynamic: true, rotStep: 0, flippable: true,
+    name: { es: 'Tornillo, el perrito', en: 'Tornillo the puppy' },
+    fact: {
+      es: 'Cuando ve su hueso, camina hacia él. Los perros convierten la energía de la comida en movimiento: ¡sus patas empujan el piso hacia atrás y el piso lo empuja a él hacia adelante!',
+      en: 'When he sees his bone, he walks to it. Dogs turn the energy in their food into motion: their paws push the floor backward and the floor pushes them forward!',
+    },
+    size: () => ({ w: 64, h: 54, oy: -6 }),
+  }),
+  bone: M({
+    type: 'bone', short: { es: 'Hueso', en: 'Bone' }, category: 'animal', dynamic: true, rotStep: 0, flippable: false,
+    name: { es: 'Hueso de Tornillo', en: 'Tornillo’s bone' },
+    fact: {
+      es: 'Tornillo camina hacia el hueso si lo puede ver: una pared o una tabla en el medio le tapan la vista. La vista también funciona en línea recta, ¡como la luz!',
+      en: 'Tornillo walks to the bone if he can see it: a wall or a plank in the way blocks his view. Sight works in straight lines too, just like light!',
+    },
+    size: () => ({ w: 46, h: 18 }),
+  }),
+  hamster: M({
+    type: 'hamster', short: { es: 'Hámster', en: 'Hamster' }, category: 'animal', dynamic: false, rotStep: 0, flippable: true, ghost: true,
+    name: { es: 'Rulo, el hámster en su rueda', en: 'Rulo the hamster in his wheel' },
+    fact: {
+      es: 'Rulo duerme hasta que lo despierta un ruido fuerte (un globo que revienta, un ladrido, algo que cae sobre su rueda) o la luz de una linterna. Entonces corre y su rueda gira: ¡con una correa puede mover un generador! Un hámster puede correr varios kilómetros en una noche.',
+      en: 'Rulo sleeps until a loud noise (a balloon popping, a bark, something landing on his wheel) or a flashlight beam wakes him. Then he runs and his wheel turns: with a belt it can drive a generator! A hamster can run several kilometres in one night.',
+    },
+    // the wheel (r 42) on its axle, legs down to a base
+    size: () => ({ w: 100, h: 116, oy: 11 }),
+  }),
+  bird: M({
+    type: 'bird', short: { es: 'Pajarita', en: 'Bird' }, category: 'animal', dynamic: true, rotStep: 0, flippable: true,
+    name: { es: 'Pipa, la pajarita', en: 'Pipa the bird' },
+    fact: {
+      es: 'A Pipa le encanta la luz: cuando una lámpara se prende, vuela derechito hasta ella y se posa arriba. Si le sopla un ventilador, se asusta y el viento la arrastra. Para volar, sus alas empujan el aire hacia abajo y el aire la empuja hacia arriba.',
+      en: 'Pipa loves light: when a lamp turns on, she flies straight to it and perches on top. If a fan blows on her, she gets scared and the wind carries her off. To fly, her wings push air down and the air pushes her up.',
+    },
+    size: () => ({ w: 46, h: 40 }),
+  }),
 };
 
 export const TOOLBOX_ORDER: PartType[] = [
@@ -376,5 +413,6 @@ export const TOOLBOX_ORDER: PartType[] = [
   'plank', 'wall', 'trampoline', 'seesaw', 'rope', 'pulley', 'cord', 'scissors', 'conveyor', 'fan', 'magnet',
   'water', 'gear', 'motor', 'wheel', 'belt', 'flashlight', 'mirror', 'solar',
   'battery', 'generator', 'windmill', 'cable', 'switch',
+  'puppy', 'bone', 'hamster', 'bird',
   'cactus', 'button', 'lamp', 'basket', 'spark',
 ];
