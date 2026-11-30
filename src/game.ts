@@ -7,6 +7,7 @@ import type { Goal, LevelData, PartType, Placement } from './core/types';
 import { L, NOUN, T } from './i18n';
 import { drawLinkIcon, drawPart, drawSeesaw, chispaSVG } from './render/art';
 import { Renderer, renderPrefs } from './render/renderer';
+import { noteFrame } from './render/prefs';
 import { ZOOM_MAX, ZOOM_MIN, ZOOM_STEP, homeView, isZoomed, lerpView, panBy, pinchView, wheelFactor, zoomAt, type View } from './render/view';
 import { h, icon, toast } from './ui/dom';
 import type { Brief } from './levels/briefs';
@@ -94,6 +95,12 @@ export class GameView {
   private acc = 0;
   private speed = 1;
   private trails = false;
+  private refreshSpeed = () => {};
+  private holdWin = false;
+  private heldWin: (() => void) | null = null;
+  /** how far each part travelled in the current run (board px, by index in sim.parts): the slow-motion camera follows the one that moved most */
+  private travel: number[] = [];
+  private lastPos: ({ x: number; y: number } | null)[] = [];
   private arrows = false;
   private restFrames = 0;
   private toldNotYet = false;
@@ -845,6 +852,7 @@ export class GameView {
     if (this.air === 0) track('vacuum', 1, 'max');
     this.r.resetFx();
     this.rebuild();
+    this.travel = []; this.lastPos = [];
     this.running = true;
     this.won = false;
     this.restFrames = 0;
@@ -872,14 +880,17 @@ export class GameView {
     const SPEEDS = [1, 1.5, 2, 0.3];
     const label = () => (this.speed === 0.3 ? '🐢 ×0,3' : this.speed === 1 ? '⏩ ×1' : this.speed === 1.5 ? '🐇 ×1,5' : '🚀 ×2').replace(',', T('decimal'));
     const b = h('button', { class: 'btn speed tog', title: T('speed'), 'aria-label': `${T('speed')}: ${label()}` }, label());
+    this.refreshSpeed = () => {
+      b.textContent = label();
+      b.setAttribute('aria-label', `${T('speed')}: ${label()}`);
+      b.classList.toggle('on', this.speed !== 1);
+    };
     b.addEventListener('click', () => {
       audio.ui('click');
       this.speed = SPEEDS[(SPEEDS.indexOf(this.speed) + 1) % SPEEDS.length];
       if (this.speed === 0.3) track('slowmo', 1, 'max');
       if (this.speed === 2) track('fastfwd', 1, 'max');
-      b.textContent = label();
-      b.setAttribute('aria-label', `${T('speed')}: ${label()}`);
-      b.classList.toggle('on', this.speed !== 1);
+      this.refreshSpeed();
     });
     return b;
   }
@@ -891,6 +902,7 @@ export class GameView {
 
   private frame(now: number) {
     if (this.destroyed) return;
+    noteFrame(now);
     const dt = Math.min(0.05, (now - (this.last || now)) / 1000);
     this.now = now / 1000;
     this.last = now;
@@ -899,6 +911,7 @@ export class GameView {
       let n = 0;
       while (this.acc >= 1 && n < 20) { this.sim.step(); this.acc -= 1; n++; }
       if (this.acc > 20) this.acc = 0;
+      if (n) this.measureTravel();
       for (const e of this.sim.fx) {
         audio.fx(e); this.r.fx(e);
         if (e.kind === 'spark') this.flyStar(e.x, e.y);
@@ -916,7 +929,9 @@ export class GameView {
         this.haptic('win');
         this.renderGoals();
         const stars = 1 + Math.min(2, this.sim.sparksGot);
-        setTimeout(() => !this.destroyed && this.o.onWin?.(stars, this.sim), 1300);
+        const fire = () => !this.destroyed && this.o.onWin?.(stars, this.sim);
+        // during the slow-motion replay the win dialog waits until the replay is over
+        if (this.holdWin) this.heldWin = fire; else setTimeout(fire, 1300);
       }
       this.checkStuck();
     }
@@ -1812,8 +1827,43 @@ export class GameView {
   /** replay the run (used by the win dialog) */
   replay() { this.stop(); this.start(); }
 
-  /** Replays the invention while recording the board as a video (stays on the device). */
-  async record(): Promise<Blob | null> {
+  /** adds this frame's movement of every moving part to `travel` (cheap: a few dozen parts) */
+  private measureTravel() {
+    this.sim.parts.forEach((inst, i) => {
+      if (!CATALOG[inst.type].dynamic || !inst.alive || !inst.main) return;
+      const q = inst.main.position, last = this.lastPos[i];
+      if (last) this.travel[i] = (this.travel[i] ?? 0) + Math.hypot(q.x - last.x, q.y - last.y);
+      this.lastPos[i] = { x: q.x, y: q.y };
+    });
+  }
+
+  /** the part that travelled most in the last run (index in sim.parts), or -1 */
+  private mainMover() {
+    let best = -1, far = 60;
+    this.travel.forEach((d, i) => { if (d > far) { far = d; best = i; } });
+    return best;
+  }
+
+  /** Replays the run and waits until it is over (won a moment ago, stopped, or too long). */
+  private async watchRun(maxMs: number, each?: () => void) {
+    this.replay();
+    const t0 = performance.now();
+    await new Promise<void>((res) => {
+      const tick = () => {
+        const wonFor = this.sim.won ? (this.sim.steps - this.sim.wonAt) / STEPS_PER_SEC : 0;
+        if (wonFor > 1.6 || !this.running || performance.now() - t0 > maxMs || this.destroyed) return res();
+        each?.();
+        requestAnimationFrame(tick);
+      };
+      tick();
+    });
+  }
+
+  /**
+   * Records the board as a video while `run` plays. The video only lives in memory (a Blob):
+   * nothing is written to the device unless the family taps "Save" or "Share" afterwards.
+   */
+  private async capture(run: () => Promise<void>): Promise<Blob | null> {
     const MR = (window as any).MediaRecorder as typeof MediaRecorder | undefined;
     if (!MR || !this.canvas.captureStream) return null;
     const type = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find((t) => MR.isTypeSupported?.(t)) ?? '';
@@ -1823,25 +1873,66 @@ export class GameView {
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
     const done = new Promise<void>((res) => (rec.onstop = () => res()));
     this.el.classList.add('recording');
-    // the video shows the whole invention
-    const view = { ...this.r.view };
-    this.resetView();
     rec.start(250);
-    this.replay();
-    const t0 = performance.now();
-    await new Promise<void>((res) => {
-      const tick = () => {
-        const wonFor = this.sim.won ? (this.sim.steps - this.sim.wonAt) / STEPS_PER_SEC : 0;
-        if (wonFor > 1.6 || performance.now() - t0 > 14000 || this.destroyed) res(); else requestAnimationFrame(tick);
-      };
-      tick();
-    });
+    await run();
     rec.stop();
     await done;
     stream.getTracks().forEach((t) => t.stop());
     this.el.classList.remove('recording');
-    if (!this.destroyed) this.setView(view);
     return new Blob(chunks, { type: type.split(';')[0] || 'video/webm' });
+  }
+
+  /** Replays the invention while recording the board as a video (stays on the device). */
+  async record(): Promise<Blob | null> {
+    // the video shows the whole invention
+    const view = { ...this.r.view };
+    this.resetView();
+    const blob = await this.capture(() => this.watchRun(14000));
+    if (!this.destroyed) this.setView(view);
+    return blob;
+  }
+
+  /**
+   * Slow-motion replay of the winning run: 0.3× with the trails on, optionally with the camera
+   * following the part that travelled most (zoomed in, gently), and optionally recorded as a
+   * video (same rule as record(): memory only until the family saves or shares it).
+   * Only how we WATCH changes: the physics are the same steps, just shown slower.
+   */
+  async slowReplay(opts: { follow?: boolean; record?: boolean } = {}): Promise<Blob | null> {
+    const before = { speed: this.speed, trails: this.trails, view: { ...this.r.view } };
+    const target = opts.follow && !this.calm ? this.mainMover() : -1;
+    this.speed = 0.3;
+    this.trails = true;
+    this.refreshSpeed();
+    track('slowmo', 1, 'max');
+    this.holdWin = true;
+    this.resetView();
+    const cam = { ...homeView(BOARD_W, BOARD_H) };
+    const follow = target < 0 ? undefined : () => {
+      const inst = this.sim.parts[target];
+      if (!inst?.alive || !inst.main) return;
+      const q = inst.main.position;
+      // ease the zoom in and glide after the part, so the video doesn't jerk around
+      cam.z += (1.9 - cam.z) * 0.05;
+      cam.cx += (q.x - cam.cx) * 0.08;
+      cam.cy += (q.y - cam.cy) * 0.08;
+      this.setView({ ...cam });
+    };
+    const run = () => this.watchRun(60000, follow);
+    let blob: Blob | null = null;
+    if (opts.record) blob = await this.capture(run); else await run();
+    if (!this.destroyed) {
+      this.speed = before.speed;
+      this.trails = before.trails;
+      this.refreshSpeed();
+      if (!before.trails) this.r.resetFx();
+      this.setView(before.view);
+    }
+    this.holdWin = false;
+    const win = this.heldWin;
+    this.heldWin = null;
+    win?.();
+    return blob;
   }
 }
 

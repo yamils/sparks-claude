@@ -313,6 +313,23 @@ const S = {
   gateWhy: { es: 'Esta parte es para mamá, papá u otro adulto.', en: 'This part is for a parent or another grown-up.' },
   gateAsk: { es: '¿Cuánto es {a} × {b}?', en: 'What is {a} × {b}?' },
   gateWrong: { es: 'Esa no es. Pedile ayuda a un adulto.', en: 'Not quite. Ask a grown-up for help.' },
+  loading: { es: 'Cargando…', en: 'Loading…' },
+  loadFailed: { es: 'No se pudo abrir. Probá de nuevo.', en: 'Couldn’t open it. Please try again.' },
+  batterySaver: { es: 'Ahorro de batería', en: 'Battery saver' },
+  batteryAuto: { es: 'Automático', en: 'Automatic' },
+  batteryYes: { es: 'Sí', en: 'On' },
+  batteryNo: { es: 'No', en: 'Off' },
+  batteryNote: { es: 'Menos brillos y partículas para que ande fluido en tablets lentas. Los inventos funcionan igual.', en: 'Fewer glows and particles so it runs smoothly on slow tablets. Inventions work exactly the same.' },
+  batteryNowOn: { es: 'Ahora está activado en este dispositivo.', en: 'It is on for this device right now.' },
+  otherWay: { es: '💡 ¡Encontraste otra forma! Los inventores de verdad hacen eso.', en: '💡 You found another way! Real inventors do that.' },
+  elegantMedal: { es: 'Soluciones elegantes', en: 'Elegant solutions' },
+  otherWayMedal: { es: 'Otras formas', en: 'Other ways' },
+  slowReplay: { es: 'Cámara lenta', en: 'Slow motion' },
+  slowReplayTitle: { es: 'Repetición en cámara lenta', en: 'Slow-motion replay' },
+  slowFollow: { es: 'Seguir con la cámara', en: 'Follow with the camera' },
+  slowWatch: { es: 'Mirarla', en: 'Watch it' },
+  slowRecord: { es: 'Grabarla', en: 'Record it' },
+  slowNote: { es: 'Va 3 veces más despacio y deja el rastro de cada cosa que se mueve.', en: 'It runs 3 times slower and leaves a trail behind everything that moves.' },
 } satisfies Record<string, LStr>;
 
 export type Key = keyof typeof S;

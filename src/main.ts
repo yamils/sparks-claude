@@ -8,9 +8,9 @@ import './style.css';
 import { audio } from './audio';
 import { setLang } from './i18n';
 import { load, store } from './storage';
-import { levelById } from './levels';
+import { loadLevels } from './levels/load';
 import { playLevel, titleScreen } from './ui/screens';
-import { applyLook, celebrate } from './ui/notebook';
+import { applyLook, celebrate } from './ui/look';
 import { onUnlock } from './achievements';
 import { playIntro } from './ui/intro';
 import './ui/device';
@@ -26,15 +26,16 @@ onUnlock(celebrate);
 // Deep links (also used by automated screenshot checks): ?level=w1-1[&solution=1]
 const params = new URLSearchParams(location.search);
 const id = params.get('level');
-const lv = id ? levelById(id) : undefined;
-const start = () => {
-  if (lv) {
+// the opening animation plays once per launch (not for deep links used by tests)
+if (id) {
+  // the level data is not part of the first download (see levels/load.ts)
+  void loadLevels().then(({ levelById }) => {
+    const lv = levelById(id);
+    if (!lv) return titleScreen();
     if (params.get('solution')) store().drafts[lv.id] = lv.solution ?? [];
     playLevel(lv);
-  } else titleScreen();
-};
-// the opening animation plays once per launch (not for deep links used by tests)
-if (lv) start(); else playIntro(start);
+  });
+} else playIntro(titleScreen);
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));

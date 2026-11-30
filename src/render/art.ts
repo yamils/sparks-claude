@@ -1,3 +1,4 @@
+import { partSkins, renderPrefs } from './prefs';
 import type { PartInstance } from '../core/simulation';
 import { DEG, WATER_DROPS } from '../core/simulation';
 import { beltPath, cableCurve } from '../core/links';
@@ -505,8 +506,9 @@ export function drawPart(c: C, p: Placement, pose: Pose, t: number, inst?: PartI
     }
     case 'lamp': {
       if (on) {
-        c.fillStyle = glow(c, 0, -14, 4, 80, '255,230,100', 0.85);
-        circle(c, 0, -14, 80);
+        // battery saver: a flat halo instead of the big soft glow
+        c.fillStyle = renderPrefs.lite ? 'rgba(255,230,100,.35)' : glow(c, 0, -14, 4, 80, '255,230,100', 0.85);
+        circle(c, 0, -14, renderPrefs.lite ? 46 : 80);
         c.fill();
       }
       solid(c, box(-18, 34, 36, 8, 3), '#5b5f97', 3, 2.5);
@@ -765,7 +767,7 @@ export function drawPart(c: C, p: Placement, pose: Pose, t: number, inst?: PartI
       // the box stays still while the rotor (drawn in the body's frame) turns
       const gen = !!inst?.s.gen;
       c.save(); c.rotate(-pose.angle); setLight(0, !!p.f);
-      if (gen && inst) {
+      if (gen && inst && !renderPrefs.lite) {
         c.fillStyle = glow(c, 0, 30, 6, 58, '255,214,10', 0.55); circle(c, 0, 30, 58); c.fill();
       }
       rr(c, -28, 46, 12, 8, 2); fillStroke(c, '#3d405b', 2.5);
@@ -868,8 +870,8 @@ export function drawPart(c: C, p: Placement, pose: Pose, t: number, inst?: PartI
     case 'bird': drawBird(c, p, t, inst); break;
     case 'spark': {
       const pulse = 1 + Math.sin(t * 5 + p.x) * 0.08;
-      c.fillStyle = glow(c, 0, 0, 2, 30, '255,235,120', 0.9);
-      circle(c, 0, 0, 30);
+      c.fillStyle = renderPrefs.lite ? 'rgba(255,235,120,.45)' : glow(c, 0, 0, 2, 30, '255,235,120', 0.9);
+      circle(c, 0, 0, renderPrefs.lite ? 18 : 30);
       c.fill();
       c.scale(pulse, pulse);
       c.rotate(t * 0.8);
@@ -958,8 +960,6 @@ export function star(c: C, x: number, y: number, R: number, r: number, n: number
   c.closePath();
 }
 
-/** Cosmetic part variants bought in the star shop (part type -> skin id). Same shape, same physics. */
-export const partSkins: Record<string, string> = {};
 
 const RAINBOW = ['#ef476f', '#ff9f1c', '#ffd60a', '#06d6a0', '#4cc9f0', '#8e7dff'];
 function rainbow(c: C, x0: number, y0: number, x1: number, y1: number) {
@@ -1661,3 +1661,4 @@ function drawLens(c: C) {
   fillStroke(c, g, 2);
   shine(c, -2, -16, 1.5, 9, 0.9);
 }
+export { partSkins } from './prefs';

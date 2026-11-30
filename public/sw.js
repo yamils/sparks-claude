@@ -1,13 +1,23 @@
 // Offline-first service worker.
-// On install it downloads the whole game (page, code, styles, icons), so the app
+// On install it downloads the whole game (page, code — including the parts that load on
+// demand, listed in precache.json —, styles, fonts, icons), so the app
 // works without internet after the very first visit. The cache only ever holds the
 // CURRENT version: old code bundles are deleted on each update, and pages are stored
 // once (not once per URL), so the installed app doesn't grow over time.
-const CACHE = 'chispa-v5';
+const CACHE = 'chispa-v6';
 const SHELL = ['./', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './privacidad.html'];
 const PAGE = new URL('./', self.location).href;
 
 async function currentAssets() {
+  // the build lists every file it made, including the parts of the game that load on demand
+  // (levels, game board, notebook, story…): see precacheManifest() in vite.config.ts
+  try {
+    const res = await fetch('./precache.json', { cache: 'no-store' });
+    if (res.ok) {
+      const { files } = await res.json();
+      if (Array.isArray(files) && files.length) return [...new Set(files.map((f) => new URL(f, self.location).href))];
+    }
+  } catch { /* older build without the list: fall back to reading the page */ }
   const html = await (await fetch('./index.html', { cache: 'no-store' })).text();
   const list = [...html.matchAll(/(?:src|href)="(\.?\/?assets\/[^"]+)"/g)].map((m) => new URL(m[1], self.location).href);
   // stylesheets pull in more assets (the bundled fonts): cache those too

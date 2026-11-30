@@ -2,6 +2,7 @@ import { audio } from '../audio';
 import { BOARD_H, BOARD_W, STEPS_PER_SEC, Simulation } from '../core/simulation';
 import type { Placement } from '../core/types';
 import { Renderer } from '../render/renderer';
+import { canvasDpr, noteFrame, renderPrefs } from '../render/prefs';
 
 /**
  * A live chain-reaction machine running behind the title menu: the game shows
@@ -47,6 +48,8 @@ export class TitleDemo {
   private still: boolean;
   /** a tap started this run: play it once, with sound */
   private live = false;
+  /** battery-saver state the canvas was sized for */
+  private liteAt = false;
 
   /** `clearLeft` = how many px on the left are taken by the menu and Chispa: the machine slides right of it */
   constructor(private canvas: HTMLCanvasElement, private clearLeft: () => { menu: number; host: number } = () => ({ menu: 0, host: 0 })) {
@@ -69,7 +72,8 @@ export class TitleDemo {
 
   private resize() {
     const b = this.canvas.getBoundingClientRect();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = canvasDpr();
+    this.liteAt = renderPrefs.lite;
     this.canvas.width = Math.round(b.width * dpr);
     this.canvas.height = Math.round(b.height * dpr);
     this.r.dpr = dpr;
@@ -88,6 +92,8 @@ export class TitleDemo {
 
   private frame(now: number) {
     if (this.dead) return;
+    noteFrame(now);
+    if (this.liteAt !== renderPrefs.lite) this.resize();
     const dt = Math.min(0.05, (now - (this.last || now)) / 1000);
     this.last = now;
     if (!this.still || this.live) {

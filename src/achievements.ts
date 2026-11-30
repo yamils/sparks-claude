@@ -1,5 +1,6 @@
 import type { LStr } from './core/types';
-import { LEVELS, WORLDS, levelsOfWorld } from './levels';
+import { LEVEL_META as LEVELS, metaOfWorld as levelsOfWorld } from './levels/meta';
+import { WORLDS } from './levels/worlds';
 import { save, store } from './storage';
 
 /**
@@ -62,6 +63,10 @@ export const ACHIEVEMENTS: Achievement[] = ([] as Achievement[]).concat([
   { id: 'perfect20', icon: '💫', tier: 'gold', name: { es: 'Cazador de chispas', en: 'Spark hunter' }, desc: { es: 'Conseguí las 3 estrellas en 20 niveles.', en: 'Get all 3 stars on 20 levels.' }, progress: () => p(LEVELS.filter((l) => (S().stars[l.id] ?? 0) >= 3).length, 20) },
   { id: 'elegant1', icon: '🏅', tier: 'bronze', name: { es: 'Menos es más', en: 'Less is more' }, desc: { es: 'Resolvé un nivel con una solución elegante.', en: 'Solve a level with an elegant solution.' }, progress: () => p(count(S().elegant), 1) },
   { id: 'elegant10', icon: '🎖️', tier: 'gold', name: { es: 'Ingeniería fina', en: 'Fine engineering' }, desc: { es: 'Conseguí 10 soluciones elegantes.', en: 'Get 10 elegant solutions.' }, progress: () => p(count(S().elegant), 10) },
+  // creative solutions: solved differently from the reference ("¡Otra forma!")
+  { id: 'otra1', icon: '💡', tier: 'bronze', name: { es: '¡Otra forma!', en: 'Another way!' }, desc: { es: 'Resolvé un nivel a tu manera, distinto de la solución de Chispa.', en: 'Solve a level your own way, different from Spark’s solution.' }, progress: () => p(count(S().otherWay ?? {}), 1) },
+  { id: 'otra5', icon: '🧩', tier: 'silver', name: { es: 'Mente creativa', en: 'Creative mind' }, desc: { es: 'Encontrá otra forma en 5 niveles.', en: 'Find another way on 5 levels.' }, progress: () => p(count(S().otherWay ?? {}), 5) },
+  { id: 'otra15', icon: '🌈', tier: 'gold', name: { es: 'Inventor original', en: 'Original inventor' }, desc: { es: 'Encontrá otra forma en 15 niveles.', en: 'Find another way on 15 levels.' }, progress: () => p(count(S().otherWay ?? {}), 15) },
   { id: 'firsttry3', icon: '🎯', tier: 'bronze', name: { es: '¡De una!', en: 'Nailed it!' }, desc: { es: 'Ganá 3 niveles al primer intento.', en: 'Win 3 levels on the first try.' }, progress: () => p(doneLevels().filter((l) => S().tries[l.id] === 1).length, 3) },
   { id: 'firsttry12', icon: '🧠', tier: 'gold', name: { es: 'Mente brillante', en: 'Bright mind' }, desc: { es: 'Ganá 12 niveles al primer intento.', en: 'Win 12 levels on the first try.' }, progress: () => p(doneLevels().filter((l) => S().tries[l.id] === 1).length, 12) },
   { id: 'persist', icon: '💪', tier: 'silver', name: { es: '¡No me rindo!', en: 'Never give up!' }, desc: { es: 'Ganá un nivel después de 5 intentos o más.', en: 'Win a level after 5 or more tries.' }, progress: () => p(doneLevels().filter((l) => (S().tries[l.id] ?? 0) >= 5).length, 1) },
@@ -96,7 +101,7 @@ export const RANKS: { xp: number; icon: string; name: LStr }[] = [
 export function xp() {
   const tierXp: Record<Tier, number> = { bronze: 20, silver: 40, gold: 70, special: 50 };
   const ach = ACHIEVEMENTS.filter((a) => S().achievements[a.id]).reduce((acc, a) => acc + tierXp[a.tier], 0);
-  return totalStars() * 10 + count(S().elegant) * 15 + count(S().tried) * 20 + ach;
+  return totalStars() * 10 + count(S().elegant) * 15 + count(S().otherWay ?? {}) * 15 + count(S().tried) * 20 + ach;
 }
 
 export function rank(x = xp()) {

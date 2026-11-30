@@ -1,5 +1,5 @@
 import { T } from '../i18n';
-import { chispaSVG } from '../render/art';
+import { chispaSVG } from '../render/mascot';
 import { store } from '../storage';
 import { h } from './dom';
 

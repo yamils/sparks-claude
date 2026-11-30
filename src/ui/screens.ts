@@ -1,36 +1,33 @@
 import { audio } from '../audio';
-import { CATALOG, TOOLBOX_ORDER } from '../core/catalog';
-import { Simulation } from '../core/simulation';
-import type { CustomLevel, Goal, LevelData, PartType } from '../core/types';
-import { GameView, goalText, partIcon } from '../game';
+import type { CustomLevel, LevelData } from '../core/types';
+import type { GameView } from '../game';
 import { L, NOUN, T, getLang, setLang } from '../i18n';
-import { LEVELS, WORLDS, levelsOfWorld } from '../levels';
-import { BRIEFS } from '../levels/briefs';
+import { WORLDS } from '../levels/worlds';
+import { LEVEL_META, metaOfWorld, type LevelMeta } from '../levels/meta';
+import { loadLevels, levelsNow } from '../levels/load';
 import { TUTORIAL, TUTORIAL_STEPS } from '../levels/tutorial';
-import { chispaSVG } from '../render/art';
+import { chispaSVG, type ChispaMood } from '../render/mascot';
 import { canFullscreen, canInstall, install, isFullscreen, toggleFullscreen } from './device';
-import { adultGate, openExternal } from './gate';
-import type { ChispaMood } from '../render/characters';
-import { Renderer } from '../render/renderer';
+import { adultGate } from './gate';
+import type { TitleDemo } from './titleDemo';
 import { chispa, personalize } from '../chispa';
-import { createPlayer, deletePlayer, freshStart, isExpert, keepProgress, listPlayers, needsFreshStartOffer, playerName, resetProgress, save, setStars, store, switchPlayer } from '../storage';
-import { decodeLevel, encodeLevel } from '../share';
-import { TitleDemo } from './titleDemo';
-import { showScene, showScenes } from './story';
-import { CLOCK_PIECES, PIECES, SCENES } from '../story';
-import { speak, stopSpeaking, voiceAvailable } from '../voice';
-import { buzz, canVibrate } from '../haptics';
+import { createPlayer, deletePlayer, freshStart, isExpert, keepProgress, listPlayers, needsFreshStartOffer, playerName, save, setStars, store, switchPlayer } from '../storage';
+import { CLOCK_PIECES, PIECES, STORY_ORDER } from '../storyMeta';
+import { speak, stopSpeaking } from '../voice';
 import { checkAchievements, rank, track, unseenCount, type Achievement } from '../achievements';
-import { applyLook, notebookScreen, type NotebookTab } from './notebook';
+import { applyLook } from './look';
 import { COLORS, SHOP, earned, isAvailable, isOwned, wallet } from '../shop';
 import { confirmBox, h, icon, modal, toast } from './dom';
 import { fitPanel, pager } from './fit';
+import { isOtherWay } from '../core/creative';
+import { editorModule, gameModule, loading, notebookModule, settingsModule, storyModule } from './lazy';
+import type { NotebookTab } from './notebook';
 
 const app = () => document.getElementById('app')!;
 let current: GameView | null = null;
 let demo: TitleDemo | null = null;
 
-function mount(el: HTMLElement) {
+export function mount(el: HTMLElement) {
   stopSpeaking();
   current?.destroy();
   current = null;
@@ -41,6 +38,21 @@ function mount(el: HTMLElement) {
   root.append(el);
 }
 
+/** the screen currently shows a level (puzzle, sandbox or editor) */
+export const inGame = () => !!current;
+export const setCurrent = (g: GameView) => { current = g; if (import.meta.env.DEV) (window as any).__game = g; };
+
+/** a story scene is in the game's script (the texts themselves load when one plays) */
+const hasScene = (id: string) => STORY_ORDER.includes(id);
+const showScene = (id: string, onDone: () => void) => { void loading(storyModule()).then((m) => m.showScene(id, onDone)); };
+const showScenes = (ids: string[], onDone: () => void) => { void loading(storyModule()).then((m) => m.showScenes(ids, onDone)); };
+const notebookScreen = (back: () => void, tab?: NotebookTab) => { void loading(Promise.all([notebookModule(), loadLevels()])).then(([m]) => m.notebookScreen(mount, back, tab)); };
+export const settingsModal = (tab = 0) => { void loading(settingsModule()).then((m) => m.settingsModal(tab)); };
+const familiesModal = () => { void loading(settingsModule()).then((m) => m.familiesModal()); };
+const myLevelsScreen = () => { void loading(editorModule()).then((m) => m.myLevelsScreen()); };
+/** the full data of a level of the adventure (loads the levels if they haven't arrived yet) */
+const fullLevel = async (id: string) => (await loading(loadLevels())).levelById(id)!;
+
 const starsRow = (n: number, of = 3) =>
   h('span', { class: 'stars', 'aria-label': `${n}/${of}` }, ...Array.from({ length: of }, (_, i) => h('span', { class: `st ${i < n ? 'on' : ''}`, html: icon('star') })));
 
@@ -48,28 +60,30 @@ const gearsRow = (n: number) =>
   h('span', { class: 'gears', title: T('difficulty'), 'aria-label': `${T('difficulty')}: ${n}/5` }, ...Array.from({ length: 5 }, (_, i) => h('span', { class: i < n ? 'on' : '' }, '⚙')));
 
 export function worldStars(w: number) {
-  return levelsOfWorld(w).reduce((a, l) => a + (store().stars[l.id] ?? 0), 0);
+  return metaOfWorld(w).reduce((a, l) => a + (store().stars[l.id] ?? 0), 0);
 }
-const done = (lv: LevelData) => (store().stars[lv.id] ?? 0) > 0;
+const done = (lv: { id: string }) => (store().stars[lv.id] ?? 0) > 0;
 function worldUnlocked(w: number) {
   if (!store().tutorialDone) return false;
   if (w === 1 || isExpert()) return true;
   // a world stays open once the player has been there (new extra levels never lock progress)
-  if (levelsOfWorld(w).some(done) || store().scenes[`w${w}-in`]) return true;
-  return levelsOfWorld(w - 1).every(done);
+  if (metaOfWorld(w).some(done) || store().scenes[`w${w}-in`]) return true;
+  return metaOfWorld(w - 1).every(done);
 }
-function levelUnlocked(lv: LevelData) {
+function levelUnlocked(lv: { id: string; world: number }) {
   if (isExpert()) return true;
-  const list = levelsOfWorld(lv.world);
-  const i = list.indexOf(lv);
+  const list = metaOfWorld(lv.world);
+  const i = list.findIndex((m) => m.id === lv.id);
   return worldUnlocked(lv.world) && (i === 0 || done(list[i - 1]));
 }
-export const levelLabel = (lv: LevelData) => `${lv.world}-${levelsOfWorld(lv.world).indexOf(lv) + 1}`;
+export const levelLabel = (lv: { id: string; world: number }) => `${lv.world}-${metaOfWorld(lv.world).findIndex((m) => m.id === lv.id) + 1}`;
 /** the first unfinished level, for the "Continue" button */
-function nextToPlay(): LevelData | null {
+function nextToPlay(): LevelMeta | typeof TUTORIAL | null {
   if (!store().tutorialDone) return TUTORIAL;
-  return LEVELS.find((l) => !done(l) && levelUnlocked(l)) ?? null;
+  return LEVEL_META.find((l) => !done(l) && levelUnlocked(l)) ?? null;
 }
+/** plays a level of the adventure by id, loading the levels first if needed */
+async function playId(id: string) { playLevel(await fullLevel(id)); }
 
 export function playTutorial() {
   playLevel(TUTORIAL, { tutorial: true });
@@ -92,12 +106,16 @@ function openLevel(lv: LevelData) {
 // ------------------------------------------------------------------ thumbnails
 const thumbCache = new Map<string, string>();
 /** Renders a small picture of a level (what the kid will see) for menus. */
-export function levelThumb(lv: LevelData, w = 240): HTMLImageElement {
-  const key = `${lv.id}:${w}`;
+export function levelThumb(level: LevelData | string, w = 240): HTMLImageElement {
+  const id = typeof level === 'string' ? level : level.id;
+  const key = `${id}:${w}`;
   const img = h('img', { class: 'thumb', alt: '', width: w, height: Math.round(w / 1.6) }) as HTMLImageElement;
   const cached = thumbCache.get(key);
   if (cached) { img.src = cached; return img; }
-  requestAnimationFrame(() => {
+  // the board renderer and (for an id) the level data load on demand: the picture fills in when ready
+  void Promise.all([import('../render/renderer'), import('../core/simulation'), typeof level === 'string' ? loadLevels() : null]).then(([{ Renderer }, { Simulation }, lm]) => requestAnimationFrame(() => {
+    const lv = typeof level === 'string' ? lm!.levelById(level) : level;
+    if (!lv) return;
     const cv = document.createElement('canvas');
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = w * dpr; cv.height = Math.round((w / 1.6) * dpr);
@@ -108,7 +126,7 @@ export function levelThumb(lv: LevelData, w = 240): HTMLImageElement {
     const url = cv.toDataURL('image/png');
     thumbCache.set(key, url);
     img.src = url;
-  });
+  }));
   return img;
 }
 
@@ -143,7 +161,7 @@ export function onboardingScreen(step = 1) {
     s.profile.onboarded = true;
     save();
     audio.ui('pick');
-    if (mode === 'explorer') playLevel(LEVELS[0]); else worldsScreen();
+    if (mode === 'explorer') void playId(LEVEL_META[0].id); else worldsScreen();
   };
   const el = h('main', { class: 'screen onboard' },
     h('div', { class: 'ob-card wide' },
@@ -212,7 +230,7 @@ export function playersModal() {
 
 /** the Great Invention piece (or Great Clock piece) a world hides */
 const pieceOf = (w: number) => PIECES[w] ?? CLOCK_PIECES[w];
-const worldComplete = (w: number) => levelsOfWorld(w).every(done) || !!store().scenes[`w${w}-out`];
+const worldComplete = (w: number) => metaOfWorld(w).every(done) || !!store().scenes[`w${w}-out`];
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 /** Shop items that became affordable since the shop was last opened from the title (red dot). */
@@ -221,18 +239,18 @@ const newAffordable = () => affordable().filter((it) => !store().seen[`shop:${it
 function openShop() {
   for (const it of affordable()) store().seen[`shop:${it.key}`] = true;
   save();
-  notebookScreen(mount, () => titleScreen(), 'chispa');
+  notebookScreen(() => titleScreen(), 'chispa');
 }
 
 /** What Chispa says on the title screen, most useful first: tapping Chispa goes to the next one. */
-function hostLines(next: LevelData | null): string[] {
+function hostLines(next: { world: number } | null): string[] {
   const s = store();
   if (!s.tutorialDone) return [chispa('hostTutorial'), chispa('hostTap')];
   const out: string[] = [];
   let later = '';
   if (!next) out.push(chispa('hostAllDone'));
   else {
-    const left = levelsOfWorld(next.world).filter((l) => !done(l)).length;
+    const left = metaOfWorld(next.world).filter((l) => !done(l)).length;
     const pc = pieceOf(next.world);
     const world = WORLDS.find((x) => x.n === next.world);
     const line = pc
@@ -245,7 +263,8 @@ function hostLines(next: LevelData | null): string[] {
   const buy = newAffordable().sort((a, b) => b.price - a.price)[0];
   if (buy) out.push(chispa('hostShop', { item: L(buy.label) }));
   if (later) out.push(later);
-  const homeLv = LEVELS.filter((l) => done(l) && !s.tried[l.id]);
+  // the at-home experiment tips need the level texts: only once they have arrived
+  const homeLv = (levelsNow()?.LEVELS ?? []).filter((l) => done(l) && !s.tried[l.id]);
   if (homeLv.length) {
     const lv = homeLv[Math.floor(Math.random() * homeLv.length)];
     const txt = L(lv.concept.home);
@@ -257,8 +276,8 @@ function hostLines(next: LevelData | null): string[] {
 let hostTurn = 0;
 
 /** The big "Continue" card: the next level's picture, where it is and its stars. */
-function heroCard(next: LevelData | null) {
-  const art = (lv: LevelData) => h('span', { class: 'hero-art' }, levelThumb(lv, 260), h('span', { class: 'hero-play', html: icon('play') }));
+function heroCard(next: LevelMeta | typeof TUTORIAL | null) {
+  const art = (lv: LevelData | string) => h('span', { class: 'hero-art' }, levelThumb(lv, 260), h('span', { class: 'hero-play', html: icon('play') }));
   if (next === TUTORIAL) {
     return h('button', { class: 'hero tutorial', onclick: () => playTutorial(), 'aria-label': `${T('play')}: ${T('tutorial')}` },
       art(TUTORIAL),
@@ -269,15 +288,15 @@ function heroCard(next: LevelData | null) {
   }
   if (!next) {
     return h('button', { class: 'hero', onclick: () => worldsScreen(), 'aria-label': T('worlds') },
-      art(LEVELS[LEVELS.length - 1]),
+      art(LEVEL_META[LEVEL_META.length - 1].id),
       h('span', { class: 'hero-body' },
         h('span', { class: 'hero-kicker' }, `🏆 ${T('allDone')}`),
         h('span', { class: 'hero-title' }, T('worlds')),
         h('span', { class: 'hero-level' }, T('allDoneSub'))));
   }
   const w = WORLDS.find((x) => x.n === next.world);
-  return h('button', { class: 'hero', style: { '--wc': w?.color ?? '#7bc96f' }, onclick: () => playLevel(next), 'aria-label': `${T('continue')}: ${levelLabel(next)} ${L(next.title)}` },
-    art(next),
+  return h('button', { class: 'hero', style: { '--wc': w?.color ?? '#7bc96f' }, onclick: () => void playId(next.id), 'aria-label': `${T('continue')}: ${levelLabel(next)} ${L(next.title)}` },
+    art(next.id),
     h('span', { class: 'hero-body' },
       h('span', { class: 'hero-kicker' }, `${w?.emoji ?? ''} ${L(w?.name)}`),
       h('span', { class: 'hero-title' }, T('continue')),
@@ -346,7 +365,7 @@ export function titleScreen() {
         heroCard(next),
         h('nav', { class: 'tiles', 'aria-label': T('appName') },
           tile('🗺️', T('worlds'), () => worldsScreen()),
-          tile('📒', T('notebookShort'), () => notebookScreen(mount, () => titleScreen()), unseen ? h('span', { class: 'dot', 'aria-label': String(unseen) }, String(unseen)) : null),
+          tile('📒', T('notebookShort'), () => notebookScreen(() => titleScreen()), unseen ? h('span', { class: 'dot', 'aria-label': String(unseen) }, String(unseen)) : null),
           tile('🛠️', T('sandbox'), () => sandboxScreen()),
           // the level editor is paused for now (myLevelsScreen stays in the code); the shop takes its place
           tile('🛍️', T('shop'), () => openShop(), shopNew ? h('span', { class: 'dot', title: T('newInShop'), 'aria-label': T('newInShop') }, '!') : null)),
@@ -358,10 +377,17 @@ export function titleScreen() {
   mount(el);
   audio.setTheme(-1); // back to the title tune after a level
   fitPanel(el.querySelector('.home-panel') as HTMLElement, { margin: 0, min: 0.6 });
-  demo = new TitleDemo(canvas, () => ({
-    menu: (el.querySelector('.home-left') as HTMLElement).getBoundingClientRect().right,
-    host: body.getBoundingClientRect().right + 30,
-  }));
+  // the live machine (physics engine + board renderer) is not in the first download: the menu
+  // shows right away and the machine starts behind it as soon as its code arrives
+  void import('./titleDemo').then(({ TitleDemo }) => {
+    if (!canvas.isConnected || demo) return;
+    demo = new TitleDemo(canvas, () => ({
+      menu: (el.querySelector('.home-left') as HTMLElement).getBoundingClientRect().right,
+      host: body.getBoundingClientRect().right + 30,
+    }));
+  }, () => {});
+  // the level data follows in the background, so the next tap doesn't wait for it
+  void loadLevels().catch(() => {});
   setTimeout(() => { if (say.isConnected) speak(lines[li]); }, 600);
   if (needsFreshStartOffer()) setTimeout(freshStartOffer, 400);
 }
@@ -400,8 +426,8 @@ function freshStartOffer() {
 
 // ------------------------------------------------------------------ worlds
 export function worldsScreen() {
-  const total = LEVELS.length * 3;
-  const got = LEVELS.reduce((a, l) => a + (store().stars[l.id] ?? 0), 0);
+  const total = LEVEL_META.length * 3;
+  const got = LEVEL_META.reduce((a, l) => a + (store().stars[l.id] ?? 0), 0);
   const grid = h('div', { class: 'worlds' });
   grid.append(h('button', { class: `world tutorial-card ${store().tutorialDone ? 'done' : 'next'}`, style: { '--wc': '#ffb703' }, onclick: () => playTutorial() },
     h('div', { class: 'wart' }, levelThumb(TUTORIAL, 300)),
@@ -411,10 +437,10 @@ export function worldsScreen() {
       h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, store().tutorialDone ? '✅' : '▶')))));
   for (const w of WORLDS) {
     const open = worldUnlocked(w.n);
-    const levels = levelsOfWorld(w.n);
+    const levels = metaOfWorld(w.n);
     const finished = levels.filter(done).length;
     const card = h('button', { class: `world ${open ? '' : 'locked'} ${w.challenge ? 'challenge' : ''}`, style: { '--wc': w.color }, onclick: () => (open ? levelsScreen(w.n) : toast(personalize(store().tutorialDone ? T('locked') : T('tutorialFirst')))) },
-      h('div', { class: 'wart' }, levelThumb(levels[levels.length - 1], 300), open ? null : h('div', { class: 'wlock' }, '🔒')),
+      h('div', { class: 'wart' }, levelThumb(levels[levels.length - 1].id, 300), open ? null : h('div', { class: 'wlock' }, '🔒')),
       h('div', { class: 'wbody' },
         h('div', { class: 'wnum' }, w.challenge ? `${w.emoji} ${T('world')} ${w.n} · ${T('challenges')}` : `${w.emoji} ${T('world')} ${w.n}`),
         h('div', { class: 'wname' }, L(w.name)),
@@ -424,17 +450,17 @@ export function worldsScreen() {
     grid.append(card);
   }
   const strip = h('div', { class: 'gi-strip', title: T('greatInvention') }, h('span', {}, `🔧 ${T('greatInvention')}:`),
-    ...Object.entries(PIECES).map(([w, pc]) => h('span', { class: `gi ${levelsOfWorld(+w).every(done) || store().scenes[`w${w}-out`] ? 'on' : ''}`, title: L(pc.name) }, pc.icon)),
+    ...Object.entries(PIECES).map(([w, pc]) => h('span', { class: `gi ${metaOfWorld(+w).every(done) || store().scenes[`w${w}-out`] ? 'on' : ''}`, title: L(pc.name) }, pc.icon)),
     // the second arc shows up once the lab is done
-    ...(levelsOfWorld(7).every(done) || store().scenes['w7-out'] ? [h('span', { class: 'gi-sep' }, `🕰️ ${T('greatClock')}:`),
-      ...Object.entries(CLOCK_PIECES).map(([w, pc]) => h('span', { class: `gi ${levelsOfWorld(+w).every(done) || store().scenes[`w${w}-out`] ? 'on' : ''}`, title: L(pc.name) }, pc.icon))] : []));
+    ...(metaOfWorld(7).every(done) || store().scenes['w7-out'] ? [h('span', { class: 'gi-sep' }, `🕰️ ${T('greatClock')}:`),
+      ...Object.entries(CLOCK_PIECES).map(([w, pc]) => h('span', { class: `gi ${metaOfWorld(+w).every(done) || store().scenes[`w${w}-out`] ? 'on' : ''}`, title: L(pc.name) }, pc.icon))] : []));
   mount(h('main', { class: 'screen' },
     topbar(T('worlds'), () => titleScreen(), h('div', { class: 'pill' }, h('span', { html: icon('star') }), ` ${got} / ${total}`)),
     strip,
-    pager([...grid.children] as HTMLElement[], 'worlds', { startAt: store().tutorialDone ? 1 + Math.max(0, WORLDS.findIndex((w) => worldUnlocked(w.n) && levelsOfWorld(w.n).some((l) => !done(l)))) : 0 })));
+    pager([...grid.children] as HTMLElement[], 'worlds', { startAt: store().tutorialDone ? 1 + Math.max(0, WORLDS.findIndex((w) => worldUnlocked(w.n) && metaOfWorld(w.n).some((l) => !done(l)))) : 0 })));
 }
 
-function topbar(title: string, back: () => void, right?: HTMLElement) {
+export function topbar(title: string, back: () => void, right?: HTMLElement) {
   return h('header', { class: 'topbar' },
     h('button', { class: 'btn icon round', 'aria-label': T('back'), html: icon('back'), onclick: back }),
     h('h2', {}, title),
@@ -442,6 +468,9 @@ function topbar(title: string, back: () => void, right?: HTMLElement) {
 }
 
 export function levelsScreen(w: number) {
+  const lm = levelsNow();
+  if (!lm) { void loading(loadLevels()).then(() => levelsScreen(w)); return; }
+  const { BRIEFS, levelsOfWorld } = lm;
   const world = WORLDS.find((x) => x.n === w)!;
   const grid = h('div', { class: 'levels' });
   levelsOfWorld(w).forEach((lv, i) => {
@@ -450,7 +479,8 @@ export function levelsScreen(w: number) {
     grid.append(h('button', { class: `lvl ${open ? '' : 'locked'} ${isNext ? 'next' : ''}`, style: { '--wc': world.color }, onclick: () => (open ? openLevel(lv) : toast(T('locked'))) },
       h('div', { class: 'lthumb' }, levelThumb(lv, 220), h('div', { class: 'lnum' }, open ? String(i + 1) : '🔒')),
       h('div', { class: 'lname' }, L(lv.title)),
-      h('div', { class: 'lmeta' }, starsRow(store().stars[lv.id] ?? 0), store().elegant[lv.id] ? h('span', { class: 'medal', title: '🏅' }, '🏅') : null, BRIEFS[lv.id] ? gearsRow(BRIEFS[lv.id].diff) : null)));
+      h('div', { class: 'lmeta' }, starsRow(store().stars[lv.id] ?? 0), store().elegant[lv.id] ? h('span', { class: 'medal', title: T('elegantMedal'), 'aria-label': T('elegantMedal') }, '🏅') : null,
+        store().otherWay?.[lv.id] ? h('span', { class: 'medal', title: T('otherWayMedal'), 'aria-label': T('otherWayMedal') }, '💡') : null, BRIEFS[lv.id] ? gearsRow(BRIEFS[lv.id].diff) : null)));
   });
   mount(h('main', { class: 'screen', style: { '--wc': world.color } },
     topbar(`${world.emoji} ${L(world.name)}`, () => worldsScreen()),
@@ -461,13 +491,15 @@ export function levelsScreen(w: number) {
 // ------------------------------------------------------------------ play
 export function playLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: () => void; testing?: boolean; tutorial?: boolean } = {}) {
   if (!opts.custom && !opts.tutorial) {
-    const pending = [lv.world === 1 ? 'prologue' : '', `w${lv.world}-in`].filter((id) => id && SCENES[id] && !store().scenes[id]);
-    if (pending.length) return showScenes(pending, () => startLevel(lv, opts));
+    const pending = [lv.world === 1 ? 'prologue' : '', `w${lv.world}-in`].filter((id) => id && hasScene(id) && !store().scenes[id]);
+    if (pending.length) return showScenes(pending, () => void startLevel(lv, opts));
   }
-  startLevel(lv, opts);
+  void startLevel(lv, opts);
 }
 
-function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: () => void; testing?: boolean; tutorial?: boolean }) {
+async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: () => void; testing?: boolean; tutorial?: boolean }) {
+  // the game itself (and the levels, for briefs and "next") load on first play
+  const [{ GameView }, { BRIEFS, LEVELS, levelsOfWorld }] = await loading(Promise.all([gameModule(), loadLevels()]));
   const draftKey = opts.custom ? `c:${opts.custom.id}` : lv.id;
   const draft = opts.testing ? [] : (store().drafts[draftKey] as any[] | undefined);
   const back = opts.onBack ?? (() => (opts.tutorial ? titleScreen() : opts.custom ? myLevelsScreen() : levelsScreen(lv.world)));
@@ -509,34 +541,31 @@ function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: () => 
       const par = lv.solution?.length ?? 0;
       const elegant = !opts.custom && par > 0 && g.partsUsed <= par;
       if (elegant) { store().elegant[lv.id] = true; save(); }
+      // solved in a way clearly different from the reference: real inventors do that
+      const otherWay = !opts.custom && isOtherWay(g.mine, lv.solution);
+      if (otherWay) { store().otherWay[lv.id] = true; save(); }
       if (opts.custom && !opts.testing) track('imported', 1);
       const firstExperiment = !opts.custom && !wasDone;
       const badges = checkAchievements(true);
       const rAfter = rank();
       const gained = earned() - walletBefore;
-      winModal(lv, stars, g, opts.custom ? null : nextLevel(lv), back, !!opts.testing, tries, worldNowDone, elegant ? par : 0, par,
-        { experiment: firstExperiment, badges, rankUp: rAfter.i > rBefore ? `${rAfter.icon} ${L(rAfter.name)}` : '', gained },
-        worldNowDone && SCENES[`w${lv.world}-out`] ? `w${lv.world}-out` : '');
+      winModal(lv, stars, g, opts.custom ? null : LEVELS[LEVELS.indexOf(lv) + 1] ?? null, back, !!opts.testing, tries, worldNowDone, elegant ? par : 0, par,
+        { experiment: firstExperiment, badges, rankUp: rAfter.i > rBefore ? `${rAfter.icon} ${L(rAfter.name)}` : '', gained, otherWay },
+        worldNowDone && hasScene(`w${lv.world}-out`) ? `w${lv.world}-out` : '');
     },
   });
   mount(g.el);
-  current = g;
-  if (import.meta.env.DEV) (window as any).__game = g;
+  setCurrent(g);
 }
 
-function nextLevel(lv: LevelData): LevelData | null {
-  const i = LEVELS.indexOf(lv);
-  return LEVELS[i + 1] ?? null;
-}
-
-function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | null, back: () => void, testing: boolean, tries: number, worldDone: boolean, elegantPar = 0, par = 0, unlocks: { experiment: boolean; badges: Achievement[]; rankUp: string; gained?: number } = { experiment: false, badges: [], rankUp: '' }, outro = '') {
+function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | null, back: () => void, testing: boolean, tries: number, worldDone: boolean, elegantPar = 0, par = 0, unlocks: { experiment: boolean; badges: Achievement[]; rankUp: string; gained?: number; otherWay?: boolean } = { experiment: false, badges: [], rankUp: '' }, outro = '') {
   let closeModal = () => {};
   // when a world is completed, its story scene plays before leaving the win screen
   const close = () => { closeModal(); };
   const after = (fn: () => void) => () => { close(); if (outro) showScene(outro, fn); else fn(); };
   const praise = testing ? T('testPassed') : chispa('win');
   const sub = testing ? '' : tries <= 1 ? chispa('winFast') : tries >= 5 ? chispa('winPersist') : '';
-  const goNotebook = (tab: NotebookTab) => after(() => notebookScreen(mount, () => (next ? levelsScreen(lv.world) : worldsScreen()), tab))();
+  const goNotebook = (tab: NotebookTab) => after(() => notebookScreen(() => (next ? levelsScreen(lv.world) : worldsScreen()), tab))();
   const rewards = h('div', { class: 'rewards' },
     unlocks.experiment ? h('button', { class: 'reward exp', onclick: () => goNotebook('experiments') },
       h('span', { class: 'r-icon' }, '🧪'), h('span', {}, h('small', {}, T('newExperiment')), h('strong', {}, L(lv.concept.title)))) : null,
@@ -555,18 +584,42 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
         sub ? h('p', { class: 'win-sub' }, sub) : null)),
     worldDone ? h('div', { class: 'world-done' }, `🎉 ${chispa('worldDone')}`) : null,
     elegantPar ? h('div', { class: 'elegant' }, T('elegant', { n: String(elegantPar) })) : null,
+    unlocks.otherWay ? h('div', { class: 'elegant other-way' }, T('otherWay')) : null,
     !testing && L(lv.concept.title) ? h('p', { class: 'learned' }, `💡 ${T('youLearned')}: `, h('strong', {}, L(lv.concept.title))) : null,
     rewards.childElementCount ? rewards : null,
     !testing && stars < 3 ? h('p', { class: 'more-stars' }, `⭐ ${T('moreStars')}`) : (!testing && par && !elegantPar && !store().elegant[lv.id] ? h('p', { class: 'more-stars' }, T('elegantGoal', { n: String(par) })) : null),
     h('div', { class: 'row' },
       h('button', { class: 'btn ghost', onclick: after(back) }, testing ? T('back') : T('levels')),
       h('button', { class: 'btn', onclick: () => { close(); g.replay(); } }, `🔁 ${T('watchAgain')}`),
+      h('button', { class: 'btn', onclick: () => slowSheet(lv, g, testing, close) }, `🐢 ${T('slowReplay')}`),
       !testing && (window as any).MediaRecorder ? h('button', { class: 'btn', onclick: async () => { close(); const blob = await g.record(); if (blob) videoModal(blob, L(lv.title)); } }, `🎬 ${T('recordIt')}`) : null,
       next && !testing ? h('button', { class: 'btn primary', onclick: after(() => levelUnlockedOrWorlds(next)) }, `${T('next')} ▶`) : null),
   );
   closeModal = modal(box, { dismissable: false });
   speak(praise);
   setTimeout(() => (box.querySelector('.btn.primary') as HTMLElement)?.focus(), 80);
+}
+
+/** "Slow-motion replay": watch the winning run at 0.3× with trails, the camera can follow the part that moved most; it can be recorded too. */
+function slowSheet(lv: LevelData, g: GameView, testing: boolean, closeWin: () => void) {
+  let close = () => {};
+  const calm = !!store().a11y?.calm;
+  const follow = h('input', { type: 'checkbox', id: 'slow-follow', checked: !calm }) as HTMLInputElement;
+  const canRecord = !testing && !!(window as any).MediaRecorder;
+  const go = (record: boolean) => async () => {
+    close();
+    closeWin();
+    const blob = await g.slowReplay({ follow: follow.checked, record });
+    if (record && blob) videoModal(blob, `${L(lv.title)} (${T('slowReplay').toLowerCase()})`);
+  };
+  const box = h('div', { class: 'panel slow-sheet' },
+    h('h3', {}, `🐢 ${T('slowReplayTitle')}`),
+    h('p', { class: 'privacy' }, T('slowNote')),
+    calm ? null : h('label', { class: 'check', for: 'slow-follow' }, follow, ` 🎥 ${T('slowFollow')}`),
+    h('div', { class: 'row end' },
+      h('button', { class: `btn ${canRecord ? '' : 'primary'}`, onclick: go(false) }, `👀 ${T('slowWatch')}`),
+      canRecord ? h('button', { class: 'btn primary', onclick: go(true) }, `🎬 ${T('slowRecord')}`) : null));
+  close = modal(box);
 }
 
 /** Shows the recorded video with Share (if the device supports it) and Save. */
@@ -604,7 +657,8 @@ function levelUnlockedOrWorlds(lv: LevelData) {
 }
 
 // ------------------------------------------------------------------ sandbox
-export function sandboxScreen() {
+export async function sandboxScreen() {
+  const { GameView } = await loading(gameModule());
   const lv: LevelData = {
     id: 'sandbox', world: 0, title: { es: 'Taller libre', en: 'Free workshop' }, intro: { es: '', en: '' },
     goals: [], parts: (store().drafts['sandbox'] as any[]) ?? [], inventory: {}, hint: { es: '', en: '' },
@@ -616,247 +670,8 @@ export function sandboxScreen() {
     onChange: (parts) => { store().drafts['sandbox'] = parts; save(); },
   });
   mount(g.el);
-  current = g;
-  if (import.meta.env.DEV) (window as any).__game = g;
+  setCurrent(g);
   if (!lv.parts.length) g.say(T('tapToPlace'), 4000);
-}
-
-// ------------------------------------------------------------------ editor
-export function myLevelsScreen() {
-  const list = h('div', { class: 'mylevels' });
-  const levels = store().custom;
-  if (!levels.length) list.append(h('div', { class: 'emptybox' }, h('div', { class: 'mascot', html: chispaSVG(90) }), h('p', {}, T('noLevels'))));
-  for (const c of [...levels].sort((a, b) => b.updated - a.updated)) {
-    list.append(h('div', { class: 'mylevel' },
-      h('div', { class: 'mlname' }, c.name),
-      h('div', { class: 'mlgoals' }, c.goals.map(goalText).join(' · ') || '—'),
-      h('div', { class: 'row' },
-        h('button', { class: 'btn small primary', onclick: () => playLevel(customToLevel(c), { custom: c }) }, `▶ ${T('play')}`),
-        h('button', { class: 'btn small', onclick: () => editorScreen(c) }, `✏️ ${T('edit')}`),
-        h('button', { class: 'btn small', onclick: () => shareLevel(c) }, `🔗 ${T('share')}`),
-        h('button', { class: 'btn small danger', onclick: async () => {
-          if (await confirmBox(T('confirmDelete'), T('delete'), T('back'))) {
-            store().custom = store().custom.filter((x) => x.id !== c.id);
-            save();
-            myLevelsScreen();
-          }
-        } }, '🗑'))));
-  }
-  mount(h('main', { class: 'screen' },
-    topbar(T('myLevels'), () => titleScreen(), h('div', { class: 'row' },
-      h('button', { class: 'btn', onclick: () => importLevel() }, `📋 ${T('importCode')}`),
-      h('button', { class: 'btn primary', onclick: () => editorScreen() }, `✨ ${T('newLevel')}`))),
-    levels.length ? pager([...list.children] as HTMLElement[], 'mylevels') : list));
-}
-
-export function customToLevel(c: CustomLevel): LevelData {
-  return {
-    id: c.id, world: 0, title: { es: c.name, en: c.name }, intro: { es: '', en: '' }, goals: c.goals,
-    parts: c.parts.filter((p) => p.lock !== false), inventory: c.inventory, gravity: c.gravity, air: c.air,
-    hint: { es: '', en: '' },
-    concept: { title: { es: '', en: '' }, text: { es: '', en: '' }, home: { es: '', en: '' } },
-  };
-}
-
-function shareLevel(c: CustomLevel) {
-  const code = encodeLevel(c);
-  track('shared', 1);
-  navigator.clipboard?.writeText(code).then(() => toast(T('copied'), 3500), () => showCode(code));
-  if (!navigator.clipboard) showCode(code);
-}
-function showCode(code: string) {
-  const ta = h('textarea', { class: 'code', readonly: true, rows: 5 }, code) as HTMLTextAreaElement;
-  modal(h('div', { class: 'confirm' }, h('p', {}, T('copyFallback')), ta));
-  setTimeout(() => ta.select(), 50);
-}
-function importLevel() {
-  let close = () => {};
-  const ta = h('textarea', { class: 'code', rows: 5, placeholder: 'CHISPA1:…' }) as HTMLTextAreaElement;
-  const box = h('div', { class: 'confirm' }, h('p', {}, T('importPrompt')), ta,
-    h('div', { class: 'row' },
-      h('button', { class: 'btn ghost', onclick: () => close() }, T('back')),
-      h('button', { class: 'btn primary', onclick: () => {
-        const lv = decodeLevel(ta.value);
-        if (!lv) { toast(T('badCode')); return; }
-        store().custom.push(lv);
-        save();
-        close();
-        myLevelsScreen();
-      } }, T('save'))));
-  close = modal(box);
-  setTimeout(() => ta.focus(), 50);
-}
-
-export function editorScreen(existing?: CustomLevel) {
-  const c: CustomLevel = existing
-    ? JSON.parse(JSON.stringify(existing))
-    : { id: `c${Date.now().toString(36)}`, name: T('untitled'), goals: [{ type: 'inBasket', target: 'ball' }], parts: [], inventory: { plank: 2 }, updated: Date.now() };
-  const persist = () => {
-    c.updated = Date.now();
-    const list = store().custom;
-    const i = list.findIndex((x) => x.id === c.id);
-    if (i >= 0) list[i] = JSON.parse(JSON.stringify(c)); else list.push(JSON.parse(JSON.stringify(c)));
-    save();
-  };
-
-  const name = h('input', { class: 'lvname', value: c.name, 'aria-label': T('levelName'), maxlength: 40 }) as HTMLInputElement;
-  name.addEventListener('input', () => { c.name = name.value || T('untitled'); });
-  const extra = h('div', { class: 'row editor-actions' },
-    name,
-    h('button', { class: 'btn icon', title: T('goals'), 'aria-label': T('goals'), html: '🎯', onclick: () => goalsPanel() }),
-    h('button', { class: 'btn icon', title: T('inventory'), 'aria-label': T('inventory'), html: '🧰', onclick: () => inventoryPanel() }),
-    h('button', { class: 'btn', onclick: () => { persist(); toast(T('saved'), 1200); track('created', 1); } }, h('span', { html: icon('save') }), ` ${T('save')}`),
-    h('button', { class: 'btn primary', onclick: () => {
-      if (!c.goals.length) { toast(T('needGoal')); return; }
-      persist();
-      const back = () => editorScreen(c);
-      playLevel(customToLevel(c), { custom: c, onBack: back, testing: true });
-    } }, `▶ ${T('test')}`),
-  );
-
-  const lv: LevelData = { ...customToLevel(c), parts: c.parts };
-  const g = new GameView({
-    mode: 'editor', level: lv, theme: 4, title: '✏️', headerExtra: extra,
-    onExit: () => { persist(); myLevelsScreen(); },
-    onChange: (parts) => { c.parts = parts; c.gravity = g.gravity; c.air = g.air; },
-  });
-  mount(g.el);
-  current = g;
-  if (!existing) g.say(T('editorHelp'), 9000);
-
-  function goalsPanel() {
-    const opts: Goal[] = [
-      { type: 'inBasket', target: 'ball' }, { type: 'inBasket', target: 'steelball' }, { type: 'inBasket', target: 'crate' },
-      { type: 'inBasket', target: 'balloon' }, { type: 'inBasket' }, { type: 'popBalloons' }, { type: 'lampOn' }, { type: 'dominoes' },
-      { type: 'happy', who: 'puppy' }, { type: 'happy', who: 'hamster' }, { type: 'happy', who: 'bird' },
-      { type: 'ringBell' }, { type: 'fillBucket' }, { type: 'waterPlant' }, { type: 'fireConfetti' }, { type: 'knockPins' },
-      { type: 'reachZone', target: 'ball' }, { type: 'reachZone', target: 'crate' }, { type: 'reachZone', target: 'puppy' }, { type: 'reachZone' },
-    ];
-    const key = (g: Goal) => JSON.stringify(g);
-    const list = h('div', { class: 'goalgrid' });
-    const box = h('div', { class: 'panel' }, h('h3', {}, `🎯 ${T('goals')}`), list);
-    for (const o of opts) {
-      const id = `g-${key(o)}`;
-      const cb = h('input', { type: 'checkbox', id, checked: c.goals.some((x) => key(x) === key(o)) }) as HTMLInputElement;
-      cb.addEventListener('change', () => {
-        c.goals = c.goals.filter((x) => key(x) !== key(o));
-        if (cb.checked) c.goals.push(o);
-        g.el.querySelector('.goals')!.innerHTML = c.goals.map((x) => `<span class="goal">🎯 ${goalText(x)}</span>`).join('');
-      });
-      list.append(h('label', { class: 'check', for: id }, cb, ' ', goalText(o)));
-    }
-    modal(box);
-  }
-
-  function inventoryPanel() {
-    const box = h('div', { class: 'panel' }, h('h3', {}, `🧰 ${T('inventory')}`));
-    const grid = h('div', { class: 'invgrid' });
-    for (const t of TOOLBOX_ORDER.filter((t) => t !== 'spark') as PartType[]) {
-      const val = h('span', { class: 'inv-n' }, String(c.inventory[t] ?? 0));
-      const set = (d: number) => {
-        const n = Math.max(0, Math.min(9, (c.inventory[t] ?? 0) + d));
-        if (n) c.inventory[t] = n; else delete c.inventory[t];
-        val.textContent = String(n);
-      };
-      grid.append(h('div', { class: 'inv' }, partIcon(t, 44), h('span', { class: 'inv-name' }, L(CATALOG[t].name)),
-        h('button', { class: 'btn icon tiny', 'aria-label': '−', html: icon('minus'), onclick: () => set(-1) }), val,
-        h('button', { class: 'btn icon tiny', 'aria-label': '+', html: icon('plus'), onclick: () => set(1) })));
-    }
-    box.append(grid);
-    modal(box);
-  }
-}
-
-// ------------------------------------------------------------------ settings
-export function settingsModal(tab = 0) {
-  const s = store();
-  let close = () => {};
-  const reopen = () => { close(); settingsModal(tab); };
-  const seg = (label: string, opts: [string, string][], val: string, onPick: (v: string) => void) => {
-    const row = h('div', { class: 'seg' });
-    for (const [v, txt] of opts) {
-      row.append(h('button', { class: `btn small ${v === val ? 'primary' : ''}`, onclick: () => { onPick(v); reopen(); } }, txt));
-    }
-    return h('div', { class: 'setting' }, h('span', {}, label), row);
-  };
-  const onOff = (label: string, val: boolean, set: (v: boolean) => void) => seg(label, [['1', T('on')], ['0', T('off')]], val ? '1' : '0', (v) => set(v === '1'));
-  const pages: [string, () => HTMLElement[]][] = [
-    [T('tabGeneral'), () => [
-      (() => {
-        const inp = h('input', { class: 'nameinput small', maxlength: 18, value: s.profile.name, 'aria-label': T('yourName'), placeholder: T('namePlaceholder') }) as HTMLInputElement;
-        inp.addEventListener('change', () => { s.profile.name = inp.value.trim().slice(0, 18); save(); });
-        return h('div', { class: 'setting' }, h('span', {}, T('yourName')), inp);
-      })(),
-      ...(getLang() === 'es' ? [seg(T('howCallYou'), [['o', T('iAmO')], ['a', T('iAmA')]], s.profile.g, (v) => { s.profile.g = v as any; save(); })] : []),
-      seg(T('language'), [['es', 'Español'], ['en', 'English']], getLang(), (v) => { s.lang = v as any; setLang(s.lang); save(); rerender(); }),
-      onOff(T('sound'), s.sound, (v) => { s.sound = v; audio.soundOn = v; save(); }),
-      onOff(T('music'), s.music, (v) => { s.music = v; audio.unlock(); audio.setMusic(v); save(); }),
-      ...(voiceAvailable() ? [onOff(T('voice'), s.voice, (v) => { s.voice = v; save(); if (v) speak(T('voiceHello'), true); })] : []),
-      ...(canVibrate() ? [onOff(T('vibration'), s.vibrate !== false, (v) => { s.vibrate = v; save(); if (v) buzz('pick', true); })] : []),
-    ]],
-    [T('tabGame'), () => [
-      h('div', { class: 'setting' }, h('span', {}, ''), h('button', { class: 'btn small danger', onclick: async () => {
-        close();
-        // erasing everything is for grown-ups (parental gate), then one more "are you sure?"
-        if (!(await adultGate())) return;
-        if (await confirmBox(T('confirmReset'), T('resetProgress'), T('back'))) { resetProgress(); rerender(); }
-      } }, T('resetProgress'))),
-      h('div', { class: 'setting' }, h('span', {}, T('freshSetting')), h('button', { class: 'btn small', onclick: async () => {
-        close();
-        if (await confirmBox(`${T('freshWhatsNew')} ${T('freshKeeps')}`, T('freshGo'), T('back'), 'primary')) { freshStart(); titleScreen(); }
-      } }, `✨ ${T('freshGo')}`)),
-    ]],
-    [T('tabA11y'), () => [
-      onOff(T('a11yColor'), s.a11y.colorblind, (v) => { s.a11y.colorblind = v; save(); applyLook(); }),
-      onOff(T('a11yBig'), s.a11y.big, (v) => { s.a11y.big = v; save(); applyLook(); }),
-      onOff(T('a11yCalm'), s.a11y.calm, (v) => { s.a11y.calm = v; save(); applyLook(); }),
-    ]],
-  ];
-  const box = h('div', { class: 'panel settings' },
-    h('h3', {}, `⚙️ ${T('settings')}`),
-    h('nav', { class: 'tabs small' }, ...pages.map(([label], i) => h('button', { class: `tab ${i === tab ? 'on' : ''}`, onclick: () => { close(); settingsModal(i); } }, label))),
-    ...pages[tab][1]());
-  close = modal(box);
-}
-
-function rerender() {
-  const scr = app().querySelector('.screen.home');
-  if (scr) titleScreen(); else if (!current) worldsScreen();
-}
-
-export function familiesModal(tab = 0) {
-  const es = getLang() === 'es';
-  const pages: [string, HTMLElement[]][] = [
-    [es ? 'El juego' : 'The game', [
-      h('p', {}, es
-        ? 'El Taller de Chispa es un juego de inventos: cada nivel es un problema que se resuelve armando un invento con piezas de la vida diaria. Está pensado para chicos de 8 a 12 años, idealmente jugando junto a un adulto.'
-        : 'Spark\u2019s Workshop is an inventing game: each level is a problem solved by building a invention from everyday parts. It\u2019s designed for kids aged 8 to 12, ideally playing alongside an adult.'),
-      h('ul', { class: 'compact' }, ...WORLDS.map((w) => h('li', {}, h('strong', {}, `${w.emoji} ${L(w.name)}: `), L(w.topic)))),
-    ]],
-    [es ? 'Aprender' : 'Learning', [
-      h('p', {}, es
-        ? 'Antes de cada nivel, una ficha muestra la idea clave y una pregunta para predecir. Cada nivel ganado desbloquea un experimento en el Cuaderno de inventos, con la explicación y algo para probar en casa.'
-        : 'Before each level, a card shows the key idea and a prediction question. Every level won unlocks an experiment in the Inventions notebook, with the explanation and something to try at home.'),
-      h('ul', { class: 'compact' },
-        h('li', {}, es ? 'Antes de apretar “¡Arrancar!”, pregunten: ¿qué creés que va a pasar?' : 'Before pressing “Go!”, ask: what do you think will happen?'),
-        h('li', {}, es ? 'Si no sale, no es un error: es un experimento. ¿Qué cambiamos?' : 'If it fails, it\u2019s not a mistake, it\u2019s an experiment. What should we change?'),
-        h('li', {}, es ? 'Marquen en el Cuaderno los experimentos que prueben en casa: ¡suman puntos!' : 'Mark the experiments you try at home in the notebook: they earn points!')),
-    ]],
-    [es ? 'Privacidad' : 'Privacy', [
-      h('p', {}, es
-        ? 'Sin publicidad, sin compras dentro del juego, sin cuentas y sin recolección de datos. El nombre y todo el progreso se guardan solo en este dispositivo.'
-        : 'No ads, no in-app purchases, no accounts and no data collection. The name and all progress are stored only on this device.'),
-      h('p', {}, es ? 'Tampoco hay rachas diarias, temporizadores ni rankings: se juega al ritmo de cada chico.' : 'There are no daily streaks, timers or leaderboards either: kids play at their own pace.'),
-      // leaves the app: behind the parental gate (a pass from a moment ago counts)
-      h('p', {}, h('a', { href: './privacidad.html', target: '_blank', rel: 'noopener', onclick: (e: Event) => { e.preventDefault(); openExternal('./privacidad.html'); } }, es ? 'Leer la política de privacidad completa' : 'Read the full privacy policy')),
-    ]],
-  ];
-  let close = () => {};
-  const box = h('div', { class: 'panel families' },
-    h('h3', {}, `👪 ${T('families')}`),
-    h('nav', { class: 'tabs small' }, ...pages.map(([label], i) => h('button', { class: `tab ${i === tab ? 'on' : ''}`, onclick: () => { close(); familiesModal(i); } }, label))),
-    ...pages[tab][1]);
-  close = modal(box);
 }
 
 export { NOUN };

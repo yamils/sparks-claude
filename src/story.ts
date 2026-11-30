@@ -1,4 +1,7 @@
 import type { LStr } from './core/types';
+import { CLOCK_PIECES, PIECES, type Piece } from './storyMeta';
+
+export { CLOCK_PIECES, PIECES, STORY_ORDER, type Piece } from './storyMeta';
 
 /**
  * The story told by Chispa (original script).
@@ -14,24 +17,7 @@ import type { LStr } from './core/types';
  * inventora, {n} = name (both optional).
  */
 
-export interface Piece { icon: string; name: LStr }
 export interface Scene { id: string; title: LStr; lines: LStr[]; piece?: Piece; mood?: 'happy' | 'wow' }
-
-export const PIECES: Record<number, Piece> = {
-  1: { icon: '🛞', name: { es: 'la Rueda que Rueda', en: 'the Rolling Wheel' } },
-  2: { icon: '🌀', name: { es: 'el Resorte Saltarín', en: 'the Bouncy Spring' } },
-  3: { icon: '🪁', name: { es: 'la Hélice del Viento', en: 'the Wind Propeller' } },
-  4: { icon: '⚙️', name: { es: 'el Engranaje Maestro', en: 'the Master Gear' } },
-  5: { icon: '🪢', name: { es: 'la Cuerda Dorada', en: 'the Golden Rope' } },
-  6: { icon: '💡', name: { es: 'el Corazón de Luz', en: 'the Heart of Light' } },
-};
-
-/** Second arc (worlds 8–10): the three parts that make the town clock tick again. */
-export const CLOCK_PIECES: Record<number, Piece> = {
-  8: { icon: '💎', name: { es: 'el Cristal Cantor', en: 'the Singing Crystal' } },
-  9: { icon: '🔍', name: { es: 'la Lente Estelar', en: 'the Star Lens' } },
-  10: { icon: '🔔', name: { es: 'la Campana del Tiempo', en: 'the Bell of Time' } },
-};
 
 const L = (es: string, en: string): LStr => ({ es, en });
 
@@ -199,6 +185,3 @@ export const SCENES: Record<string, Scene> = {
     ],
   },
 };
-
-/** Scenes in reading order, for the notebook's story tab. */
-export const STORY_ORDER = ['prologue', 'w1-in', 'w1-out', 'w2-in', 'w2-out', 'w3-in', 'w3-out', 'w4-in', 'w4-out', 'w5-in', 'w5-out', 'w6-in', 'w6-out', 'w7-in', 'w7-out', 'w8-in', 'w8-out', 'w9-in', 'w9-out', 'w10-in', 'w10-out'];

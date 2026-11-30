@@ -1,0 +1,108 @@
+import { audio } from '../audio';
+import { L, T, getLang, setLang } from '../i18n';
+import { WORLDS } from '../levels/worlds';
+import { freshStart, resetProgress, save, store, type BatteryMode } from '../storage';
+import { applyBattery, batteryActive } from './battery';
+import { speak, voiceAvailable } from '../voice';
+import { buzz, canVibrate } from '../haptics';
+import { applyLook } from './look';
+import { adultGate, openExternal } from './gate';
+import { confirmBox, h, modal } from './dom';
+import { inGame, titleScreen, worldsScreen } from './screens';
+
+// Settings and the families section (loaded the first time one of them opens).
+
+// ------------------------------------------------------------------ settings
+export function settingsModal(tab = 0) {
+  const s = store();
+  let close = () => {};
+  const reopen = () => { close(); settingsModal(tab); };
+  const seg = (label: string, opts: [string, string][], val: string, onPick: (v: string) => void) => {
+    const row = h('div', { class: 'seg' });
+    for (const [v, txt] of opts) {
+      row.append(h('button', { class: `btn small ${v === val ? 'primary' : ''}`, onclick: () => { onPick(v); reopen(); } }, txt));
+    }
+    return h('div', { class: 'setting' }, h('span', {}, label), row);
+  };
+  const onOff = (label: string, val: boolean, set: (v: boolean) => void) => seg(label, [['1', T('on')], ['0', T('off')]], val ? '1' : '0', (v) => set(v === '1'));
+  const pages: [string, () => HTMLElement[]][] = [
+    [T('tabGeneral'), () => [
+      (() => {
+        const inp = h('input', { class: 'nameinput small', maxlength: 18, value: s.profile.name, 'aria-label': T('yourName'), placeholder: T('namePlaceholder') }) as HTMLInputElement;
+        inp.addEventListener('change', () => { s.profile.name = inp.value.trim().slice(0, 18); save(); });
+        return h('div', { class: 'setting' }, h('span', {}, T('yourName')), inp);
+      })(),
+      ...(getLang() === 'es' ? [seg(T('howCallYou'), [['o', T('iAmO')], ['a', T('iAmA')]], s.profile.g, (v) => { s.profile.g = v as any; save(); })] : []),
+      seg(T('language'), [['es', 'Español'], ['en', 'English']], getLang(), (v) => { s.lang = v as any; setLang(s.lang); save(); rerender(); }),
+      onOff(T('sound'), s.sound, (v) => { s.sound = v; audio.soundOn = v; save(); }),
+      onOff(T('music'), s.music, (v) => { s.music = v; audio.unlock(); audio.setMusic(v); save(); }),
+      ...(voiceAvailable() ? [onOff(T('voice'), s.voice, (v) => { s.voice = v; save(); if (v) speak(T('voiceHello'), true); })] : []),
+      ...(canVibrate() ? [onOff(T('vibration'), s.vibrate !== false, (v) => { s.vibrate = v; save(); if (v) buzz('pick', true); })] : []),
+    ]],
+    [T('tabGame'), () => [
+      seg(T('batterySaver'), [['auto', T('batteryAuto')], ['on', T('batteryYes')], ['off', T('batteryNo')]], s.battery ?? 'auto', (v) => { s.battery = v as BatteryMode; save(); applyBattery(); }),
+      h('p', { class: 'setting-help' }, `🔋 ${T('batteryNote')}${(s.battery ?? 'auto') === 'auto' && batteryActive() ? ` ${T('batteryNowOn')}` : ''}`),
+      h('div', { class: 'setting' }, h('span', {}, ''), h('button', { class: 'btn small danger', onclick: async () => {
+        close();
+        // erasing everything is for grown-ups (parental gate), then one more "are you sure?"
+        if (!(await adultGate())) return;
+        if (await confirmBox(T('confirmReset'), T('resetProgress'), T('back'))) { resetProgress(); rerender(); }
+      } }, T('resetProgress'))),
+      h('div', { class: 'setting' }, h('span', {}, T('freshSetting')), h('button', { class: 'btn small', onclick: async () => {
+        close();
+        if (await confirmBox(`${T('freshWhatsNew')} ${T('freshKeeps')}`, T('freshGo'), T('back'), 'primary')) { freshStart(); titleScreen(); }
+      } }, `✨ ${T('freshGo')}`)),
+    ]],
+    [T('tabA11y'), () => [
+      onOff(T('a11yColor'), s.a11y.colorblind, (v) => { s.a11y.colorblind = v; save(); applyLook(); }),
+      onOff(T('a11yBig'), s.a11y.big, (v) => { s.a11y.big = v; save(); applyLook(); }),
+      onOff(T('a11yCalm'), s.a11y.calm, (v) => { s.a11y.calm = v; save(); applyLook(); }),
+    ]],
+  ];
+  const box = h('div', { class: 'panel settings' },
+    h('h3', {}, `⚙️ ${T('settings')}`),
+    h('nav', { class: 'tabs small' }, ...pages.map(([label], i) => h('button', { class: `tab ${i === tab ? 'on' : ''}`, onclick: () => { close(); settingsModal(i); } }, label))),
+    ...pages[tab][1]());
+  close = modal(box);
+}
+
+function rerender() {
+  const scr = document.getElementById('app')!.querySelector('.screen.home');
+  if (scr) titleScreen(); else if (!inGame()) worldsScreen();
+}
+
+export function familiesModal(tab = 0) {
+  const es = getLang() === 'es';
+  const pages: [string, HTMLElement[]][] = [
+    [es ? 'El juego' : 'The game', [
+      h('p', {}, es
+        ? 'El Taller de Chispa es un juego de inventos: cada nivel es un problema que se resuelve armando un invento con piezas de la vida diaria. Está pensado para chicos de 8 a 12 años, idealmente jugando junto a un adulto.'
+        : 'Spark\u2019s Workshop is an inventing game: each level is a problem solved by building a invention from everyday parts. It\u2019s designed for kids aged 8 to 12, ideally playing alongside an adult.'),
+      h('ul', { class: 'compact' }, ...WORLDS.map((w) => h('li', {}, h('strong', {}, `${w.emoji} ${L(w.name)}: `), L(w.topic)))),
+    ]],
+    [es ? 'Aprender' : 'Learning', [
+      h('p', {}, es
+        ? 'Antes de cada nivel, una ficha muestra la idea clave y una pregunta para predecir. Cada nivel ganado desbloquea un experimento en el Cuaderno de inventos, con la explicación y algo para probar en casa.'
+        : 'Before each level, a card shows the key idea and a prediction question. Every level won unlocks an experiment in the Inventions notebook, with the explanation and something to try at home.'),
+      h('ul', { class: 'compact' },
+        h('li', {}, es ? 'Antes de apretar “¡Arrancar!”, pregunten: ¿qué creés que va a pasar?' : 'Before pressing “Go!”, ask: what do you think will happen?'),
+        h('li', {}, es ? 'Si no sale, no es un error: es un experimento. ¿Qué cambiamos?' : 'If it fails, it\u2019s not a mistake, it\u2019s an experiment. What should we change?'),
+        h('li', {}, es ? 'Marquen en el Cuaderno los experimentos que prueben en casa: ¡suman puntos!' : 'Mark the experiments you try at home in the notebook: they earn points!')),
+    ]],
+    [es ? 'Privacidad' : 'Privacy', [
+      h('p', {}, es
+        ? 'Sin publicidad, sin compras dentro del juego, sin cuentas y sin recolección de datos. El nombre y todo el progreso se guardan solo en este dispositivo.'
+        : 'No ads, no in-app purchases, no accounts and no data collection. The name and all progress are stored only on this device.'),
+      h('p', {}, es ? 'Tampoco hay rachas diarias, temporizadores ni rankings: se juega al ritmo de cada chico.' : 'There are no daily streaks, timers or leaderboards either: kids play at their own pace.'),
+      // leaves the app: behind the parental gate (a pass from a moment ago counts)
+      h('p', {}, h('a', { href: './privacidad.html', target: '_blank', rel: 'noopener', onclick: (e: Event) => { e.preventDefault(); openExternal('./privacidad.html'); } }, es ? 'Leer la política de privacidad completa' : 'Read the full privacy policy')),
+    ]],
+  ];
+  let close = () => {};
+  const box = h('div', { class: 'panel families' },
+    h('h3', {}, `👪 ${T('families')}`),
+    h('nav', { class: 'tabs small' }, ...pages.map(([label], i) => h('button', { class: `tab ${i === tab ? 'on' : ''}`, onclick: () => { close(); familiesModal(i); } }, label))),
+    ...pages[tab][1]);
+  close = modal(box);
+}
+

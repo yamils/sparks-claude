@@ -27,6 +27,8 @@ export interface SaveData {
   tries: Record<string, number>;
   /** levels solved with no more parts than the reference solution */
   elegant: Record<string, boolean>;
+  /** levels solved in a way clearly different from the reference solution ("¡Otra forma!") */
+  otherWay: Record<string, boolean>;
   /** achievement id -> unlock time */
   achievements: Record<string, number>;
   /** notebook items already opened (to show "new!" badges): 'x:<level>' or 'a:<achievement>' */
@@ -57,7 +59,11 @@ export interface SaveData {
   scenes: Record<string, boolean>;
   /** accessibility: colour-blind friendly cues, larger buttons, calmer motion */
   a11y: { colorblind: boolean; big: boolean; calm: boolean };
+  /** battery saver (lighter drawing on slow devices; the physics never change): 'auto' detects slow devices */
+  battery: BatteryMode;
 }
+
+export type BatteryMode = 'auto' | 'on' | 'off';
 
 export type PlayMode = 'explorer' | 'expert';
 export interface Profile { name: string; mode: PlayMode; onboarded: boolean; /** 'o' = inventor, 'a' = inventora */ g: 'o' | 'a' }
@@ -69,7 +75,7 @@ const keyOf = (id: string) => `chispa.save.v1:${id}`;
 
 function defaults(): SaveData {
   const nav = typeof navigator !== 'undefined' ? navigator.language : 'es';
-  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, prefsV: 3, contentV: CONTENT_VERSION, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, vibrate: true, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
+  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, prefsV: 3, contentV: CONTENT_VERSION, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, otherWay: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, vibrate: true, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, battery: 'auto', profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
 }
 
 let data: SaveData = defaults();
@@ -88,6 +94,9 @@ function parse(raw: string | null): SaveData {
   if (loaded.contentV === undefined) out.contentV = 1;
   // vibration came later: on unless the player turned it off
   if (typeof out.vibrate !== 'boolean') out.vibrate = true;
+  // battery saver came later: automatic unless the player chose
+  if (out.battery !== 'on' && out.battery !== 'off') out.battery = 'auto';
+  if (!out.otherWay || typeof out.otherWay !== 'object') out.otherWay = {};
   // sound and music start on; Chispa's voice starts off and is opt-in (checkbox on the game screen)
   if ((loaded.prefsV ?? 0) < 3) { out.sound = true; out.music = true; out.voice = false; out.prefsV = 3; }
   // before the star shop, looks were free rewards: whatever the player wears stays theirs
@@ -135,7 +144,7 @@ export function switchPlayer(id: string) {
 /** New player: keeps this device's language, sound and controls preferences. */
 export function createPlayer() {
   save();
-  const prefs = { lang: data.lang, sound: data.sound, music: data.music, controls: data.controls, voice: data.voice, vibrate: data.vibrate, a11y: { ...data.a11y } };
+  const prefs = { lang: data.lang, sound: data.sound, music: data.music, controls: data.controls, voice: data.voice, vibrate: data.vibrate, a11y: { ...data.a11y }, battery: data.battery };
   let n = index.ids.length + 1;
   while (index.ids.includes(`p${n}`)) n++;
   const id = `p${n}`;
@@ -187,6 +196,7 @@ export function resetProgress() {
   data.drafts = {};
   data.tries = {};
   data.elegant = {};
+  data.otherWay = {};
   data.achievements = {};
   data.seen = {};
   data.tried = {};
@@ -246,7 +256,7 @@ export const backupFileName = (d = new Date()) =>
   `taller-de-chispa-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
 
 /** Fields that must be plain objects: anything else (a hand-edited file) falls back to the default. */
-const RECORDS = ['stars', 'drafts', 'tries', 'elegant', 'achievements', 'seen', 'tried', 'stats', 'owned', 'skins', 'scenes'] as const;
+const RECORDS = ['stars', 'drafts', 'tries', 'elegant', 'otherWay', 'achievements', 'seen', 'tried', 'stats', 'owned', 'skins', 'scenes'] as const;
 function sanitize(raw: Record<string, any>): Record<string, any> {
   const out: Record<string, any> = { ...raw };
   for (const k of RECORDS) if (k in out && !isObj(out[k])) delete out[k];

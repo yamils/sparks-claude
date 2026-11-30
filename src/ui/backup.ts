@@ -1,5 +1,5 @@
 import { L } from '../i18n';
-import { chispaSVG } from '../render/art';
+import { chispaSVG } from '../render/mascot';
 import { COLORS } from '../shop';
 import {
   BACKUP_MAX_BYTES, applyBackup, backupFileName, decodeBackupCode, encodeBackupCode, exportBackup, listPlayers, readBackup,

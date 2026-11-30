@@ -90,6 +90,11 @@ const HATS: Record<string, string> = {
 <circle cx="33" cy="15" r="3.2" fill="#ffd166" stroke="${S}" stroke-width="2.2"/><circle cx="60" cy="9" r="3.4" fill="#ffd166" stroke="${S}" stroke-width="2.2"/><circle cx="87" cy="15" r="3.2" fill="#ffd166" stroke="${S}" stroke-width="2.2"/>
 <circle cx="60" cy="35.5" r="3.6" fill="#ef476f" stroke="${S}" stroke-width="1.8"/><circle cx="46" cy="35.5" r="2.6" fill="#2ec4b6" stroke="${S}" stroke-width="1.6"/><circle cx="74" cy="35.5" r="2.6" fill="#2ec4b6" stroke="${S}" stroke-width="1.6"/>
 ${glint(43, 26, 2.2, 4, 20, 0.8)}`,
+  idea: `<g stroke="#ffb703" stroke-width="3" stroke-linecap="round"><path d="M76 4 l-4 -3"/><path d="M104 4 l4 -3"/><path d="M73 17 h-5"/><path d="M107 17 h5"/></g>
+<circle cx="90" cy="15" r="11" fill="#fff3b0" stroke="${S}" stroke-width="3.2"/>
+<path d="M86 20 Q86 13 90 12 Q94 13 94 20" stroke="#f0a92e" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+<rect x="84.5" y="24.5" width="11" height="8" rx="2.5" fill="#8d99ae" stroke="${S}" stroke-width="2.6"/>
+<path d="M85 28.5 h10" stroke="${S}" stroke-width="1.6"/>${glint(85.5, 10.5, 3.2, 1.8, -40, 0.85)}`,
   miner: `<path d="M53 20 L36 0 L84 0 L67 20 Z" fill="#fff8b0" opacity=".5"/>
 <path d="M28 40 C28 20 43 14 60 14 C77 14 92 20 92 40 Z" fill="#ffd166"/>
 <path d="M76 17 C86 22 92 29 92 40 L83 40 C83 31 81 23 76 17 Z" fill="#f0a92e"/>

@@ -1,3 +1,4 @@
+import { canvasDpr, renderPrefs } from './prefs';
 import { BALL_LAB, CATALOG } from '../core/catalog';
 import { BOARD_H, BOARD_W, FLOOR_Y, Simulation, pipeOutlet, toWorld, type FxEvent, type PartInstance } from '../core/simulation';
 import type { Placement } from '../core/types';
@@ -40,8 +41,6 @@ export interface LinkDraft {
   targets: Placement[];
 }
 
-/** accessibility preferences that affect drawing */
-export const renderPrefs = { calm: false, colorblind: false };
 
 export const THEMES = [
   { sky: ['#bfe9ff', '#e9f8ff'], ground: '#7bc96f', ground2: '#5aa952', frame: '#3f7f4a', deco: 'garden' },
@@ -71,6 +70,8 @@ export class Renderer {
   private squash = new Map<number, { vx: number; vy: number; amt: number; dir: number }>();
   private ambient: { x: number; y: number; vx: number; vy: number; s: number; ph: number }[] = [];
   private ambientTheme = -1;
+  /** battery-saver state the canvas was sized for (a change re-sizes it) */
+  private liteAt = false;
   private frameCv?: HTMLCanvasElement;
   private frameKey = '';
   /** where the whole board sits at 1× (also the viewport when zoomed in); see view.ts */
@@ -90,7 +91,8 @@ export class Renderer {
 
   resize() {
     const r = this.canvas.getBoundingClientRect();
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.dpr = canvasDpr();
+    this.liteAt = renderPrefs.lite;
     this.canvas.width = Math.round(r.width * this.dpr);
     this.canvas.height = Math.round(r.height * this.dpr);
     // breathing room so the frame shows (thinner on short phone screens, where every pixel of height counts)
@@ -179,6 +181,7 @@ export class Renderer {
   // ---------------------------------------------------------------- frame
   draw(sim: Simulation, t: number, ov: Overlay, running: boolean) {
     const c = this.c;
+    if (!ov.thumb && this.liteAt !== renderPrefs.lite) this.resize();
     c.setTransform(1, 0, 0, 1, 0, 0);
     if (!ov.thumb) this.drawFrame();
     if (this.bgTheme !== this.theme || !this.bg) this.buildBg();
@@ -207,7 +210,7 @@ export class Renderer {
     if (ov.grid && !running) this.drawGrid();
     if (!renderPrefs.calm && !ov.thumb) this.drawAmbient(t);
     if (ov.trails) this.drawTrails(sim, running);
-    if (running && !renderPrefs.calm) { this.updateSquash(sim); this.drawSpeedLines(sim); }
+    if (running && !renderPrefs.calm) { this.updateSquash(sim); if (!renderPrefs.lite) this.drawSpeedLines(sim); }
 
     // draw order: goals & static first, then belts and cords, then dynamic
     const layer = (t: PartInstance['type']) => (CATALOG[t].dynamic ? 2 : CATALOG[t].link ? 1 : 0);
@@ -381,7 +384,8 @@ export class Renderer {
     }
     const c = this.c;
     c.save();
-    for (const a of this.ambient) {
+    // battery saver: a few drifting bits instead of the full flurry
+    for (const a of renderPrefs.lite ? this.ambient.slice(0, 5) : this.ambient) {
       const sway = Math.sin(t * 1.3 + a.ph);
       switch (th.deco) {
         case 'garden': a.x += 0.5 + sway * 0.4; a.y += 0.45 * a.s; break;
@@ -440,7 +444,7 @@ export class Renderer {
     c.save();
     c.lineCap = 'round';
     for (const pts of sim.rays) {
-      for (const [w, col] of [[14, 'rgba(255,214,10,.25)'], [6, 'rgba(255,230,120,.8)'], [2, '#fffbe6']] as const) {
+      for (const [w, col] of (renderPrefs.lite ? [[6, 'rgba(255,230,120,.8)'], [2, '#fffbe6']] : [[14, 'rgba(255,214,10,.25)'], [6, 'rgba(255,230,120,.8)'], [2, '#fffbe6']]) as [number, string][]) {
         c.lineWidth = w + (w === 14 ? Math.sin(t * 6) * 2 : 0);
         c.strokeStyle = col;
         c.beginPath();
@@ -488,11 +492,16 @@ export class Renderer {
       c.fillStyle = cg; c.fill();
       c.restore();
       const r = (h.on ? 26 : 16) + Math.sin(t * 9) * 3;
-      const g = c.createRadialGradient(h.x, h.y, 1, h.x, h.y, r);
-      g.addColorStop(0, h.on ? 'rgba(255,255,255,1)' : 'rgba(255,250,220,.95)');
-      g.addColorStop(0.35, h.on ? 'rgba(255,159,28,.9)' : 'rgba(255,214,10,.7)');
-      g.addColorStop(1, 'rgba(255,159,28,0)');
-      c.fillStyle = g; c.beginPath(); c.arc(h.x, h.y, r, 0, 7); c.fill();
+      if (renderPrefs.lite) {
+        // battery saver: a flat dot instead of the soft glow
+        c.fillStyle = h.on ? 'rgba(255,159,28,.85)' : 'rgba(255,214,10,.7)'; c.beginPath(); c.arc(h.x, h.y, r * 0.5, 0, 7); c.fill();
+      } else {
+        const g = c.createRadialGradient(h.x, h.y, 1, h.x, h.y, r);
+        g.addColorStop(0, h.on ? 'rgba(255,255,255,1)' : 'rgba(255,250,220,.95)');
+        g.addColorStop(0.35, h.on ? 'rgba(255,159,28,.9)' : 'rgba(255,214,10,.7)');
+        g.addColorStop(1, 'rgba(255,159,28,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(h.x, h.y, r, 0, 7); c.fill();
+      }
       c.save(); c.translate(h.x, h.y); c.rotate(t * 2);
       c.fillStyle = '#fff'; star(c, 0, 0, h.on ? 9 : 6, h.on ? 3.5 : 2.5, 4); c.fill();
       c.restore();
@@ -773,6 +782,7 @@ export class Renderer {
   fx(e: FxEvent) {
     const add = (n: number, colors: string[], kind: Particle['kind'], speed: number, size: number) => {
       if (renderPrefs.calm) n = Math.ceil(n / 4);
+      else if (renderPrefs.lite) n = Math.ceil(n / 2);
       for (let i = 0; i < n; i++) {
         const a = Math.random() * Math.PI * 2, s = speed * (0.4 + Math.random());
         this.particles.push({ x: e.x, y: e.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - speed * 0.3, life: 0, max: 40 + Math.random() * 30, color: colors[i % colors.length], size, kind, rot: Math.random() * 6 });
@@ -833,6 +843,8 @@ export class Renderer {
   private drawParticles() {
     const c = this.c;
     this.particles = this.particles.filter((p) => p.life < p.max);
+    // battery saver: never more than a handful of particles at once (the oldest go first)
+    if (renderPrefs.lite && this.particles.length > 70) this.particles = this.particles.slice(-70);
     for (const p of this.particles) {
       p.life++;
       p.x += p.vx;
@@ -876,3 +888,4 @@ function heart(c: C, x: number, y: number, s: number) {
   c.closePath();
 }
 export { mulberry } from './renderer.math';
+export { renderPrefs } from './prefs';

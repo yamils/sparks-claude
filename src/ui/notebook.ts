@@ -1,4 +1,4 @@
-import { ACHIEVEMENTS, RANKS, checkAchievements, rank, xp, type Achievement } from '../achievements';
+import { ACHIEVEMENTS, RANKS, checkAchievements, rank, xp } from '../achievements';
 import { COLORS, SHOP, TIER_REWARD, SKIN_PARTS, badgeStars, buy, equip, isAvailable, isEquipped, isOwned, levelStars, wallet, type ShopItem } from '../shop';
 import { CATALOG } from '../core/catalog';
 import type { PartType, Placement } from '../core/types';
@@ -6,8 +6,8 @@ import { audio } from '../audio';
 import { L, T } from '../i18n';
 import { LEVELS, WORLDS, levelsOfWorld } from '../levels';
 import { BRIEFS } from '../levels/briefs';
-import { chispaLook, chispaSVG, drawPart, partSkins } from '../render/art';
-import { renderPrefs } from '../render/renderer';
+import { chispaSVG, drawPart, partSkins } from '../render/art';
+import { applyLook } from './look';
 import { save, store } from '../storage';
 import { confirmBox, h, icon, modal, toast } from './dom';
 import { pager } from './fit';
@@ -119,7 +119,9 @@ function badgesTab() {
       h('small', {}, r.next ? T('xpToNext', { x: String(x), n: String(r.next.xp), r: L(r.next.name) }) : T('xpMax', { x: String(x) }))),
     h('div', { class: 'rank-steps' }, ...RANKS.map((rk, i) => h('span', { class: i <= r.i ? 'on' : '', title: L(rk.name) }, rk.icon)))));
   const unlocked = ACHIEVEMENTS.filter((a) => s.achievements[a.id]).length;
-  wrap.append(h('p', { class: 'album-count' }, T('badgeCount', { a: String(unlocked), b: String(ACHIEVEMENTS.length) })));
+  const medals = (r: Record<string, boolean> | undefined) => Object.values(r ?? {}).filter(Boolean).length;
+  wrap.append(h('p', { class: 'album-count' }, T('badgeCount', { a: String(unlocked), b: String(ACHIEVEMENTS.length) }),
+    h('span', { class: 'medal-count', title: `${T('elegantMedal')} · ${T('otherWayMedal')}` }, ` · 🏅 ${medals(s.elegant)} · 💡 ${medals(s.otherWay)}`)));
   const grid = h('div', { class: 'badge-grid' });
   for (const a of ACHIEVEMENTS) {
     const done = !!s.achievements[a.id];
@@ -218,29 +220,4 @@ function shopTab(refresh: () => void) {
   return h('div', { class: 'shop' }, top, pager(tiles, 'shop-grid'), h('p', { class: 'fair-note' }, T('shopNote')));
 }
 
-/** applies the player's accessibility preferences to the whole app */
-export function applyA11y() {
-  const a = store().a11y;
-  document.body.classList.toggle('a11y-big', a.big);
-  document.body.classList.toggle('a11y-calm', a.calm);
-  document.body.classList.toggle('a11y-cb', a.colorblind);
-  renderPrefs.calm = a.calm || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  renderPrefs.colorblind = a.colorblind;
-}
-
-export function applyLook() {
-  applyA11y();
-  const s = store();
-  chispaLook.color = COLORS[s.look.color] ?? COLORS.orange;
-  chispaLook.hat = s.look.hat;
-  for (const k of Object.keys(partSkins)) delete partSkins[k];
-  Object.assign(partSkins, s.skins);
-}
-
-/** Celebratory popup used anywhere a badge unlocks. */
-export function celebrate(list: Achievement[]) {
-  for (const a of list) {
-    audio.fx({ kind: 'spark', x: 0, y: 0 });
-    toast(`🏆 ${T('badgeUnlocked')} ${a.icon} ${L(a.name)} · +${TIER_REWARD[a.tier]} ⭐`, 3500);
-  }
-}
+export { applyA11y, applyLook, celebrate } from './look';

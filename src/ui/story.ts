@@ -1,7 +1,7 @@
 import { audio } from '../audio';
 import { personalize } from '../chispa';
 import { L, T } from '../i18n';
-import { chispaSVG } from '../render/art';
+import { chispaSVG } from '../render/mascot';
 import { SCENES } from '../story';
 import { save, store } from '../storage';
 import { speak, stopSpeaking } from '../voice';
