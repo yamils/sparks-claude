@@ -4,6 +4,13 @@ import type { CustomLevel, Lang } from './core/types';
  * All data stays on the device (localStorage). No accounts, no analytics,
  * no network: important for a children's product (COPPA / GDPR-K).
  */
+/**
+ * Bump this whenever a release changes EXISTING levels in a big way (new mechanics in old
+ * levels, reordering, rebalancing). Players with progress are then offered a fresh start
+ * (keeping their name, settings and shop items) so they can enjoy everything from the beginning.
+ */
+export const CONTENT_VERSION = 2;
+
 export interface SaveData {
   v: 1;
   lang: Lang;
@@ -34,6 +41,8 @@ export interface SaveData {
   owned: Record<string, boolean>;
   spent: number;
   skins: Record<string, string>;
+  /** content version this player has seen (see CONTENT_VERSION) */
+  contentV?: number;
   /** version of the default preferences (3 = sound and music on, Chispa's voice off) */
   prefsV?: number;
   /** how parts are manipulated on the board */
@@ -58,7 +67,7 @@ const keyOf = (id: string) => `chispa.save.v1:${id}`;
 
 function defaults(): SaveData {
   const nav = typeof navigator !== 'undefined' ? navigator.language : 'es';
-  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, prefsV: 3, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
+  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, prefsV: 3, contentV: CONTENT_VERSION, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
 }
 
 let data: SaveData = defaults();
@@ -73,6 +82,8 @@ function parse(raw: string | null): SaveData {
   out.profile.mode = 'explorer';
   // players from before the tutorial existed who already won levels don't have to redo it
   if (!loaded.tutorialDone && Object.keys(out.stars).length) out.tutorialDone = true;
+  // saves from before content versions existed were made with version 1
+  if (loaded.contentV === undefined) out.contentV = 1;
   // sound and music start on; Chispa's voice starts off and is opt-in (checkbox on the game screen)
   if ((loaded.prefsV ?? 0) < 3) { out.sound = true; out.music = true; out.voice = false; out.prefsV = 3; }
   // before the star shop, looks were free rewards: whatever the player wears stays theirs
@@ -149,6 +160,23 @@ export function setStars(id: string, stars: number) {
 /** fast track is paused for now (kept in code for when it is calibrated) */
 export const isExpert = () => false;
 export const playerName = () => data.profile.name.trim();
+
+/** The game changed in a big way since this player last chose: offer a fresh start (only if they have progress). */
+export function needsFreshStartOffer() {
+  return (data.contentV ?? 1) < CONTENT_VERSION && Object.keys(data.stars).length > 0;
+}
+/** The player saw the offer and chose to keep going: don't ask again until the next big change. */
+export function keepProgress() { data.contentV = CONTENT_VERSION; save(); }
+/**
+ * Start the adventure again with everything new: levels, badges, story and stars restart, but the
+ * player keeps their name, settings and everything they bought in the shop (stars spent are forgiven).
+ */
+export function freshStart() {
+  const keep = { look: data.look, owned: data.owned, skins: data.skins };
+  resetProgress();
+  Object.assign(data, keep, { scenes: {}, tutorialDone: false, contentV: CONTENT_VERSION });
+  save();
+}
 
 export function resetProgress() {
   data.stars = {};

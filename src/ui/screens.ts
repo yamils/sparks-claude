@@ -10,7 +10,7 @@ import { TUTORIAL, TUTORIAL_STEPS } from '../levels/tutorial';
 import { chispaSVG } from '../render/art';
 import { Renderer } from '../render/renderer';
 import { chispa, personalize } from '../chispa';
-import { createPlayer, deletePlayer, isExpert, listPlayers, playerName, resetProgress, save, setStars, store, switchPlayer } from '../storage';
+import { createPlayer, deletePlayer, freshStart, isExpert, keepProgress, listPlayers, needsFreshStartOffer, playerName, resetProgress, save, setStars, store, switchPlayer } from '../storage';
 import { decodeLevel, encodeLevel } from '../share';
 import { TitleDemo } from './titleDemo';
 import { showScene, showScenes } from './story';
@@ -246,6 +246,21 @@ export function titleScreen() {
   mount(el);
   fitPanel(el.querySelector('.title-panel') as HTMLElement, { margin: 8, reserve: 34 });
   demo = new TitleDemo(canvas);
+  if (needsFreshStartOffer()) setTimeout(freshStartOffer, 400);
+}
+
+/** After a big update: lets a player restart the adventure to enjoy everything new (or keep going). */
+function freshStartOffer() {
+  let close = () => {};
+  const box = h('div', { class: 'fresh-start' },
+    h('div', { class: 'exp-head' }, h('div', { class: 'mascot', html: chispaSVG(80, 'wow') }),
+      h('div', {}, h('div', { class: 'tag' }, T('bigUpdate')), h('h2', {}, personalize(T('freshTitle'))))),
+    h('p', {}, T('freshWhatsNew')),
+    h('p', { class: 'fresh-keep' }, `💾 ${T('freshKeeps')}`),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn ghost', onclick: () => { keepProgress(); close(); } }, T('freshKeep')),
+      h('button', { class: 'btn primary', onclick: () => { freshStart(); close(); titleScreen(); } }, `✨ ${T('freshGo')}`)));
+  close = modal(box, { dismissable: false });
 }
 
 // ------------------------------------------------------------------ worlds
@@ -648,6 +663,10 @@ export function settingsModal(tab = 0) {
         close();
         if (await confirmBox(T('confirmReset'), T('resetProgress'), T('back'))) { resetProgress(); rerender(); }
       } }, T('resetProgress'))),
+      h('div', { class: 'setting' }, h('span', {}, T('freshSetting')), h('button', { class: 'btn small', onclick: async () => {
+        close();
+        if (await confirmBox(`${T('freshWhatsNew')} ${T('freshKeeps')}`, T('freshGo'), T('back'), 'primary')) { freshStart(); titleScreen(); }
+      } }, `✨ ${T('freshGo')}`)),
     ]],
     [T('tabA11y'), () => [
       onOff(T('a11yColor'), s.a11y.colorblind, (v) => { s.a11y.colorblind = v; save(); applyLook(); }),

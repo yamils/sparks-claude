@@ -812,3 +812,4 @@ body.a11y-cb .btn.danger { background: #d55e00; }
   .goals.many .goal { font-size: 11px; padding: 0 6px; max-width: 128px; display: inline-flex; white-space: nowrap; overflow: hidden; cursor: pointer; }
   .goals.many .goal .gtxt { overflow: hidden; text-overflow: ellipsis; }
 }
+.fresh-start { max-width: 560px; } .fresh-start p { font-weight: 700; } .fresh-keep { color: var(--muted); font-size: 14px; }
