@@ -135,6 +135,10 @@ const S = {
   freshGo: { es: 'Empezar de nuevo', en: 'Start again' },
   freshKeep: { es: 'Seguir donde estaba', en: 'Keep my progress' },
   freshSetting: { es: 'Empezar la aventura de nuevo (conservás las compras)', en: 'Start the adventure again (keep your shop items)' },
+  installApp: { es: 'Instalar en la tablet', en: 'Install on this device' },
+  installed: { es: '¡Listo! Ya podés abrir el taller desde la pantalla de inicio.', en: 'Done! Open the workshop from your home screen.' },
+  fullscreen: { es: 'Pantalla completa', en: 'Full screen' },
+  exitFullscreen: { es: 'Salir de pantalla completa', en: 'Exit full screen' },
   skipTutorial: { es: 'Saltear tutorial', en: 'Skip tutorial' },
   skipTutorialAsk: { es: '¿Saltear el tutorial? Siempre lo podés volver a jugar desde el mapa de mundos.', en: 'Skip the tutorial? You can always play it again from the worlds map.' },
   keepTutorial: { es: 'Seguir con el tutorial', en: 'Keep going' },
@@ -211,7 +215,7 @@ const S = {
   controlsMenu: { es: 'Menú flotante', en: 'Floating menu' },
   controlsGestures: { es: 'Gestos con 2 dedos', en: '2-finger gestures' },
   controlsHelp: { es: 'Con gestos: un dedo mueve; con dos dedos girás y, en las piezas largas, pellizcás para estirar o achicar. Para sacar una pieza, arrastrala a la caja.', en: 'With gestures: one finger moves; with two fingers you rotate and, on long parts, pinch to stretch or shrink. To remove a part, drag it to the toolbox.' },
-  gestureTip: { es: '🤏🏻 Tocá una pieza y apoyá un segundo dedo: girá para rotarla y pellizcá para cambiar su largo. Para sacarla, arrastrala a la caja de abajo.', en: '🤏🏻 Touch a part and add a second finger: twist to rotate and pinch to change its length. To remove it, drag it to the toolbox below.' },
+  gestureTip: { es: '🤏🏻 Tocá una pieza y apoyá un segundo dedo: girá para rotarla y pellizcá para cambiar su largo. Para sacarla, arrastrala a la caja de piezas.', en: '🤏🏻 Touch a part and add a second finger: twist to rotate and pinch to change its length. To remove it, drag it back to the toolbox.' },
   dropToRemove: { es: 'Soltá acá para sacar la pieza', en: 'Drop here to remove the part' },
   whoPlays: { es: '¿Quién juega?', en: 'Who’s playing?' },
   newPlayer: { es: 'Nuevo jugador', en: 'New player' },
@@ -278,6 +282,21 @@ const S = {
   linkStill: { es: 'Atá al menos un objeto que se pueda mover', en: 'Tie at least one object that can move' },
   linkShort: { es: 'Muy cortita: alejá las puntas', en: 'Too short: move the ends apart' },
   of: { es: 'de', en: 'of' },
+  // building history, toolbox, haptics
+  undo: { es: 'Deshacer (Ctrl+Z)', en: 'Undo (Ctrl+Z)' },
+  redo: { es: 'Rehacer (Ctrl+Shift+Z)', en: 'Redo (Ctrl+Shift+Z)' },
+  undone: { es: '↶ Deshecho', en: '↶ Undone' },
+  redone: { es: '↷ Rehecho', en: '↷ Redone' },
+  moreParts: { es: 'Ver más piezas', en: 'See more parts' },
+  vibration: { es: 'Vibración', en: 'Vibration' },
+  leftN: { es: 'Te quedan {n}', en: '{n} left' },
+  leftOne: { es: 'Te queda 1', en: '1 left' },
+  leftNone: { es: 'Ya usaste todas', en: 'All used up' },
+  leftAny: { es: 'Todas las que quieras', en: 'As many as you like' },
+  // first time with a link in the toolbox: a ghost hand shows how to hook it up
+  linkTutBelt: { es: 'Arrastrá la correa hasta una pieza que gira y después tocá la otra: ¡quedan unidas!', en: 'Drag the belt onto a spinning part, then tap the other one: now they turn together!' },
+  linkTutCord: { es: 'Arrastrá la soga hasta un objeto y después tocá dónde atar la otra punta.', en: 'Drag the cord onto an object, then tap where to tie the other end.' },
+  linkTutCable: { es: 'Arrastrá el cable hasta la pila (o el aparato) y después tocá la otra pieza para enchufarla.', en: 'Drag the cable onto the battery (or the device), then tap the other part to plug it in.' },
 } satisfies Record<string, LStr>;
 
 export type Key = keyof typeof S;

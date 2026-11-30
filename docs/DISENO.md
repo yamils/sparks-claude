@@ -129,3 +129,13 @@ La guía completa está en `docs/ESTILO.md` (resumen del manual de identidad en 
 
 ## Zoom y desplazamiento del tablero
 Pellizcar con dos dedos en un lugar vacío acerca o aleja (en modo 🤏🏻, dos dedos sobre una pieza la siguen moviendo y girando); con zoom, un dedo en lugar vacío desplaza la vista. Botones ＋, － y «Restablecer vista» abajo a la izquierda del tablero (teclas + − 0; Ctrl/⌘ + rueda o pellizco del trackpad). Funciona también mientras corre el invento. La vista vuelve a 1× en cada nivel. Lógica pura en `src/render/view.ts`.
+
+## Mejoras de experiencia en la pantalla de juego
+- **Celulares (pantallas bajas):** la caja de piezas pasa a una columna a la izquierda y los controles a una columna a la derecha; el tablero queda unas 2 veces más grande.
+- **Deshacer y rehacer** (↶ ↷, Ctrl/⌘+Z) para todo lo que se arma; historial de 50 pasos (`src/core/history.ts`).
+- **Caja de piezas:** un degradé y una flechita avisan que hay más piezas; tocándola se pasa de página.
+- **Mini tutorial** la primera vez que aparece una correa, cuerda o cable: una mano fantasma muestra cómo conectarla.
+- **Ángulo y largo** visibles mientras se gira o estira una pieza.
+- **Vibración** corta en Android al agarrar, soltar, conectar, equivocarse y ganar (se apaga en Ajustes).
+- **Mantener apretada** una pieza de la caja muestra su ficha (nombre, dibujo grande, dato curioso y cuántas quedan); queda abierta hasta el próximo toque.
+- **Instalar en la tablet** y **Pantalla completa** desde la portada (`src/ui/device.ts`).

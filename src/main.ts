@@ -13,6 +13,7 @@ import { playLevel, titleScreen } from './ui/screens';
 import { applyLook, celebrate } from './ui/notebook';
 import { onUnlock } from './achievements';
 import { playIntro } from './ui/intro';
+import './ui/device';
 
 const s = load();
 setLang(s.lang);

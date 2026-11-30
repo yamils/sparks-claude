@@ -51,6 +51,8 @@ export interface SaveData {
   tutorialDone: boolean;
   /** Chispa reads texts out loud */
   voice: boolean;
+  /** short vibrations when building (Android) */
+  vibrate: boolean;
   /** story scenes already shown */
   scenes: Record<string, boolean>;
   /** accessibility: colour-blind friendly cues, larger buttons, calmer motion */
@@ -67,7 +69,7 @@ const keyOf = (id: string) => `chispa.save.v1:${id}`;
 
 function defaults(): SaveData {
   const nav = typeof navigator !== 'undefined' ? navigator.language : 'es';
-  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, prefsV: 3, contentV: CONTENT_VERSION, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
+  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, prefsV: 3, contentV: CONTENT_VERSION, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, vibrate: true, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
 }
 
 let data: SaveData = defaults();
@@ -84,6 +86,8 @@ function parse(raw: string | null): SaveData {
   if (!loaded.tutorialDone && Object.keys(out.stars).length) out.tutorialDone = true;
   // saves from before content versions existed were made with version 1
   if (loaded.contentV === undefined) out.contentV = 1;
+  // vibration came later: on unless the player turned it off
+  if (typeof out.vibrate !== 'boolean') out.vibrate = true;
   // sound and music start on; Chispa's voice starts off and is opt-in (checkbox on the game screen)
   if ((loaded.prefsV ?? 0) < 3) { out.sound = true; out.music = true; out.voice = false; out.prefsV = 3; }
   // before the star shop, looks were free rewards: whatever the player wears stays theirs
@@ -131,7 +135,7 @@ export function switchPlayer(id: string) {
 /** New player: keeps this device's language, sound and controls preferences. */
 export function createPlayer() {
   save();
-  const prefs = { lang: data.lang, sound: data.sound, music: data.music, controls: data.controls, voice: data.voice, a11y: { ...data.a11y } };
+  const prefs = { lang: data.lang, sound: data.sound, music: data.music, controls: data.controls, voice: data.voice, vibrate: data.vibrate, a11y: { ...data.a11y } };
   let n = index.ids.length + 1;
   while (index.ids.includes(`p${n}`)) n++;
   const id = `p${n}`;

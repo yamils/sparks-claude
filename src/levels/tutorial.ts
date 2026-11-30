@@ -39,8 +39,8 @@ export interface CoachStep {
 export const TUTORIAL_STEPS: (CoachStep & { id: 'place' | 'rotate' | 'stretch' | 'position' | 'play' | 'watch' })[] = [
   {
     id: 'place', target: 'toolbox',
-    menu: { es: 'Arrastrá la tabla desde la caja de abajo hasta el tablero.', en: 'Drag the plank from the box below onto the board.' },
-    gestures: { es: 'Arrastrá la tabla desde la caja de abajo hasta el tablero.', en: 'Drag the plank from the box below onto the board.' },
+    menu: { es: 'Arrastrá la tabla desde la caja de piezas hasta el tablero.', en: 'Drag the plank from the parts box onto the board.' },
+    gestures: { es: 'Arrastrá la tabla desde la caja de piezas hasta el tablero.', en: 'Drag the plank from the parts box onto the board.' },
   },
   {
     id: 'rotate', target: 'board',

@@ -837,3 +837,123 @@ body.a11y-cb .btn.danger { background: #d55e00; }
   .viewctl { left: 6px; bottom: 6px; gap: 6px; }
   .viewctl .btn { width: 44px; min-width: 44px; min-height: 44px; height: 44px; font-size: 20px; border-width: 2.5px; }
 }
+
+/* ---------------------------------------------------------------- toolbox: "there's more" fades + chevrons */
+.toolwrap { position: relative; flex: 1; min-width: 0; display: flex; overflow: hidden; }
+.toolwrap .toolbox { flex: 1; }
+.tmore {
+  position: absolute; z-index: 3; display: none; place-items: center; padding: 0; margin: 0; border: 0; cursor: pointer; color: var(--ink);
+  top: 0; bottom: 0; width: 46px; font-size: 26px; touch-action: manipulation;
+}
+.tmore.end { right: 0; background: linear-gradient(to right, rgba(255,247,232,0), var(--paper) 62%); justify-content: end; padding-right: 2px; }
+.tmore.start { left: 0; background: linear-gradient(to left, rgba(255,247,232,0), var(--paper) 62%); justify-content: start; padding-left: 2px; }
+.tmore.start svg { transform: rotate(180deg); }
+.toolwrap.more-start .tmore.start, .toolwrap.more-end .tmore.end { display: grid; }
+.tmore .ic { background: #fff; border: 2.5px solid var(--ink); border-radius: 50%; width: 32px; height: 32px; display: grid; place-items: center; box-shadow: 0 3px 0 var(--ink); font-size: 20px; animation: nudge-x 1.3s ease-in-out infinite; }
+.tmore.start .ic { animation-name: nudge-x-back; }
+@keyframes nudge-x { 50% { transform: translateX(4px); } }
+@keyframes nudge-x-back { 50% { transform: translateX(-4px); } }
+.toolwrap.vertical .tmore { left: 0; right: 0; width: auto; height: 46px; justify-content: center; padding: 0; }
+.toolwrap.vertical .tmore.end { top: auto; bottom: 0; background: linear-gradient(to bottom, rgba(255,247,232,0), var(--paper) 62%); align-items: end; padding-bottom: 2px; }
+.toolwrap.vertical .tmore.start { top: 0; bottom: auto; background: linear-gradient(to top, rgba(255,247,232,0), var(--paper) 62%); align-items: start; padding-top: 2px; }
+.toolwrap.vertical .tmore.end svg { transform: rotate(90deg); }
+.toolwrap.vertical .tmore.start svg { transform: rotate(-90deg); }
+.toolwrap.vertical .tmore.end .ic { animation-name: nudge-y; }
+.toolwrap.vertical .tmore.start .ic { animation-name: nudge-y-back; }
+@keyframes nudge-y { 50% { transform: translateY(4px); } }
+@keyframes nudge-y-back { 50% { transform: translateY(-4px); } }
+
+/* ---------------------------------------------------------------- undo / redo */
+.controls .btn:disabled { opacity: .38; cursor: default; box-shadow: 0 2px 0 var(--ink); transform: translateY(2px); }
+.controls .btn:disabled:hover { background: var(--card); }
+.controls .btn.redo { margin-right: 6px; }
+
+/* ---------------------------------------------------------------- angle / length label */
+.readout {
+  position: absolute; left: 0; top: 0; z-index: 6; pointer-events: none; opacity: 0; transition: opacity .35s;
+  background: var(--ink); color: #fff; font-family: var(--font-display); font-weight: 800; font-size: 18px; line-height: 1;
+  padding: 7px 12px; border-radius: 12px; border: 2px solid #fff; box-shadow: 0 3px 0 rgba(0,0,0,.25); white-space: nowrap;
+}
+.readout.show { opacity: 1; transition: opacity .08s; }
+
+/* ---------------------------------------------------------------- press-and-hold part card */
+.infocard {
+  position: absolute; z-index: 9; width: min(320px, calc(100% - 16px)); display: flex; gap: 12px; align-items: center; pointer-events: none;
+  background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 6px 0 var(--ink); padding: 10px 14px; animation: pop .18s ease-out;
+}
+.info-pic { flex: 0 0 auto; width: 104px; height: 104px; display: grid; place-items: center; background: var(--paper); border-radius: 14px; border: 2px solid #e6dcc7; }
+.info-body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.info-name { font-family: var(--font-display); font-size: 20px; line-height: 1.1; }
+.info-body p { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.3; }
+.info-count { align-self: flex-start; font-family: var(--font-display); font-weight: 800; font-size: 14px; background: var(--primary); color: #fff; border: 2px solid var(--ink); border-radius: 99px; padding: 0 10px; }
+.info-count.none { background: #aaa; }
+
+/* ---------------------------------------------------------------- first-time link tutorial (ghost hand) */
+.linktut { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+.lt-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lt-drag { stroke-width: 6; stroke-linecap: round; opacity: 0; filter: drop-shadow(0 2px 0 rgba(45,35,71,.5)); }
+.lt-link { stroke-width: 8; stroke-linecap: round; stroke-dasharray: 2 14; opacity: 0; filter: drop-shadow(0 2px 0 rgba(45,35,71,.6)); }
+.lt-ring { fill: rgba(255,209,102,.25); stroke: var(--gold); stroke-width: 4; opacity: 0; }
+.lt-hand { position: absolute; left: 0; top: 0; font-size: 46px; line-height: 1; margin: -4px 0 0 -18px; opacity: 0; filter: drop-shadow(0 3px 0 rgba(45,35,71,.45)); }
+.lt-card {
+  position: fixed; transform: translateX(-50%); width: min(460px, calc(100vw - 32px)); display: flex; align-items: center; gap: 10px; pointer-events: none;
+  background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink); padding: 8px 40px 8px 10px; animation: pop .25s ease-out;
+}
+.lt-card p { margin: 0; font-weight: 800; font-size: 16px; line-height: 1.3; }
+.lt-card .btn.tiny { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); pointer-events: auto; width: 32px; min-width: 32px; }
+.lt-card .btn.tiny::before { content: ''; position: absolute; inset: -8px; }
+@media (max-height: 520px) {
+  .lt-card { width: min(400px, calc(100vw - 32px)); padding: 5px 38px 5px 8px; }
+  .lt-card p { font-size: 14px; }
+  .lt-card .mascot svg { width: 30px; height: 30px; }
+  .lt-hand { font-size: 38px; }
+}
+
+/* ---------------------------------------------------------------- landscape phones: side layout
+   The board gets the full height: parts in a scrollable column on the left, the controls in a
+   column on the right and a one-line header. Tablets (taller screens) keep the bottom bar. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .game { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); }
+  .gamebar { grid-column: 1 / -1; grid-row: 1; min-height: 0; padding: 2px max(8px, env(safe-area-inset-right)) 2px max(8px, env(safe-area-inset-left)); gap: 6px; }
+  .gamebar .btn.icon { width: 44px; min-width: 44px; min-height: 44px; height: 44px; font-size: 20px; }
+  .gamebar .btn.small { min-height: 44px; }
+  .gtitle { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .gname { flex: 0 1 auto; max-width: 38%; font-size: 15px; }
+  .goals { flex: 1 1 0; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0; padding: 2px 0; }
+  .goals::-webkit-scrollbar { display: none; }
+  .goal { flex: 0 0 auto; white-space: nowrap; }
+  .goals.many { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 24px; }
+  .stage { grid-column: 2; grid-row: 2; }
+  .gamefoot { display: contents; }
+  .toolwrap {
+    grid-column: 1; grid-row: 2; flex: none; min-height: 0; width: calc(74px + env(safe-area-inset-left)); padding-left: env(safe-area-inset-left);
+    background: var(--paper); border-right: 3px solid var(--ink);
+  }
+  .toolbox { flex-direction: column; align-items: center; overflow-x: hidden; overflow-y: auto; padding: 9px 6px; gap: 10px; scrollbar-width: none; }
+  .toolbox::-webkit-scrollbar { display: none; }
+  .tool { width: 56px; height: 56px; padding: 3px 2px; }
+  .tool .picon { width: 42px !important; height: 42px !important; }
+  .toolbox.drop-remove::after { right: 50%; transform: translate(50%, -50%); }
+  .controls {
+    grid-column: 3; grid-row: 2; min-height: 0; overflow-y: auto; scrollbar-width: none;
+    display: grid; grid-template-columns: 50px 50px; gap: 5px; align-content: center;
+    padding: 4px max(6px, env(safe-area-inset-right)) 4px 6px; background: var(--paper); border-left: 3px solid var(--ink);
+  }
+  .controls .btn.icon, .controls .btn.speed { width: 50px; min-width: 50px; min-height: 44px; height: 44px; font-size: 20px; }
+  .controls .btn.speed { font-size: 13px; padding: 0; }
+  .controls .btn.redo { margin-right: 0; }
+  .controls .gesture-toggle, .controls .btn.play { grid-column: 1 / -1; }
+  .controls .gesture-toggle { min-height: 44px; padding: 0 6px; font-size: 13px; gap: 4px; justify-content: flex-start; }
+  .controls .gesture-toggle input { width: 20px; height: 20px; }
+  .btn.play { min-height: 50px; min-width: 0; padding: 0; }
+  .btn.play > span:not(.ic) { display: none; }
+  .btn.play .ic { font-size: 28px; }
+  .infocard { width: min(300px, calc(100% - 16px)); padding: 8px 10px; gap: 8px; }
+  .info-pic { width: 84px; height: 84px; }
+  .info-pic .picon { width: 76px !important; height: 76px !important; }
+  .info-name { font-size: 17px; }
+  .info-body p { font-size: 13px; }
+  .readout { font-size: 15px; padding: 5px 9px; }
+  #toasts { bottom: 20px; }
+}
+.device-btns { display: contents; } .install-btn { color: var(--primary-d); }

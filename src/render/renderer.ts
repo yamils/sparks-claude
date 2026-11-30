@@ -93,7 +93,8 @@ export class Renderer {
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
     this.canvas.width = Math.round(r.width * this.dpr);
     this.canvas.height = Math.round(r.height * this.dpr);
-    const m = r.width > 700 ? 12 : 6; // breathing room so the frame shows
+    // breathing room so the frame shows (thinner on short phone screens, where every pixel of height counts)
+    const m = r.width > 700 && r.height > 420 ? 12 : 6;
     const scale = Math.min((r.width - m * 2) / BOARD_W, (r.height - m * 2) / BOARD_H);
     this.fit = { scale, ox: (r.width - BOARD_W * scale) / 2, oy: (r.height - BOARD_H * scale) / 2, w: BOARD_W * scale, h: BOARD_H * scale };
     this.applyView();

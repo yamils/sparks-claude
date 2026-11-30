@@ -8,6 +8,7 @@ import { LEVELS, WORLDS, levelsOfWorld } from '../levels';
 import { BRIEFS } from '../levels/briefs';
 import { TUTORIAL, TUTORIAL_STEPS } from '../levels/tutorial';
 import { chispaSVG } from '../render/art';
+import { canFullscreen, canInstall, install, isFullscreen, onInstallChange, toggleFullscreen } from './device';
 import { Renderer } from '../render/renderer';
 import { chispa, personalize } from '../chispa';
 import { createPlayer, deletePlayer, freshStart, isExpert, keepProgress, listPlayers, needsFreshStartOffer, playerName, resetProgress, save, setStars, store, switchPlayer } from '../storage';
@@ -16,6 +17,7 @@ import { TitleDemo } from './titleDemo';
 import { showScene, showScenes } from './story';
 import { CLOCK_PIECES, PIECES, SCENES } from '../story';
 import { speak, stopSpeaking, voiceAvailable } from '../voice';
+import { buzz, canVibrate } from '../haptics';
 import { checkAchievements, rank, track, unseenCount, type Achievement } from '../achievements';
 import { applyLook, notebookScreen, type NotebookTab } from './notebook';
 import { COLORS, earned, wallet } from '../shop';
@@ -240,13 +242,28 @@ export function titleScreen() {
           h('button', { class: 'btn', onclick: () => notebookScreen(mount, () => titleScreen(), 'chispa') }, `🛍️ ${T('shop')}`))),
       h('div', { class: 'title-foot' },
         h('button', { class: 'btn ghost', onclick: () => settingsModal() }, `⚙️ ${T('settings')}`),
-        h('button', { class: 'btn ghost', onclick: () => familiesModal() }, `👪 ${T('families')}`))),
+        h('button', { class: 'btn ghost', onclick: () => familiesModal() }, `👪 ${T('families')}`),
+        deviceButtons())),
     h('p', { class: 'dedication' }, T('dedication')),
   );
   mount(el);
   fitPanel(el.querySelector('.title-panel') as HTMLElement, { margin: 8, reserve: 34 });
   demo = new TitleDemo(canvas);
   if (needsFreshStartOffer()) setTimeout(freshStartOffer, 400);
+}
+
+/** "Install on the tablet" (when Chrome offers it) and fullscreen (when playing in the browser). */
+function deviceButtons() {
+  const box = h('span', { class: 'device-btns' });
+  const render = () => {
+    box.innerHTML = '';
+    if (canInstall()) box.append(h('button', { class: 'btn ghost install-btn', onclick: async () => { if (await install()) toast(`📲 ${T('installed')}`); } }, `📲 ${T('installApp')}`));
+    if (canFullscreen()) box.append(h('button', { class: 'btn ghost', 'aria-label': T('fullscreen'), title: T('fullscreen'), onclick: async () => { await toggleFullscreen(); render(); } }, isFullscreen() ? `🗗 ${T('exitFullscreen')}` : `⛶ ${T('fullscreen')}`));
+  };
+  render();
+  onInstallChange(() => { if (box.isConnected) render(); });
+  document.addEventListener('fullscreenchange', () => { if (box.isConnected) render(); });
+  return box;
 }
 
 /** After a big update: lets a player restart the adventure to enjoy everything new (or keep going). */
@@ -657,6 +674,7 @@ export function settingsModal(tab = 0) {
       onOff(T('sound'), s.sound, (v) => { s.sound = v; audio.soundOn = v; save(); }),
       onOff(T('music'), s.music, (v) => { s.music = v; audio.unlock(); audio.setMusic(v); save(); }),
       ...(voiceAvailable() ? [onOff(T('voice'), s.voice, (v) => { s.voice = v; save(); if (v) speak(T('voiceHello'), true); })] : []),
+      ...(canVibrate() ? [onOff(T('vibration'), s.vibrate !== false, (v) => { s.vibrate = v; save(); if (v) buzz('pick', true); })] : []),
     ]],
     [T('tabGame'), () => [
       h('div', { class: 'setting' }, h('span', {}, ''), h('button', { class: 'btn small danger', onclick: async () => {

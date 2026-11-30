@@ -17,6 +17,8 @@ import { CLUES } from './levels/clues';
 import { fitPanel } from './ui/fit';
 import { save, store } from './storage';
 import type { TUTORIAL_STEPS } from './levels/tutorial';
+import { History, restore, snapshot } from './core/history';
+import { buzz, type Buzz } from './haptics';
 
 export type Mode = 'puzzle' | 'sandbox' | 'editor';
 
@@ -125,6 +127,23 @@ export class GameView {
   private viewCtl!: HTMLElement;
   private viewBtns!: { zin: HTMLButtonElement; zout: HTMLButtonElement; reset: HTMLButtonElement };
   private wheelTimer = 0;
+  /** undo / redo of building steps (snapshots of the player's parts) */
+  private hist: History<string>;
+  private undoBtn!: HTMLButtonElement;
+  private redoBtn!: HTMLButtonElement;
+  /** the toolbox and its "there's more" chevrons */
+  private toolWrap: HTMLElement;
+  private moreBtns!: { start: HTMLButtonElement; end: HTMLButtonElement };
+  /** angle / length label next to a part being turned or stretched */
+  private readout: HTMLElement;
+  private readoutTimer = 0;
+  /** press-and-hold card on a toolbox item */
+  private infoCard: HTMLElement | null = null;
+  /** first-time "how to hook up a link" ghost hand */
+  private linkTutEl: HTMLElement | null = null;
+  /** when to look for a link to explain next (not before the board is laid out and the briefing is up) */
+  private linkTutAt = performance.now() / 1000 + 1.5;
+  private linkTutTimer = 0;
   gravity: number;
   air: number;
 
@@ -136,6 +155,7 @@ export class GameView {
     this.fixed = lv.parts.map((p) => ({ ...p, lock: o.mode === 'puzzle' ? true : p.lock }));
     this.mine = (o.draft ?? []).map((p) => ({ ...p }));
     if (editable) { this.mine = this.fixed; this.fixed = []; }
+    this.hist = new History(snapshot(this.mine), 50);
 
     this.canvas = h('canvas', { class: 'board', 'aria-label': o.title ?? L(lv.title) });
     this.r = new Renderer(this.canvas, o.theme);
@@ -144,6 +164,8 @@ export class GameView {
     this.goalsEl = h('div', { class: 'goals' });
     this.bubble = h('div', { class: 'bubble hidden' });
     this.linkBar = h('div', { class: 'linkbar hidden', role: 'status', 'aria-live': 'polite' });
+    this.readout = h('div', { class: 'readout', 'aria-hidden': 'true' });
+    this.toolWrap = this.toolboxWrap();
 
     const header = h('header', { class: 'gamebar' },
       h('button', { class: 'btn icon round', 'aria-label': T('back'), html: icon('back'), onclick: () => this.exit() }),
@@ -162,7 +184,10 @@ export class GameView {
       b.addEventListener('click', () => { audio.ui('click'); set(!get()); b.setAttribute('aria-pressed', String(get())); b.classList.toggle('on', get()); });
       return b;
     };
+    this.undoBtn = h('button', { class: 'btn icon undo', title: T('undo'), 'aria-label': T('undo'), html: icon('undo'), onclick: () => this.undo() }) as HTMLButtonElement;
+    this.redoBtn = h('button', { class: 'btn icon redo', title: T('redo'), 'aria-label': T('redo'), html: icon('redo'), onclick: () => this.redo() }) as HTMLButtonElement;
     controls.append(
+      this.undoBtn, this.redoBtn,
       this.speedButton(),
       toggle('trail', T('trails'), () => this.trails, (v) => { this.trails = v; if (!v) this.r.resetFx(); else track('trails', 1, 'max'); }),
       ...(o.mode !== 'puzzle' ? [toggle('arrow', T('arrows'), () => this.arrows, (v) => (this.arrows = v))] : []),
@@ -194,21 +219,23 @@ export class GameView {
 
     this.coachEl = h('div', { class: 'coach hidden', role: 'status', 'aria-live': 'polite' });
     this.viewCtl = this.viewControls();
-    const stage = h('div', { class: 'stage' }, this.canvas, this.viewCtl, this.actionBar, this.bubble, this.coachEl);
+    const stage = h('div', { class: 'stage' }, this.canvas, this.viewCtl, this.readout, this.actionBar, this.bubble, this.coachEl);
     header.append(this.linkBar);
     this.stageEl = stage;
     const rotate = h('div', { class: 'rotate-hint', role: 'status' }, h('div', { class: 'mascot', html: chispaSVG(110) }), h('p', {}, `🔄 ${T('rotatePhone')}`),
       h('button', { class: 'btn ghost', onclick: () => this.exit() }, `◀ ${T('back')}`));
-    this.el = h('div', { class: `game mode-${o.mode}` }, header, stage, h('footer', { class: 'gamefoot' }, this.toolbox, controls), rotate);
+    this.el = h('div', { class: `game mode-${o.mode}` }, header, stage, h('footer', { class: 'gamefoot' }, this.toolWrap, controls), rotate);
 
     this.bindPointer(stage);
-    this.ro = new ResizeObserver(() => { this.r.resize(); this.placeActionBar(); this.placeViewCtl(); if (this.o.coach) this.placeCoach(); });
+    this.ro = new ResizeObserver(() => { this.r.resize(); this.placeActionBar(); this.placeViewCtl(); this.updateMore(); if (this.o.coach) this.placeCoach(); });
     this.ro.observe(this.canvas);
+    this.ro.observe(this.toolbox);
     this.keyHandler = this.keyHandler.bind(this);
     window.addEventListener('keydown', this.keyHandler);
     this.rebuild();
     this.updatePlayBtn();
     this.updateViewCtl();
+    this.updateUndo();
     this.renderToolbox();
     this.renderGoals();
     this.raf = requestAnimationFrame((t) => this.frame(t));
@@ -311,6 +338,310 @@ export class GameView {
 
   /** bottom-left corner of the stage, inside the frame margin when there is room */
   private placeViewCtl() { this.updateViewCtl(); }
+
+
+  // ------------------------------------------------------------ undo / redo (see core/history.ts)
+  private updateUndo() {
+    if (!this.undoBtn) return;
+    this.undoBtn.disabled = this.running || !this.hist.canUndo;
+    this.redoBtn.disabled = this.running || !this.hist.canRedo;
+  }
+
+  /** busy with a finger (drag, two-finger gesture): history waits until it's over */
+  private get busy() { return !!(this.drag || this.gesture); }
+
+  undo() {
+    if (this.running || this.busy) return;
+    const s = this.hist.undo();
+    if (s === null) return;
+    this.applySnapshot(s);
+    toast(T('undone'), 900);
+  }
+
+  redo() {
+    if (this.running || this.busy) return;
+    const s = this.hist.redo();
+    if (s === null) return;
+    this.applySnapshot(s);
+    toast(T('redone'), 900);
+  }
+
+  private applySnapshot(s: string) {
+    audio.ui('click');
+    this.cancelLink(false);
+    this.select(null);
+    this.invalid = null;
+    // same array (the editor and drafts hold on to it), new parts
+    this.mine.splice(0, this.mine.length, ...restore<Placement>(s));
+    this.rebuild();
+    this.renderToolbox();
+    this.o.onChange?.(this.mine);
+    this.updateUndo();
+    // the tutorial follows the board back: undoing the rotation asks for it again
+    const steps = this.o.coach;
+    if (steps) {
+      let i = 0;
+      while (i < steps.length && this.coachDone(steps[i].id)) i++;
+      if (i < this.coachIdx) { this.coachIdx = i; this.renderCoach(); }
+    }
+  }
+
+  // ------------------------------------------------------------ toolbox "there's more" chevrons
+  private toolboxWrap() {
+    const mk = (side: 'start' | 'end') => {
+      const b = h('button', { class: `tmore ${side}`, tabindex: '-1', title: T('moreParts'), 'aria-label': T('moreParts'), html: icon('chev') }) as HTMLButtonElement;
+      b.addEventListener('click', () => { audio.ui('click'); this.scrollTools(side === 'start' ? -1 : 1); });
+      return b;
+    };
+    this.moreBtns = { start: mk('start'), end: mk('end') };
+    this.toolbox.addEventListener('scroll', () => this.updateMore(), { passive: true });
+    // a long press must not open the browser's menu
+    this.toolbox.addEventListener('contextmenu', (e) => e.preventDefault());
+    return h('div', { class: 'toolwrap' }, this.moreBtns.start, this.toolbox, this.moreBtns.end);
+  }
+
+  private get toolsVertical() { return getComputedStyle(this.toolbox).flexDirection.startsWith('column'); }
+
+  /** fades + chevrons on the edges that still hide parts */
+  private updateMore() {
+    const tb = this.toolbox;
+    if (!tb.isConnected) return;
+    const v = this.toolsVertical;
+    const pos = v ? tb.scrollTop : tb.scrollLeft;
+    const max = v ? tb.scrollHeight - tb.clientHeight : tb.scrollWidth - tb.clientWidth;
+    this.toolWrap.classList.toggle('vertical', v);
+    this.toolWrap.classList.toggle('more-start', max > 4 && pos > 4);
+    this.toolWrap.classList.toggle('more-end', max > 4 && pos < max - 4);
+  }
+
+  /** one page of parts forward (1) or back (-1) */
+  private scrollTools(dir: 1 | -1) {
+    const tb = this.toolbox, v = this.toolsVertical;
+    const page = Math.max(60, (v ? tb.clientHeight : tb.clientWidth) * 0.8) * dir;
+    tb.scrollBy({ [v ? 'top' : 'left']: page, behavior: this.calm ? 'auto' : 'smooth' });
+    setTimeout(() => this.updateMore(), this.calm ? 0 : 400);
+  }
+
+  // ------------------------------------------------------------ feedback: angle label, vibration
+  private haptic(k: Buzz) { buzz(k, store().vibrate !== false); }
+
+  /** "30°" / "↔ 240" next to a part being turned or stretched; fades out after a second */
+  private showReadout(p: Placement, angle: boolean, length: boolean) {
+    const parts: string[] = [];
+    if (angle) { const a = norm(p.a ?? 0); const sgn = a > 180 ? a - 360 : a; parts.push(`${sgn < 0 ? '−' : ''}${Math.abs(sgn)}°`); }
+    if (length && p.w !== undefined) parts.push(`↔ ${p.w}`);
+    if (!parts.length) return;
+    const el = this.readout;
+    el.textContent = parts.join(' · ');
+    const s = CATALOG[p.t].size(p);
+    const ext = Math.max(s.w, s.h) / 2 + Math.abs(s.oy ?? 0);
+    const c = this.r.toScreen(p.x, p.y);
+    const k = this.r.scale;
+    const lw = el.offsetWidth || 70, lh = el.offsetHeight || 34;
+    const W = this.canvas.clientWidth, H = this.canvas.clientHeight;
+    // under the part (the menu sits above it); above it with two fingers or no room below
+    let y = c.y + Math.min(ext, 140) * k + 8;
+    if (this.gesture || y + lh > H - 6) y = c.y - Math.min(ext, 140) * k - lh - 8;
+    const clampY = (v: number) => Math.max(6, Math.min(H - lh - 6, v));
+    y = clampY(y);
+    let x = Math.max(6, Math.min(W - lw - 6, c.x - lw / 2));
+    // never on top of the part's menu: the other side of the part, or else beside the menu
+    const bar = this.actionBar;
+    if (!bar.classList.contains('hidden') && bar.offsetWidth) {
+      const cr = this.canvas.getBoundingClientRect(), br = bar.getBoundingClientRect();
+      const bx = br.left - cr.left, by = br.top - cr.top;
+      const hits = (yy: number, xx = x) => xx < bx + br.width + 4 && xx + lw > bx - 4 && yy < by + br.height + 4 && yy + lh > by - 4;
+      if (hits(y)) {
+        const other = clampY(y > c.y ? c.y - Math.min(ext, 140) * k - lh - 8 : c.y + Math.min(ext, 140) * k + 8);
+        if (!hits(other)) y = other;
+        else {
+          y = clampY(by + (br.height - lh) / 2);
+          x = bx + br.width + 8 + lw <= W - 6 ? bx + br.width + 8 : Math.max(6, bx - lw - 8);
+        }
+      }
+    }
+    el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    el.classList.add('show');
+    clearTimeout(this.readoutTimer);
+    this.readoutTimer = window.setTimeout(() => el.classList.remove('show'), 1000);
+  }
+
+  // ------------------------------------------------------------ press-and-hold card on a toolbox item
+  /** a press on a toolbox item: held still for 450 ms, it opens the part's card instead */
+  private armLongPress(e: PointerEvent, t: PartType, rect: DOMRect) {
+    const id = e.pointerId, x0 = e.clientX, y0 = e.clientY;
+    const off = () => {
+      clearTimeout(timer);
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+    };
+    const move = (ev: PointerEvent) => { if (ev.pointerId === id && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) off(); };
+    const end = (ev: PointerEvent) => { if (ev.pointerId === id) off(); };
+    const timer = window.setTimeout(() => { off(); this.longPress(t, rect, id); }, 450);
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+  }
+
+  private longPress(t: PartType, rect: DOMRect, pointerId: number) {
+    if (this.destroyed) return;
+    // the press doesn't put anything on the board
+    const d = this.drag;
+    if (d?.isNew && d.p.t === t) { this.drag = null; this.removePart(d.p, false); }
+    if (this.linking?.t === t && !this.linking.pts.length) this.cancelLink(false);
+    this.toolbox.classList.remove('drop-remove');
+    this.invalid = null;
+    this.bubble.classList.add('hidden');
+    this.closeLinkTutorial();
+    this.openInfoCard(t, rect);
+    this.haptic('pick');
+    // it stays open after the finger lifts so there's time to read; the next touch anywhere closes it
+    void pointerId;
+    const close = () => { this.closeInfoCard(); window.removeEventListener('pointerdown', close, true); };
+    window.addEventListener('pointerdown', close, true);
+  }
+
+  private openInfoCard(t: PartType, rect: DOMRect) {
+    this.closeInfoCard();
+    const m = CATALOG[t];
+    const left = this.inventoryLeft(t);
+    const count = !Number.isFinite(left) ? T('leftAny') : left <= 0 ? T('leftNone') : left === 1 ? T('leftOne') : T('leftN', { n: String(left) });
+    const card = h('div', { class: 'infocard', role: 'tooltip' },
+      h('div', { class: 'info-pic' }, partIcon(t, 96)),
+      h('div', { class: 'info-body' },
+        h('strong', { class: 'info-name' }, L(m.name)),
+        h('p', {}, L(m.fact)),
+        h('span', { class: `info-count ${left <= 0 ? 'none' : ''}` }, count)));
+    this.stageEl.append(card);
+    this.infoCard = card;
+    // next to the item: above it on the bottom toolbox, beside it in the phone's side column
+    const sr = this.stageEl.getBoundingClientRect();
+    const cw = card.offsetWidth, ch = card.offsetHeight;
+    let x: number, y: number;
+    if (this.toolsVertical) { x = 8; y = rect.top + rect.height / 2 - sr.top - ch / 2; }
+    else { x = rect.left + rect.width / 2 - sr.left - cw / 2; y = sr.height - ch - 10; }
+    card.style.left = `${Math.round(Math.max(8, Math.min(sr.width - cw - 8, x)))}px`;
+    card.style.top = `${Math.round(Math.max(8, Math.min(sr.height - ch - 8, y)))}px`;
+    speak(`${L(m.name)}. ${L(m.fact)}`);
+  }
+
+  private closeInfoCard() { this.infoCard?.remove(); this.infoCard = null; }
+
+  // ------------------------------------------------------------ first-time link mini tutorial
+  /** checked a couple of times a second while building: a link in the toolbox never shown before */
+  private maybeLinkTutorial() {
+    if (this.running || this.briefEl || this.linking || this.busy || this.o.coach || this.o.mode === 'editor' || this.r.zoomed) return;
+    if (this.clueEl || this.infoCard || !this.canvas.clientWidth || !this.r.fit.w) return;
+    for (const t of TOOLBOX_ORDER) {
+      const kind = CATALOG[t].link;
+      if (!kind || this.inventoryLeft(t) <= 0) continue;
+      if (this.o.mode === 'puzzle' && !(this.o.level.inventory[t] ?? 0)) continue;
+      const key = `lt:${kind}`;
+      if (store().seen[key]) continue;
+      const pair = this.linkTutorialPair(t, kind);
+      if (!pair) continue;
+      const item = this.toolbox.querySelector(`[data-t="${t}"]`) as HTMLElement | null;
+      if (!item) continue;
+      store().seen[key] = true;
+      save();
+      this.showLinkTutorial(kind, item, pair);
+      return;
+    }
+  }
+
+  /** two real parts on the board the link could join (drivers / sources first) */
+  private linkTutorialPair(t: PartType, kind: LinkKind): [Placement, Placement] | null {
+    const ok = this.all.filter((q) => q.t !== 'spark' && linkEligible(kind, q));
+    const rank = (q: Placement) => kind === 'belt' ? (q.t === 'motor' || q.t === 'windmill' ? 0 : q.t === 'wheel' || q.t === 'gear' ? 2 : 1)
+      : kind === 'cable' ? (q.t === 'battery' || q.t === 'generator' || q.t === 'solar' ? 0 : 1)
+      : (CATALOG[q.t].dynamic ? 0 : 1);
+    ok.sort((a, b) => rank(a) - rank(b));
+    for (const a of ok) for (const b of ok) {
+      if (a === b) continue;
+      const ea = snapEnd(kind, a, a), eb = snapEnd(kind, b, b);
+      if (!linkProblem({ t, x: ea.x, y: ea.y, x2: eb.x, y2: eb.y }, this.all)) return [a, b];
+    }
+    return null;
+  }
+
+  private showLinkTutorial(kind: LinkKind, item: HTMLElement, [a, b]: [Placement, Placement]) {
+    this.closeLinkTutorial();
+    // the item in view inside the toolbox (only the toolbox scrolls, never the page)
+    const tb = this.toolbox, tr = tb.getBoundingClientRect(), r0 = item.getBoundingClientRect();
+    if (this.toolsVertical) { if (r0.top < tr.top || r0.bottom > tr.bottom) tb.scrollTop += r0.top - tr.top - 8; }
+    else if (r0.left < tr.left || r0.right > tr.right) tb.scrollLeft += r0.left - tr.left - 8;
+    this.updateMore();
+    const text = T(kind === 'belt' ? 'linkTutBelt' : kind === 'cable' ? 'linkTutCable' : 'linkTutCord');
+    const cr = this.canvas.getBoundingClientRect(), sr = this.stageEl.getBoundingClientRect(), ir = item.getBoundingClientRect();
+    const scr = (q: Placement) => { const e = snapEnd(kind, q, q), s = this.r.toScreen(e.x, e.y); return { x: cr.left + s.x, y: cr.top + s.y }; };
+    const P0 = { x: ir.left + ir.width / 2, y: ir.top + ir.height / 2 }, PA = scr(a), PB = scr(b);
+    const close = h('button', { class: 'btn icon tiny', 'aria-label': T('close'), html: icon('close'), onclick: () => this.closeLinkTutorial() });
+    const card = h('div', { class: 'lt-card', role: 'status' }, h('div', { class: 'mascot', html: chispaSVG(40) }), h('p', {}, text), close);
+    const layer = h('div', { class: 'linktut' }, card);
+    document.body.append(layer);
+    this.linkTutEl = layer;
+    speak(text);
+    // the sentence goes to the top or the bottom of the board, away from the two parts
+    const midY = (PA.y + PB.y) / 2;
+    const top = midY > sr.top + sr.height / 2;
+    card.style.left = `${Math.round(sr.left + sr.width / 2)}px`;
+    card.style.top = top ? `${Math.round(sr.top + 8)}px` : '';
+    card.style.bottom = top ? '' : `${Math.round(window.innerHeight - sr.bottom + 8)}px`;
+    const calm = this.calm;
+    if (!calm) {
+      const color = kind === 'belt' ? '#ff8c42' : kind === 'cable' ? '#ffd166' : '#c8873a';
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('class', 'lt-lines');
+      const line = (p: { x: number; y: number }, q: { x: number; y: number }, cls: string) => {
+        const l = document.createElementNS(ns, 'line');
+        l.setAttribute('x1', String(p.x)); l.setAttribute('y1', String(p.y)); l.setAttribute('x2', String(q.x)); l.setAttribute('y2', String(q.y));
+        l.setAttribute('class', cls); l.setAttribute('stroke', color);
+        svg.append(l);
+        return l;
+      };
+      const ring = (p: { x: number; y: number }) => {
+        const c = document.createElementNS(ns, 'circle');
+        c.setAttribute('cx', String(p.x)); c.setAttribute('cy', String(p.y)); c.setAttribute('r', '22'); c.setAttribute('class', 'lt-ring');
+        svg.append(c);
+        return c;
+      };
+      const l1 = line(P0, PA, 'lt-drag'), l2 = line(PA, PB, 'lt-link');
+      const rA = ring(PA), rB = ring(PB);
+      const hand = h('div', { class: 'lt-hand' }, '👆');
+      layer.prepend(svg, hand);
+      const dur = 3600, it = 3;
+      const at = (p: { x: number; y: number }, sc = 1) => `translate(${p.x}px, ${p.y}px) scale(${sc})`;
+      hand.animate([
+        { transform: at(P0), opacity: 0, offset: 0 },
+        { transform: at(P0), opacity: 1, offset: 0.08 },
+        { transform: at(P0, 0.82), opacity: 1, offset: 0.16 },
+        { transform: at(PA, 0.82), opacity: 1, offset: 0.46 },
+        { transform: at(PA), opacity: 1, offset: 0.54 },
+        { transform: at(PB), opacity: 1, offset: 0.72 },
+        { transform: at(PB, 0.82), opacity: 1, offset: 0.78 },
+        { transform: at(PB), opacity: 1, offset: 0.86 },
+        { transform: at(PB), opacity: 0, offset: 1 },
+      ], { duration: dur, iterations: it, easing: 'ease-in-out' });
+      const len1 = Math.hypot(PA.x - P0.x, PA.y - P0.y);
+      l1.style.strokeDasharray = `${len1}`;
+      l1.animate([
+        { strokeDashoffset: len1, opacity: 1, offset: 0 }, { strokeDashoffset: len1, opacity: 1, offset: 0.16 },
+        { strokeDashoffset: 0, opacity: 1, offset: 0.46 }, { strokeDashoffset: 0, opacity: 0.25, offset: 0.78 }, { strokeDashoffset: 0, opacity: 0, offset: 1 },
+      ], { duration: dur, iterations: it });
+      l2.animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.78 }, { opacity: 1, offset: 0.82 }, { opacity: 1, offset: 0.95 }, { opacity: 0, offset: 1 }], { duration: dur, iterations: it });
+      rA.animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.44 }, { opacity: 1, offset: 0.5 }, { opacity: 0.6, offset: 0.95 }, { opacity: 0, offset: 1 }], { duration: dur, iterations: it });
+      rB.animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.76 }, { opacity: 1, offset: 0.8 }, { opacity: 0.6, offset: 0.95 }, { opacity: 0, offset: 1 }], { duration: dur, iterations: it });
+      this.linkTutTimer = window.setTimeout(() => { hand.remove(); svg.remove(); this.linkTutTimer = window.setTimeout(() => this.closeLinkTutorial(), 4000); }, dur * it);
+    } else this.linkTutTimer = window.setTimeout(() => this.closeLinkTutorial(), 10000);
+  }
+
+  private closeLinkTutorial() {
+    clearTimeout(this.linkTutTimer);
+    this.linkTutEl?.remove();
+    this.linkTutEl = null;
+  }
 
   // ------------------------------------------------------------ helpers
   get all() { return [...this.fixed, ...this.mine]; }
@@ -442,13 +773,19 @@ export class GameView {
     if (types.length === 0) this.toolbox.append(h('div', { class: 'empty' }, '—'));
     for (const t of types) {
       const left = this.inventoryLeft(t);
-      const item = h('button', { class: `tool ${left <= 0 ? 'used' : ''}`, 'aria-label': L(CATALOG[t].name), title: L(CATALOG[t].name) },
+      const item = h('button', { class: `tool ${left <= 0 ? 'used' : ''}`, 'data-t': t, 'aria-label': L(CATALOG[t].name), title: L(CATALOG[t].name) },
         partIcon(t, 48),
         h('span', { class: 'tlabel' }, L(CATALOG[t].short)),
         Number.isFinite(left) ? h('span', { class: 'count' }, String(left)) : null);
-      item.addEventListener('pointerdown', (e) => this.startToolDrag(e, t));
+      item.addEventListener('pointerdown', (e) => {
+        // (measured first: starting a drag redraws the toolbox)
+        const rect = item.getBoundingClientRect();
+        this.startToolDrag(e, t);
+        this.armLongPress(e, t, rect);
+      });
       this.toolbox.append(item);
     }
+    requestAnimationFrame(() => this.updateMore());
   }
 
   private renderGoals() {
@@ -513,6 +850,9 @@ export class GameView {
     this.acc = 0;
     audio.ui('whoosh');
     this.updatePlayBtn();
+    this.updateUndo();
+    this.closeLinkTutorial();
+    this.closeInfoCard();
     this.el.classList.add('running');
   }
 
@@ -520,6 +860,7 @@ export class GameView {
     this.running = false;
     this.rebuild();
     this.updatePlayBtn();
+    this.updateUndo();
     this.renderGoals();
     this.el.classList.remove('running');
   }
@@ -570,6 +911,7 @@ export class GameView {
       if (this.sim.steps % 12 === 0) this.renderGoals();
       if (this.sim.won && !this.won) {
         this.won = true;
+        this.haptic('win');
         this.renderGoals();
         const stars = 1 + Math.min(2, this.sim.sparksGot);
         setTimeout(() => !this.destroyed && this.o.onWin?.(stars, this.sim), 1300);
@@ -577,6 +919,7 @@ export class GameView {
       this.checkStuck();
     }
     if (this.o.coach) this.advanceCoach();
+    else if (!this.linkTutEl && this.now > this.linkTutAt) { this.linkTutAt = this.now + 0.6; this.maybeLinkTutorial(); }
     this.stepViewAnim(now);
     this.r.draw(this.sim, now / 1000, {
       selected: this.running ? null : this.selected,
@@ -762,7 +1105,7 @@ export class GameView {
   /** Touch controls: 'menu' = floating buttons, 'gestures' = two-finger move / rotate / pinch-to-resize. */
   get gestureMode() { return store().controls === 'gestures'; }
   private pointers = new Map<number, { x: number; y: number }>();
-  private gesture: { p: Placement; start: Placement; a0: number; d0: number; m0: { x: number; y: number }; isNew: boolean; att: Attachment[] } | null = null;
+  private gesture: { p: Placement; start: Placement; a0: number; d0: number; m0: { x: number; y: number }; isNew: boolean; att: Attachment[]; shownA?: number; shownW?: number } | null = null;
 
   private bindPointer(stage: HTMLElement) {
     const toBoard = (cx: number, cy: number) => {
@@ -878,6 +1221,7 @@ export class GameView {
       this.drag = { p, dx: b.x - p.x, dy: b.y - p.y, ox: p.x, oy: p.y, isNew: false, moved: false, startX: e.clientX, startY: e.clientY, att: isLink(p) ? [] : this.attachedLinks(p), orig: { ...p } };
       this.select(p);
       audio.ui('pick');
+      this.haptic('pick');
     });
     const move = (e: PointerEvent) => {
       if (this.pointers.has(e.pointerId)) this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -897,6 +1241,10 @@ export class GameView {
         }
         this.followLinks(q, gs.att);
         this.invalid = placementValid(q, this.all) ? null : q;
+        if ((q.a ?? 0) !== (gs.shownA ?? gs.start.a ?? 0) || q.w !== (gs.shownW ?? gs.start.w)) {
+          this.showReadout(q, !!m.rotStep, !!m.resizable);
+          gs.shownA = q.a ?? 0; gs.shownW = q.w;
+        }
         this.rebuild();
         return;
       }
@@ -943,8 +1291,9 @@ export class GameView {
           if (gs.isNew) this.removePart(gs.p, false);
           else { Object.assign(gs.p, gs.start); this.followLinks(gs.p, gs.att); }
           audio.ui('error');
+          this.haptic('invalid');
           toast(T('cantPlace'), 1500);
-        } else { audio.ui('drop'); this.select(gs.p); }
+        } else { audio.ui('drop'); this.haptic('drop'); this.select(gs.p); }
         this.pointers.clear(); // the remaining finger doesn't start a new drag
         this.invalid = null;
         this.changed();
@@ -986,9 +1335,11 @@ export class GameView {
         if (d.isNew) { this.removePart(d.p, false); }
         else { d.p.x = d.ox; d.p.y = d.oy; this.followLinks(d.p, d.att); }
         audio.ui('error');
+        this.haptic('invalid');
         toast(T('cantPlace'), 1800);
       } else {
         audio.ui('drop');
+        if (d.moved) this.haptic('drop');
         this.select(d.p);
       }
       this.invalid = null;
@@ -1052,6 +1403,7 @@ export class GameView {
     this.rebuild();
     this.renderToolbox();
     audio.ui('pick');
+    this.haptic('pick');
   }
 
   // ------------------------------------------------------------ links (belt, cord)
@@ -1065,6 +1417,7 @@ export class GameView {
     this.cancelLink(false);
     this.select(null);
     this.bubble.classList.add('hidden');
+    this.closeLinkTutorial();
     this.linking = { t, kind, pts: [], hooked: [], finger: null, ok: null, down: true, hookedNow: false };
     audio.ui('pick');
     this.renderLinkBar();
@@ -1138,6 +1491,7 @@ export class GameView {
     lk.hooked.push(q);
     lk.hookedNow = true;
     audio.ui('pick');
+    this.haptic('link');
     this.renderLinkBar();
   }
 
@@ -1184,6 +1538,7 @@ export class GameView {
     lk.hookedNow = false;
     if (!v.ok) {
       audio.ui('error');
+      this.haptic('invalid');
       const no = lk.kind === 'belt' ? 'beltNo' : lk.kind === 'cable' ? 'cableNo' : 'cordNo';
       const msg = { no, ends: no, same: 'linkSame', close: 'linkClose', still: 'linkStill', short: 'linkShort' } as const;
       toast(T(msg[v.problem ?? 'no']), 1800);
@@ -1197,6 +1552,7 @@ export class GameView {
     this.linking = null;
     this.linkBar.classList.add('hidden');
     audio.ui('drop');
+    this.haptic('link');
     this.select(p);
     this.changed();
     if (!GameView.toldLink.has(p.t)) { GameView.toldLink.add(p.t); this.partInfo(p.t); }
@@ -1265,6 +1621,9 @@ export class GameView {
 
   private changed() {
     this.pruneLinks();
+    // a finished edit is one step back for undo (drags in progress don't call this)
+    this.hist.commit(snapshot(this.mine));
+    this.updateUndo();
     this.rebuild();
     this.renderToolbox();
     this.o.onChange?.(this.mine);
@@ -1286,9 +1645,12 @@ export class GameView {
       if (backup.w === undefined) delete p.w;
       this.followLinks(p, att);
       audio.ui('error');
+      this.haptic('invalid');
       toast(T('cantPlace'), 1500);
     }
     this.changed();
+    const turned = (p.a ?? 0) !== (backup.a ?? 0), stretched = p.w !== backup.w;
+    if (turned || stretched) this.showReadout(p, turned, stretched);
     this.renderActionBar();
   }
 
@@ -1402,6 +1764,13 @@ export class GameView {
     if ((e.target as HTMLElement)?.tagName === 'INPUT' || (e.target as HTMLElement)?.tagName === 'SELECT') return;
     if (e.key === ' ') { e.preventDefault(); this.toggleRun(); return; }
     if (e.key === 'Escape' && this.linking) { this.cancelLink(); return; }
+    if (e.key === 'Escape' && (this.linkTutEl || this.infoCard)) { this.closeLinkTutorial(); this.closeInfoCard(); return; }
+    // undo / redo: Ctrl/⌘+Z, Ctrl/⌘+Shift+Z, Ctrl+Y
+    if ((e.ctrlKey || e.metaKey) && !e.altKey) {
+      const k = e.key.toLowerCase();
+      if (k === 'z') { e.preventDefault(); if (e.shiftKey) this.redo(); else this.undo(); return; }
+      if (k === 'y') { e.preventDefault(); this.redo(); return; }
+    }
     // board zoom: + / − / 0 (also while the invention runs); Ctrl/⌘ combos stay the browser's own
     if (!e.ctrlKey && !e.metaKey && !e.altKey) {
       if (e.key === '+' || e.key === '=') { e.preventDefault(); this.zoomStep(1); return; }
@@ -1432,6 +1801,9 @@ export class GameView {
     this.ro.disconnect();
     window.removeEventListener('keydown', this.keyHandler);
     clearTimeout(this.wheelTimer);
+    clearTimeout(this.readoutTimer);
+    this.closeLinkTutorial();
+    this.closeInfoCard();
     this.cleanup.forEach((f) => f());
   }
 
