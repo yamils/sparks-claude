@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { SEED, btn, expectFits, gearButton, open, passAdultGate, settle, titleItem } from './helpers';
+import { CHALLENGES } from '../src/levels/challenges';
 
 // One test per screen and size, each in a fresh browser context (Playwright's default).
 
@@ -83,6 +84,25 @@ test.describe('worlds and levels', () => {
     await expectFits(page, 'replay dialog');
   });
 
+  // "Desafíos extra": a won level offers its challenges (SEED has w1-1 won)
+  test('challenges dialog', async ({ page }) => {
+    test.skip(!CHALLENGES['w1-1']?.length, 'w1-1 has no extra challenges');
+    await toLevels(page);
+    await page.locator('.lvl').first().click();
+    await expect(page.locator('.modal .replay .ch-item').first()).toBeVisible();
+    await expectFits(page, 'challenges dialog');
+  });
+
+  test('challenge run', async ({ page }) => {
+    test.skip(!CHALLENGES['w1-1']?.length, 'w1-1 has no extra challenges');
+    await toLevels(page);
+    await page.locator('.lvl').first().click();
+    await page.locator('.modal .replay .ch-item').first().click();
+    await expect(page.locator('.game .stage')).toBeVisible();
+    await expect(page.locator('.goal.ch-rule').first()).toBeAttached();
+    await expectFits(page, 'challenge run');
+  });
+
   test('story scene', async ({ page }) => {
     await open(page, SEED({ scenes: {} }), '/?level=w1-2');
     await expect(page.locator('.story-card')).toBeVisible();
@@ -114,6 +134,17 @@ test.describe('game', () => {
     await expect(page.locator('.modal .win')).toBeVisible({ timeout: 15_000 });
     await settle(page, 900); // stars pop in
     await expectFits(page, 'win modal');
+  });
+
+  test('challenge win modal', async ({ page }) => {
+    // the quickest one to watch: Jupiter's strong gravity, else whatever w1-1 has
+    const ch = CHALLENGES['w1-1']?.find((c) => c.id === 'jupiter') ?? CHALLENGES['w1-1']?.[0];
+    test.skip(!ch, 'w1-1 has no extra challenges');
+    await open(page, SEED(), `/?level=w1-1&challenge=${ch!.id}&solution=1`);
+    await page.locator('.gamefoot .btn.play').click();
+    await expect(page.locator('.modal .ch-win')).toBeVisible({ timeout: 25_000 });
+    await settle(page, 900);
+    await expectFits(page, 'challenge win modal');
   });
 
   test('sandbox', async ({ page }) => {

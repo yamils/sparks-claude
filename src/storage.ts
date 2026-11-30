@@ -29,6 +29,8 @@ export interface SaveData {
   elegant: Record<string, boolean>;
   /** levels solved in a way clearly different from the reference solution ("¡Otra forma!") */
   otherWay: Record<string, boolean>;
+  /** "Desafíos extra" won, keyed `${level}/${challenge}` (see core/challenge.ts) */
+  challenges: Record<string, boolean>;
   /** achievement id -> unlock time */
   achievements: Record<string, number>;
   /** notebook items already opened (to show "new!" badges): 'x:<level>' or 'a:<achievement>' */
@@ -86,7 +88,7 @@ const keyOf = (id: string) => `chispa.save.v1:${id}`;
 
 function defaults(): SaveData {
   const nav = typeof navigator !== 'undefined' ? navigator.language : 'es';
-  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, prefsV: 3, contentV: CONTENT_VERSION, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, otherWay: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, vibrate: true, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, battery: 'auto', play: {}, playAll: 0, wellbeing: { breakMin: 30, dailyMin: 0, unlockedDay: '' }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
+  return { v: 1, lang: nav.startsWith('en') ? 'en' : 'es', sound: true, music: true, prefsV: 3, contentV: CONTENT_VERSION, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, otherWay: {}, challenges: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, vibrate: true, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, battery: 'auto', play: {}, playAll: 0, wellbeing: { breakMin: 30, dailyMin: 0, unlockedDay: '' }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
 }
 
 let data: SaveData = defaults();
@@ -108,6 +110,8 @@ function parse(raw: string | null): SaveData {
   // battery saver came later: automatic unless the player chose
   if (out.battery !== 'on' && out.battery !== 'off') out.battery = 'auto';
   if (!out.otherWay || typeof out.otherWay !== 'object') out.otherWay = {};
+  // the extra challenges came later
+  if (!out.challenges || typeof out.challenges !== 'object') out.challenges = {};
   // play time and healthy breaks came later: start counting from now, breaks suggested every 30 min, no daily limit
   out.play = isObj(loaded.play) ? Object.fromEntries(Object.entries(loaded.play).filter(([k, v]) => /^\d{4}-\d{2}-\d{2}$/.test(k) && typeof v === 'number' && isFinite(v) && v > 0)) as Record<string, number> : {};
   if (typeof out.playAll !== 'number' || !isFinite(out.playAll) || out.playAll < 0) out.playAll = 0;
@@ -223,6 +227,7 @@ export function resetProgress() {
   data.tries = {};
   data.elegant = {};
   data.otherWay = {};
+  data.challenges = {};
   data.achievements = {};
   data.seen = {};
   data.tried = {};
@@ -282,7 +287,7 @@ export const backupFileName = (d = new Date()) =>
   `taller-de-chispa-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
 
 /** Fields that must be plain objects: anything else (a hand-edited file) falls back to the default. */
-const RECORDS = ['stars', 'drafts', 'tries', 'elegant', 'otherWay', 'achievements', 'seen', 'tried', 'stats', 'owned', 'skins', 'scenes', 'play'] as const;
+const RECORDS = ['stars', 'drafts', 'tries', 'elegant', 'otherWay', 'challenges', 'achievements', 'seen', 'tried', 'stats', 'owned', 'skins', 'scenes', 'play'] as const;
 function sanitize(raw: Record<string, any>): Record<string, any> {
   const out: Record<string, any> = { ...raw };
   for (const k of RECORDS) if (k in out && !isObj(out[k])) delete out[k];

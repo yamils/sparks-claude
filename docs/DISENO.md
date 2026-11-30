@@ -162,3 +162,7 @@ Si un nivel se gana con una solución claramente distinta de la de referencia (o
 
 ## Repetición en cámara lenta
 En la ventana de victoria, «🐢 Cámara lenta» repite la corrida ganadora a 0,3× con los rastros prendidos; opcionalmente la cámara acompaña (con zoom suave) a la pieza que más se movió en esa corrida (se desactiva con «menos movimiento»). Se puede mirar o grabar como video para compartirlo: igual que «Grabar», el video vive solo en memoria y se borra al cerrar, salvo que la familia toque Guardar o Compartir. La ventana de victoria espera a que termine la repetición.
+
+## Desafíos extra (rejugabilidad)
+
+Al ganar un nivel se abren de 1 a 3 **desafíos extra** del mismo invento, sin tocar la física: *Sin <pieza>* (la pieza sale de la caja), *Con N piezas o menos* (menos que la solución de Chispa), *Juntá todas las chispas*, *En la Luna / en Júpiter / de vuelta en la Tierra* (otra gravedad) y *Más rápido* (ganar antes de T segundos). La regla vive en `src/core/challenge.ts` y se revisa al ganar; cada desafío de `src/levels/challenges.ts` trae una solución de referencia que `tests/challenges.test.ts` corre sin pantalla, y el test también comprueba que la solución original del nivel no alcanza (salvo un viaje de gravedad cuando es el único desafío del nivel). Las soluciones se buscaron con `scripts/challenge-search.ts`. Los desafíos superados se guardan por nivel (🎯 en la tarjeta), suman puntos de inventor y dan los logros 🎯 5, 🏹 25 y 🥇 60.

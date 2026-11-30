@@ -9,7 +9,8 @@ import { audio } from './audio';
 import { setLang } from './i18n';
 import { load, store } from './storage';
 import { loadLevels } from './levels/load';
-import { playLevel, titleScreen } from './ui/screens';
+import { playChallenge, playLevel, titleScreen } from './ui/screens';
+import { challengeDraftKey } from './core/challenge';
 import { applyLook, celebrate } from './ui/look';
 import { onUnlock } from './achievements';
 import { playIntro } from './ui/intro';
@@ -27,15 +28,21 @@ onUnlock(celebrate);
 // healthy breaks: play time per day (on this device only), break suggestions, optional daily limit
 startWellbeing();
 
-// Deep links (also used by automated screenshot checks): ?level=w1-1[&solution=1]
+// Deep links (also used by automated screenshot checks): ?level=w1-1[&solution=1], ?level=w1-1&challenge=moon[&solution=1]
 const params = new URLSearchParams(location.search);
 const id = params.get('level');
 // the opening animation plays once per launch (not for deep links used by tests)
 if (id) {
   // the level data is not part of the first download (see levels/load.ts)
-  void loadLevels().then(({ levelById }) => {
+  void loadLevels().then(({ levelById, CHALLENGES }) => {
     const lv = levelById(id);
     if (!lv) return titleScreen();
+    // an extra challenge of the level: ?level=w1-1&challenge=moon[&solution=1]
+    const ch = CHALLENGES[lv.id]?.find((c) => c.id === params.get('challenge'));
+    if (ch) {
+      if (params.get('solution')) store().drafts[challengeDraftKey(lv.id, ch)] = ch.solution;
+      return playChallenge(lv, ch);
+    }
     if (params.get('solution')) store().drafts[lv.id] = lv.solution ?? [];
     playLevel(lv);
   });

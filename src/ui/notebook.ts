@@ -121,7 +121,7 @@ function badgesTab() {
   const unlocked = ACHIEVEMENTS.filter((a) => s.achievements[a.id]).length;
   const medals = (r: Record<string, boolean> | undefined) => Object.values(r ?? {}).filter(Boolean).length;
   wrap.append(h('p', { class: 'album-count' }, T('badgeCount', { a: String(unlocked), b: String(ACHIEVEMENTS.length) }),
-    h('span', { class: 'medal-count', title: `${T('elegantMedal')} · ${T('otherWayMedal')}` }, ` · 🏅 ${medals(s.elegant)} · 💡 ${medals(s.otherWay)}`)));
+    h('span', { class: 'medal-count', title: `${T('elegantMedal')} · ${T('otherWayMedal')} · ${T('extraCh')}` }, ` · 🏅 ${medals(s.elegant)} · 💡 ${medals(s.otherWay)} · 🎯 ${medals(s.challenges)}`)));
   const grid = h('div', { class: 'badge-grid' });
   for (const a of ACHIEVEMENTS) {
     const done = !!s.achievements[a.id];

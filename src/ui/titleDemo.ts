@@ -92,6 +92,9 @@ export class TitleDemo {
 
   private frame(now: number) {
     if (this.dead) return;
+    // the title screen was left (canvas removed) or isn't laid out yet: stop / wait instead of drawing into a 0-size canvas
+    if (!this.canvas.isConnected) { this.destroy(); return; }
+    if (!this.canvas.width || !this.canvas.height || !this.canvas.clientWidth) { this.raf = requestAnimationFrame((t) => this.frame(t)); return; }
     noteFrame(now);
     if (this.liteAt !== renderPrefs.lite) this.resize();
     const dt = Math.min(0.05, (now - (this.last || now)) / 1000);

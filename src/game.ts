@@ -17,6 +17,7 @@ import { speak, stopSpeaking, voiceAvailable } from './voice';
 import { CLUES } from './levels/clues';
 import { fitPanel } from './ui/fit';
 import { save, store } from './storage';
+import { partsLimit, winTime, type Challenge } from './core/challenge';
 import type { TUTORIAL_STEPS } from './levels/tutorial';
 import { History, restore, snapshot } from './core/history';
 import { buzz, type Buzz } from './haptics';
@@ -46,6 +47,8 @@ export interface GameOptions {
   onRun?: () => number;
   /** guided tutorial steps (only for the tutorial level) */
   coach?: typeof TUTORIAL_STEPS;
+  /** a "Desafío extra" run: its rule shows in the goal chips (the level passed in already has it applied, see core/challenge.ts) */
+  challenge?: Challenge;
 }
 
 const SNAP = 10;
@@ -712,7 +715,7 @@ export class GameView {
    */
   hint() {
     this.hintBtn?.classList.remove('pulse');
-    const clues = CLUES[this.o.level.id];
+    const clues = this.o.challenge ? undefined : CLUES[this.o.level.id];
     if (!clues) return this.legacyHint();
     if (this.clueEl) { this.closeClues(); return; }
     if (this.clueStep === 0) { this.clueStep = 1; speak(personalize(L(clues[0]))); }
@@ -785,7 +788,9 @@ export class GameView {
   private inventoryLeft(t: PartType) {
     if (this.o.mode !== 'puzzle') return Infinity;
     const total = this.o.level.inventory[t] ?? 0;
-    return total - this.mine.filter((p) => p.t === t).length;
+    const left = total - this.mine.filter((p) => p.t === t).length;
+    // "con N piezas o menos": once the budget is used up nothing else comes out of the box
+    return Math.min(left, partsLimit(this.o.challenge) - this.mine.length);
   }
 
   private renderToolbox() {
@@ -809,6 +814,8 @@ export class GameView {
       this.toolbox.append(item);
     }
     requestAnimationFrame(() => this.updateMore());
+    // the "Piezas: 1/2" chip follows the board
+    if (this.o.challenge?.rule.kind === 'budget' && this.sim) this.renderGoals();
   }
 
   private renderGoals() {
@@ -827,7 +834,26 @@ export class GameView {
     });
     if (this.o.mode === 'puzzle' && this.sim.sparksTotal) {
       const got = this.running ? this.sim.sparksGot : 0;
-      this.goalsEl.append(h('span', { class: 'goal sparks' }, `⭐ ${got}/${this.sim.sparksTotal}`));
+      const all = this.o.challenge?.rule.kind === 'sparks';
+      this.goalsEl.append(h('span', { class: `goal sparks ${all ? 'ch-rule' : ''} ${all && got >= this.sim.sparksTotal ? 'done' : ''}`, title: all ? T('chSparksChip') : undefined }, `⭐ ${got}/${this.sim.sparksTotal}${all ? ` ${T('chAll')}` : ''}`));
+    }
+    if (this.o.challenge) this.goalsEl.append(this.challengeChip(this.o.challenge));
+  }
+
+  /** the challenge rule as one more goal chip: banned part, parts budget, gravity or timer */
+  private challengeChip(ch: Challenge) {
+    const r = ch.rule;
+    const chip = (txt: string, cls = '', title = txt) => h('span', { class: `goal ch-rule ${cls}`, title, 'data-rule': r.kind }, txt);
+    switch (r.kind) {
+      case 'without': return chip(`🚫 ${T('chWithoutChip', { x: L(CATALOG[r.part].short).toLowerCase() })}`);
+      case 'budget': { const n = this.mine.length; return chip(`🧩 ${T('chPartsChip')}: ${n}/${r.max}`, n > r.max ? 'over' : n === r.max ? 'full' : ''); }
+      case 'gravity': return chip(r.g < 0.5 ? `🌙 ${T('gravMoon')}` : r.g > 1.5 ? `🪐 ${T('gravJupiter')}` : `🌍 ${T('gravEarth')}`, 'grav', T('gravity'));
+      case 'sparks': return h('span', { class: 'hidden' });
+      case 'fast': {
+        const t = this.running ? (this.sim.won ? winTime(this.sim) : this.sim.time) : 0;
+        const dec = (v: number) => v.toFixed(1).replace('.', T('decimal'));
+        return chip(`⏱️ ${dec(t)} / ${r.sec} s`, t > r.sec ? 'over' : this.sim.won && this.running ? 'done' : '', T('chFastChip', { n: String(r.sec) }));
+      }
     }
   }
 
@@ -1525,7 +1551,10 @@ export class GameView {
     audio.unlock();
     e.preventDefault();
     if (this.running) this.stop();
-    if (this.inventoryLeft(t) <= 0) { this.partInfo(t); return; }
+    if (this.inventoryLeft(t) <= 0) {
+      if (this.mine.length >= partsLimit(this.o.challenge) && (this.o.level.inventory[t] ?? 0) > this.mine.filter((p) => p.t === t).length) { this.say(T('chBudgetFull', { n: String(partsLimit(this.o.challenge)) }), 4000); return; }
+      this.partInfo(t); return;
+    }
     if (CATALOG[t].link) { this.startLink(t); return; }
     this.cancelLink(false);
     const r = this.canvas.getBoundingClientRect();

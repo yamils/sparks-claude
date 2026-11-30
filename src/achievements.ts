@@ -67,6 +67,10 @@ export const ACHIEVEMENTS: Achievement[] = ([] as Achievement[]).concat([
   { id: 'otra1', icon: '💡', tier: 'bronze', name: { es: '¡Otra forma!', en: 'Another way!' }, desc: { es: 'Resolvé un nivel a tu manera, distinto de la solución de Chispa.', en: 'Solve a level your own way, different from Spark’s solution.' }, progress: () => p(count(S().otherWay ?? {}), 1) },
   { id: 'otra5', icon: '🧩', tier: 'silver', name: { es: 'Mente creativa', en: 'Creative mind' }, desc: { es: 'Encontrá otra forma en 5 niveles.', en: 'Find another way on 5 levels.' }, progress: () => p(count(S().otherWay ?? {}), 5) },
   { id: 'otra15', icon: '🌈', tier: 'gold', name: { es: 'Inventor original', en: 'Original inventor' }, desc: { es: 'Encontrá otra forma en 15 niveles.', en: 'Find another way on 15 levels.' }, progress: () => p(count(S().otherWay ?? {}), 15) },
+  // "Desafíos extra" on levels already solved (see core/challenge.ts)
+  { id: 'chal5', icon: '🎯', tier: 'bronze', name: { es: 'Desafiante', en: 'Up for a challenge' }, desc: { es: 'Superá 5 desafíos extra.', en: 'Beat 5 extra challenges.' }, progress: () => p(count(S().challenges ?? {}), 5) },
+  { id: 'chal25', icon: '🏹', tier: 'silver', name: { es: 'Cazadesafíos', en: 'Challenge hunter' }, desc: { es: 'Superá 25 desafíos extra.', en: 'Beat 25 extra challenges.' }, progress: () => p(count(S().challenges ?? {}), 25) },
+  { id: 'chal60', icon: '🥇', tier: 'gold', name: { es: 'Maestro de los desafíos', en: 'Challenge master' }, desc: { es: 'Superá 60 desafíos extra.', en: 'Beat 60 extra challenges.' }, progress: () => p(count(S().challenges ?? {}), 60) },
   { id: 'firsttry3', icon: '🎯', tier: 'bronze', name: { es: '¡De una!', en: 'Nailed it!' }, desc: { es: 'Ganá 3 niveles al primer intento.', en: 'Win 3 levels on the first try.' }, progress: () => p(doneLevels().filter((l) => S().tries[l.id] === 1).length, 3) },
   { id: 'firsttry12', icon: '🧠', tier: 'gold', name: { es: 'Mente brillante', en: 'Bright mind' }, desc: { es: 'Ganá 12 niveles al primer intento.', en: 'Win 12 levels on the first try.' }, progress: () => p(doneLevels().filter((l) => S().tries[l.id] === 1).length, 12) },
   { id: 'persist', icon: '💪', tier: 'silver', name: { es: '¡No me rindo!', en: 'Never give up!' }, desc: { es: 'Ganá un nivel después de 5 intentos o más.', en: 'Win a level after 5 or more tries.' }, progress: () => p(doneLevels().filter((l) => (S().tries[l.id] ?? 0) >= 5).length, 1) },
@@ -101,7 +105,7 @@ export const RANKS: { xp: number; icon: string; name: LStr }[] = [
 export function xp() {
   const tierXp: Record<Tier, number> = { bronze: 20, silver: 40, gold: 70, special: 50 };
   const ach = ACHIEVEMENTS.filter((a) => S().achievements[a.id]).reduce((acc, a) => acc + tierXp[a.tier], 0);
-  return totalStars() * 10 + count(S().elegant) * 15 + count(S().otherWay ?? {}) * 15 + count(S().tried) * 20 + ach;
+  return totalStars() * 10 + count(S().elegant) * 15 + count(S().otherWay ?? {}) * 15 + count(S().challenges ?? {}) * 15 + count(S().tried) * 20 + ach;
 }
 
 export function rank(x = xp()) {

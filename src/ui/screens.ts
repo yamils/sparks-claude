@@ -20,6 +20,7 @@ import { COLORS, SHOP, earned, isAvailable, isOwned, wallet } from '../shop';
 import { confirmBox, h, icon, modal, toast } from './dom';
 import { fitPanel, pager } from './fit';
 import { isOtherWay } from '../core/creative';
+import { challengeCheck, challengeDraftKey, challengeKey, challengeLevel, winTime, type Challenge, type ChallengeFail } from '../core/challenge';
 import { editorModule, gameModule, loading, notebookModule, settingsModule, storyModule } from './lazy';
 import type { NotebookTab } from './notebook';
 
@@ -89,18 +90,157 @@ export function playTutorial() {
   playLevel(TUTORIAL, { tutorial: true });
 }
 
-/** Tapping a level already won: replay from scratch or keep the saved machine. */
+// ------------------------------------------------------------------ extra challenges
+/** the "Desafíos extra" of a level (they open once it is won); [] before the level data arrives */
+const challengesOf = (id: string): Challenge[] => levelsNow()?.CHALLENGES[id] ?? [];
+const challengeDone = (id: string, ch: Challenge) => !!store().challenges?.[challengeKey(id, ch)];
+// the parts catalogue comes with the level data (both load on demand, see levels/load.ts)
+const partShort = (t: Challenge['rule'] & { kind: 'without' }) => L(levelsNow()?.CATALOG[t.part].short).toLowerCase();
+export function challengeIcon(ch: Challenge) {
+  const r = ch.rule;
+  return r.kind === 'without' ? '🚫' : r.kind === 'budget' ? '🧩' : r.kind === 'sparks' ? '⭐' : r.kind === 'fast' ? '⏱️' : r.g < 0.5 ? '🌙' : r.g > 1.5 ? '🪐' : '🌍';
+}
+export function challengeName(ch: Challenge) {
+  const r = ch.rule;
+  switch (r.kind) {
+    case 'without': return T('chNameWithout', { x: partShort(r) });
+    case 'budget': return r.max === 1 ? T('chNameBudget1') : T('chNameBudgetN', { n: String(r.max) });
+    case 'sparks': return T('chNameSparks');
+    case 'gravity': return r.g < 0.5 ? T('chNameMoon') : r.g > 1.5 ? T('chNameJupiter') : T('chNameEarth');
+    case 'fast': return T('chNameFast', { n: String(r.sec) });
+  }
+}
+export function challengeDesc(ch: Challenge) {
+  const r = ch.rule;
+  switch (r.kind) {
+    case 'without': return T('chDescWithout', { x: partShort(r) });
+    case 'budget': return r.max === 1 ? T('chDescBudget1') : T('chDescBudget', { n: String(r.max) });
+    case 'sparks': return T('chDescSparks');
+    case 'gravity': return r.g < 0.5 ? T('chDescMoon') : r.g > 1.5 ? T('chDescJupiter') : T('chDescEarth');
+    case 'fast': return T('chDescFast', { n: String(r.sec) });
+  }
+}
+/** the badges on a solved level's card: one 🎯 per challenge, lit when beaten */
+function challengeBadges(lv: LevelData) {
+  const list = challengesOf(lv.id);
+  if (!list.length || !done(lv)) return null;
+  const n = list.filter((c) => challengeDone(lv.id, c)).length;
+  const label = T('chBadge', { a: String(n), b: String(list.length) });
+  return h('span', { class: `ch-badges ${n === list.length ? 'all' : ''}`, title: label, 'aria-label': label },
+    ...list.map((c) => h('span', { class: `chb ${challengeDone(lv.id, c) ? 'on' : ''}`, 'aria-hidden': 'true' }, '🎯')));
+}
+
+/** Tapping a level already won: replay it (keeping the saved machine or from scratch) or take on one of its extra challenges. */
 function openLevel(lv: LevelData) {
   const hasDraft = ((store().drafts[lv.id] as unknown[] | undefined) ?? []).length > 0;
-  if (!done(lv) || !hasDraft) return playLevel(lv);
+  const chs = done(lv) ? challengesOf(lv.id) : [];
+  if (!done(lv) || (!hasDraft && !chs.length)) return playLevel(lv);
   let close = () => {};
-  const box = h('div', { class: 'panel replay' },
+  const go = (fn: () => void) => () => { close(); fn(); };
+  const playRow = hasDraft
+    ? [h('button', { class: 'btn', onclick: go(() => playLevel(lv)) }, `🛠️ ${T('replayKeep')}`),
+      h('button', { class: `btn ${chs.length ? '' : 'primary'}`, onclick: go(() => { store().drafts[lv.id] = []; save(); playLevel(lv); }) }, `🔁 ${T('replayFresh')}`)]
+    : [h('button', { class: 'btn', onclick: go(() => playLevel(lv)) }, `▶ ${T('play')}`)];
+  const box = h('div', { class: `panel replay ${chs.length ? 'with-ch' : ''}` },
     h('h3', {}, `${levelLabel(lv)} · ${L(lv.title)}`),
-    h('p', {}, `🏆 ${T('replayTitle')}`, ' ', starsRow(store().stars[lv.id] ?? 0)),
-    h('div', { class: 'row end' },
-      h('button', { class: 'btn', onclick: () => { close(); playLevel(lv); } }, `🛠️ ${T('replayKeep')}`),
-      h('button', { class: 'btn primary', onclick: () => { close(); store().drafts[lv.id] = []; save(); playLevel(lv); } }, `🔁 ${T('replayFresh')}`)));
+    chs.length
+      ? h('div', { class: 'replay-top' }, h('p', { class: 'replay-stars' }, `🏆 ${T('replayTitle')}`, ' ', starsRow(store().stars[lv.id] ?? 0)), h('div', { class: 'row end' }, ...playRow))
+      : h('p', { class: 'replay-stars' }, `🏆 ${T('replayTitle')}`, ' ', starsRow(store().stars[lv.id] ?? 0)),
+    chs.length ? null : h('div', { class: 'row end' }, ...playRow),
+    chs.length ? h('div', { class: 'ch-box' },
+      h('h4', {}, `🎯 ${T('extraCh')}`, h('small', {}, ` · ${T('chChooserSub')}`)),
+      h('div', { class: 'ch-list' }, ...chs.map((c) => {
+        const ok = challengeDone(lv.id, c);
+        return h('button', { class: `btn ch-item ${ok ? 'done' : ''}`, 'data-ch': c.id, onclick: go(() => playChallenge(lv, c)) },
+          h('span', { class: 'ch-ic', 'aria-hidden': 'true' }, challengeIcon(c)),
+          h('span', { class: 'ch-txt' }, h('strong', {}, challengeName(c)), h('small', {}, challengeDesc(c))),
+          h('span', { class: 'ch-state' }, ok ? `✅ ${T('chDone')}` : '▶'));
+      }))) : null);
   close = modal(box);
+}
+
+/** A "Desafío extra" run: the same level and GameView, with the rule applied (see core/challenge.ts). */
+export async function playChallenge(lv: LevelData, ch: Challenge) {
+  const { GameView } = await loading(gameModule());
+  const key = challengeDraftKey(lv.id, ch);
+  const variant = challengeLevel(lv, ch);
+  const hint = T('chHint', { d: challengeDesc(ch) });
+  variant.hint = { es: hint, en: hint };
+  // Chispa opens the run with the rule instead of the level's usual intro
+  const intro = `${challengeIcon(ch)} ${challengeName(ch)}: ${challengeDesc(ch)}`;
+  variant.intro = { es: intro, en: intro };
+  const back = () => { levelsScreen(lv.world); openLevel(lv); };
+  const g: GameView = new GameView({
+    mode: 'puzzle', level: variant, theme: WORLDS.find((w) => w.n === lv.world)?.theme ?? 0,
+    draft: store().drafts[key] as any[] | undefined,
+    title: `${levelLabel(lv)} · ${challengeIcon(ch)} ${challengeName(ch)}`,
+    levelLabel: levelLabel(lv),
+    expert: isExpert(),
+    challenge: ch,
+    onExit: back,
+    onChange: (mine) => { store().drafts[key] = mine; save(); },
+    onWin: (_stars, sim) => {
+      const fail = challengeCheck(ch, g.mine, sim);
+      if (fail) return challengeFailModal(ch, fail, g, sim, back);
+      const first = !challengeDone(lv.id, ch);
+      const walletBefore = earned();
+      const rBefore = rank().i;
+      store().challenges[challengeKey(lv.id, ch)] = true; save();
+      const badges = checkAchievements(true);
+      const rAfter = rank();
+      challengeWinModal(lv, ch, g, first, { badges, gained: earned() - walletBefore, rankUp: rAfter.i > rBefore ? `${rAfter.icon} ${L(rAfter.name)}` : '' }, back);
+    },
+  });
+  mount(g.el);
+  setCurrent(g);
+}
+
+function challengeFailModal(ch: Challenge, fail: ChallengeFail, g: GameView, sim: { sparksGot: number; sparksTotal: number; wonAt: number; steps: number }, back: () => void) {
+  let close = () => {};
+  const r = ch.rule;
+  const why = fail === 'tooMany' && r.kind === 'budget' ? T('chFailTooMany', { a: String(g.partsUsed), n: String(r.max) })
+    : fail === 'missedSparks' ? T('chFailSparks', { a: String(sim.sparksGot), b: String(sim.sparksTotal) })
+      : fail === 'tooSlow' && r.kind === 'fast' ? T('chFailSlow', { a: winTime(sim).toFixed(1).replace('.', T('decimal')), n: String(r.sec) })
+        : fail === 'usedPart' && r.kind === 'without' ? T('chFailUsedPart', { x: partShort(r) }) : challengeDesc(ch);
+  const box = h('div', { class: 'panel ch-fail' },
+    h('div', { class: 'exp-head' }, h('div', { class: 'mascot', html: chispaSVG(70, 'think') }),
+      h('div', {}, h('div', { class: 'tag' }, `${challengeIcon(ch)} ${challengeName(ch)}`), h('h3', {}, T('chFailTitle')))),
+    h('p', { class: 'ch-why' }, why),
+    h('div', { class: 'row end' },
+      h('button', { class: 'btn ghost', onclick: () => { close(); back(); } }, T('chSeeAll')),
+      h('button', { class: 'btn primary', onclick: () => { close(); g.stop(); } }, `🔧 ${T('chRetry')}`)));
+  close = modal(box, { dismissable: false });
+  speak(`${T('chFailTitle')} ${why}`);
+}
+
+function challengeWinModal(lv: LevelData, ch: Challenge, g: GameView, first: boolean, unlocks: { badges: Achievement[]; gained: number; rankUp: string }, back: () => void) {
+  let close = () => {};
+  const goNotebook = (tab: NotebookTab) => () => { close(); notebookScreen(() => levelsScreen(lv.world), tab); };
+  const list = challengesOf(lv.id);
+  const nDone = list.filter((c) => challengeDone(lv.id, c)).length;
+  const rewards = h('div', { class: 'rewards' },
+    ...unlocks.badges.map((a) => h('button', { class: `reward badge-r ${a.tier}`, onclick: goNotebook('badges') },
+      h('span', { class: 'r-icon' }, a.icon), h('span', {}, h('small', {}, T('badgeUnlocked')), h('strong', {}, L(a.name))))),
+    unlocks.rankUp ? h('button', { class: 'reward rank-r', onclick: goNotebook('badges') },
+      h('span', { class: 'r-icon' }, '⬆️'), h('span', {}, h('small', {}, T('rankUp')), h('strong', {}, unlocks.rankUp))) : null,
+    unlocks.gained ? h('button', { class: 'reward stars-r', onclick: goNotebook('chispa') },
+      h('span', { class: 'r-icon' }, '🛍️'), h('span', {}, h('small', {}, T('starsEarned', { n: String(unlocks.gained) })), h('strong', {}, `⭐ ${wallet()} · ${T('shop')}`))) : null);
+  const box = h('div', { class: 'win ch-win' },
+    h('div', { class: 'win-head' },
+      h('div', { class: 'mascot', html: chispaSVG(90, 'wow') }),
+      h('div', {},
+        h('h2', {}, T('chWon')),
+        h('div', { class: 'ch-medal' }, h('span', { class: 'ch-ic' }, challengeIcon(ch)), h('strong', {}, challengeName(ch))),
+        h('p', { class: 'win-sub' }, `${levelLabel(lv)} · ${L(lv.title)} · 🎯 ${nDone}/${list.length}`))),
+    !first ? null : h('p', { class: 'learned' }, challengeDesc(ch)),
+    rewards.childElementCount ? rewards : null,
+    h('div', { class: 'row' },
+      h('button', { class: 'btn ghost', onclick: () => { close(); levelsScreen(lv.world); } }, T('levels')),
+      h('button', { class: 'btn', onclick: () => { close(); g.replay(); } }, `🔁 ${T('watchAgain')}`),
+      h('button', { class: 'btn primary', onclick: () => { close(); back(); } }, `🎯 ${T('chSeeAll')}`)));
+  close = modal(box, { dismissable: false });
+  speak(`${T('chWon')} ${challengeName(ch)}`);
+  setTimeout(() => (box.querySelector('.btn.primary') as HTMLElement)?.focus(), 80);
 }
 
 // ------------------------------------------------------------------ thumbnails
@@ -480,7 +620,7 @@ export function levelsScreen(w: number) {
       h('div', { class: 'lthumb' }, levelThumb(lv, 220), h('div', { class: 'lnum' }, open ? String(i + 1) : '🔒')),
       h('div', { class: 'lname' }, L(lv.title)),
       h('div', { class: 'lmeta' }, starsRow(store().stars[lv.id] ?? 0), store().elegant[lv.id] ? h('span', { class: 'medal', title: T('elegantMedal'), 'aria-label': T('elegantMedal') }, '🏅') : null,
-        store().otherWay?.[lv.id] ? h('span', { class: 'medal', title: T('otherWayMedal'), 'aria-label': T('otherWayMedal') }, '💡') : null, BRIEFS[lv.id] ? gearsRow(BRIEFS[lv.id].diff) : null)));
+        store().otherWay?.[lv.id] ? h('span', { class: 'medal', title: T('otherWayMedal'), 'aria-label': T('otherWayMedal') }, '💡') : null, challengeBadges(lv), BRIEFS[lv.id] ? gearsRow(BRIEFS[lv.id].diff) : null)));
   });
   mount(h('main', { class: 'screen', style: { '--wc': world.color } },
     topbar(`${world.emoji} ${L(world.name)}`, () => worldsScreen()),
@@ -585,6 +725,7 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
     worldDone ? h('div', { class: 'world-done' }, `🎉 ${chispa('worldDone')}`) : null,
     elegantPar ? h('div', { class: 'elegant' }, T('elegant', { n: String(elegantPar) })) : null,
     unlocks.otherWay ? h('div', { class: 'elegant other-way' }, T('otherWay')) : null,
+    !testing && unlocks.experiment && challengesOf(lv.id).length ? h('div', { class: 'elegant ch-unlocked' }, T('chUnlocked', { n: String(challengesOf(lv.id).length) })) : null,
     !testing && L(lv.concept.title) ? h('p', { class: 'learned' }, `💡 ${T('youLearned')}: `, h('strong', {}, L(lv.concept.title))) : null,
     rewards.childElementCount ? rewards : null,
     !testing && stars < 3 ? h('p', { class: 'more-stars' }, `⭐ ${T('moreStars')}`) : (!testing && par && !elegantPar && !store().elegant[lv.id] ? h('p', { class: 'more-stars' }, T('elegantGoal', { n: String(par) })) : null),

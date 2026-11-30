@@ -1126,3 +1126,41 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 }
 .controls .prev-tog { font-size: 20px; filter: grayscale(1); opacity: .75; }
 .controls .prev-tog.on { filter: none; opacity: 1; }
+
+/* ---------------------------------------------------------------- extra challenges (core/challenge.ts) */
+.ch-badges { display: inline-flex; gap: 1px; font-size: 15px; line-height: 1; }
+.ch-badges .chb { filter: grayscale(1); opacity: .35; }
+.ch-badges .chb.on { filter: none; opacity: 1; }
+.goal.ch-rule { background: #ece6ff; }
+.goal.ch-rule.full { background: #fff3c4; }
+.goal.ch-rule.over { background: #ffd0d8; }
+.goal.ch-rule.done { background: #b9f6ca; }
+.goal.ch-rule.grav { background: #dcefff; }
+.panel.replay .replay-stars { margin: 4px 0 8px; }
+.panel.replay .replay-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.panel.replay .replay-top .replay-stars { margin: 0; }
+.panel.replay .replay-top .row { margin: 0; }
+.panel.replay .ch-box { margin-top: 12px; border-top: 3px dashed var(--paper2); padding-top: 8px; }
+.panel.replay .ch-box h4 { margin: 0 0 8px; font-family: var(--font-display); font-size: 19px; }
+.panel.replay .ch-box h4 small { font-family: var(--font); font-size: 14px; font-weight: 700; color: var(--muted); }
+.ch-list { display: flex; flex-direction: column; gap: 8px; }
+.btn.ch-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 14px; text-align: left; justify-content: flex-start; }
+.ch-item .ch-ic { font-size: 26px; line-height: 1; }
+.ch-item .ch-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.ch-item .ch-txt strong { font-size: 17px; }
+.ch-item .ch-txt small { font-family: var(--font); font-size: 13px; font-weight: 700; color: var(--muted); }
+.ch-item .ch-state { font-size: 14px; white-space: nowrap; }
+.btn.ch-item.done { background: #e8f7ee; }
+.ch-win .ch-medal { display: inline-flex; align-items: center; gap: 8px; margin: 4px 0; background: #ece6ff; border: 3px solid var(--ink); border-radius: 99px; padding: 2px 14px 2px 8px; font-family: var(--font-display); font-size: 18px; box-shadow: var(--shadow); animation: starpop .5s backwards; }
+.ch-win .ch-medal .ch-ic { font-size: 26px; }
+.ch-fail .ch-why { font-size: 18px; font-weight: 700; margin: 4px 0 12px; }
+.elegant.ch-unlocked { background: #ece6ff; }
+@media (max-height: 430px) {
+  .panel.replay .ch-box { margin-top: 6px; padding-top: 4px; }
+  .panel.replay .ch-box h4 { font-size: 16px; margin-bottom: 4px; }
+  .ch-list { gap: 5px; }
+  .btn.ch-item { min-height: 48px; padding: 3px 12px; }
+  .ch-item .ch-txt strong { font-size: 15px; }
+  .ch-item .ch-txt small { font-size: 12px; }
+  .ch-badges { font-size: 12px; }
+}
