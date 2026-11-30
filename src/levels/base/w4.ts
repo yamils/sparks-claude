@@ -52,7 +52,7 @@ export const BASE_W4_LEVELS: LevelData[] = [
     concept: {
       title: { es: 'Causa y efecto', en: 'Cause and effect' },
       text: { es: 'En un invento en cadena, cada cosa provoca la siguiente: la pelota tira el dominó, el último dominó aprieta el botón y el botón prende la luz. ¡Los inventores piensan así, paso a paso!', en: 'In a chain invention, each thing causes the next: the ball knocks the domino, the last domino presses the button, and the button turns on the light. Inventors think like this, step by step!' },
-      home: { es: 'Inventá con tu familia un invento en cadena de 3 pasos con cosas de la casa. ¡Dibujala primero!', en: 'Invent a 3-step chain invention with your family using things at home. Draw it first!' },
+      home: { es: 'Inventá con tu familia un invento en cadena de 3 pasos con cosas de la casa. ¡Dibujala primero!', en: 'Invent a 3-step chain invention with your family using things from home. Draw it first!' },
     },
     solution: [{ t: 'ball', x: 200, y: 200 }, { t: 'plank', x: 320, y: 560, a: 30, w: 400 }],
   },
@@ -73,7 +73,7 @@ export const BASE_W4_LEVELS: LevelData[] = [
   },
   {
     id: 'w4-5', world: 4,
-    title: { es: 'La gran invento', en: 'The great invention' },
+    title: { es: 'El gran invento', en: 'The great invention' },
     intro: { es: '¡El desafío final! Pelota, dominós, botón, ventilador, globo… ¡y luz! Todo tiene que funcionar junto.', en: 'The final challenge! Ball, dominoes, button, fan, balloon… and light! Everything has to work together.' },
     goals: [{ type: 'popBalloons' }, { type: 'lampOn' }],
     parts: [{ t: 'ball', x: 100, y: 80 }, { t: 'wall', x: 800, y: 420, w: 440, lock: true }, ...[640, 690, 740, 790, 840].map((x) => ({ t: 'domino' as const, x, y: 365, lock: true })), { t: 'button', x: 930, y: 387, lock: true }, { t: 'lamp', x: 1210, y: 732, lock: true }, { t: 'plank', x: 480, y: 600, w: 560, lock: true }, { t: 'fan', x: 250, y: 680, off: true, lock: true }, { t: 'balloon', x: 360, y: 700 }, { t: 'cactus', x: 700, y: 640, a: 180, lock: true }, S(330, 330), S(990, 360)],
@@ -117,7 +117,7 @@ export const BASE_W4_BRIEFS: Record<string, Brief> = {
   'w4-5': {
     idea: { es: 'Gravedad, dominós, electricidad y viento, todo junto. Seguí el camino de la energía.', en: 'Gravity, dominoes, electricity and wind, all together. Follow the path of the energy.' },
     ask: { es: '¿Cuál es el primer paso de la cadena? ¿Y el último?', en: 'What’s the first step of the chain? And the last?' },
-    fact: { es: 'Hay concursos de inventos en cadena donde equipos arman inventos de cientos de pasos solo para hacer algo simple, ¡como regar una planta!', en: 'There are chain-invention contests where teams build inventions with hundreds of steps just to do something simple, like water a plant!' },
+    fact: { es: 'Hay concursos de inventos en cadena donde equipos arman inventos de cientos de pasos solo para hacer algo simple, ¡como regar una planta!', en: 'There are chain-reaction machine contests where teams build machines with hundreds of steps just to do something simple, like water a plant!' },
     diff: 4,
   },
 };
@@ -142,7 +142,7 @@ export const BASE_W4_CLUES: Record<string, [LStr, LStr, LStr]> = {
   'w4-4': [
     { es: '¿Para dónde va a caer la bola de acero? Fijate bien qué hay justo debajo.', en: 'Where will the steel ball fall? Look closely at what’s right below it.' },
     { es: 'La palanca convierte la fuerza de la bola pesada en velocidad del otro lado. ¿Qué necesita haber en ese otro lado?', en: 'The lever turns the heavy ball’s force into speed on the other side. What needs to be on that other side?' },
-    { es: 'Tornillo solo camina hacia el hueso cuando lo ve. ¿Qué tiene que pasar por arriba del paredón? ¿Te sirven todas las piezas de la caja?', en: 'Tornillo only walks to his bone once he sees it. What has to fly over the big wall? Do you need every part in the box?' },
+    { es: 'Tornillo solo camina hacia el hueso cuando lo ve. ¿Qué tiene que pasar por arriba del paredón? ¿Te sirven todas las piezas de la caja?', en: 'Tornillo only walks to his bone once he sees it. What has to fly over the big wall? Do you need every part in the toolbox?' },
   ],
   'w4-5': [
     { es: '¿Qué cosa prende el ventilador y la luz? Seguí los pasos del invento desde el final.', en: 'What turns on the fan and the light? Follow the invention’s steps from the end.' },

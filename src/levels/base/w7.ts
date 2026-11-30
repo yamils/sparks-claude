@@ -26,7 +26,7 @@ export const BASE_W7_LEVELS: LevelData[] = [
   {
     id: 'w7-2', world: 7,
     title: { es: 'Cada cual a su canasta', en: 'Each to its basket' },
-    intro: { es: 'Dos bolas, dos caminos muy distintos. Algunas piezas de la caja no te van a servir: ¡elegí bien!', en: 'Two balls, two very different paths. Some parts in the box won’t help: choose wisely!' },
+    intro: { es: 'Dos bolas, dos caminos muy distintos. Algunas piezas de la caja no te van a servir: ¡elegí bien!', en: 'Two balls, two very different paths. Some parts in the toolbox won’t help: choose wisely!' },
     goals: [{ type: 'inBasket', target: 'steelball' }, { type: 'inBasket', target: 'ball' }],
     parts: [
       { t: 'steelball', x: 300, y: 80 }, { t: 'ball', x: 980, y: 80 },
@@ -113,7 +113,7 @@ export const BASE_W7_BRIEFS: Record<string, Brief> = {
     diff: 4,
   },
   'w7-2': {
-    idea: { es: 'Cada material responde a fuerzas distintas. Y no todas las piezas de la caja sirven.', en: 'Each material responds to different forces. And not every part in the box is useful.' },
+    idea: { es: 'Cada material responde a fuerzas distintas. Y no todas las piezas de la caja sirven.', en: 'Each material responds to different forces. And not every part in the toolbox is useful.' },
     ask: { es: '¿Qué pieza vas a dejar sin usar? ¿Por qué?', en: 'Which part will you leave unused? Why?' },
     fact: { es: 'En los centros de reciclaje usan imanes gigantes para separar las latas de acero de las de aluminio.', en: 'Recycling centers use giant magnets to separate steel cans from aluminum ones.' },
     diff: 5,
@@ -133,7 +133,7 @@ export const BASE_W7_BRIEFS: Record<string, Brief> = {
   'w7-5': {
     idea: { es: 'Buscá la acción que dispara todo lo demás. A veces un solo paso resuelve tres problemas.', en: 'Find the action that triggers everything else. Sometimes one step solves three problems.' },
     ask: { es: '¿Qué tienen en común el ventilador, la cinta y la lámpara?', en: 'What do the fan, the belt and the lamp have in common?' },
-    fact: { es: 'Los grandes inventos en cadena de los concursos se planifican al revés: primero el final, después cada paso hacia atrás.', en: 'The big contest chain inventions are planned in reverse: the ending first, then each step backwards.' },
+    fact: { es: 'Los grandes inventos en cadena de los concursos se planifican al revés: primero el final, después cada paso hacia atrás.', en: 'The giant chain inventions in contests are planned in reverse: the ending first, then each step backward.' },
     diff: 4,
   },
 };
@@ -153,7 +153,7 @@ export const BASE_W7_CLUES: Record<string, [LStr, LStr, LStr]> = {
   'w7-3': [
     { es: 'Mirá cómo cae la caja. ¿Rueda como una pelota o se queda donde aterriza?', en: 'Watch how the crate falls. Does it roll like a ball, or stay where it lands?' },
     { es: 'Altura → movimiento → electricidad → viento. La caja ya tiene altura… ¿cómo convertís eso en un viaje hasta el interruptor? ¿Y por dónde viaja la electricidad hasta el ventilador?', en: 'Height → motion → electricity → wind. The crate already has height… how do you turn that into a trip to the switch? And how does the electricity travel to the fan?' },
-    { es: 'Lo que se arrastra necesita ayuda para viajar lejos. ¿Qué pieza de tu caja puede llevar algo que no rueda?', en: 'Things that slide need help to travel far. Which part in your box can carry something that doesn’t roll?' },
+    { es: 'Lo que se arrastra necesita ayuda para viajar lejos. ¿Qué pieza de tu caja puede llevar algo que no rueda?', en: 'Things that slide need help to travel far. Which part in your toolbox can carry something that doesn’t roll?' },
   ],
   'w7-4': [
     { es: 'En Júpiter todo cae rapidísimo{n,}. ¿Qué tan alto llega un salto acá comparado con la Tierra?', en: 'On Jupiter everything falls super fast{n,}. How high does a jump get here compared with Earth?' },
@@ -163,6 +163,6 @@ export const BASE_W7_CLUES: Record<string, [LStr, LStr, LStr]> = {
   'w7-5': [
     { es: 'Fijate en el botón de arriba del muro: ¿cuántas cosas se prenden cuando lo apretan?', en: 'Look at the button on top of the wall: how many things turn on when it’s pressed?' },
     { es: 'Pensalo de atrás para adelante: las tres metas dependen de una sola cosa. ¿Qué tiene que pasar justo antes?', en: 'Think backwards: all three goals depend on one single thing. What has to happen right before it?' },
-    { es: 'La pelota está abajo a la izquierda y los dominós arriba del muro. ¿Qué pieza la puede mandar para arriba? ¿Necesitás todo lo de la caja?', en: 'The ball starts low on the left and the dominoes are up on the wall. Which part could send it upward? Do you need everything in the box?' },
+    { es: 'La pelota está abajo a la izquierda y los dominós arriba del muro. ¿Qué pieza la puede mandar para arriba? ¿Necesitás todo lo de la caja?', en: 'The ball starts low on the left and the dominoes are up on the wall. Which part could send it upward? Do you need everything in the toolbox?' },
   ],
 };

@@ -63,7 +63,7 @@ export const WORLD8_LEVELS: LevelData[] = [
     concept: {
       title: { es: 'Altura que se vuelve velocidad', en: 'Height that turns into speed' },
       text: { es: 'Al hamacarse, la bola cambia altura por velocidad: abajo de todo va más rápido. Si cortás la cuerda justo ahí, sale disparada hacia adelante. La tabla la lleva al botón (electricidad) y la bola sigue rodando hasta la canasta.', en: 'As it swings, the ball trades height for speed: it’s fastest at the very bottom. Cut the rope right there and it shoots forward. The plank carries it to the button (electricity) and the ball keeps rolling into the basket.' },
-      home: { es: 'Colgá una pelotita de un hilo y soltala desde distintas alturas contra un vasito de plástico. ¿Desde dónde lo empuja más lejos?', en: 'Hang a small ball from a string and release it from different heights against a plastic cup. From where does it push the cup farthest?' },
+      home: { es: 'Colgá una pelotita de un hilo y soltala desde distintas alturas contra un vasito de plástico. ¿Desde dónde lo empuja más lejos?', en: 'Hang a small ball from a string and release it from different heights against a plastic cup. From which height does it push the cup farthest?' },
     },
     solution: [{ t: 'scissors', x: 292, y: 250 }, { t: 'plank', x: 540, y: 520, a: 15, w: 200 }],
   },
@@ -120,7 +120,7 @@ export const WORLD8_BRIEFS: Record<string, Brief> = {
   'w8-2': {
     idea: { es: 'En una polea gana el lado más pesado. ¡Elegí bien qué colgar!', en: 'In a pulley the heavier side wins. Choose carefully what to hang!' },
     ask: { es: '¿Qué pesa más: la caja, la pelota de goma o la bola de acero? Si la atás del otro lado de la rueda, ¿cuál puede levantar la caja?', en: 'What weighs more: the crate, the rubber ball or the steel ball? If you tie it on the other side of the wheel, which one can lift the crate?' },
-    fact: { es: 'Algunas minas de oro de Sudáfrica llegan a casi 4 kilómetros de profundidad. ¡Los mineros bajan en ascensores gigantes con contrapesos!', en: 'Some gold mines in South Africa go almost 4 kilometres deep. Miners ride down in giant elevators with counterweights!' },
+    fact: { es: 'Algunas minas de oro de Sudáfrica llegan a casi 4 kilómetros de profundidad. ¡Los mineros bajan en ascensores gigantes con contrapesos!', en: 'Some gold mines in South Africa go almost 4 kilometers deep. Miners ride down in giant elevators with counterweights!' },
     diff: 4,
   },
   'w8-3': {
@@ -132,7 +132,7 @@ export const WORLD8_BRIEFS: Record<string, Brief> = {
   'w8-4': {
     idea: { es: 'Pensalo al revés: ¿qué aprieta el botón? ¿Y qué lanza a eso que aprieta el botón?', en: 'Think backwards: what presses the button? And what launches the thing that presses it?' },
     ask: { es: 'Si la bola de acero cae sobre una punta del balancín, ¿qué le pasa a la pelota de la otra punta?', en: 'If the steel ball drops onto one end of the seesaw, what happens to the ball on the other end?' },
-    fact: { es: 'Las catapultas medievales llamadas trebuchets dejaban caer un contrapeso enorme para lanzar piedras a cientos de metros. ¡Es la misma palanca!', en: 'Medieval catapults called trebuchets dropped a huge counterweight to hurl stones hundreds of metres. It’s the same lever!' },
+    fact: { es: 'Las catapultas medievales llamadas trebuchets dejaban caer un contrapeso enorme para lanzar piedras a cientos de metros. ¡Es la misma palanca!', en: 'Medieval catapults called trebuchets dropped a huge counterweight to hurl stones hundreds of meters. It’s the same lever!' },
     diff: 5,
   },
   'w8-5': {
@@ -148,7 +148,7 @@ export const WORLD8_CLUES: Record<string, [LStr, LStr, LStr]> = {
   'w8-1': [
     { es: '¿Qué tiene que pasar para que se prenda el ventilador? Seguí la cadena desde el final hacia atrás.', en: 'What has to happen for the fan to switch on? Follow the chain from the end backwards.' },
     { es: 'Lo que cae lleva energía. Un resorte puede guardarla y devolverla en otra dirección: para arriba y para adelante.', en: 'Falling things carry energy. A spring can store it and give it back in another direction: up and forward.' },
-    { es: 'Sola, la pelota cae derecho al piso. ¿Qué pieza de la caja puede mandarla hacia la repisa? Probá distintas inclinaciones.', en: 'On its own, the ball drops straight to the floor. Which part in the box can send it toward the ledge? Try different tilts.' },
+    { es: 'Sola, la pelota cae derecho al piso. ¿Qué pieza de la caja puede mandarla hacia la repisa? Probá distintas inclinaciones.', en: 'On its own, the ball drops straight to the floor. Which part in the toolbox can send it toward the ledge? Try different tilts.' },
   ],
   'w8-2': [
     { es: '¿Qué tiene que tocar el botón del techo? ¿Y qué le pasa a la vagoneta cuando la cinta arranca?', en: 'What has to touch the ceiling button? And what happens to the cart when the belt starts?' },

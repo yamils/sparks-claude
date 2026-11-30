@@ -154,13 +154,13 @@ export const PLUS_W9_BRIEFS: Record<string, Brief> = {
   'w9-6': {
     idea: { es: 'Una lupa junta toda la luz que la atraviesa en un solo punto: el foco. Ahí se pone muy caliente.', en: 'A magnifier gathers all the light passing through it into a single point: the focus. That spot gets very hot.' },
     ask: { es: 'Si ponés la lupa muy cerca o muy lejos del globo, ¿el punto caliente le cae encima?', en: 'If you put the magnifier very close to the balloon or very far from it, will the hot spot land on it?' },
-    fact: { es: 'Los telescopios más grandes del mundo usan espejos de más de 8 metros para juntar la luz de estrellas lejanísimas, igual que una lupa gigante.', en: 'The world’s biggest telescopes use mirrors over 8 metres wide to gather light from very distant stars, just like a giant magnifier.' },
+    fact: { es: 'Los telescopios más grandes del mundo usan espejos de más de 8 metros para juntar la luz de estrellas lejanísimas, igual que una lupa gigante.', en: 'The world’s biggest telescopes use mirrors over 8 meters wide to gather light from very distant stars, just like a giant magnifier.' },
     diff: 5,
   },
   'w9-7': {
     idea: { es: 'En la Luna las cosas caen mucho más despacio, y sin aire nada las frena: un tiro vuela lejísimos.', en: 'On the Moon things fall much more slowly, and with no air nothing slows them down: a shot flies very far.' },
     ask: { es: 'En la Luna no hay aire. ¿Te sirve un ventilador? ¿Y la luz de la linterna, llega igual?', en: 'There’s no air on the Moon. Is a fan any use? And does the flashlight’s light still get through?' },
-    fact: { es: 'En 1971 el astronauta Alan Shepard golpeó dos pelotas de golf en la Luna. ¡Con la gravedad tan débil, una voló unos 36 metros!', en: 'In 1971 astronaut Alan Shepard hit two golf balls on the Moon. With such weak gravity, one flew about 36 metres!' },
+    fact: { es: 'En 1971 el astronauta Alan Shepard golpeó dos pelotas de golf en la Luna. ¡Con la gravedad tan débil, una voló unos 36 metros!', en: 'In 1971 astronaut Alan Shepard hit two golf balls on the Moon. With such weak gravity, one flew about 36 meters!' },
     diff: 5,
   },
   'w9-8': {
@@ -180,7 +180,7 @@ export const PLUS_W9_CLUES: Record<string, [LStr, LStr, LStr]> = {
   'w9-7': [
     { es: 'Seguí el rayo de la linterna: ¿adónde va a parar? ¿Dónde está el panel solar?', en: 'Follow the flashlight’s beam: where does it end up? Where is the solar panel?' },
     { es: 'Un espejo cambia la dirección de la luz. ¿Cuántas veces tiene que doblar el rayo para llegar al panel?', en: 'A mirror changes the light’s direction. How many times must the beam turn to reach the panel?' },
-    { es: 'La electricidad del panel puede pasar por la lámpara y seguir viaje por otro cable. ¿Qué más necesita corriente acá?', en: 'The panel’s electricity can go through the lamp and keep travelling along another cable. What else needs current here?' },
+    { es: 'La electricidad del panel puede pasar por la lámpara y seguir viaje por otro cable. ¿Qué más necesita corriente acá?', en: 'The panel’s electricity can go through the lamp and keep traveling along another cable. What else needs current here?' },
   ],
   'w9-8': [
     { es: 'Mirá el invento andar sin tocar nada. ¿Qué se mueve y qué se queda quieto?', en: 'Watch the invention run without touching anything. What moves and what stays still?' },

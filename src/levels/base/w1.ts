@@ -48,7 +48,7 @@ export const BASE_W1_LEVELS: LevelData[] = [
     hint: { es: 'Cada bola necesita su propia rampa hacia una canasta. Activá la cámara lenta para ver cómo caen.', en: 'Each ball needs its own ramp toward a basket. Turn on slow motion to watch them fall.' },
     concept: {
       title: { es: 'Todo cae igual de rápido', en: 'Everything falls equally fast' },
-      text: { es: 'Hace más de 400 años, Galileo descubrió que las cosas pesadas y livianas caen con la misma rapidez. Si una pluma cae más lento es porque el aire la frena, ¡no por ser liviana!', en: 'Over 400 years ago, Galileo discovered that heavy and light things fall equally fast. A feather falls slower only because air slows it down, not because it is light!' },
+      text: { es: 'Hace más de 400 años, Galileo descubrió que las cosas pesadas y livianas caen con la misma rapidez. Si una pluma cae más lento es porque el aire la frena, ¡no por ser liviana!', en: 'Over 400 years ago, Galileo discovered that heavy and light things fall equally fast. A feather falls slower only because air slows it down, not because it’s light!' },
       home: { es: 'Soltá un libro y una hoja de papel juntos. Después poné la hoja ENCIMA del libro y soltalos de nuevo. ¿Qué cambió?', en: 'Drop a book and a sheet of paper together. Then put the sheet ON TOP of the book and drop them again. What changed?' },
     },
     solution: [{ t: 'plank', x: 180, y: 420, a: 15, w: 200 }, { t: 'plank', x: 1080, y: 540, a: 285, w: 320 }],
@@ -107,7 +107,7 @@ export const BASE_W1_BRIEFS: Record<string, Brief> = {
   'w1-4': {
     idea: { es: 'Lo que se mueve quiere seguir moviéndose. En el aire, avanza y cae a la vez: hace una curva.', en: 'Moving things want to keep moving. In the air they go forward and fall at once: they make a curve.' },
     ask: { es: 'Si la rampa es más empinada, ¿la pelota vuela más lejos o más cerca?', en: 'If the ramp is steeper, will the ball fly farther or closer?' },
-    fact: { es: 'Esa curva se llama parábola. Los basquetbolistas la usan sin saberlo en cada tiro al aro.', en: 'That curve is called a parabola. Basketball players use it without knowing on every shot.' },
+    fact: { es: 'Esa curva se llama parábola. Los basquetbolistas la usan sin saberlo en cada tiro al aro.', en: 'That curve is called a parabola. Basketball players use it on every shot without even knowing.' },
     diff: 1,
   },
   'w1-5': {

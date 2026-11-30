@@ -3,3 +3,8 @@ dist
 *.log
 .DS_Store
 taller-de-chispa-web.zip
+
+# Android signing keys (never commit them)
+*.jks
+*.keystore
+keystore.properties

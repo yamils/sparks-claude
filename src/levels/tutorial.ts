@@ -20,7 +20,7 @@ export const TUTORIAL: LevelData = {
   inventory: { plank: 1 },
   hint: { es: 'La tabla tiene que estar inclinada, debajo de la pelota, bajando hacia la canasta.', en: 'The plank has to be tilted, under the ball, sloping down toward the basket.' },
   concept: {
-    title: { es: 'Cómo se arma un invento', en: 'How to build a invention' },
+    title: { es: 'Cómo se arma un invento', en: 'How to build an invention' },
     text: { es: 'Arrastrás piezas, las acomodás, apretás ¡Arrancar! y mirás qué pasa. Si no sale, ajustás y probás otra vez: así trabajan los inventores.', en: 'You drag parts, arrange them, press Go! and watch what happens. If it doesn’t work, you adjust and try again: that’s how inventors work.' },
     home: { es: 'Armá con un libro inclinado una rampa para una pelotita y probá distintas inclinaciones.', en: 'Make a ramp for a small ball with a tilted book and try different slopes.' },
   },
@@ -39,8 +39,8 @@ export interface CoachStep {
 export const TUTORIAL_STEPS: (CoachStep & { id: 'place' | 'rotate' | 'stretch' | 'position' | 'play' | 'watch' })[] = [
   {
     id: 'place', target: 'toolbox',
-    menu: { es: 'Arrastrá la tabla desde la caja de piezas hasta el tablero.', en: 'Drag the plank from the parts box onto the board.' },
-    gestures: { es: 'Arrastrá la tabla desde la caja de piezas hasta el tablero.', en: 'Drag the plank from the parts box onto the board.' },
+    menu: { es: 'Arrastrá la tabla desde la caja de piezas hasta el tablero.', en: 'Drag the plank from the toolbox onto the board.' },
+    gestures: { es: 'Arrastrá la tabla desde la caja de piezas hasta el tablero.', en: 'Drag the plank from the toolbox onto the board.' },
   },
   {
     id: 'rotate', target: 'board',
@@ -50,12 +50,12 @@ export const TUTORIAL_STEPS: (CoachStep & { id: 'place' | 'rotate' | 'stretch' |
   {
     id: 'stretch', target: 'board',
     menu: { es: 'Las tablas se estiran: tocá ＋ para hacerla más larga.', en: 'Planks stretch: tap ＋ to make it longer.' },
-    gestures: { es: 'Las tablas se estiran: separá los dos dedos (pellizco) para hacerla más larga.', en: 'Planks stretch: spread your two fingers apart (pinch) to make it longer.' },
+    gestures: { es: 'Las tablas se estiran: separá los dos dedos (pellizco) para hacerla más larga.', en: 'Planks stretch: spread two fingers apart (pinch out) to make it longer.' },
   },
   {
     id: 'position', target: 'board',
-    menu: { es: 'Arrastrala para que quede debajo de la pelota, bajando hacia la canasta. Si querés sacarla, arrastrala a la caja.', en: 'Drag it under the ball, sloping down toward the basket. To remove it, drag it back to the box.' },
-    gestures: { es: 'Arrastrala con un dedo para que quede debajo de la pelota, bajando hacia la canasta. Si querés sacarla, arrastrala a la caja.', en: 'Drag it with one finger under the ball, sloping down toward the basket. To remove it, drag it back to the box.' },
+    menu: { es: 'Arrastrala para que quede debajo de la pelota, bajando hacia la canasta. Si querés sacarla, arrastrala a la caja.', en: 'Drag it under the ball, sloping down toward the basket. To remove it, drag it back to the toolbox.' },
+    gestures: { es: 'Arrastrala con un dedo para que quede debajo de la pelota, bajando hacia la canasta. Si querés sacarla, arrastrala a la caja.', en: 'Drag it with one finger under the ball, sloping down toward the basket. To remove it, drag it back to the toolbox.' },
   },
   {
     id: 'play', target: 'play',

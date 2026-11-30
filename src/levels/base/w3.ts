@@ -66,7 +66,7 @@ export const BASE_W3_LEVELS: LevelData[] = [
     hint: { es: 'El imán atrae al acero aunque no lo toque. Una rampa puede ayudar a que la bola llegue hasta el imán.', en: 'The magnet pulls steel even without touching it. A ramp can help the ball reach the magnet.' },
     concept: {
       title: { es: 'Fuerzas a distancia', en: 'Forces at a distance' },
-      text: { es: 'La mayoría de las fuerzas necesitan tocar para empujar. Pero el imán y la gravedad tiran desde lejos, ¡sin tocar! El imán solo atrae a ciertos metales, como el hierro y el acero.', en: 'Most forces need to touch to push. But magnets and gravity pull from far away, without touching! A magnet only attracts some metals, like iron and steel.' },
+      text: { es: 'La mayoría de las fuerzas necesitan tocar para empujar. Pero el imán y la gravedad tiran desde lejos, ¡sin tocar! El imán solo atrae a ciertos metales, como el hierro y el acero.', en: 'Most forces only push when things touch. But magnets and gravity pull from far away, without touching! A magnet only attracts some metals, like iron and steel.' },
       home: { es: 'Con un imán de la heladera, probá qué cosas de la casa atrae: una cuchara, una moneda, papel de aluminio…', en: 'With a fridge magnet, test what it attracts at home: a spoon, a coin, aluminum foil…' },
     },
     solution: [{ t: 'plank', x: 400, y: 320, a: 30, w: 200 }, { t: 'magnet', x: 540, y: 240, a: 180 }],
@@ -136,7 +136,7 @@ export const BASE_W3_CLUES: Record<string, [LStr, LStr, LStr]> = {
   ],
   'w3-2': [
     { es: 'El globo sube y queda pegado al techo. ¿Se va a mover solo hacia el cactus?', en: 'The balloon rises and sticks to the ceiling. Will it move to the cactus on its own?' },
-    { es: 'Sin una fuerza, nada cambia su movimiento. ¿Qué cosa de tu caja puede empujar sin tocar?', en: 'Without a force, nothing changes how it moves. What in your box can push without touching?' },
+    { es: 'Sin una fuerza, nada cambia su movimiento. ¿Qué cosa de tu caja puede empujar sin tocar?', en: 'Without a force, nothing changes how it moves. What in your toolbox can push without touching?' },
     { es: 'El viento empuja para un solo lado. ¿De qué lado del globo tendría que soplar, y a qué altura?', en: 'Wind pushes one way only. Which side of the balloon should it blow from, and at what height?' },
   ],
   'w3-3': [
@@ -147,11 +147,11 @@ export const BASE_W3_CLUES: Record<string, [LStr, LStr, LStr]> = {
   'w3-4': [
     { es: 'La bola de acero cae derechito… ¿hacia qué lado tendría que desviarse para llegar a la canasta?', en: 'The steel ball drops straight down… which way does it need to swerve to reach the basket?' },
     { es: 'El imán tira del acero sin tocarlo, y cuanto más cerca, más fuerte. ¿Qué pasa si está muy lejos de la bola?', en: 'The magnet pulls steel without touching, and the closer, the stronger. What happens if it’s very far from the ball?' },
-    { es: 'Probá primero acercar la bola hacia el muro con una rampa. Después pensá dónde el imán puede darle el último tirón.', en: 'Try first moving the ball toward the wall with a ramp. Then think where the magnet could give it the last tug.' },
+    { es: 'Probá primero acercar la bola hacia el muro con una rampa. Después pensá dónde el imán puede darle el último tirón.', en: 'First try moving the ball toward the wall with a ramp. Then think about where the magnet could give it the last tug.' },
   ],
   'w3-5': [
     { es: 'El ventilador está apagado. ¿Qué tiene que pasar para que se prenda?', en: 'The fan is switched off. What has to happen for it to turn on?' },
     { es: 'Seguí los cables con el dedo: de la pila al interruptor, y del interruptor al ventilador. ¿Dónde está cortado el camino de la corriente?', en: 'Trace the cables with your finger: from the battery to the switch, and from the switch to the fan. Where is the current’s path broken?' },
-    { es: 'La pelota está lejos de la palanca. Pensá un camino de rampas para llevarla… ¿te hacen falta todas las piezas de la caja?', en: 'The ball is far from the lever. Plan a path of ramps to get it there… do you need every part in the box?' },
+    { es: 'La pelota está lejos de la palanca. Pensá un camino de rampas para llevarla… ¿te hacen falta todas las piezas de la caja?', en: 'The ball is far from the lever. Plan a path of ramps to get it there… do you need every part in the toolbox?' },
   ],
 };

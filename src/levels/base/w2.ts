@@ -82,7 +82,7 @@ export const BASE_W2_LEVELS: LevelData[] = [
     concept: {
       title: { es: 'Choques elásticos e inelásticos', en: 'Elastic and inelastic collisions' },
       text: { es: 'La goma se deforma y vuelve a su forma: devuelve la energía y rebota. El acero casi no se deforma y la energía del golpe se va en ruido y calor. ¡Pero un resorte puede devolvérsela!', en: 'Rubber squashes and springs back: it returns the energy and bounces. Steel barely squashes, so the energy turns into sound and heat. But a spring can give it back!' },
-      home: { es: 'Soltá una pelota de goma y una bolita de plastilina desde la misma altura. Escuchá el ruido que hace cada una.', en: 'Drop a rubber ball and a ball of play-dough from the same height. Listen to the sound each one makes.' },
+      home: { es: 'Soltá una pelota de goma y una bolita de plastilina desde la misma altura. Escuchá el ruido que hace cada una.', en: 'Drop a rubber ball and a ball of play dough from the same height. Listen to the sound each one makes.' },
     },
     solution: [{ t: 'trampoline', x: 100, y: 640, a: 15 }, { t: 'trampoline', x: 400, y: 610, a: 30 }],
   },
@@ -114,7 +114,7 @@ export const BASE_W2_BRIEFS: Record<string, Brief> = {
     diff: 3,
   },
   'w2-5': {
-    idea: { es: 'La goma devuelve la energía del choque; el acero casi no. Pero un resorte se la puede dar.', en: 'Rubber gives back the energy of a hit; steel barely does. But a spring can give it some.' },
+    idea: { es: 'La goma devuelve la energía del choque; el acero casi no. Pero un resorte se la puede dar.', en: 'Rubber gives back the energy of a hit; steel barely does. But a spring can do it for steel.' },
     ask: { es: '¿Qué va a rebotar más en el trampolín: la goma o el acero?', en: 'Which will bounce more on the trampoline: rubber or steel?' },
     fact: { es: 'Las pelotas de tenis se prueban soltándolas desde 2,5 metros: tienen que rebotar entre 1,35 y 1,47 metros.', en: 'Tennis balls are tested by dropping them from 2.5 meters: they must bounce between 1.35 and 1.47 meters.' },
     diff: 4,
@@ -146,6 +146,6 @@ export const BASE_W2_CLUES: Record<string, [LStr, LStr, LStr]> = {
   'w2-5': [
     { es: 'Fijate: ¿qué hace la bola de acero cuando cae al piso? ¿Y la pelota de goma?', en: 'Look: what does the steel ball do when it hits the floor? And the rubber ball?' },
     { es: 'El acero casi no se aplasta, así que no devuelve la energía del golpe. ¿Qué cosa sí se aplasta y la devuelve?', en: 'Steel barely squashes, so it doesn’t give back the energy of the hit. What does squash and give it back?' },
-    { es: 'Las dos bolas tienen que viajar hasta el mismo estante. ¿Cuántos saltadores necesitás y dónde arranca cada bola?', en: 'Both balls have to travel to the same shelf. How many bouncers do you need, and where does each ball start?' },
+    { es: 'Las dos bolas tienen que viajar hasta el mismo estante. ¿Cuántos saltadores necesitás y dónde arranca cada bola?', en: 'Both balls have to travel to the same shelf. How many trampolines do you need, and where does each ball start?' },
   ],
 };

@@ -21,21 +21,69 @@ Recién con eso, registrar la marca en las clases 9 y 41. Conviene asesorarse co
 
 ## 2. Empaquetar para Android (Capacitor)
 
-El proyecto ya incluye `capacitor.config.json` y los scripts `android:sync` y `android:open`. En una computadora con **Android Studio** instalado:
+La app de Android ya está armada en la carpeta `android/` (con Capacitor 8): ícono, pantalla de inicio, juego siempre acostado (horizontal), pantalla completa sin barras del sistema y sin copia en la nube de los datos de los chicos. Lo único que falta es compilarla en tu computadora, porque eso necesita Android Studio.
+
+### 2.1. Preparar la compu (una sola vez)
+
+1. Instalá **Node.js 22 o más nuevo** (desde nodejs.org, la versión "LTS").
+2. Instalá **Android Studio** desde developer.android.com/studio. La primera vez que lo abras, aceptá todo lo que propone el asistente (*Standard*): baja el SDK de Android y lo necesario para compilar. Tarda un rato.
+3. En una terminal, dentro de la carpeta del proyecto:
 
 ```bash
-npm install
-npm install @capacitor/core @capacitor/cli @capacitor/android
-npx cap add android          # una sola vez: crea la carpeta android/
-npm run android:sync         # compila el juego y lo copia a la app
-npm run android:open         # abre Android Studio
+npm install            # baja las dependencias (incluye Capacitor)
+npm run android:sync   # compila el juego y lo copia adentro de la app
+npm run android:open   # abre el proyecto android/ en Android Studio
 ```
 
-En Android Studio:
-- **Íconos**: clic derecho en `app/res` → *New → Image Asset*, usando `public/icon-512.png`.
-- **Orientación**: en `AndroidManifest.xml`, dentro de la actividad, agregar `android:screenOrientation="sensorLandscape"`.
-- **Probar en la tablet**: activar la depuración USB y tocar *Run*.
-- **Versión de tienda**: *Build → Generate Signed Bundle (AAB)*. Guardar la clave de firma en un lugar seguro: sin ella no se puede actualizar la app.
+La primera vez, Android Studio tarda varios minutos en "sincronizar Gradle" (abajo se ve una barrita). Esperá a que termine antes de tocar nada. Si te ofrece actualizar el *Android Gradle Plugin*, podés decirle que no.
+
+**Cada vez que cambies algo del juego**, volvé a correr `npm run android:sync` antes de compilar: la app lleva adentro una copia del juego y no se actualiza sola.
+
+### 2.2. Probar en la tablet (o el celular)
+
+1. **Activar las opciones de desarrollador**: en la tablet, *Ajustes → Acerca del dispositivo* (o *Acerca de la tablet*) → *Información de software* → tocá **7 veces seguidas** *Número de compilación*. Te pide el PIN y avisa "Ahora sos desarrollador".
+2. **Activar la depuración USB**: *Ajustes → Sistema → Opciones de desarrollador* (en Samsung aparece al final de *Ajustes*) → prendé **Depuración USB**.
+3. Conectá la tablet a la compu con el cable USB. En la tablet aparece "¿Permitir la depuración USB?": marcá *Permitir siempre desde esta computadora* y aceptá.
+4. En Android Studio, arriba, elegí la tablet en la lista de dispositivos y tocá **Run ▶** (el triángulo verde). La app se instala y se abre sola.
+
+Si la tablet no aparece en la lista: probá otro cable (algunos solo cargan), cambiá el modo USB a *Transferencia de archivos* y volvé a aceptar el aviso de depuración.
+
+Qué revisar en la tablet: que arranque acostado y sin barras arriba ni abajo (deslizando desde el borde aparecen un momento y se vuelven a esconder), que suene y vibre, que el botón Atrás no cierre el juego, que en el menú ⚙️ **no** aparezcan "Instalar en la tablet" ni "Pantalla completa" (en la app no hacen falta), y que *Copia de seguridad → Guardar copia* abra el menú de compartir de Android para elegir dónde guardarla (Archivos, Drive, un chat con uno mismo…). Recuperar una copia usa el selector de archivos de Android.
+
+### 2.3. Versión para Google Play (archivo AAB firmado)
+
+1. **Subí el número de versión** en `android/app/build.gradle`:
+   - `versionCode`: un número entero que **tiene que ser mayor** en cada actualización que subas (1, 2, 3…). Google Play rechaza un AAB con un número ya usado.
+   - `versionName`: lo que ve la gente en la tienda ("1.0", "1.1"…).
+2. `npm run android:sync` (para que lleve la última versión del juego).
+3. En Android Studio: **Build → Generate Signed App Bundle or APK… → Android App Bundle**.
+4. La primera vez, en *Key store path* tocá **Create new…** y creá la **clave de firma** (un archivo `.jks`): elegí dónde guardarlo, poné contraseñas y tu nombre. Después *Next → release → Create*.
+5. El archivo queda en `android/app/release/app-release.aab`. Ese es el que se sube a Play Console.
+
+**La clave de firma (`.jks`) y sus contraseñas son lo más importante de todo**: guardalas en dos lugares seguros (por ejemplo un pendrive y un gestor de contraseñas). Sin ellas no vas a poder publicar actualizaciones. **Nunca la subas al repositorio** (el `.gitignore` ya ignora `*.jks`, `*.keystore` y `keystore.properties`). Recomendado: al crear la app en Play Console, aceptá la *Firma de apps de Google Play*; así, si algún día perdés la clave, Google puede ayudarte a cambiarla.
+
+### 2.4. Formularios de Play Console para una app infantil
+
+- [ ] **Público objetivo y contenido**: edades 6–8 y 9–12 → entra en la política de **Familias** (*Diseñado para familias*). Confirmar que cumple sus requisitos.
+- [ ] **Anuncios**: "No, mi app no tiene anuncios".
+- [ ] **Seguridad de los datos**: no recolecta ni comparte datos; todo queda en el dispositivo; no hace falta cuenta. (No hay SDKs de terceros: ni analíticas, ni anuncios, ni Firebase).
+- [ ] **Clasificación de contenido** (cuestionario IARC): sin violencia, sin compras, sin chat ni contenido de usuarios compartido.
+- [ ] **Política de privacidad**: la URL de `privacidad.html` (ver sección 3).
+- [ ] **Acceso a la app**: "Toda la funcionalidad está disponible sin restricciones" (no hay login).
+- [ ] **Permisos**: la app pide solo `INTERNET` (Capacitor la necesita para mostrar el juego dentro de la app; el juego no se conecta a nada y funciona en modo avión) y `VIBRATE` (vibración, que se puede apagar en Ajustes). Ningún permiso de almacenamiento, cámara, ubicación ni ID de publicidad.
+- [ ] **Ficha de la tienda**: textos y capturas de la sección 3, ícono de 512×512 (`public/icon-512.png`) y gráfico destacado de 1024×500.
+- [ ] Primero subir a **Prueba interna** (o cerrada) y probar la versión instalada desde la tienda antes de pasar a Producción. Las cuentas personales nuevas de Play Console piden una prueba cerrada antes de poder publicar (al momento de escribir esto: al menos 12 testers durante 14 días; revisá lo que pida Play Console).
+
+### 2.5. Detalles técnicos (para quien mantenga el proyecto)
+
+- `capacitor.config.json`: `appId` `com.tallerdechispa.app` (es el identificador permanente en Google Play: **no se puede cambiar después de publicar**; si preferís uno con tu nombre, por ejemplo `com.tunombre.tallerdechispa`, cambialo **antes** de la primera subida en `capacitor.config.json`, `android/app/build.gradle` (`namespace` y `applicationId`), `android/app/src/main/res/values/strings.xml` y la carpeta/paquete de `MainActivity.java`).
+- Orientación: `android:screenOrientation="sensorLandscape"` en `AndroidManifest.xml`. Pantalla completa: `MainActivity.java` esconde las barras del sistema.
+- Copias en la nube: `allowBackup="false"` y `res/xml/data_extraction_rules.xml` (en Android 12+ solo se permite pasar los datos de un teléfono a otro directamente, al configurar un equipo nuevo). Para guardar el progreso está la copia de seguridad del juego.
+- Íconos y pantalla de inicio: generados desde `public/icon-512.png` e `icon-maskable-512.png` con `python3 scripts/android-icons.py` (necesita Pillow). Los PNG ya están en el repo; solo hay que volver a correrlo si cambia el ícono.
+- Dentro de la app no se registra el service worker (los archivos ya están adentro) y los botones de instalar/pantalla completa se esconden (`src/native.ts`). La copia de seguridad usa `@capacitor/filesystem` + `@capacitor/share`, y la vibración `@capacitor/haptics`; se cargan solo dentro de la app, la versión web no los descarga.
+- Botón Atrás de Android: lo maneja `@capacitor/app` (sin código propio): si se abrió una página dentro de la app (por ejemplo la política de privacidad) vuelve al juego; si no, no hace nada, para que un chico no cierre el juego sin querer (se sale con el botón Inicio).
+- Versiones fijas: `@capacitor/core`, `cli` y `android` 8.4.3; `app` 8.1.2; `filesystem` 8.1.5; `share` 8.0.3; `haptics` 8.0.2; `splash-screen` 8.0.2. Capacitor 8 usa Java 21 (viene con Android Studio) y Android 7.0 (API 24) como mínimo.
+- **No verificado todavía**: la compilación con Gradle y la prueba en un dispositivo real (se preparó en una máquina sin Android SDK). Lo que sí se verificó: `npx cap sync android` funciona, los XML son válidos, y en el navegador simulando la app se esconden los botones y la copia cae al código de texto si falla compartir.
 
 ## 3. Ficha de Google Play
 

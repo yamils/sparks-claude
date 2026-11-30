@@ -40,7 +40,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     name: { es: 'Bola de acero', en: 'Steel ball' },
     fact: {
       es: 'Es pesada (mucha masa): cuesta moverla, pero cuando va rápido empuja fuerte. ¡Y los imanes la atraen!',
-      en: 'It is heavy (lots of mass): hard to move, but it pushes hard once it gets going. Magnets attract it!',
+      en: 'It’s heavy (lots of mass): hard to move, but it pushes hard once it gets going. Magnets attract it!',
     },
     size: () => ({ w: 40, h: 40 }),
   }),
@@ -151,7 +151,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     name: { es: 'Botón', en: 'Button' },
     fact: {
       es: 'Cuando algo lo aprieta, cierra un circuito y la electricidad enciende los aparatos apagados.',
-      en: 'When something presses it, it closes a circuit and electricity turns on the switched-off devices.',
+      en: 'When something presses it, it closes a circuit and electricity switches on the devices that are off.',
     },
     size: () => ({ w: 72, h: 26 }),
   }),
@@ -169,7 +169,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     name: { es: 'Canasta', en: 'Basket' },
     fact: {
       es: '¡La meta! Hacé que el objeto indicado termine adentro.',
-      en: 'The goal! Get the right object to end up inside.',
+      en: 'The goal! Get the right object to land inside it.',
     },
     size: () => ({ w: 110, h: 64 }),
   }),
@@ -216,7 +216,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     name: { es: 'Cohete', en: 'Rocket' },
     fact: {
       es: 'Tira gas hacia atrás y el gas lo empuja hacia adelante: acción y reacción. Si está apagado, lo prende un botón.',
-      en: 'It pushes gas backward and the gas pushes it forward: action and reaction. If it is off, a button lights it.',
+      en: 'It pushes gas backward and the gas pushes it forward: action and reaction. If it’s off, a button can light it.',
     },
     size: () => ({ w: 24, h: 62 }),
   }),
@@ -300,7 +300,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     name: { es: 'Rueda de correa (polea)', en: 'Belt wheel (pulley)' },
     fact: {
       es: 'Gira libre sobre su eje. Con una correa le pasa el giro a otra rueda; si toca un engranaje, lo hace girar al revés. ¡Y una soga puede pasar por arriba como en una polea!',
-      en: 'It spins freely on its axle. A belt passes its turning on to another wheel; touching a gear turns it the other way. A cord can also run over it, like a pulley!',
+      en: 'It spins freely on its axle. A belt passes its spin to another wheel; a gear touching it spins the other way. A cord can also run over it, like a pulley!',
     },
     size: (p) => ({ w: (p.w ?? 40) * 2 + 8, h: (p.w ?? 40) * 2 + 8 }),
   }),
@@ -309,7 +309,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     name: { es: 'Correa', en: 'Drive belt' },
     fact: {
       es: 'La correa lleva el giro de una rueda a otra para el MISMO lado (los engranajes lo dan vuelta). Si la rueda chica mueve a la grande, la grande gira más despacio pero con más fuerza.',
-      en: 'A belt carries turning from one wheel to another in the SAME direction (gears flip it). When a small wheel drives a big one, the big one turns slower but with more force.',
+      en: 'A belt carries spin from one wheel to another in the SAME direction (gears flip it). When a small wheel drives a big one, the big one turns slower but with more force.',
     },
     size: (p: Placement) => ({ w: Math.hypot((p.x2 ?? p.x) - p.x, (p.y2 ?? p.y) - p.y), h: 20 }),
   }),
@@ -329,7 +329,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
       es: 'Convierte movimiento en electricidad: solo da corriente mientras su rueda gira. Hacelo girar con una correa, un engranaje o algo que lo empuje, y llevá la corriente con un cable.',
       en: 'It turns motion into electricity: it only makes current while its wheel is turning. Turn it with a belt, a gear or something that pushes it, and carry the current with a cable.',
     },
-    // the rotor (r 26) sits on top of a box: from 30 above the centre to 52 below
+    // the rotor (r 26) sits on top of a box: from 30 above the center to 52 below
     size: () => ({ w: 76, h: 82, oy: 11 }),
   }),
   windmill: M({
@@ -337,7 +337,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     name: { es: 'Molino de viento', en: 'Windmill' },
     fact: {
       es: 'El viento empuja las aspas y el molino gira. Con una correa le pasa ese giro a un generador: ¡viento convertido en electricidad!',
-      en: 'Wind pushes the blades and the windmill turns. A belt passes that turning on to a generator: wind turned into electricity!',
+      en: 'Wind pushes the blades and the windmill turns. A belt passes that spin on to a generator: wind turned into electricity!',
     },
     // blades around the hub (x, y), mast down to the ground
     size: () => ({ w: 116, h: 176, oy: 30 }),
@@ -347,7 +347,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     name: { es: 'Interruptor', en: 'Switch' },
     fact: {
       es: 'Ponelo en el camino del cable. Empieza abierto: la corriente no pasa. Cuando algo empuja la palanca, se cierra el circuito y la electricidad sigue viaje.',
-      en: 'Put it along a cable path. It starts open: no current flows. When something pushes the lever, the circuit closes and electricity flows on.',
+      en: 'Put it along a cable’s path. It starts open: no current flows. When something pushes its lever, the circuit closes and electricity flows through.',
     },
     size: () => ({ w: 64, h: 56, oy: -14 }),
   }),
@@ -392,7 +392,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     name: { es: 'Rulo, el hámster en su rueda', en: 'Rulo the hamster in his wheel' },
     fact: {
       es: 'Rulo duerme hasta que lo despierta un ruido fuerte (un globo que revienta, un ladrido, algo que cae sobre su rueda) o la luz de una linterna. Entonces corre y su rueda gira: ¡con una correa puede mover un generador! Un hámster puede correr varios kilómetros en una noche.',
-      en: 'Rulo sleeps until a loud noise (a balloon popping, a bark, something landing on his wheel) or a flashlight beam wakes him. Then he runs and his wheel turns: with a belt it can drive a generator! A hamster can run several kilometres in one night.',
+      en: 'Rulo sleeps until a loud noise (a balloon popping, a bark, something landing on his wheel) or a flashlight beam wakes him. Then he runs and his wheel turns: with a belt it can drive a generator! A hamster can run several kilometers in one night.',
     },
     // the wheel (r 42) on its axle, legs down to a base
     size: () => ({ w: 100, h: 116, oy: 11 }),
@@ -411,7 +411,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     name: { es: 'Campana', en: 'Bell' },
     fact: {
       es: 'Cuando algo la golpea fuerte, el metal vibra muy rápido y esa vibración viaja por el aire hasta tus oídos: ¡eso es el sonido! Un golpe suavecito no alcanza.',
-      en: 'When something hits it hard, the metal vibrates very fast and that vibration travels through the air to your ears: that is sound! A gentle tap isn’t enough.',
+      en: 'When something hits it hard, the metal vibrates very fast and that vibration travels through the air to your ears: that’s sound! A gentle tap isn’t enough.',
     },
     // the bell hangs from a little bracket (the hook is at the top)
     size: () => ({ w: 62, h: 84, oy: 2 }),
@@ -458,7 +458,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     name: { es: 'Cañón de confeti', en: 'Confetti cannon' },
     fact: {
       es: '¡Es de fiesta! Lo dispara un botón, un cable con corriente o algo que empuje su palanca. Tira confeti y una pelotita liviana: el aire comprimido empuja hacia adelante y el cañón hacia atrás.',
-      en: 'It’s a party one! A button, a live cable or something pushing its lever sets it off. Out come confetti and a light little ball: the squeezed air pushes forward and the cannon back.',
+      en: 'Party time! A button, a live cable or something pushing its lever sets it off. Out shoot confetti and a light little ball: the squeezed air pushes them forward and the cannon back.',
     },
     size: () => ({ w: 84, h: 76, oy: 4 }),
   }),
@@ -467,7 +467,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     name: { es: 'Bolo', en: 'Bowling pin' },
     fact: {
       es: 'Es alto y con la base angosta: si lo empujás arriba, se inclina hasta que su centro de gravedad sale de la base… ¡y se cae!',
-      en: 'It is tall with a narrow base: push it near the top and it tips until its centre of gravity leaves the base… and over it goes!',
+      en: 'It’s tall with a narrow base: push it near the top and it tips until its center of gravity leaves the base… and over it goes!',
     },
     size: () => ({ w: 22, h: 64 }),
   }),
@@ -495,7 +495,7 @@ export const CATALOG: Record<PartType, PartMeta> = {
     name: { es: 'Lupa', en: 'Magnifying glass' },
     fact: {
       es: 'El vidrio curvo dobla la luz y la junta toda en un puntito: el foco. Ahí la luz calienta mucho, ¡tanto que un globo se pincha! (Con el sol de verdad, nunca lo hagas sin un adulto).',
-      en: 'The curved glass bends light and gathers it into one tiny spot: the focus. There the light gets very warm, enough to pop a balloon! (With real sunlight, never try it without an adult.)',
+      en: 'The curved glass bends light and gathers it into one tiny spot: the focus. There it gets very hot, hot enough to pop a balloon! (Never try it with real sunlight without an adult.)',
     },
     size: () => ({ w: 26, h: 96, oy: 8 }),
   }),

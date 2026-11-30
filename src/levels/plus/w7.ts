@@ -66,7 +66,7 @@ export const PLUS_W7_LEVELS: LevelData[] = [
       title: { es: 'De sonido a movimiento a electricidad', en: 'From sound to motion to electricity' },
       text: {
         es: 'El golpe hizo vibrar la campana (sonido), el sonido asustó a Rulo, que corrió e hizo girar su rueda (movimiento). La correa llevó ese giro al generador, que adentro tiene imanes y alambre: al girar, empuja la corriente por el cable. ¡Las centrales eléctricas hacen lo mismo, pero girando con agua, vapor o viento!',
-        en: 'The hit made the bell vibrate (sound), the sound startled Rulo, who ran and turned his wheel (motion). The belt carried that turning to the generator, which has magnets and wire inside: as it spins, it pushes current through the cable. Power stations do the same, only turned by water, steam or wind!',
+        en: 'The hit made the bell vibrate (sound), the sound startled Rulo, who ran and turned his wheel (motion). The belt carried that spin to the generator, which has magnets and wire inside: as it spins, it pushes current through the cable. Power stations do the same, only turned by water, steam or wind!',
       },
       home: {
         es: 'Si tenés una bici con dínamo (la lucecita que se prende al pedalear), girá la rueda despacio y rápido: ¿cambia el brillo?',
@@ -138,8 +138,8 @@ export const PLUS_W7_CLUES: Record<string, [LStr, LStr, LStr]> = {
   ],
   'w7-7': [
     { es: 'Mirá la cadena desde el final: ¿qué necesita el cañón de confeti para disparar? ¿De dónde podría salir esa corriente?', en: 'Look at the chain from the end: what does the confetti cannon need to fire? Where could that current come from?' },
-    { es: 'Rulo corre cuando se asusta con un ruido fuerte. Su rueda gira… pero ¿cómo llega ese giro a otra pieza?', en: 'Rulo runs when a loud noise startles him. His wheel turns… but how does that turning reach another part?' },
-    { es: 'Hay que unir dos cosas que giran y dos cosas eléctricas. ¿Qué pieza de tu caja une cada pareja?', en: 'You need to join two things that turn and two electric things. Which part in your box joins each pair?' },
+    { es: 'Rulo corre cuando se asusta con un ruido fuerte. Su rueda gira… pero ¿cómo llega ese giro a otra pieza?', en: 'Rulo runs when a loud noise startles him. His wheel turns… but how does that spin reach another part?' },
+    { es: 'Hay que unir dos cosas que giran y dos cosas eléctricas. ¿Qué pieza de tu caja une cada pareja?', en: 'You need to join two things that turn and two electric things. Which part in your toolbox joins each pair?' },
   ],
   'w7-8': [
     { es: 'Mirá el camino de la bola: ¿en qué parte se corta? ¿Dónde toca el piso cuando sale de la rampa?', en: 'Follow the ball’s path: where does it break off? Where does it touch the floor after leaving the ramp?' },

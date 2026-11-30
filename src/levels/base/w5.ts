@@ -49,7 +49,7 @@ export const BASE_W5_LEVELS: LevelData[] = [
     goals: [{ type: 'ringBell' }],
     parts: [{ t: 'plank', x: 1000, y: 101, w: 80, lock: true }, { t: 'bell', x: 1000, y: 150, lock: true }, { t: 'wall', x: 1000, y: 512, w: 520, a: 90, lock: true }, { t: 'wall', x: 700, y: 610, w: 320, a: 90, lock: true }, S(566, 440), S(900, 222)],
     inventory: { rocket: 1, fan: 1 },
-    hint: { es: 'Inclinalo hacia la campana. Cuanto más lo inclines, más lejos va y menos alto sube.', en: 'Tilt it toward the bell. The more you tilt it, the farther it goes and the less high it climbs.' },
+    hint: { es: 'Inclinalo hacia la campana. Cuanto más lo inclines, más lejos va y menos alto sube.', en: 'Tilt it toward the bell. The more you tilt it, the farther it goes, but the less it climbs.' },
     concept: {
       title: { es: 'Acción y reacción', en: 'Action and reaction' },
       text: { es: 'El cohete empuja los gases para atrás y los gases empujan al cohete para adelante, con la misma fuerza. Es la tercera ley de Newton, y funciona hasta en el espacio, donde no hay aire contra el cual empujar.', en: 'The rocket pushes gas backward and the gas pushes the rocket forward, just as hard. That’s Newton’s third law, and it even works in space, where there’s no air to push against.' },
@@ -89,7 +89,7 @@ export const BASE_W5_LEVELS: LevelData[] = [
     concept: {
       title: { es: 'Encadenar energías', en: 'Chaining energies' },
       text: { es: 'La altura de la bola se vuelve velocidad en el péndulo; al cortar la cuerda, esa velocidad la lleva al botón; el botón libera la energía química del cohete. ¡Cada paso transforma la energía en otra cosa!', en: 'The ball’s height becomes speed in the pendulum; when the rope is cut, that speed carries it to the button; the button releases the rocket’s chemical energy. Every step turns energy into something else!' },
-      home: { es: 'Inventá con tu familia un invento en cadena que termine encendiendo una linterna.', en: 'Invent a chain invention with your family that ends by switching on a flashlight.' },
+      home: { es: 'Inventá con tu familia un invento en cadena que termine encendiendo una linterna.', en: 'Build a chain invention with your family that ends by switching on a flashlight.' },
     },
     solution: [{ t: 'scissors', x: 420, y: 230, a: 315 }, { t: 'plank', x: 920, y: 360, a: 60, w: 400 }],
   },
@@ -123,7 +123,7 @@ export const BASE_W5_BRIEFS: Record<string, Brief> = {
   'w5-5': {
     idea: { es: 'Cortar en el momento justo decide hacia dónde vuela la bola. El resto lo hace la cadena.', en: 'Cutting at the right moment decides where the ball flies. The chain does the rest.' },
     ask: { es: '¿Dónde tiene que estar la bola cuando la soltás para que caiga sobre el botón?', en: 'Where must the ball be when you release it so it lands on the button?' },
-    fact: { es: 'Los fuegos artificiales también son cohetes: la pólvora empuja hacia abajo y el cohete sube.', en: 'Fireworks are rockets too: the powder pushes down and the rocket goes up.' },
+    fact: { es: 'Los fuegos artificiales también son cohetes: la pólvora empuja hacia abajo y el cohete sube.', en: 'Fireworks are rockets too: the burning powder pushes gas down and the rocket goes up.' },
     diff: 4,
   },
 };
@@ -138,7 +138,7 @@ export const BASE_W5_CLUES: Record<string, [LStr, LStr, LStr]> = {
   'w5-2': [
     { es: 'La caja cuelga de un lado de la polea. ¿Qué hay del otro lado de la cuerda?', en: 'The crate hangs on one side of the pulley. What’s on the other side of the rope?' },
     { es: 'En una polea gana el lado más pesado: si uno baja, el otro sube. ¿Qué tendría que pesar lo que cuelgues?', en: 'On a pulley, the heavier side wins: when one goes down, the other goes up. How heavy should the thing you hang be?' },
-    { es: 'Tenés tres cosas en la caja. Comparalas con la caja de madera: ¿cuál podría ganarle?', en: 'You have three things in the box. Compare them with the wooden crate: which could beat it?' },
+    { es: 'Tenés tres cosas en la caja. Comparalas con la caja de madera: ¿cuál podría ganarle?', en: 'You have three things in the toolbox. Compare them with the wooden crate: which could beat it?' },
   ],
   'w5-3': [
     { es: 'La campana está en lo más alto, arriba de una torre. ¿Qué pieza puede subir sola, sin rampas ni rebotes?', en: 'The bell is way up high, on top of a tower. Which part can go up on its own, without ramps or bounces?' },

@@ -7,6 +7,7 @@ import {
 } from '../storage';
 import { confirmBox, h, modal, toast } from './dom';
 import { fitPanel } from './fit';
+import { isNative, shareBackupNative } from '../native';
 import './backup.css';
 
 /**
@@ -45,7 +46,7 @@ const S = {
   playersN: { es: '{n} jugadores', en: '{n} players' },
   badges: { es: 'medallas', en: 'badges' },
   how: { es: '¿Qué hacemos?', en: 'What should we do?' },
-  merge: { es: 'Sumar a los de acá', en: 'Add next to these' },
+  merge: { es: 'Sumar a los de acá', en: 'Add to the ones here' },
   replace: { es: 'Reemplazar todo', en: 'Replace everything' },
   confirmReplace: {
     es: 'Se van a borrar los jugadores de este dispositivo ({names}) y en su lugar quedan los de la copia. ¿Seguimos?',
@@ -57,10 +58,10 @@ const S = {
   go: { es: 'Seguir jugando', en: 'Keep playing' },
   reading: { es: 'Leyendo…', en: 'Reading…' },
   err: {
-    empty: { es: 'No hay nada para leer. Elegí un archivo o pegá un código.', en: 'There is nothing to read. Pick a file or paste a code.' },
-    tooBig: { es: 'Eso es demasiado grande para ser una copia del Taller.', en: 'That is too big to be a Workshop backup.' },
-    notJson: { es: 'Eso no parece una copia del Taller de Chispa. Revisá que sea el archivo o código correcto (completo).', en: 'That does not look like a Chispa’s Workshop backup. Check it is the right (complete) file or code.' },
-    foreign: { es: 'Eso no parece una copia del Taller de Chispa. Revisá que sea el archivo o código correcto (completo).', en: 'That does not look like a Chispa’s Workshop backup. Check it is the right (complete) file or code.' },
+    empty: { es: 'No hay nada para leer. Elegí un archivo o pegá un código.', en: 'There’s nothing to read. Pick a file or paste a code.' },
+    tooBig: { es: 'Eso es demasiado grande para ser una copia del Taller.', en: 'That’s too big to be a Spark’s Workshop backup.' },
+    notJson: { es: 'Eso no parece una copia del Taller de Chispa. Revisá que sea el archivo o código correcto (completo).', en: 'That doesn’t look like a Spark’s Workshop backup. Check that it’s the right file or code, and that it’s complete.' },
+    foreign: { es: 'Eso no parece una copia del Taller de Chispa. Revisá que sea el archivo o código correcto (completo).', en: 'That doesn’t look like a Spark’s Workshop backup. Check that it’s the right file or code, and that it’s complete.' },
     newer: { es: 'Esta copia es de una versión más nueva del juego. Actualizá el juego y probá otra vez.', en: 'This backup comes from a newer version of the game. Update the game and try again.' },
     noPlayers: { es: 'La copia no tiene jugadores para recuperar.', en: 'The backup has no players to restore.' },
   } as Record<BackupError, { es: string; en: string }>,
@@ -90,6 +91,8 @@ export function openBackup(): void {
     return new File([json], backupFileName(), { type: 'application/json' });
   };
   const canShareFiles = () => {
+    // in the Android app "save" already opens the share sheet (see saveFile)
+    if (isNative()) return false;
     try { return typeof navigator.share === 'function' && !!navigator.canShare?.({ files: [new File(['{}'], 'x.json', { type: 'application/json' })] }); } catch { return false; }
   };
 
@@ -113,6 +116,12 @@ export function openBackup(): void {
   };
 
   const saveFile = () => {
+    if (isNative()) {
+      // Android app: no Downloads link in a WebView; hand the file to the share sheet instead
+      const json = JSON.stringify(exportBackup(exportIds()), null, 1);
+      void shareBackupNative(backupFileName(), json).then((ok) => { if (!ok) codeView(); });
+      return;
+    }
     try {
       const file = fileOf();
       const url = URL.createObjectURL(file);

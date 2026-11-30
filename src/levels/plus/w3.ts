@@ -20,7 +20,7 @@ export const PLUS_W3_LEVELS: LevelData[] = [
     hint: { es: 'Poné el ventilador a la izquierda del molino, a la altura de las aspas, soplando hacia él. Después la correa: tocá el molino y luego el generador.', en: 'Put the fan to the left of the windmill, level with the blades, blowing at it. Then the belt: tap the windmill and then the generator.' },
     concept: {
       title: { es: 'Del viento a la electricidad', en: 'From wind to electricity' },
-      text: { es: 'El aire que se mueve también empuja: el viento empuja las aspas y el molino gira. La correa le pasa ese giro al generador, que convierte el movimiento en electricidad. Los molinos gigantes que hay en el campo y en el mar hacen lo mismo para dar luz a ciudades enteras.', en: 'Moving air pushes too: the wind pushes the blades and the windmill turns. The belt passes that turning to the generator, which turns motion into electricity. The giant wind turbines in fields and at sea do the same to light up whole cities.' },
+      text: { es: 'El aire que se mueve también empuja: el viento empuja las aspas y el molino gira. La correa le pasa ese giro al generador, que convierte el movimiento en electricidad. Los molinos gigantes que hay en el campo y en el mar hacen lo mismo para dar luz a ciudades enteras.', en: 'Moving air pushes too: the wind pushes the blades and the windmill turns. The belt passes that spin to the generator, which turns motion into electricity. The giant wind turbines in fields and at sea do the same to light up whole cities.' },
       home: { es: 'Hacé un molinete de papel con un alfiler y un sorbete. Soplalo de frente, de costado y desde lejos: ¿cuándo gira más rápido?', en: 'Make a paper pinwheel with a pin and a straw. Blow at it from the front, from the side and from far away: when does it spin fastest?' },
     },
     solution: [{ t: 'fan', x: 300, y: 640 }, { t: 'belt', x: 560, y: 654, x2: 820, y2: 720 }],
@@ -72,7 +72,7 @@ export const PLUS_W3_LEVELS: LevelData[] = [
 
 export const PLUS_W3_BRIEFS: Record<string, Brief> = {
   'w3-6': {
-    idea: { es: 'El aire en movimiento empuja: el viento hace girar el molino, y el giro se puede volver electricidad.', en: 'Moving air pushes: wind turns the windmill, and the turning can become electricity.' },
+    idea: { es: 'El aire en movimiento empuja: el viento hace girar el molino, y el giro se puede volver electricidad.', en: 'Moving air pushes: wind turns the windmill, and that spin can become electricity.' },
     ask: { es: 'Si el ventilador sopla desde muy lejos o desde muy abajo, ¿el molino va a girar igual?', en: 'If the fan blows from very far away or from too low, will the windmill still turn?' },
     fact: { es: 'Un solo molino gigante de los que hay en el mar puede dar electricidad a miles de casas. ¡Las aspas de los más grandes son casi tan largas como una cancha de fútbol!', en: 'A single giant offshore wind turbine can power thousands of homes. The biggest ones have blades almost as long as a soccer field!' },
     diff: 2,
@@ -95,7 +95,7 @@ export const PLUS_W3_CLUES: Record<string, [LStr, LStr, LStr]> = {
   'w3-6': [
     { es: 'Seguí el camino de la energía al revés: ¿qué mueve la cinta? ¿Y qué tendría que mover al generador?', en: 'Follow the energy path backwards: what runs the conveyor? And what should turn the generator?' },
     { es: 'El molino solo gira si el viento le pega en las aspas. ¿Desde dónde tiene que soplar?', en: 'The windmill only turns if the wind hits its blades. Where should it blow from?' },
-    { es: 'Aunque el molino gire, el generador está solo. ¿Qué pieza pasa el giro de una rueda a otra?', en: 'Even if the windmill turns, the generator is on its own. Which part passes the turning from one wheel to another?' },
+    { es: 'Aunque el molino gire, el generador está solo. ¿Qué pieza pasa el giro de una rueda a otra?', en: 'Even if the windmill turns, the generator is on its own. Which part passes spin from one wheel to another?' },
   ],
   'w3-7': [
     { es: '¿Qué tiene que pasar para que se prenda la lámpara? Fijate en la palanca del techo.', en: 'What has to happen for the lamp to light up? Look at the lever on the ceiling.' },

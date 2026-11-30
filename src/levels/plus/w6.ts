@@ -117,13 +117,13 @@ export const PLUS_W6_BRIEFS: Record<string, Brief> = {
   'w6-6': {
     idea: { es: 'El agua cae por la gravedad y adentro de un caño corre hacia la punta más baja.', en: 'Water falls because of gravity, and inside a pipe it runs toward the lower end.' },
     ask: { es: 'Si el caño baja hacia la derecha, ¿por qué punta va a salir el agua?', en: 'If the pipe slopes down to the right, which end will the water come out of?' },
-    fact: { es: 'Los romanos llevaban agua a sus ciudades por acueductos de decenas de kilómetros, ¡sin bombas! Solo con una bajada suavecita todo el camino.', en: 'The Romans carried water to their cities through aqueducts tens of kilometres long, with no pumps! Just a gentle downhill slope all the way.' },
+    fact: { es: 'Los romanos llevaban agua a sus ciudades por acueductos de decenas de kilómetros, ¡sin bombas! Solo con una bajada suavecita todo el camino.', en: 'The Romans carried water to their cities through aqueducts tens of kilometers long, with no pumps! Just a gentle downhill slope all the way.' },
     diff: 2,
   },
   'w6-7': {
     idea: { es: 'Una lupa junta la luz en un punto, el foco, donde se concentra su energía y calienta.', en: 'A magnifier gathers light into one point, the focus, where its energy is concentrated and heats things up.' },
     ask: { es: '¿Qué va a pasar con la luz que estaba tapada cuando el globo ya no esté?', en: 'What will happen to the blocked light once the balloon is gone?' },
-    fact: { es: 'Las lentes de los faros antiguos, llamadas lentes de Fresnel, estaban hechas de anillos de vidrio y mandaban la luz a más de 30 kilómetros mar adentro.', en: 'Old lighthouse lenses, called Fresnel lenses, were made of glass rings and sent light more than 30 kilometres out to sea.' },
+    fact: { es: 'Las lentes de los faros antiguos, llamadas lentes de Fresnel, estaban hechas de anillos de vidrio y mandaban la luz a más de 30 kilómetros mar adentro.', en: 'Old lighthouse lenses, called Fresnel lenses, were made of glass rings and sent light more than 30 kilometers out to sea.' },
     diff: 4,
   },
   'w6-8': {

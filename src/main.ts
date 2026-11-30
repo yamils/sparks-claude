@@ -14,6 +14,7 @@ import { applyLook, celebrate } from './ui/look';
 import { onUnlock } from './achievements';
 import { playIntro } from './ui/intro';
 import './ui/device';
+import { isNative } from './native';
 
 const s = load();
 setLang(s.lang);
@@ -37,6 +38,7 @@ if (id) {
   });
 } else playIntro(titleScreen);
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+// the Android app already has every file inside it: no service worker there
+if ('serviceWorker' in navigator && import.meta.env.PROD && !isNative()) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }

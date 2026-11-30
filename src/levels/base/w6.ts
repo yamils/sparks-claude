@@ -52,10 +52,10 @@ export const BASE_W6_LEVELS: LevelData[] = [
       { ...B, x: 900, y: 740 }, { t: 'wall', x: 980, y: 620, w: 240, a: 90, lock: true }, S(800, 470), S(900, 620),
     ],
     inventory: { magnet: 1 },
-    hint: { es: 'Poné el imán a la izquierda de la barra. Si la atrae en vez de empujarla, tocá "Dar vuelta" para cambiarle el polo.', en: 'Put the magnet to the left of the bar. If it pulls instead of pushing, tap "Flip" to change its pole.' },
+    hint: { es: 'Poné el imán a la izquierda de la barra. Si la atrae en vez de empujarla, tocá "Dar vuelta" para cambiarle el polo.', en: 'Put the magnet to the left of the bar. If it pulls instead of pushing, tap “Flip” to change its pole.' },
     concept: {
       title: { es: 'Los polos de un imán', en: 'Magnetic poles' },
-      text: { es: 'Todo imán tiene dos polos: norte y sur. Dos polos iguales se empujan y dos polos distintos se atraen, aunque no se toquen. Por eso los imanes a veces "se escapan" cuando los acercás.', en: 'Every magnet has two poles: north and south. Like poles push each other away and opposite poles attract, even without touching. That’s why magnets sometimes "run away" when you bring them close.' },
+      text: { es: 'Todo imán tiene dos polos: norte y sur. Dos polos iguales se empujan y dos polos distintos se atraen, aunque no se toquen. Por eso los imanes a veces "se escapan" cuando los acercás.', en: 'Every magnet has two poles: north and south. Like poles push each other away and opposite poles attract, even without touching. That’s why magnets sometimes “run away” when you bring them close.' },
       home: { es: 'Con dos imanes de heladera, probá acercarlos por distintos lados. ¿Cuándo se pegan y cuándo se empujan?', en: 'With two fridge magnets, bring them together from different sides. When do they stick, and when do they push?' },
     },
     solution: [{ t: 'magnet', x: 480, y: 300, a: 180, f: true }],
@@ -121,13 +121,13 @@ export const BASE_W6_BRIEFS: Record<string, Brief> = {
   'w6-4': {
     idea: { es: 'La luz va en línea recta y rebota en los espejos con el mismo ángulo con que llega.', en: 'Light goes in straight lines and bounces off mirrors at the same angle it arrives.' },
     ask: { es: 'Si el espejo está inclinado a 45°, ¿hacia dónde sale la luz?', en: 'If the mirror is tilted at 45°, which way does the light go?' },
-    fact: { es: 'La luz del Sol tarda unos 8 minutos en llegar a la Tierra, ¡viajando a 300.000 kilómetros por segundo!', en: 'Sunlight takes about 8 minutes to reach Earth, travelling at 300,000 kilometres per second!' },
+    fact: { es: 'La luz del Sol tarda unos 8 minutos en llegar a la Tierra, ¡viajando a 300.000 kilómetros por segundo!', en: 'Sunlight takes about 8 minutes to reach Earth, traveling at 300,000 kilometers per second!' },
     diff: 3,
   },
   'w6-5': {
     idea: { es: 'La luz puede volverse electricidad, y la electricidad, movimiento.', en: 'Light can become electricity, and electricity can become motion.' },
     ask: { es: '¿Cuál es el primer paso de esta cadena: la luz, el motor o la pelota?', en: 'What\u2019s the first step of this chain: the light, the motor or the ball?' },
-    fact: { es: 'Los faros de verdad usan lentes enormes para que su luz se vea a más de 30 kilómetros en el mar.', en: 'Real lighthouses use huge lenses so their light can be seen more than 30 kilometres out at sea.' },
+    fact: { es: 'Los faros de verdad usan lentes enormes para que su luz se vea a más de 30 kilómetros en el mar.', en: 'Real lighthouses use huge lenses so their light can be seen more than 30 kilometers out at sea.' },
     diff: 4,
   },
 };
@@ -137,7 +137,7 @@ export const BASE_W6_CLUES: Record<string, [LStr, LStr, LStr]> = {
   'w6-1': [
     { es: 'El botón está en el fondo del agua. ¿Todo lo que cae en el agua llega hasta abajo?', en: 'The button is at the bottom of the water. Does everything that falls in reach the bottom?' },
     { es: 'El agua empuja para arriba a todo lo que entra. ¿Qué cosas le ganan a ese empujón?', en: 'Water pushes up on everything that goes in. Which things beat that push?' },
-    { es: 'Pensá en la pileta o la bañadera: ¿qué flota, la madera, la goma o el metal?', en: 'Think of a pool or a bathtub: what floats, wood, rubber or metal?' },
+    { es: 'Pensá en la pileta o la bañadera: ¿qué flota, la madera, la goma o el metal?', en: 'Think of a pool or a bathtub: what floats: wood, rubber or metal?' },
   ],
   'w6-2': [
     { es: 'Mirá el motor y la paleta. ¿Se están tocando? ¿Qué hay en el hueco entre los dos?', en: 'Look at the motor and the paddle. Are they touching? What’s in the gap between them?' },

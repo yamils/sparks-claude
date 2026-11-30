@@ -41,7 +41,7 @@ export const PLUS_W5_LEVELS: LevelData[] = [
   },
   {
     id: 'w5-7', world: 5,
-    title: { es: 'El montacargas de la feria', en: 'The fair’s goods lift' },
+    title: { es: 'El montacargas de la feria', en: 'The fair’s cargo elevator' },
     intro: {
       es: 'La caja tiene que subir hasta la zona de estrellas, pero es pesada. Una soga puede pasar por arriba de una rueda, como una polea: arrastrá la soga hasta la caja, tocá la rueda y después tocá lo que va a colgar del otro lado.',
       en: 'The crate has to go up to the star zone, but it’s heavy. A cord can run over a wheel, like a pulley: drag the cord onto the crate, tap the wheel, then tap whatever will hang on the other side.',
@@ -101,7 +101,7 @@ export const PLUS_W5_LEVELS: LevelData[] = [
       title: { es: 'Energía de un ser vivo', en: 'Energy from a living thing' },
       text: {
         es: 'Rulo saca energía de su comida y la convierte en movimiento. La correa lleva ese giro al generador, que es más chico, así que gira más rápido que la rueda de Rulo. El generador convierte el giro en electricidad, y el cable la lleva a la lámpara.',
-        en: 'Rulo gets energy from his food and turns it into motion. The belt carries that turning to the generator, which is smaller, so it spins faster than Rulo’s wheel. The generator turns the spinning into electricity, and the cable takes it to the lamp.',
+        en: 'Rulo gets energy from his food and turns it into motion. The belt carries that spin to the generator, which is smaller, so it spins faster than Rulo’s wheel. The generator turns that spin into electricity, and the cable takes it to the lamp.',
       },
       home: {
         es: 'Pedalear una bici con luz de dínamo es como ser Rulo: vos ponés la energía con las piernas. ¿La luz brilla más cuando pedaleás más rápido?',
@@ -128,7 +128,7 @@ export const PLUS_W5_BRIEFS: Record<string, Brief> = {
   'w5-8': {
     idea: { es: 'Un ruido fuerte despierta a Rulo; su carrera mueve el generador y el generador hace la luz.', en: 'A loud noise wakes Rulo; his running turns the generator and the generator makes light.' },
     ask: { es: 'Si el globo sube y nadie lo revienta, ¿se va a despertar Rulo?', en: 'If the balloon floats up and nobody pops it, will Rulo wake up?' },
-    fact: { es: 'Un hámster puede correr varios kilómetros en una sola noche dentro de su rueda… ¡sin moverse de su jaula!', en: 'A hamster can run several kilometres in a single night inside its wheel… without leaving its cage!' },
+    fact: { es: 'Un hámster puede correr varios kilómetros en una sola noche dentro de su rueda… ¡sin moverse de su jaula!', en: 'A hamster can run several kilometers in a single night inside its wheel… without leaving its cage!' },
     diff: 3,
   },
 };
@@ -147,7 +147,7 @@ export const PLUS_W5_CLUES: Record<string, [LStr, LStr, LStr]> = {
   'w5-8': [
     { es: 'Seguí el globo con la mirada: ¿a dónde se va cuando el ventilador lo saca de abajo de la tabla?', en: 'Follow the balloon with your eyes: where does it go when the fan pushes it out from under the plank?' },
     { es: 'Rulo se despierta con un ruido fuerte. ¿Qué hace mucho ruido en una feria de globos?', en: 'Rulo wakes up with a loud noise. What makes a lot of noise at a balloon fair?' },
-    { es: 'La rueda de Rulo y el generador están cerca pero no se tocan. ¿Qué pieza lleva el giro de una rueda a otra?', en: 'Rulo’s wheel and the generator are close but don’t touch. Which part carries turning from one wheel to another?' },
+    { es: 'La rueda de Rulo y el generador están cerca pero no se tocan. ¿Qué pieza lleva el giro de una rueda a otra?', en: 'Rulo’s wheel and the generator are close but don’t touch. Which part carries spin from one wheel to another?' },
   ],
 };
 

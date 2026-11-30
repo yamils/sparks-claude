@@ -1,7 +1,10 @@
 /**
  * Device helpers for the title screen: installing the app (Android Chrome's own install prompt,
  * nothing is downloaded from elsewhere) and toggling fullscreen when playing in the browser.
+ * Inside the Android app neither applies (it is installed and always full screen), so both are hidden.
  */
+import { isNative } from '../native';
+
 let deferred: any = null;
 const listeners: (() => void)[] = [];
 
@@ -13,8 +16,8 @@ window.addEventListener('beforeinstallprompt', (e) => {
 });
 window.addEventListener('appinstalled', () => { deferred = null; listeners.forEach((f) => f()); });
 
-/** Already running as an installed app (no browser bars). */
-export const isInstalled = () => window.matchMedia?.('(display-mode: fullscreen), (display-mode: standalone)').matches || (navigator as any).standalone === true;
+/** Already running as an installed app (no browser bars), or inside the Android app (Capacitor). */
+export const isInstalled = () => isNative() || window.matchMedia?.('(display-mode: fullscreen), (display-mode: standalone)').matches || (navigator as any).standalone === true;
 export const canInstall = () => !!deferred && !isInstalled();
 export const onInstallChange = (f: () => void) => { listeners.push(f); };
 

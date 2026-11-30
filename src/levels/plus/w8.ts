@@ -45,7 +45,7 @@ export const PLUS_W8_LEVELS: LevelData[] = [
     title: { es: 'La rueda de Rulo', en: 'Rulo’s wheel' },
     intro: {
       es: '¡Rulo nos acompaña en la mina, {n}! Duerme en su rueda, pero si algo lo despierta corre como loco. Una correa lleva el giro de su rueda al generador, y con cables (de un enchufe a otro) la electricidad viaja a la lámpara y a la cinta de la vagoneta.',
-      en: 'Rulo is keeping us company in the mine, {n}! He’s asleep in his wheel, but if something wakes him he runs like crazy. A belt carries his wheel’s turning to the generator, and with cables (from one plug to another) the electricity travels to the lamp and the cart’s conveyor.',
+      en: 'Rulo is keeping us company in the mine, {n}! He’s asleep in his wheel, but if something wakes him he runs like crazy. A belt carries his wheel’s spin to the generator, and with cables (from one plug to another) the electricity travels to the lamp and the cart’s conveyor.',
     },
     goals: [{ type: 'happy', who: 'hamster' }, { type: 'lampOn' }, { type: 'inBasket', target: 'crate' }],
     parts: [
@@ -63,7 +63,7 @@ export const PLUS_W8_LEVELS: LevelData[] = [
       title: { es: 'Músculos que se vuelven luz', en: 'Muscles that turn into light' },
       text: {
         es: 'Rulo corre y hace girar su rueda (movimiento). La correa pasa ese giro al generador, que lo convierte en electricidad. Los cables llevan la corriente a la lámpara (luz) y de ahí a la cinta (otra vez movimiento). Cuando Rulo se cansa y para, ¡todo se apaga! El generador solo da electricidad mientras gira.',
-        en: 'Rulo runs and turns his wheel (motion). The belt passes that turning to the generator, which changes it into electricity. The cables carry the current to the lamp (light) and on to the conveyor (motion again). When Rulo gets tired and stops, everything goes dark! A generator only makes electricity while it turns.',
+        en: 'Rulo runs and turns his wheel (motion). The belt passes that spin to the generator, which changes it into electricity. The cables carry the current to the lamp (light) and on to the conveyor (motion again). When Rulo gets tired and stops, everything goes dark! A generator only makes electricity while it turns.',
       },
       home: {
         es: 'Si tenés una bici con luz de dínamo, levantá la rueda y hacela girar con la mano: rápido, despacio, quieta. ¿Qué pasa con la luz cada vez?',
@@ -158,15 +158,15 @@ export const PLUS_W8_LEVELS: LevelData[] = [
 
 export const PLUS_W8_BRIEFS: Record<string, Brief> = {
   'w8-6': {
-    idea: { es: 'Un generador convierte giro en electricidad, pero solo mientras gira. Alguien tiene que moverlo.', en: 'A generator turns spinning into electricity, but only while it spins. Something has to move it.' },
+    idea: { es: 'Un generador convierte giro en electricidad, pero solo mientras gira. Alguien tiene que moverlo.', en: 'A generator turns spin into electricity, but only while it spins. Something has to move it.' },
     ask: { es: 'Si Rulo se despierta pero nadie conecta su rueda al generador, ¿se prende la lámpara?', en: 'If Rulo wakes up but nobody connects his wheel to the generator, will the lamp light up?' },
-    fact: { es: 'Hay gimnasios donde las bicicletas fijas tienen generadores: ¡la gente que pedalea ayuda a prender las luces del lugar!', en: 'Some gyms have exercise bikes with generators: the people pedalling help power the lights!' },
+    fact: { es: 'Hay gimnasios donde las bicicletas fijas tienen generadores: ¡la gente que pedalea ayuda a prender las luces del lugar!', en: 'Some gyms have exercise bikes with generators: the people pedaling help power the lights!' },
     diff: 5,
   },
   'w8-7': {
     idea: { es: 'La energía puede pasar por muchas formas: movimiento, electricidad, viento, giro… y al final el agua cae por la gravedad.', en: 'Energy can go through many forms: motion, electricity, wind, spinning… and in the end water falls because of gravity.' },
     ask: { es: 'El agua sale de la canilla y cae derecho. ¿Cómo podés hacer que llegue a un lugar que no está justo abajo?', en: 'The water leaves the tap and falls straight down. How can you make it reach a place that isn’t right below?' },
-    fact: { es: 'Los antiguos romanos llevaban agua a sus ciudades por acueductos de decenas de kilómetros, con una pendiente tan suave que bajaban apenas unos centímetros por cada 100 metros.', en: 'The ancient Romans carried water to their cities along aqueducts tens of kilometres long, sloping so gently they dropped just a few centimetres every 100 metres.' },
+    fact: { es: 'Los antiguos romanos llevaban agua a sus ciudades por acueductos de decenas de kilómetros, con una pendiente tan suave que bajaban apenas unos centímetros por cada 100 metros.', en: 'The ancient Romans carried water to their cities along aqueducts tens of kilometers long, sloping so gently they dropped just a few centimeters every 100 meters.' },
     diff: 5,
   },
   'w8-8': {
@@ -179,7 +179,7 @@ export const PLUS_W8_BRIEFS: Record<string, Brief> = {
 
 export const PLUS_W8_CLUES: Record<string, [LStr, LStr, LStr]> = {
   'w8-6': [
-    { es: 'Rulo está dormido. ¿Qué cosas lo despiertan? ¿Hay algo en tu caja que pueda caerle encima?', en: 'Rulo is asleep. What wakes him up? Is there anything in your box that could land on him?' },
+    { es: 'Rulo está dormido. ¿Qué cosas lo despiertan? ¿Hay algo en tu caja que pueda caerle encima?', en: 'Rulo is asleep. What wakes him up? Is there anything in your toolbox that could land on him?' },
     { es: 'Seguí el camino de la energía: rueda → ¿qué? → electricidad → luz → cinta. ¿Qué pieza falta entre cada paso?', en: 'Follow the energy’s path: wheel → what? → electricity → light → conveyor. Which part is missing between each step?' },
     { es: 'Las lámparas dejan pasar la corriente al siguiente cable. Una sola cadena de cables puede prender dos cosas.', en: 'Lamps let the current through to the next cable. A single chain of cables can switch on two things.' },
   ],
@@ -191,7 +191,7 @@ export const PLUS_W8_CLUES: Record<string, [LStr, LStr, LStr]> = {
   'w8-8': [
     { es: 'Mirá el invento andar sin tocar nada. ¿En qué paso se queda trabado?', en: 'Watch the invention run without touching anything. At which step does it get stuck?' },
     { es: 'La bola de acero cae por el aire sin chocar con nada. ¿Qué pieza podría estar en su camino para hacer ruido?', en: 'The steel ball falls through the air without hitting anything. Which part could be in its path to make some noise?' },
-    { es: 'Aunque Rulo corra, la cinta no se mueve. ¿Cómo llega el giro de una rueda a otra cosa que gira?', en: 'Even if Rulo runs, the conveyor doesn’t move. How does one wheel’s turning reach something else that turns?' },
+    { es: 'Aunque Rulo corra, la cinta no se mueve. ¿Cómo llega el giro de una rueda a otra cosa que gira?', en: 'Even if Rulo runs, the conveyor doesn’t move. How does one wheel’s spin reach something else that turns?' },
   ],
 };
 

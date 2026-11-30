@@ -83,7 +83,7 @@ export const ACHIEVEMENTS: Achievement[] = ([] as Achievement[]).concat([
   { id: 'astronaut', icon: '🧑‍🚀', tier: 'special', secret: true, name: { es: 'Astronauta', en: 'Astronaut' }, desc: { es: 'Probaste un invento con la gravedad de la Luna o del espacio.', en: 'You ran an invention with Moon or space gravity.' }, progress: () => p(stat('lowgrav'), 1) },
   { id: 'vacuum', icon: '🫙', tier: 'special', secret: true, name: { es: 'Sin aire', en: 'No air' }, desc: { es: 'Hiciste funcionar un invento en el vacío.', en: 'You ran an invention in a vacuum.' }, progress: () => p(stat('vacuum'), 1) },
   { id: 'party', icon: '🎈', tier: 'special', secret: true, name: { es: 'Fiesta de globos', en: 'Balloon party' }, desc: { es: 'Reventaste 3 globos en una sola corrida.', en: 'You popped 3 balloons in a single run.' }, progress: () => p(stat('popsRun'), 3) },
-  { id: 'boing', icon: '🦘', tier: 'special', secret: true, name: { es: 'Superrebote', en: 'Super bounce' }, desc: { es: '5 rebotes en trampolín en una sola corrida.', en: '5 trampoline bounces in a single run.' }, progress: () => p(stat('boingsRun'), 5) },
+  { id: 'boing', icon: '🦘', tier: 'special', secret: true, name: { es: 'Superrebote', en: 'Super bounce' }, desc: { es: '5 rebotes en trampolín en una sola corrida.', en: 'You got 5 trampoline bounces in a single run.' }, progress: () => p(stat('boingsRun'), 5) },
   { id: 'domino20', icon: '🀱', tier: 'special', secret: true, name: { es: 'Efecto dominó', en: 'Domino effect' }, desc: { es: 'Tiraste 20 dominós en una sola corrida.', en: 'You toppled 20 dominoes in a single run.' }, progress: () => p(stat('dominoRun'), 20) },
 ]).filter((a) => EDITOR_ENABLED || !EDITOR_BADGES.includes(a.id));
 

@@ -99,7 +99,7 @@ export const PLUS_W10_LEVELS: LevelData[] = [
       title: { es: 'La energía de una pesa', en: 'The energy of a weight' },
       text: {
         es: 'Una pesa levantada guarda energía de altura. Al bajar, tira de la soga: la rueda gira y, del otro lado, la pelota liviana sube hasta la campana. Gana el lado más pesado. El giro de la rueda pasa por la correa al generador y se vuelve electricidad para la lámpara y el cañón. Los relojes de torre usaban pesas así: ¡había que subirlas a mano cada semana!',
-        en: 'A raised weight stores height energy. As it goes down it pulls the cord: the wheel turns and, on the other side, the light ball rises to the bell. The heavier side wins. The wheel’s turning goes through the belt to the generator and becomes electricity for the lamp and the cannon. Tower clocks used weights like this: someone had to wind them back up by hand every week!',
+        en: 'A raised weight stores height energy. As it goes down it pulls the cord: the wheel turns and, on the other side, the light ball rises to the bell. The heavier side wins. The wheel’s spin goes through the belt to the generator and becomes electricity for the lamp and the cannon. Tower clocks used weights like this: someone had to wind them back up by hand every week!',
       },
       home: {
         es: 'Pasá un hilo por el picaporte de una puerta y atá una cartuchera en una punta y una goma en la otra. Soltalas: ¿cuál sube y cuál baja? ¿Qué pasa si cambiás la goma por algo más pesado?',
@@ -115,10 +115,10 @@ export const PLUS_W10_LEVELS: LevelData[] = [
   },
   {
     id: 'w10-8', world: 10,
-    title: { es: '¡Arreglá el invento! El gran reloj', en: 'Fix the invention! The great clock' },
+    title: { es: '¡Arreglá el invento! El gran reloj', en: 'Fix the invention! The Great Clock' },
     intro: {
       es: '¡El último invento del Taller, {n}! Tornillo, Rulo y Pipa armaron juntos el gran reloj de la torre: cinco metas en una sola cadena. Pero falta la rampa de la campana y se cortó la correa de Rulo. ¡Arreglalo y que suenen las campanas!',
-      en: 'The Workshop’s last invention, {n}! Tornillo, Rulo and Pipa built the tower’s great clock together: five goals in a single chain. But the bell’s ramp is missing and Rulo’s belt snapped. Fix it and let the bells ring!',
+      en: 'The workshop’s last invention, {n}! Tornillo, Rulo and Pipa built the tower’s Great Clock together: five goals in a single chain. But the bell’s ramp is missing and Rulo’s belt snapped. Fix it and let the bells ring!',
     },
     goals: [{ type: 'happy', who: 'puppy' }, { type: 'ringBell' }, { type: 'lampOn' }, { type: 'happy', who: 'bird' }, { type: 'fireConfetti' }],
     parts: [
@@ -162,7 +162,7 @@ export const PLUS_W10_BRIEFS: Record<string, Brief> = {
   'w10-7': {
     idea: { es: 'Una pesa que baja guarda energía y la va soltando: puede mover una rueda, levantar otra cosa y hasta hacer electricidad.', en: 'A falling weight stores energy and lets it out: it can turn a wheel, lift something else and even make electricity.' },
     ask: { es: 'Si colgás algo más liviano que la pelota del otro lado de la rueda, ¿quién sube y quién baja?', en: 'If you hang something lighter than the ball on the other side of the wheel, which one goes up and which goes down?' },
-    fact: { es: 'El Big Ben de Londres tiene pesas de más de una tonelada colgadas adentro de la torre. Antes se las subía a mano con una manivela, durante horas.', en: 'London’s Big Ben has weights of more than a tonne hanging inside the tower. They used to be wound up by hand with a crank, for hours.' },
+    fact: { es: 'El Big Ben de Londres tiene pesas de más de una tonelada colgadas adentro de la torre. Antes se las subía a mano con una manivela, durante horas.', en: 'London’s Big Ben has weights of more than a ton hanging inside the tower. They used to be wound up by hand with a crank, for hours.' },
     diff: 5,
   },
   'w10-8': {
@@ -182,10 +182,10 @@ export const PLUS_W10_CLUES: Record<string, [LStr, LStr, LStr]> = {
   'w10-7': [
     { es: 'La rueda está sola arriba y la pelota en el piso. ¿Qué haría girar la rueda?', en: 'The wheel is alone up high and the ball is on the floor. What would make the wheel turn?' },
     { es: 'Con una soga sobre una rueda, si un lado baja el otro sube. ¿Qué lado tiene que pesar más para que la pelota suba?', en: 'With a cord over a wheel, if one side goes down the other goes up. Which side must be heavier for the ball to rise?' },
-    { es: 'La rueda gira, pero el generador no se entera. Pensá cómo pasaba el giro de Rulo al generador en la mina.', en: 'The wheel turns, but the generator doesn’t notice. Think about how Rulo’s turning reached the generator in the mine.' },
+    { es: 'La rueda gira, pero el generador no se entera. Pensá cómo pasaba el giro de Rulo al generador en la mina.', en: 'The wheel turns, but the generator doesn’t notice. Think about how Rulo’s spin reached the generator in the mine.' },
   ],
   'w10-8': [
-    { es: 'Dale play sin tocar nada y seguí la bola de acero con la vista. ¿Dónde se pierde?', en: 'Press play without touching anything and follow the steel ball with your eyes. Where does it get lost?' },
+    { es: 'Dale play sin tocar nada y seguí la bola de acero con la vista. ¿Dónde se pierde?', en: 'Tap Go! without touching anything and follow the steel ball with your eyes. Where does it get lost?' },
     { es: 'Algo que cae puede cambiar de dirección si encuentra una superficie inclinada. ¿Hacia dónde está la campana?', en: 'A falling thing can change direction if it meets a sloping surface. Which way is the bell?' },
     { es: 'Cuando la campana suena, Rulo corre… pero su rueda no está unida a nada. ¿Y entonces quién prende la luz de Pipa?', en: 'When the bell rings, Rulo runs… but his wheel isn’t joined to anything. So who lights Pipa’s lamp?' },
   ],

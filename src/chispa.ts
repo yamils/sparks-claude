@@ -19,11 +19,11 @@ const LINES = {
   },
   notYet: {
     es: ['Casi{n,}. Mirá qué pasó y cambiá una sola cosa.', 'Los inventores se equivocan un montón. ¿Qué probamos ahora{n,}?', 'Interesante… no salió, pero aprendimos algo. ¿Movemos una pieza?', 'Probá con la cámara lenta para ver bien qué pasa{n,}.'],
-    en: ['Close{n,}. Look at what happened and change just one thing.', 'Inventors get things wrong all the time. What shall we try next{n,}?', 'Interesting… it didn’t work, but we learned something. Move a part?', 'Try slow motion to see exactly what happens{n,}.'],
+    en: ['Close{n,}. Look at what happened and change just one thing.', 'Inventors get things wrong all the time. What shall we try next{n,}?', 'Interesting… it didn’t work, but we learned something. Shall we move a part?', 'Try slow motion to see exactly what happens{n,}.'],
   },
   win: {
     es: ['¡Lo lograste, {n}!', '¡Genial, {n}!', '¡Qué invento, {n}!', '¡Funcionó, {n}!'],
-    en: ['You did it, {n}!', 'Brilliant, {n}!', 'What a invention, {n}!', 'It worked, {n}!'],
+    en: ['You did it, {n}!', 'Brilliant, {n}!', 'What an invention, {n}!', 'It worked, {n}!'],
   },
   winFast: {
     es: ['¡Al primer intento! ¡Qué {inv}{n,}!', '¡De una! Eso es pensar como {inv}{n,}.'],

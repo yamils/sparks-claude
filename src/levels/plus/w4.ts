@@ -31,7 +31,7 @@ export const PLUS_W4_LEVELS: LevelData[] = [
       title: { es: 'La correa de transmisión', en: 'The drive belt' },
       text: {
         es: 'El motor gira, la correa abraza su rueda y la del rodillo, y les pasa el giro. Con una correa las dos ruedas giran para el MISMO lado. Así se mueven muchas máquinas de las fábricas, ¡y también tu bici, que usa una cadena!',
-        en: 'The motor turns, the belt wraps around its wheel and the roller’s, and passes the turning on. With a belt both wheels turn the SAME way. Lots of factory machines move like this, and so does your bike, which uses a chain!',
+        en: 'The motor turns, the belt wraps around its wheel and the roller’s, and passes the spin along. With a belt both wheels turn the SAME way. Lots of factory machines move like this, and so does your bike, which uses a chain!',
       },
       home: {
         es: 'Poné dos tapitas de frasco sobre dos lápices clavados en una caja y uní las tapitas con una gomita. Girá una: ¿para qué lado gira la otra?',
@@ -99,7 +99,7 @@ export const PLUS_W4_LEVELS: LevelData[] = [
       en: 'Put a wheel touching the motor: when they touch, they turn opposite ways. Then join that wheel to the conveyor with the belt, which keeps the direction.',
     },
     concept: {
-      title: { es: 'Cambiar el sentido del giro', en: 'Changing the direction of turning' },
+      title: { es: 'Cambiar el sentido del giro', en: 'Changing the direction of spin' },
       text: {
         es: 'Dos ruedas que se tocan giran en sentidos contrarios, como dos engranajes. Una correa, en cambio, mantiene el sentido. Combinando las dos cosas, los ingenieros eligen para dónde gira cada parte de una máquina.',
         en: 'Two wheels that touch turn in opposite directions, just like two gears. A belt, instead, keeps the direction. By combining both, engineers choose which way each part of a machine turns.',
@@ -115,21 +115,21 @@ export const PLUS_W4_LEVELS: LevelData[] = [
 
 export const PLUS_W4_BRIEFS: Record<string, Brief> = {
   'w4-6': {
-    idea: { es: 'Una correa pasa el giro de una rueda a otra, y las dos giran para el mismo lado.', en: 'A belt passes turning from one wheel to another, and both turn the same way.' },
+    idea: { es: 'Una correa pasa el giro de una rueda a otra, y las dos giran para el mismo lado.', en: 'A belt passes spin from one wheel to another, and both turn the same way.' },
     ask: { es: 'Si el motor gira como las agujas del reloj, ¿para qué lado va a llevar la cinta a la pelota?', en: 'If the motor turns clockwise, which way will the conveyor carry the ball?' },
-    fact: { es: 'Las primeras fábricas tenían un solo motor enorme y decenas de correas que llevaban el giro a todas las máquinas a la vez.', en: 'The first factories had one huge engine and dozens of belts carrying its turning to every machine at once.' },
+    fact: { es: 'Las primeras fábricas tenían un solo motor enorme y decenas de correas que llevaban el giro a todas las máquinas a la vez.', en: 'The first factories had one huge engine and dozens of belts carrying its spin to every machine at once.' },
     diff: 1,
   },
   'w4-7': {
     idea: { es: 'Un generador solo da electricidad mientras gira, y la corriente necesita un cable para llegar.', en: 'A generator only makes electricity while it turns, and the current needs a cable to get anywhere.' },
     ask: { es: 'Si el generador no toca al motor, ¿se va a prender la luz cuando el motor arranque?', en: 'If the generator doesn’t touch the motor, will the light turn on when the motor starts?' },
-    fact: { es: 'Hay linternas que se cargan dándole vueltas a una manivela: adentro tienen un generador chiquito.', en: 'Some flashlights charge when you wind a crank: inside there is a tiny generator.' },
+    fact: { es: 'Hay linternas que se cargan dándole vueltas a una manivela: adentro tienen un generador chiquito.', en: 'Some flashlights charge when you wind a crank: inside there’s a tiny generator.' },
     diff: 3,
   },
   'w4-8': {
     idea: { es: 'Ruedas que se tocan giran al revés; ruedas unidas por una correa giran para el mismo lado.', en: 'Wheels that touch turn opposite ways; wheels joined by a belt turn the same way.' },
     ask: { es: 'Si ponés una rueda tocando al motor, ¿para qué lado va a girar esa rueda?', en: 'If you put a wheel touching the motor, which way will that wheel turn?' },
-    fact: { es: 'En los relojes de cuerda, una fila de ruedas dentadas va alternando el sentido del giro hasta llegar a las agujas.', en: 'In wind-up clocks, a row of toothed wheels keeps flipping the direction of turning all the way to the hands.' },
+    fact: { es: 'En los relojes de cuerda, una fila de ruedas dentadas va alternando el sentido del giro hasta llegar a las agujas.', en: 'In wind-up clocks, a row of toothed wheels keeps flipping the direction of spin all the way to the hands.' },
     diff: 4,
   },
 };
@@ -142,13 +142,13 @@ export const PLUS_W4_CLUES: Record<string, [LStr, LStr, LStr]> = {
   ],
   'w4-7': [
     { es: 'Seguí la cadena con el dedo: bola, balancín, pelota, botón, motor… ¿y después qué?', en: 'Follow the chain with your finger: ball, seesaw, ball, button, motor… and then what?' },
-    { es: 'El motor gira, pero las lámparas necesitan electricidad. ¿Qué pieza convierte giro en corriente?', en: 'The motor turns, but the lamps need electricity. Which part turns spinning into current?' },
-    { es: 'Dos ruedas que se tocan se pasan el giro. ¿Dónde podría tocar el generador al motor? ¿Y cómo llega la corriente a la luz?', en: 'Two wheels that touch pass the turning along. Where could the generator touch the motor? And how does the current reach the light?' },
+    { es: 'El motor gira, pero las lámparas necesitan electricidad. ¿Qué pieza convierte giro en corriente?', en: 'The motor turns, but the lamps need electricity. Which part turns spin into current?' },
+    { es: 'Dos ruedas que se tocan se pasan el giro. ¿Dónde podría tocar el generador al motor? ¿Y cómo llega la corriente a la luz?', en: 'Two wheels that touch pass the spin along. Where could the generator touch the motor? And how does the current reach the light?' },
   ],
   'w4-8': [
     { es: 'Mirá el motor: ¿para qué lado gira? ¿Y para qué lado tiene que ir la caja?', en: 'Look at the motor: which way does it turn? And which way does the crate need to go?' },
-    { es: 'Una correa copia el sentido del giro. ¿Qué pasa con el sentido cuando dos ruedas se tocan?', en: 'A belt copies the direction of turning. What happens to the direction when two wheels touch?' },
-    { es: 'Probá poner algo entre el motor y la correa que dé vuelta el giro antes de llegar a la cinta.', en: 'Try putting something between the motor and the belt that flips the turning before it reaches the conveyor.' },
+    { es: 'Una correa copia el sentido del giro. ¿Qué pasa con el sentido cuando dos ruedas se tocan?', en: 'A belt keeps the direction of spin. What happens to the direction when two wheels touch?' },
+    { es: 'Probá poner algo entre el motor y la correa que dé vuelta el giro antes de llegar a la cinta.', en: 'Try putting something between the motor and the belt that flips the spin before it reaches the conveyor.' },
   ],
 };
 

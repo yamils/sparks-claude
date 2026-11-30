@@ -12,7 +12,13 @@ function precacheManifest(): Plugin {
     name: 'chispa-precache-manifest',
     apply: 'build',
     generateBundle(_opts, bundle) {
-      const files = Object.keys(bundle).filter((f) => f.startsWith('assets/') && !f.endsWith('.map') && !f.endsWith('.woff')).sort();
+      // chunks made only of Capacitor code run only inside the Android app (src/native.ts): the
+      // web version never loads them, so the offline worker does not download them either
+      const nativeOnly = (f: string) => {
+        const c = bundle[f] as { type: string; moduleIds?: string[] };
+        return c.type === 'chunk' && !!c.moduleIds?.length && c.moduleIds.every((m) => m.includes('/node_modules/@capacitor/'));
+      };
+      const files = Object.keys(bundle).filter((f) => f.startsWith('assets/') && !f.endsWith('.map') && !f.endsWith('.woff') && !nativeOnly(f)).sort();
       this.emitFile({ type: 'asset', fileName: 'precache.json', source: JSON.stringify({ files }, null, 1) });
     },
   };

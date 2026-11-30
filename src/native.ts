@@ -1,0 +1,28 @@
+/**
+ * Running inside the Android app (Capacitor) instead of a browser.
+ *
+ * Capacitor's native bridge defines window.Capacitor before the game's scripts run, so this check
+ * needs no import: the Capacitor plugins are only loaded (lazily) by the code paths that use them
+ * inside the app, and the web version never downloads them.
+ */
+export const isNative = (): boolean => {
+  try { return typeof window !== 'undefined' && !!(window as any).Capacitor?.isNativePlatform?.(); } catch { return false; }
+};
+
+/**
+ * Android app: writes the backup file to the app's own cache folder and opens the Android share
+ * sheet, where the family picks where it goes (Files/Downloads, Drive, a chat with themselves...).
+ * Nothing is sent anywhere unless they choose it. Resolves false if it could not be done (the
+ * caller then shows the text code instead); closing the share sheet without choosing counts as done.
+ */
+export async function shareBackupNative(fileName: string, json: string): Promise<boolean> {
+  try {
+    const [{ Filesystem, Directory, Encoding }, { Share }] = await Promise.all([import('@capacitor/filesystem'), import('@capacitor/share')]);
+    const { uri } = await Filesystem.writeFile({ path: fileName, data: json, directory: Directory.Cache, encoding: Encoding.UTF8 });
+    try { await Share.share({ title: fileName, files: [uri], dialogTitle: fileName }); } catch (e) {
+      // the family closed the share sheet: not an error
+      if (!/cancel/i.test(String((e as Error)?.message ?? e))) return false;
+    }
+    return true;
+  } catch { return false; }
+}

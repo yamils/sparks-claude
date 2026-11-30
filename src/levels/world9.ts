@@ -190,7 +190,7 @@ export const WORLD9_LEVELS: LevelData[] = [
       },
       home: {
         es: 'Poné una moneda quieta sobre la mesa y hacé deslizar otra para que la choque de frente. ¿Qué pasa con cada una? Así pasa el movimiento de una cosa a otra.',
-        en: 'Put a coin still on the table and slide another one so it hits it head-on. What happens to each one? That’s how motion passes from one thing to another.',
+        en: 'Leave a coin on the table and slide another one so it hits it head-on. What happens to each one? That’s how motion passes from one thing to another.',
       },
     },
     solution: [{ t: 'barmagnet', x: 300, y: 609, f: true }, { t: 'mirror', x: 900, y: 120, a: 45 }, { t: 'mirror', x: 900, y: 400, a: 45 }, { t: 'plank', x: 990, y: 560, a: 45, w: 160 }],
@@ -223,7 +223,7 @@ export const WORLD9_BRIEFS: Record<string, Brief> = {
     diff: 5,
   },
   'w9-5': {
-    idea: { es: 'En la Luna todo pesa seis veces menos: lo que sale volando tarda muchísimo en bajar.', en: 'On the Moon everything weighs six times less: whatever flies off takes ages to come down.' },
+    idea: { es: 'En la Luna todo pesa seis veces menos: lo que sale volando tarda muchísimo en bajar.', en: 'On the Moon everything weighs about six times less: whatever flies off takes ages to come down.' },
     ask: { es: 'Si la lente sale disparada del estante, ¿va a caer en la canasta como en la Tierra o va a seguir de largo?', en: 'If the lens shoots off the shelf, will it drop into the basket like on Earth, or keep flying past it?' },
     fact: { es: 'Los astronautas del Apolo dejaron espejos en la Luna. Desde la Tierra les mandan rayos láser que rebotan y vuelven: así se sabe que la Luna está a unos 384.000 km… ¡y que se aleja casi 4 cm por año!', en: 'Apollo astronauts left mirrors on the Moon. Lasers fired from Earth bounce off them and come back: that’s how we know the Moon is about 384,000 km away… and drifting away almost 4 cm a year!' },
     diff: 5,
@@ -243,7 +243,7 @@ export const WORLD9_CLUES: Record<string, [LStr, LStr, LStr]> = {
     { es: 'El rayo sale hacia la izquierda y choca contra la pared. Desvialo antes de la pared y buscá un camino libre hasta el panel.', en: 'The beam heads left and hits the wall. Turn it before the wall and find a clear path to the panel.' },
   ],
   'w9-3': [
-    { es: 'Cuando el imán eléctrico se prenda, ¿la barra se va a acercar o se va a alejar?', en: 'When the electric magnet switches on, will the bar move closer or away?' },
+    { es: 'Cuando el imán eléctrico se prenda, ¿la barra se va a acercar o se va a alejar?', en: 'When the electric magnet switches on, will the bar move closer or farther away?' },
     { es: 'La barra tiene un polo rojo y uno azul. ¿Qué pasa cuando se enfrentan dos polos iguales? ¿Y dos distintos?', en: 'The bar has a red pole and a blue pole. What happens when two matching poles face each other? And two different ones?' },
     { es: 'Son tres problemas: llevar la luz al panel, llevar la corriente del panel al imán y acomodar la barra en el estante. El panel mira a la derecha: la luz le tiene que llegar desde ese lado.', en: 'There are three problems: getting light to the panel, getting the panel’s current to the magnet and setting the bar on the shelf. The panel faces right, so the light has to reach it from that side.' },
   ],
