@@ -139,3 +139,14 @@ Pellizcar con dos dedos en un lugar vacío acerca o aleja (en modo 🤏🏻, dos
 - **Vibración** corta en Android al agarrar, soltar, conectar, equivocarse y ganar (se apaga en Ajustes).
 - **Mantener apretada** una pieza de la caja muestra su ficha (nombre, dibujo grande, dato curioso y cuántas quedan); queda abierta hasta el próximo toque.
 - **Instalar en la tablet** y **Pantalla completa** desde la portada (`src/ui/device.ts`).
+
+## Pantalla principal (portada)
+- **Una sola acción protagonista:** la tarjeta «Continuar» muestra la miniatura del próximo nivel, su mundo y sus estrellas; debajo, cuatro mosaicos (Mundos, Cuaderno, Taller libre, Tienda).
+- **El invento del fondo a la vista** y tocable: un toque lo hace arrancar (no afecta el progreso).
+- **Chispa anfitrión:** grande, saluda, reacciona al tocarlo y dice una frase según cómo viene el chico (cuánto falta para la próxima pieza, novedades del Cuaderno, algo que ya se puede comprar, un experimento para casa).
+- **Progreso a la vista:** piezas del Gran Invento y del Gran Reloj, estrellas y rango.
+- **Menú ⚙️** con Ajustes, Pantalla completa, Instalar, Copia de seguridad y Para familias.
+- **Control para adultos** (`src/ui/gate.ts`): una multiplicación antes de Para familias, links externos, Borrar progreso y Copia de seguridad.
+- **Copia de seguridad** (`src/ui/backup.ts`): archivo, envío o código de texto; recuperar sumando o reemplazando jugadores. Nada sale del dispositivo salvo que la familia lo elija.
+- **Música por mundo** (`src/music.ts`): una pieza generativa distinta para la portada y cada uno de los 10 mundos.
+- **Control automático de pantallas** antes de cada publicación (`e2e/`, ver `PUBLICAR.md`).
