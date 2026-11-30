@@ -25,8 +25,8 @@ export const BASE_W6_LEVELS: LevelData[] = [
   },
   {
     id: 'w6-2', world: 6,
-    title: { es: 'Transmisión', en: 'Transmission' },
-    intro: { es: 'El motor gira, pero no llega a la paleta. ¡Falta un engranaje en el medio!', en: 'The motor spins, but it doesn’t reach the paddle. A gear is missing in the middle!' },
+    title: { es: 'La campana del faro', en: 'The lighthouse bell' },
+    intro: { es: 'La pelota tiene que caer sobre la campana del faro. El motor gira, pero no llega a la paleta: ¡falta un engranaje en el medio!', en: 'The ball has to drop onto the lighthouse bell. The motor spins, but it doesn’t reach the paddle: a gear is missing in the middle!' },
     goals: [{ type: 'ringBell' }],
     parts: [
       { t: 'motor', x: 300, y: 500, lock: true }, { t: 'gear', x: 510, y: 500, w: 50, a: 90, lock: true },
@@ -37,7 +37,7 @@ export const BASE_W6_LEVELS: LevelData[] = [
     hint: { es: 'El engranaje nuevo tiene que tocar al motor y a la paleta al mismo tiempo. Probá distintos tamaños.', en: 'The new gear has to touch both the motor and the paddle gear. Try different sizes.' },
     concept: {
       title: { es: 'Engranajes', en: 'Gears' },
-      text: { es: 'Los dientes de un engranaje empujan a los del otro, así que giran en sentidos contrarios. Si el engranaje es más grande, gira más despacio pero con más fuerza. Las bicicletas usan esta idea con sus cambios.', en: 'One gear’s teeth push the other’s, so they turn in opposite directions. A bigger gear turns slower but with more force. Bicycles use this idea with their gears.' },
+      text: { es: 'Los dientes de un engranaje empujan a los del otro, así que giran en sentidos contrarios. Si el engranaje es más grande, gira más despacio pero con más fuerza. Las bicicletas usan esta idea con sus cambios, y los relojes de los campanarios también.', en: 'One gear’s teeth push the other’s, so they turn in opposite directions. A bigger gear turns slower but with more force. Bicycles use this idea with their gears, and so do bell-tower clocks.' },
       home: { es: 'Mirá los cambios de una bicicleta: ¿qué pasa con los pedales cuando ponés el plato grande o el chico?', en: 'Look at a bike’s gears: what happens to the pedals with the big or the small gear?' },
     },
     solution: [{ t: 'gear', x: 400, y: 500, w: 60 }],
@@ -63,11 +63,11 @@ export const BASE_W6_LEVELS: LevelData[] = [
   {
     id: 'w6-4', world: 6,
     title: { es: 'Rayo de luz', en: 'Light beam' },
-    intro: { es: 'La linterna está prendida, pero la luz no llega al panel solar. ¡Hay una pared en el medio!', en: 'The flashlight is on, but the light doesn’t reach the solar panel. There’s a wall in the way!' },
+    intro: { es: 'Pipa quiere posarse en la lámpara del faro, pero la lámpara necesita la electricidad del panel solar… y la luz de la linterna no llega: ¡hay una pared en el medio!', en: 'Pipa wants to perch on the lighthouse lamp, but the lamp needs electricity from the solar panel… and the flashlight’s light can’t get there: there’s a wall in the way!' },
     goals: [{ type: 'happy', who: 'bird' }],
     parts: [{ t: 'flashlight', x: 110, y: 300, lock: true }, { t: 'wall', x: 640, y: 450, w: 640, a: 90, lock: true }, { t: 'solar', x: 1100, y: 80, a: 90, lock: true }, { t: 'lamp', x: 1180, y: 732, lock: true }, { t: 'bird', x: 860, y: 740 }, S(968, 685), S(1085, 623)],
     inventory: { mirror: 2 },
-    hint: { es: 'Como un periscopio: un espejo manda la luz para arriba y otro, arriba de todo, la manda por encima de la pared hasta el panel.', en: 'Like a periscope: one mirror sends the light up and another, at the top, sends it over the wall to the panel.' },
+    hint: { es: 'Como un periscopio: un espejo manda la luz para arriba y otro, arriba de todo, la manda por encima de la pared hasta el panel. Cuando la lámpara se prenda, Pipa vuela sola.', en: 'Like a periscope: one mirror sends the light up and another, at the top, sends it over the wall to the panel. Once the lamp lights up, Pipa flies there on her own.' },
     concept: {
       title: { es: 'La reflexión de la luz', en: 'Reflection of light' },
       text: { es: 'La luz viaja en línea recta. Cuando choca con un espejo rebota, y sale con el mismo ángulo con que llegó. Los periscopios de los submarinos usan dos espejos para ver por arriba del agua.', en: 'Light travels in straight lines. When it hits a mirror it bounces off at the same angle it arrived. Submarine periscopes use two mirrors to see above the water.' },
@@ -116,7 +116,7 @@ export const BASE_W6_BRIEFS: Record<string, Brief> = {
     idea: { es: 'Polos iguales se empujan; polos distintos se atraen.', en: 'Like poles push apart; opposite poles attract.' },
     ask: { es: '¿Qué polo tiene que mirar hacia la barra para empujarla?', en: 'Which pole has to face the bar to push it?' },
     fact: { es: 'Algunos trenes súper rápidos flotan sobre las vías gracias a imanes que se empujan. ¡No tocan los rieles!', en: 'Some super-fast trains float above the track thanks to magnets pushing apart. They never touch the rails!' },
-    diff: 3,
+    diff: 1,
   },
   'w6-4': {
     idea: { es: 'La luz va en línea recta y rebota en los espejos con el mismo ángulo con que llega.', en: 'Light goes in straight lines and bounces off mirrors at the same angle it arrives.' },

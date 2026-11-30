@@ -50,24 +50,23 @@ export const PLUS_W3_LEVELS: LevelData[] = [
   {
     id: 'w3-8', world: 3,
     title: { es: 'Fiesta sin tocar', en: 'A party without touching' },
-    intro: { es: 'La bola de acero cuelga quieta de una soga. Si empuja la palanca del interruptor, la pila manda corriente… pero falta el cable hasta el cañón de confeti, que se dispara cuando le llega la corriente: tocá el interruptor y después el cañón. ¿Y quién mueve la bola sin tocarla?', en: 'The steel ball hangs still from a cord. If it pushes the switch’s lever, the battery sends current… but the cable to the confetti cannon, which fires when the current reaches it, is missing: tap the switch and then the cannon. And who will move the ball without touching it?' },
+    intro: { es: 'La bola de acero cuelga quieta de una soga. Si empuja la palanca del interruptor, se cierra el circuito… pero faltan los dos cables: de la pila al interruptor y del interruptor al cañón de confeti, que se dispara cuando le llega la corriente. Para tender un cable, tocá una pieza y después la otra. ¿Y quién mueve la bola sin tocarla?', en: 'The steel ball hangs still from a cord. If it pushes the switch’s lever, the circuit closes… but both cables are missing: from the battery to the switch and from the switch to the confetti cannon, which fires when the current reaches it. To lay a cable, tap one part and then the other. And who will move the ball without touching it?' },
     goals: [{ type: 'fireConfetti' }, { type: 'ringBell' }],
     parts: [
       { t: 'plank', x: 500, y: 191, w: 240, lock: true }, { t: 'steelball', x: 500, y: 400, lock: true },
       { t: 'cord', x: 500, y: 400, x2: 500, y2: 200, lock: true },
       { t: 'switch', x: 626, y: 400, a: 270, lock: true }, { t: 'battery', x: 760, y: 755, lock: true },
-      { t: 'cable', x: 788, y: 755, x2: 632, y2: 400, lock: true },
       { t: 'cannon', x: 980, y: 730, lock: true }, { t: 'bell', x: 1170, y: 545, lock: true },
       S(560, 400), S(1090, 625),
     ],
-    inventory: { magnet: 1, cable: 1, fan: 1 },
-    hint: { es: 'Poné el imán a la derecha del interruptor, a la altura de la bola: la va a atraer contra la palanca. Después uní con el cable el interruptor y el cañón.', en: 'Put the magnet to the right of the switch, level with the ball: it will pull it against the lever. Then join the switch and the cannon with the cable.' },
+    inventory: { magnet: 1, cable: 2, fan: 1 },
+    hint: { es: 'Poné el imán a la derecha del interruptor, a la altura de la bola: la va a atraer contra la palanca. Después tendé los dos cables: de la pila al interruptor y del interruptor al cañón.', en: 'Put the magnet to the right of the switch, level with the ball: it will pull it against the lever. Then lay both cables: from the battery to the switch and from the switch to the cannon.' },
     concept: {
       title: { es: 'Fuerzas a distancia', en: 'Forces at a distance' },
       text: { es: 'El imán tira de la bola de acero sin tocarla, aunque haya aire (¡o un interruptor!) en el medio. La bola empuja la palanca, el circuito se cierra y la corriente viaja por los cables hasta el cañón. El viento del ventilador, en cambio, casi no mueve algo tan pesado.', en: 'The magnet pulls the steel ball without touching it, even with air (or a switch!) in between. The ball pushes the lever, the circuit closes and the current travels along the cables to the cannon. A fan’s wind, on the other hand, can barely move something so heavy.' },
       home: { es: 'Colgá un clip de un hilo y acercale un imán despacito, sin tocarlo. ¿Desde qué distancia empieza a moverse?', en: 'Hang a paper clip from a thread and slowly bring a magnet close without touching it. From how far away does it start to move?' },
     },
-    solution: [{ t: 'magnet', x: 700, y: 400 }, { t: 'cable', x: 632, y: 400, x2: 980, y2: 760 }],
+    solution: [{ t: 'magnet', x: 700, y: 400 }, { t: 'cable', x: 788, y: 755, x2: 632, y2: 400 }, { t: 'cable', x: 632, y: 400, x2: 980, y2: 760 }],
   },
 ];
 
@@ -88,7 +87,7 @@ export const PLUS_W3_BRIEFS: Record<string, Brief> = {
     idea: { es: 'El imán tira del acero sin tocarlo, y su fuerza es más grande cuanto más cerca está.', en: 'A magnet pulls steel without touching it, and its pull gets stronger the closer it is.' },
     ask: { es: '¿Qué va a mover más a la bola de acero: el viento de un ventilador o un imán?', en: 'What will move the steel ball more: a fan’s wind or a magnet?' },
     fact: { es: 'Las grúas de los desarmaderos usan electroimanes gigantes para levantar autos enteros, ¡y los sueltan con solo apagar la corriente!', en: 'Scrapyard cranes use giant electromagnets to lift whole cars, and drop them just by switching off the current!' },
-    diff: 3,
+    diff: 4,
   },
 };
 
@@ -111,4 +110,4 @@ export const PLUS_W3_CLUES: Record<string, [LStr, LStr, LStr]> = {
 };
 
 /** Play order of world 3 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
-export const ORDER_W3: string[] = ['w3-1', 'w3-2', 'w3-3', 'w3-4', 'w3-5', 'w3-6', 'w3-7', 'w3-8'];
+export const ORDER_W3: string[] = ['w3-1', 'w3-3', 'w3-2', 'w3-4', 'w3-5', 'w3-6', 'w3-7', 'w3-8'];

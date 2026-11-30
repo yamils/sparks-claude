@@ -106,4 +106,4 @@ export const PLUS_W1_CLUES: Record<string, [LStr, LStr, LStr]> = {
 };
 
 /** Play order of world 1 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
-export const ORDER_W1: string[] = ['w1-1', 'w1-2', 'w1-3', 'w1-4', 'w1-5', 'w1-6', 'w1-7', 'w1-8'];
+export const ORDER_W1: string[] = ['w1-1', 'w1-4', 'w1-6', 'w1-5', 'w1-7', 'w1-8', 'w1-2', 'w1-3'];

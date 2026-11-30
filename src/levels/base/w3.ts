@@ -84,7 +84,7 @@ export const BASE_W3_LEVELS: LevelData[] = [
       { t: 'ball', x: 120, y: 80 }, S(410, 450), S(760, 640),
     ],
     inventory: { plank: 2, trampoline: 1 },
-    hint: { es: 'Con las dos tablas hacé un camino en zigzag para que la pelota baje hasta la palanca del interruptor. Así la corriente de la pila llega al ventilador.', en: 'Use the two planks to make a zigzag path so the ball rolls down to the switch’s lever. Then the battery’s current reaches the fan.' },
+    hint: { es: 'Con las dos tablas hacé una bajada en escalones, las dos inclinadas hacia la derecha, para que la pelota llegue hasta la palanca del interruptor. Así la corriente de la pila llega al ventilador.', en: 'Use the two planks to make a stepped slope, both tilted down to the right, so the ball reaches the switch’s lever. Then the battery’s current reaches the fan.' },
     concept: {
       title: { es: 'Circuitos y energía eléctrica', en: 'Circuits and electricity' },
       text: { es: 'La electricidad necesita un camino cerrado, un circuito: de la pila, por los cables, hasta el ventilador. El interruptor es una puerta en ese camino: cuando la pelota empuja la palanca, la puerta se cierra y la corriente pasa. Así una cosa chiquita puede provocar algo grande. ¡Como la tecla de la luz de tu casa!', en: 'Electricity needs a closed path, a circuit: from the battery, along the cables, to the fan. The switch is a gate on that path: when the ball pushes the lever, the gate closes and the current flows. That way something tiny can cause something big. Like the light switch in your home!' },
@@ -111,19 +111,19 @@ export const BASE_W3_BRIEFS: Record<string, Brief> = {
     idea: { es: 'El rozamiento también agarra: así una cinta puede arrastrar lo que tiene encima.', en: 'Friction also grips: that’s how a belt drags whatever sits on it.' },
     ask: { es: '¿Qué tan larga tiene que ser la cinta para pasar el muro?', en: 'How long does the belt need to be to get past the wall?' },
     fact: { es: 'Los aeropuertos tienen cintas de kilómetros para mover valijas. ¡Algunas valijas viajan más que sus dueños dentro del edificio!', en: 'Airports have kilometers of belts to move suitcases. Some bags travel farther inside the building than their owners!' },
-    diff: 2,
+    diff: 1,
   },
   'w3-4': {
     idea: { es: 'El imán atrae al acero desde lejos, sin tocarlo. Cuanto más cerca, más fuerte.', en: 'A magnet pulls steel from afar, without touching. The closer, the stronger.' },
     ask: { es: '¿Qué pasa si ponés el imán muy lejos de la bola?', en: 'What happens if you put the magnet very far from the ball?' },
     fact: { es: 'La Tierra entera es un imán gigante. Por eso las brújulas siempre apuntan al norte.', en: 'The whole Earth is a giant magnet. That’s why compasses always point north.' },
-    diff: 3,
+    diff: 2,
   },
   'w3-5': {
     idea: { es: 'Un interruptor cierra un circuito: deja pasar la electricidad de la pila y enciende los aparatos.', en: 'A switch closes a circuit: it lets the battery’s electricity flow and turns devices on.' },
     ask: { es: '¿Qué tiene que pasar primero para que el globo se mueva?', en: 'What has to happen first for the balloon to move?' },
     fact: { es: 'La electricidad viaja por los cables casi a la velocidad de la luz: por eso la lámpara se prende apenas tocás la tecla.', en: 'Electrical signals travel through wires at nearly the speed of light: that’s why the lamp turns on the moment you flip the switch.' },
-    diff: 3,
+    diff: 2,
   },
 };
 

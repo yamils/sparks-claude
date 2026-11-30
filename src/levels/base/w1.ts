@@ -96,19 +96,19 @@ export const BASE_W1_BRIEFS: Record<string, Brief> = {
     idea: { es: 'Con varias rampas podés llevar algo de un lado al otro: cada una cambia la dirección.', en: 'With several ramps you can move things back and forth: each one changes direction.' },
     ask: { es: '¿Cuántas veces tiene que cambiar de dirección la pelota para llegar?', en: 'How many times does the ball need to change direction to get there?' },
     fact: { es: 'Las montañas rusas son rampas gigantes: la mayoría no tiene motor después de la primera subida. ¡Funcionan solo con gravedad!', en: 'Roller coasters are giant ramps: most have no motor after the first climb. They run on gravity alone!' },
-    diff: 1,
+    diff: 3,
   },
   'w1-3': {
     idea: { es: 'Lo pesado y lo liviano caen igual de rápido (si el aire no molesta).', en: 'Heavy and light things fall equally fast (when air doesn’t get in the way).' },
     ask: { es: 'Si soltás las dos bolas a la vez, ¿cuál llega primero al piso?', en: 'If you drop both balls at once, which hits the floor first?' },
     fact: { es: 'En 1971 un astronauta soltó un martillo y una pluma en la Luna, donde no hay aire. ¡Tocaron el suelo al mismo tiempo!', en: 'In 1971 an astronaut dropped a hammer and a feather on the Moon, where there’s no air. They landed at the same time!' },
-    diff: 2,
+    diff: 3,
   },
   'w1-4': {
     idea: { es: 'Lo que se mueve quiere seguir moviéndose. En el aire, avanza y cae a la vez: hace una curva.', en: 'Moving things want to keep moving. In the air they go forward and fall at once: they make a curve.' },
     ask: { es: 'Si la rampa es más empinada, ¿la pelota vuela más lejos o más cerca?', en: 'If the ramp is steeper, will the ball fly farther or closer?' },
     fact: { es: 'Esa curva se llama parábola. Los basquetbolistas la usan sin saberlo en cada tiro al aro.', en: 'That curve is called a parabola. Basketball players use it without knowing on every shot.' },
-    diff: 2,
+    diff: 1,
   },
   'w1-5': {
     idea: { es: 'El rozamiento frena lo que se arrastra. Las cajas necesitan rampas más empinadas que las pelotas.', en: 'Friction slows things that slide. Crates need steeper ramps than balls.' },

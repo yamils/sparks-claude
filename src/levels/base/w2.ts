@@ -59,24 +59,24 @@ export const BASE_W2_LEVELS: LevelData[] = [
   {
     id: 'w2-4', world: 2,
     title: { es: 'Escalera de saltos', en: 'Bounce staircase' },
-    intro: { es: '¡Dos trampolines para llegar bien alto! Este nivel es para expertos en saltos.', en: 'Two trampolines to get really high! This level is for jumping experts.' },
-    goals: [{ type: 'inBasket', target: 'ball' }],
-    parts: [{ t: 'ball', x: 120, y: 100 }, { t: 'wall', x: 1140, y: 440, w: 280, lock: true }, { t: 'wall', x: 1040, y: 610, w: 300, a: 90, lock: true }, { ...B, x: 1214, y: 388 }, S(450, 206), S(830, 347)],
+    intro: { es: 'Allá arriba, en el estante, hay una campana. ¡Dos trampolines para llegar bien alto y hacerla sonar! Este nivel es para expertos en saltos.', en: 'Up there on the shelf there’s a bell. Two trampolines to get really high and ring it! This level is for jumping experts.' },
+    goals: [{ type: 'ringBell' }],
+    parts: [{ t: 'ball', x: 120, y: 100 }, { t: 'wall', x: 1140, y: 440, w: 280, lock: true }, { t: 'wall', x: 1040, y: 610, w: 300, a: 90, lock: true }, { t: 'bell', x: 1190, y: 374, lock: true }, S(500, 200), S(950, 338)],
     inventory: { trampoline: 2, plank: 1 },
-    hint: { es: 'El primer trampolín manda la pelota hacia adelante; el segundo, más lejos, la lanza bien alto hacia la canasta.', en: 'The first trampoline sends the ball forward; the second one, farther along, launches it high toward the basket.' },
+    hint: { es: 'El primer trampolín, debajo de la pelota y apenas inclinado, la manda hacia adelante; el segundo, en el piso donde aterriza, la lanza bien alto hacia la campana.', en: 'The first trampoline, under the ball and slightly tilted, sends it forward; the second one, on the floor where it lands, launches it high toward the bell.' },
     concept: {
       title: { es: 'Cadena de energía', en: 'Energy chain' },
       text: { es: 'Cada trampolín le devuelve a la pelota la energía del golpe y un poquito más. Encadenando rebotes, la pelota puede llegar a lugares a los que nunca llegaría sola.', en: 'Each trampoline gives the ball back the energy of the hit, plus a little more. By chaining bounces, the ball can reach places it never could alone.' },
       home: { es: 'Soltá una pelota de goma desde la altura de tu cintura. ¿Rebota hasta tu cintura otra vez? ¿Por qué no?', en: 'Drop a rubber ball from waist height. Does it bounce back to your waist? Why not?' },
     },
-    solution: [{ t: 'trampoline', x: 160, y: 570, a: 15 }, { t: 'trampoline', x: 550, y: 580, a: 15 }],
+    solution: [{ t: 'trampoline', x: 110, y: 470, a: 15 }, { t: 'trampoline', x: 670, y: 550, a: 15 }],
   },
   {
     id: 'w2-5', world: 2,
     title: { es: 'El acero no rebota', en: 'Steel doesn’t bounce' },
     intro: { es: 'Si soltás la pelota de goma, rebota. Si soltás la bola de acero… ¡clonc! Se queda ahí. ¿Podés meter las dos en la canasta?', en: 'Drop the rubber ball and it bounces. Drop the steel ball… clonk! It just stops. Can you get both into the basket?' },
-    goals: [{ type: 'reachZone', target: 'steelball' }, { type: 'reachZone', target: 'ball' }],
-    parts: [{ t: 'steelball', x: 160, y: 100 }, { t: 'ball', x: 440, y: 100 }, { t: 'wall', x: 1140, y: 620, w: 280, lock: true }, { t: 'zone', x: 1140, y: 520, w: 280, lock: true }, S(440, 420), S(830, 220)],
+    goals: [{ type: 'inBasket', target: 'steelball' }, { type: 'inBasket', target: 'ball' }],
+    parts: [{ t: 'steelball', x: 160, y: 100 }, { t: 'ball', x: 440, y: 100 }, { t: 'wall', x: 1140, y: 620, w: 280, lock: true }, { ...B, x: 1214, y: 568 }, S(440, 420), S(830, 220)],
     inventory: { trampoline: 2 },
     hint: { es: 'Un trampolín debajo de cada bola. ¡El resorte hace saltar hasta al acero!', en: 'One trampoline under each ball. The spring makes even steel jump!' },
     concept: {
@@ -84,7 +84,7 @@ export const BASE_W2_LEVELS: LevelData[] = [
       text: { es: 'La goma se deforma y vuelve a su forma: devuelve la energía y rebota. El acero casi no se deforma y la energía del golpe se va en ruido y calor. ¡Pero un resorte puede devolvérsela!', en: 'Rubber squashes and springs back: it returns the energy and bounces. Steel barely squashes, so the energy turns into sound and heat. But a spring can give it back!' },
       home: { es: 'Soltá una pelota de goma y una bolita de plastilina desde la misma altura. Escuchá el ruido que hace cada una.', en: 'Drop a rubber ball and a ball of play-dough from the same height. Listen to the sound each one makes.' },
     },
-    solution: [{ t: 'trampoline', x: 140, y: 590, a: 15 }, { t: 'trampoline', x: 420, y: 600, a: 30 }],
+    solution: [{ t: 'trampoline', x: 100, y: 640, a: 15 }, { t: 'trampoline', x: 400, y: 610, a: 30 }],
   },
 ];
 
@@ -99,13 +99,13 @@ export const BASE_W2_BRIEFS: Record<string, Brief> = {
     idea: { es: 'Rebota con el mismo ángulo con que llega. Inclinando la superficie, elegís hacia dónde sale.', en: 'It bounces off at the angle it arrives. Tilt the surface to choose where it goes.' },
     ask: { es: '¿Dónde poner una tabla para que la pelota "frene" y caiga en la canasta?', en: 'Where would a plank make the ball “stop” and drop into the basket?' },
     fact: { es: 'Los jugadores de pool calculan rebotes en las bandas igual que vos: ángulo de llegada = ángulo de salida.', en: 'Pool players calculate cushion bounces just like you: angle in = angle out.' },
-    diff: 2,
+    diff: 3,
   },
   'w2-3': {
     idea: { es: 'Bajando se gana velocidad; subiendo se pierde. Nunca se sube más alto de donde se salió.', en: 'Going down gains speed; going up loses it. Nothing climbs higher than where it started.' },
     ask: { es: 'Si la bajada es más alta, ¿la pelota sube más o menos del otro lado?', en: 'If the drop is higher, will the ball climb more or less on the other side?' },
     fact: { es: 'La energía nunca desaparece: solo cambia de forma. Esto es una de las leyes más importantes de toda la física.', en: 'Energy never disappears: it only changes form. It’s one of the most important laws in all of physics.' },
-    diff: 3,
+    diff: 4,
   },
   'w2-4': {
     idea: { es: 'Encadenar rebotes permite llegar más lejos y más alto que con uno solo.', en: 'Chaining bounces takes you farther and higher than a single one.' },
@@ -117,7 +117,7 @@ export const BASE_W2_BRIEFS: Record<string, Brief> = {
     idea: { es: 'La goma devuelve la energía del choque; el acero casi no. Pero un resorte se la puede dar.', en: 'Rubber gives back the energy of a hit; steel barely does. But a spring can give it some.' },
     ask: { es: '¿Qué va a rebotar más en el trampolín: la goma o el acero?', en: 'Which will bounce more on the trampoline: rubber or steel?' },
     fact: { es: 'Las pelotas de tenis se prueban soltándolas desde 2,5 metros: tienen que rebotar entre 1,35 y 1,47 metros.', en: 'Tennis balls are tested by dropping them from 2.5 meters: they must bounce between 1.35 and 1.47 meters.' },
-    diff: 3,
+    diff: 4,
   },
 };
 
@@ -139,7 +139,7 @@ export const BASE_W2_CLUES: Record<string, [LStr, LStr, LStr]> = {
     { es: 'Pensá en un skatepark: ¿qué necesita la pelota antes de empezar a subir?', en: 'Think of a skatepark: what does the ball need before it starts climbing?' },
   ],
   'w2-4': [
-    { es: 'La canasta está muy alta y muy lejos. ¿Un solo salto alcanza para llegar?', en: 'The basket is very high and very far. Is a single jump enough?' },
+    { es: 'La campana está muy alta y muy lejos. ¿Un solo salto alcanza para llegar?', en: 'The bell is very high and very far. Is a single jump enough?' },
     { es: 'Cada rebote le devuelve energía a la pelota. ¿Qué pasa si después de un salto cae sobre otro trampolín?', en: 'Each bounce gives the ball energy back. What happens if after one jump it lands on another trampoline?' },
     { es: 'Mirá con el rastro dónde aterriza la pelota después del primer salto. ¡Ese es un buen lugar para pensar!', en: 'Use trails to see where the ball lands after the first jump. That’s a good spot to think about!' },
   ],

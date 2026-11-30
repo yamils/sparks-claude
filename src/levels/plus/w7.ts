@@ -42,8 +42,8 @@ export const PLUS_W7_LEVELS: LevelData[] = [
     id: 'w7-7', world: 7,
     title: { es: 'El despertador de Rulo', en: 'Rulo’s alarm clock' },
     intro: {
-      es: 'Rulo, el hámster, duerme en su rueda: un ruido fuerte lo despierta y sale corriendo. Una correa une dos ruedas para que giren juntas (arrastrá de una rueda a la otra), y el generador hace electricidad solo mientras gira. ¿Podés hacer que la carrera de Rulo prenda la lámpara y dispare el confeti?',
-      en: 'Rulo the hamster is asleep in his wheel: a loud noise wakes him and off he runs. A belt joins two wheels so they turn together (drag from one wheel to the other), and the generator makes electricity only while it turns. Can you make Rulo’s run light the lamp and fire the confetti?',
+      es: 'Rulo, el hámster, duerme en su rueda: un ruido fuerte lo despierta y sale corriendo. ¿Podés hacer que su carrera prenda la lámpara y dispare el confeti?',
+      en: 'Rulo the hamster is asleep in his wheel: a loud noise wakes him and off he runs. Can you make his run light the lamp and fire the confetti?',
     },
     goals: [{ type: 'lampOn' }, { type: 'fireConfetti' }],
     parts: [
@@ -79,8 +79,8 @@ export const PLUS_W7_LEVELS: LevelData[] = [
     id: 'w7-8', world: 7, gravity: 0.17,
     title: { es: '¡Arreglá la bolera lunar!', en: 'Fix the Moon bowling alley!' },
     intro: {
-      es: '¡Arreglá el invento, {n}! En la base lunar, la bola de acero baja por la rampa, tiene que subir hasta la campana y después caer en la rampa de los bolos… pero falta la pieza que la hace subir. El resorte se aplasta con el peso y lo devuelve empujando para arriba.',
-      en: 'Fix the invention, {n}! At the Moon base, the steel ball rolls down the ramp, has to fly up to the bell and then land on the ramp to the pins… but the part that sends it up is missing. The spring squashes under weight and gives it back with an upward push.',
+      es: '¡Arreglá el invento, {n}! En la base lunar, la bola de acero baja por la rampa, tiene que subir hasta la campana y después caer en la rampa de los bolos… pero falta la pieza que la hace subir.',
+      en: 'Fix the invention, {n}! At the Moon base, the steel ball rolls down the ramp, has to fly up to the bell and then land on the ramp to the pins… but the part that sends it up is missing.',
     },
     goals: [{ type: 'ringBell' }, { type: 'knockPins' }],
     parts: [
@@ -121,13 +121,13 @@ export const PLUS_W7_BRIEFS: Record<string, Brief> = {
     idea: { es: 'Un generador convierte movimiento en electricidad, pero solo mientras alguien lo hace girar.', en: 'A generator turns motion into electricity, but only while something keeps it turning.' },
     ask: { es: '¿Qué tiene que girar para que haya electricidad? ¿Y quién puede hacerlo girar en este tablero?', en: 'What has to turn for there to be electricity? And who on this board can make it turn?' },
     fact: { es: 'Hay gimnasios con bicicletas fijas conectadas a generadores: ¡la gente pedalea y ayuda a prender las luces del lugar!', en: 'Some gyms have exercise bikes connected to generators: people pedal and help power the lights!' },
-    diff: 5,
+    diff: 3,
   },
   'w7-8': {
     idea: { es: 'Un resorte guarda la energía del golpe y la devuelve; con poca gravedad, ese empujón te lleva más lejos.', en: 'A spring stores the energy of a hit and gives it back; with little gravity, that push carries you farther.' },
     ask: { es: 'En la Luna, ¿la bola va a caer más rápido o más despacio que en la Tierra cuando salga de la rampa?', en: 'On the Moon, will the ball fall faster or slower than on Earth when it leaves the ramp?' },
     fact: { es: 'En 1971 el astronauta Alan Shepard jugó al golf en la Luna: con un golpe de una sola mano mandó la pelota mucho más lejos de lo que podría en la Tierra.', en: 'In 1971 astronaut Alan Shepard played golf on the Moon: with a one-handed swing he sent the ball much farther than he could on Earth.' },
-    diff: 5,
+    diff: 4,
   },
 };
 export const PLUS_W7_CLUES: Record<string, [LStr, LStr, LStr]> = {
@@ -149,4 +149,4 @@ export const PLUS_W7_CLUES: Record<string, [LStr, LStr, LStr]> = {
 };
 
 /** Play order of world 7 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
-export const ORDER_W7: string[] = ['w7-1', 'w7-2', 'w7-3', 'w7-4', 'w7-5', 'w7-6', 'w7-7', 'w7-8'];
+export const ORDER_W7: string[] = ['w7-7', 'w7-1', 'w7-8', 'w7-6', 'w7-5', 'w7-4', 'w7-3', 'w7-2'];

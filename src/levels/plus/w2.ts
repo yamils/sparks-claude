@@ -71,19 +71,19 @@ export const PLUS_W2_BRIEFS: Record<string, Brief> = {
     idea: { es: 'Un resorte aplastado guarda energía y la devuelve cuando se estira.', en: 'A squashed spring stores energy and gives it back as it stretches.' },
     ask: { es: 'Si la pelota cae sobre el resorte, ¿va a subir más alto, igual o menos que si cae en el piso?', en: 'If the ball lands on the spring, will it bounce higher, the same, or lower than on the floor?' },
     fact: { es: 'Los colchones, las camas elásticas y hasta los relojes a cuerda funcionan con resortes que guardan energía.', en: 'Mattresses, trampolines and even wind-up clocks work with springs that store energy.' },
-    diff: 2,
+    diff: 1,
   },
   'w2-7': {
     idea: { es: 'Rebota con el mismo ángulo con que llega: inclinando la tabla elegís hacia dónde sale.', en: 'It bounces off at the angle it arrives: tilting the plank chooses where it goes.' },
     ask: { es: 'Si la tabla está muy acostada, ¿la pelota sale más para arriba o más para el costado?', en: 'If the plank is almost flat, does the ball shoot off more upward or more sideways?' },
     fact: { es: 'Las pelotitas superrebotadoras se inventaron en 1965 con una goma especial muy apretada. ¡Tiradas fuerte contra el piso, pueden rebotar más alto que una casa!', en: 'Super bouncy balls were invented in 1965 from a special tightly-packed rubber. Thrown hard at the ground, one can bounce higher than a house!' },
-    diff: 3,
+    diff: 1,
   },
   'w2-8': {
     idea: { es: 'La energía pasa de una cosa a otra: del acero a la goma, de la goma al trampolín, del trampolín a la campana.', en: 'Energy passes from one thing to the next: steel to rubber, rubber to trampoline, trampoline to bell.' },
     ask: { es: 'Cuando la bola de acero choque a la pelota de goma, ¿quién va a salir más rápido?', en: 'When the steel ball hits the rubber ball, which one will shoot off faster?' },
     fact: { es: 'En el juego del péndulo de Newton, las bolitas se pasan el golpe de una a otra: la del medio casi no se mueve, ¡pero la energía la atraviesa!', en: 'In a Newton’s cradle, the balls pass the hit from one to the next: the middle ones barely move, but the energy travels through them!' },
-    diff: 3,
+    diff: 2,
   },
 };
 
@@ -106,4 +106,4 @@ export const PLUS_W2_CLUES: Record<string, [LStr, LStr, LStr]> = {
 };
 
 /** Play order of world 2 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
-export const ORDER_W2: string[] = ['w2-1', 'w2-2', 'w2-3', 'w2-4', 'w2-5', 'w2-6', 'w2-7', 'w2-8'];
+export const ORDER_W2: string[] = ['w2-1', 'w2-6', 'w2-7', 'w2-8', 'w2-2', 'w2-4', 'w2-3', 'w2-5'];

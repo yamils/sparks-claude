@@ -76,8 +76,8 @@ export const PLUS_W6_LEVELS: LevelData[] = [
     id: 'w6-8', world: 6,
     title: { es: '¡Arreglá el faro!', en: 'Fix the lighthouse!' },
     intro: {
-      es: '¡Arreglá el invento, {n}! La bola cierra el interruptor, la corriente de la pila abre la canilla y sigue por el cable hasta la lámpara del faro… pero falta un pedazo de cable, y el agua no llega a la planta. Para poner un cable, tocá una pieza eléctrica y después la otra.',
-      en: 'Fix the invention, {n}! The ball closes the switch, the battery’s current opens the tap and runs on through the cable to the lighthouse lamp… but a piece of cable is missing, and the water doesn’t reach the plant. To lay a cable, tap one electric part and then the other.',
+      es: '¡Arreglá el invento, {n}! La bola cierra el interruptor, la corriente de la pila abre la canilla y sigue por el cable hasta la lámpara del faro… pero falta un pedazo de cable, y el agua no llega a la planta. La planta florece cuando le cae suficiente agua en la maceta.',
+      en: 'Fix the invention, {n}! The ball closes the switch, the battery’s current opens the tap and runs on through the cable to the lighthouse lamp… but a piece of cable is missing, and the water doesn’t reach the plant. The plant blooms once enough water falls into its pot.',
     },
     goals: [{ type: 'waterPlant' }, { type: 'happy', who: 'bird' }],
     parts: [
@@ -118,7 +118,7 @@ export const PLUS_W6_BRIEFS: Record<string, Brief> = {
     idea: { es: 'El agua cae por la gravedad y adentro de un caño corre hacia la punta más baja.', en: 'Water falls because of gravity, and inside a pipe it runs toward the lower end.' },
     ask: { es: 'Si el caño baja hacia la derecha, ¿por qué punta va a salir el agua?', en: 'If the pipe slopes down to the right, which end will the water come out of?' },
     fact: { es: 'Los romanos llevaban agua a sus ciudades por acueductos de decenas de kilómetros, ¡sin bombas! Solo con una bajada suavecita todo el camino.', en: 'The Romans carried water to their cities through aqueducts tens of kilometres long, with no pumps! Just a gentle downhill slope all the way.' },
-    diff: 3,
+    diff: 2,
   },
   'w6-7': {
     idea: { es: 'Una lupa junta la luz en un punto, el foco, donde se concentra su energía y calienta.', en: 'A magnifier gathers light into one point, the focus, where its energy is concentrated and heats things up.' },
@@ -130,7 +130,7 @@ export const PLUS_W6_BRIEFS: Record<string, Brief> = {
     idea: { es: 'La corriente necesita un camino completo: un solo corte apaga todo lo que viene después.', en: 'Current needs a complete path: a single break switches off everything after it.' },
     ask: { es: 'Si la corriente pasa por la canilla antes de llegar a la lámpara, ¿qué pasa con la lámpara si la canilla no recibe corriente?', en: 'If the current goes through the tap before reaching the lamp, what happens to the lamp when the tap gets no current?' },
     fact: { es: 'Muchas aves migran de noche y usan las luces para orientarse. Por eso hoy muchos faros y edificios cambian sus luces en época de migración, para no confundirlas.', en: 'Many birds migrate at night and use lights to find their way. That’s why today many lighthouses and buildings change their lights during migration season, so the birds don’t get confused.' },
-    diff: 4,
+    diff: 3,
   },
 };
 export const PLUS_W6_CLUES: Record<string, [LStr, LStr, LStr]> = {
@@ -152,4 +152,4 @@ export const PLUS_W6_CLUES: Record<string, [LStr, LStr, LStr]> = {
 };
 
 /** Play order of world 6 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
-export const ORDER_W6: string[] = ['w6-1', 'w6-2', 'w6-3', 'w6-4', 'w6-5', 'w6-6', 'w6-7', 'w6-8'];
+export const ORDER_W6: string[] = ['w6-1', 'w6-3', 'w6-2', 'w6-6', 'w6-8', 'w6-4', 'w6-7', 'w6-5'];
