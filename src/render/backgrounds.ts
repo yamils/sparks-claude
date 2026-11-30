@@ -167,16 +167,16 @@ export function paintBackground(c: C, deco: string, rnd: Rnd) {
 function garden(c: C, rnd: Rnd) {
   c.fillStyle = vfill(c, 0, FY, [[0, '#8fd3fb'], [0.55, '#cdeefc'], [1, '#effaf5']]);
   c.fillRect(0, 0, W, H);
-  // sun up top-left, where the light comes from
-  glow(c, 150, 118, 190, '#fff6c4', 0.85);
-  c.save(); c.translate(150, 118);
-  c.fillStyle = 'rgba(255,224,120,.45)';
-  for (let k = 0; k < 12; k++) { c.rotate(TAU / 12); c.beginPath(); c.roundRect(-7, -112, 14, 36, 7); c.fill(); }
+  // sun tucked into the top-left corner, where the light comes from (kept small: levels often start a ball up there)
+  glow(c, 46, 40, 130, '#fff6c4', 0.6);
+  c.save(); c.translate(46, 40);
+  c.fillStyle = 'rgba(255,224,120,.35)';
+  for (let k = 0; k < 12; k++) { c.rotate(TAU / 12); c.beginPath(); c.roundRect(-5, -78, 10, 24, 5); c.fill(); }
   c.restore();
-  c.fillStyle = '#f4b64a'; c.beginPath(); c.arc(156, 124, 54, 0, TAU); c.fill();
-  c.fillStyle = '#ffd166'; c.beginPath(); c.arc(150, 118, 54, 0, TAU); c.fill();
+  c.fillStyle = '#f4b64a'; c.beginPath(); c.arc(50, 44, 40, 0, TAU); c.fill();
+  c.fillStyle = '#ffd166'; c.beginPath(); c.arc(46, 40, 40, 0, TAU); c.fill();
   c.lineWidth = 4; c.strokeStyle = edge('#ffd166', 0.55); c.stroke();
-  c.fillStyle = '#fff1bf'; c.beginPath(); c.ellipse(130, 96, 16, 9, -0.6, 0, TAU); c.fill();
+  c.fillStyle = '#fff1bf'; c.beginPath(); c.ellipse(32, 24, 11, 6, -0.6, 0, TAU); c.fill();
   // clouds: far ones small and faint, near ones with a soft outline
   for (const [x, y, s] of [[420, 120, 0.7], [760, 80, 0.55], [1010, 150, 0.8]] as const) cloud(c, x, y, s, '#f3fbff', '#d8edf8', null, 0.9);
   for (const [x, y, s] of [[600, 210, 1.05], [1180, 92, 0.95], [300, 280, 0.8]] as const) cloud(c, x + rnd() * 20, y, s, '#ffffff', '#d5ebf7', '#9fc4dd');

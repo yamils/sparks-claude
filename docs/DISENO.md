@@ -118,3 +118,11 @@ La dificultad sube sostenidamente y lo controlan los tests: desde el mundo 7, ca
 - **Curva pareja.** Los tests exigen que dentro de cada mundo la dificultad nunca baje más de un engranaje de un nivel al siguiente, que la segunda mitad sea más difícil que la primera, que el pico de cada mundo no baje y que los mundos expertos sigan subiendo.
 - **Niveles originales renovados.** Varios de los cinco niveles originales de cada mundo ahora usan las mecánicas nuevas (campanas, zonas, cables, Tornillo, Pipa, cuerdas), manteniendo su idea física.
 - **Reinicio ofrecido.** Cuando una versión cambia niveles existentes, se sube `CONTENT_VERSION` en `src/storage.ts`. A cada jugador con progreso se le ofrece una sola vez empezar de nuevo; conserva su nombre, sus ajustes y lo que compró en la tienda (las estrellas gastadas se perdonan). También se puede hacer desde Ajustes → Juego.
+
+## Arte con la identidad aprobada
+
+La guía completa está en `docs/ESTILO.md` (resumen del manual de identidad en Canva). Todo el arte sigue dibujado con código, sin archivos de imagen: pesa poco, se ve nítido en cualquier pantalla y funciona sin conexión.
+- `src/render/art.ts`: las piezas (luz desde arriba a la izquierda, un brillo y una sombra sólida por pieza, texturas de material).
+- `src/render/characters.ts`: Chispa (SVG para la interfaz, con 5 expresiones y 10 accesorios) y Tornillo, Rulo y Pipa.
+- `src/render/backgrounds.ts`: los fondos de los 10 mundos, el piso y el marco del tablero, dibujados una sola vez por tamaño.
+- Tipografías Baloo 2 (títulos y botones) y Nunito (textos), empaquetadas con el juego (licencia SIL OFL) y guardadas para uso sin conexión.
