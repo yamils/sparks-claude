@@ -292,9 +292,14 @@ function progressStrip() {
     const on = worldComplete(+w);
     return h('span', { class: `gi ${on ? 'on' : ''}`, title: L(pc.name), role: 'img', 'aria-label': `${L(pc.name)}${on ? ' ✓' : ''}` }, pc.icon);
   };
+  const clock = worldComplete(7);
+  const inventionDone = Object.keys(PIECES).every((w) => worldComplete(+w));
   return h('div', { class: 'home-progress', role: 'group', 'aria-label': T('yourProgress') },
-    h('span', { class: 'hp-set', title: T('greatInvention') }, ...Object.entries(PIECES).map(([w, pc]) => piece(w, pc))),
-    worldComplete(7) ? h('span', { class: 'hp-set clock', title: T('greatClock') }, h('span', { class: 'hp-sep', 'aria-hidden': 'true' }, '🕰️'), ...Object.entries(CLOCK_PIECES).map(([w, pc]) => piece(w, pc))) : null,
+    // once the second arc starts, the finished Great Invention folds into one badge to make room
+    clock && inventionDone
+      ? h('span', { class: 'hp-set', title: T('greatInvention') }, h('span', { class: 'gi on all', role: 'img', 'aria-label': `${T('greatInvention')} ✓` }, '🔧', h('b', { 'aria-hidden': 'true' }, '✓')))
+      : h('span', { class: 'hp-set', title: T('greatInvention') }, ...Object.entries(PIECES).map(([w, pc]) => piece(w, pc))),
+    clock ? h('span', { class: 'hp-set clock', title: T('greatClock') }, h('span', { class: 'hp-sep', 'aria-hidden': 'true' }, '🕰️'), ...Object.entries(CLOCK_PIECES).map(([w, pc]) => piece(w, pc))) : null,
     h('span', { class: 'hp-wallet', title: T('starsToSpend'), 'aria-label': `${T('starsToSpend')}: ${wallet()}` }, h('span', { html: icon('star') }), ` ${wallet()}`),
     h('span', { class: 'hp-rank', title: L(r.name), 'aria-label': L(r.name) }, r.icon));
 }
@@ -351,6 +356,7 @@ export function titleScreen() {
     h('p', { class: 'dedication' }, T('dedication')),
   );
   mount(el);
+  audio.setTheme(-1); // back to the title tune after a level
   fitPanel(el.querySelector('.home-panel') as HTMLElement, { margin: 0, min: 0.6 });
   demo = new TitleDemo(canvas, () => ({
     menu: (el.querySelector('.home-left') as HTMLElement).getBoundingClientRect().right,

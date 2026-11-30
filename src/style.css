@@ -1006,7 +1006,7 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 .hp-wallet { display: inline-flex; align-items: center; gap: 2px; padding: 1px 9px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; color: #b37a00; font-size: 15px; white-space: nowrap; }
 .hp-wallet .ic { color: var(--gold); }
 .hp-rank { font-size: 18px; }
-.home-progress:has(.clock) .gi { width: 23px; height: 23px; font-size: 14px; border-radius: 7px; }
+
 .home-progress:has(.clock) .hp-rank { display: none; }
 
 /* Chispa, the host */
@@ -1079,3 +1079,5 @@ body.a11y-cb .btn.danger { background: #d55e00; }
   .host-say { font-size: 18px; }
   .host { max-width: 340px; bottom: 50px; }
 }
+.home-progress .gi.all { position: relative; }
+.home-progress .gi.all b { position: absolute; right: -6px; bottom: -6px; width: 16px; height: 16px; border-radius: 50%; background: #06d6a0; color: #fff; border: 2px solid var(--ink); font-size: 9px; line-height: 12px; text-align: center; }
