@@ -4,6 +4,7 @@ import type { Placement } from '../core/types';
 import { INK, bolt, deg, drawBelt, drawCable, drawCord, drawPart, drawSeesaw, drawTie, star } from './art';
 import { POWERED_DEVICES, beltWheel, cableCurve, linkPoints, resolveLink } from '../core/links';
 import { mulberry } from './renderer.math';
+import { alpha, frameTile, mix, paintBackground, paintGround } from './backgrounds';
 import { getLang } from '../i18n';
 
 type C = CanvasRenderingContext2D;
@@ -69,6 +70,8 @@ export class Renderer {
   private squash = new Map<number, { vx: number; vy: number; amt: number; dir: number }>();
   private ambient: { x: number; y: number; vx: number; vy: number; s: number; ph: number }[] = [];
   private ambientTheme = -1;
+  private frameCv?: HTMLCanvasElement;
+  private frameKey = '';
 
   constructor(public canvas: HTMLCanvasElement, public theme = 0) {
     this.c = canvas.getContext('2d')!;
@@ -112,157 +115,9 @@ export class Renderer {
     cv.height = Math.round(BOARD_H * this.scale * this.dpr);
     const c = cv.getContext('2d')!;
     c.scale(this.scale * this.dpr, this.scale * this.dpr);
-    const g = c.createLinearGradient(0, 0, 0, BOARD_H);
-    g.addColorStop(0, th.sky[0]);
-    g.addColorStop(1, th.sky[1]);
-    c.fillStyle = g;
-    c.fillRect(0, 0, BOARD_W, BOARD_H);
     const rnd = mulberry(this.theme * 999 + 7);
-
-    if (th.deco === 'blueprint') {
-      c.strokeStyle = 'rgba(255,255,255,.07)';
-      c.lineWidth = 1;
-      for (let x = 0; x <= BOARD_W; x += 20) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, BOARD_H); c.stroke(); }
-      for (let y = 0; y <= BOARD_H; y += 20) { c.beginPath(); c.moveTo(0, y); c.lineTo(BOARD_W, y); c.stroke(); }
-      c.strokeStyle = 'rgba(255,255,255,.14)';
-      for (let x = 0; x <= BOARD_W; x += 100) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, BOARD_H); c.stroke(); }
-      for (let y = 0; y <= BOARD_H; y += 100) { c.beginPath(); c.moveTo(0, y); c.lineTo(BOARD_W, y); c.stroke(); }
-    } else if (th.deco === 'mine') {
-      // rock strata, wooden props, glowing crystals and lanterns
-      for (let i = 0; i < 5; i++) {
-        c.fillStyle = `rgba(20,10,30,${0.08 + i * 0.03})`;
-        c.beginPath(); c.moveTo(0, 90 + i * 130);
-        for (let x = 0; x <= BOARD_W; x += 60) c.lineTo(x, 90 + i * 130 + Math.sin(x / 140 + i) * 22 + rnd() * 10);
-        c.lineTo(BOARD_W, 90 + i * 130 + 60); c.lineTo(0, 90 + i * 130 + 60); c.closePath(); c.fill();
-      }
-      c.fillStyle = 'rgba(122,80,48,.45)';
-      for (const x of [140, 560, 980]) { c.fillRect(x, 120, 18, FLOOR_Y - 120); c.fillRect(x + 220, 120, 18, FLOOR_Y - 120); c.fillRect(x - 10, 110, 258, 20); }
-      for (let i = 0; i < 12; i++) {
-        const x = rnd() * BOARD_W, y = 60 + rnd() * (FLOOR_Y - 120), sz = 10 + rnd() * 16;
-        const col = ['#7ae7ff', '#ff8fd8', '#b8f28a'][i % 3];
-        c.save(); c.translate(x, y); c.rotate((rnd() - 0.5) * 0.8);
-        const gl = c.createRadialGradient(0, 0, 1, 0, 0, sz * 2.6); gl.addColorStop(0, col + '88'); gl.addColorStop(1, col + '00');
-        c.fillStyle = gl; c.beginPath(); c.arc(0, 0, sz * 2.6, 0, 7); c.fill();
-        c.globalAlpha = 0.75; c.fillStyle = col;
-        c.beginPath(); c.moveTo(0, -sz * 1.4); c.lineTo(sz * 0.55, 0); c.lineTo(0, sz * 0.7); c.lineTo(-sz * 0.55, 0); c.closePath(); c.fill();
-        c.restore();
-      }
-      for (const x of [260, 680, 1100]) {
-        const gl = c.createRadialGradient(x, 150, 2, x, 150, 90); gl.addColorStop(0, 'rgba(255,214,102,.55)'); gl.addColorStop(1, 'rgba(255,214,102,0)');
-        c.fillStyle = gl; c.beginPath(); c.arc(x, 150, 90, 0, 7); c.fill();
-        c.fillStyle = 'rgba(255,214,102,.9)'; c.beginPath(); c.arc(x, 150, 9, 0, 7); c.fill();
-      }
-    } else if (th.deco === 'space') {
-      // starfield, a ringed planet, the moon and the observatory dome
-      for (let i = 0; i < 140; i++) {
-        c.globalAlpha = 0.3 + rnd() * 0.7; c.fillStyle = '#fff';
-        const r = rnd() < 0.1 ? 2.2 : 1.1; c.beginPath(); c.arc(rnd() * BOARD_W, rnd() * (FLOOR_Y - 80), r, 0, 7); c.fill();
-      }
-      c.globalAlpha = 1;
-      const pg = c.createLinearGradient(160, 110, 260, 210); pg.addColorStop(0, '#f6bd60'); pg.addColorStop(1, '#e76f51');
-      c.fillStyle = pg; c.beginPath(); c.arc(210, 160, 46, 0, 7); c.fill();
-      c.strokeStyle = 'rgba(255,230,180,.8)'; c.lineWidth = 6; c.beginPath(); c.ellipse(210, 160, 82, 18, -0.35, 0, 7); c.stroke();
-      c.fillStyle = '#f1f1e6'; c.beginPath(); c.arc(1110, 120, 40, 0, 7); c.fill();
-      c.fillStyle = '#16294a'; c.beginPath(); c.arc(1128, 108, 38, 0, 7); c.fill();
-      c.fillStyle = 'rgba(200,210,235,.16)';
-      c.beginPath(); c.arc(960, FLOOR_Y - 110, 110, Math.PI, 0); c.fill(); c.fillRect(850, FLOOR_Y - 110, 220, 110);
-      c.save(); c.translate(960, FLOOR_Y - 180); c.rotate(-0.6); c.fillRect(-14, -90, 28, 110); c.restore();
-      c.fillStyle = 'rgba(122,231,255,.12)'; c.beginPath(); c.moveTo(300, 0); c.bezierCurveTo(500, 300, 760, 260, 1280, 360); c.lineTo(1280, 300); c.bezierCurveTo(760, 200, 520, 220, 380, 0); c.closePath(); c.fill();
-    } else if (th.deco === 'clock') {
-      // dusk sky, the tower with its big clock face, and gears in the haze
-      c.fillStyle = 'rgba(255,255,255,.5)';
-      for (let i = 0; i < 4; i++) cloud(c, rnd() * BOARD_W, 70 + rnd() * 180, 0.6 + rnd() * 0.6);
-      c.fillStyle = 'rgba(88,49,1,.16)';
-      c.fillRect(980, 140, 200, FLOOR_Y - 140);
-      c.beginPath(); c.moveTo(960, 150); c.lineTo(1080, 40); c.lineTo(1200, 150); c.closePath(); c.fill();
-      c.fillStyle = 'rgba(255,248,230,.55)'; c.beginPath(); c.arc(1080, 250, 70, 0, 7); c.fill();
-      c.strokeStyle = 'rgba(88,49,1,.45)'; c.lineWidth = 5; c.beginPath(); c.arc(1080, 250, 70, 0, 7); c.stroke();
-      c.lineWidth = 3; for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; c.beginPath(); c.moveTo(1080 + Math.cos(a) * 58, 250 + Math.sin(a) * 58); c.lineTo(1080 + Math.cos(a) * 66, 250 + Math.sin(a) * 66); c.stroke(); }
-      c.lineWidth = 6; c.beginPath(); c.moveTo(1080, 250); c.lineTo(1080, 202); c.moveTo(1080, 250); c.lineTo(1114, 262); c.stroke();
-      c.strokeStyle = 'rgba(88,49,1,.18)'; c.lineWidth = 7;
-      gear(c, 160, 160, 70); gear(c, 290, 250, 44); gear(c, 560, 120, 52); gear(c, 760, 300, 34);
-    } else {
-      // soft clouds / shapes
-      c.fillStyle = 'rgba(255,255,255,.7)';
-      for (let i = 0; i < 6; i++) {
-        const x = rnd() * BOARD_W, y = 60 + rnd() * 260, s = 0.6 + rnd() * 0.8;
-        cloud(c, x, y, s);
-      }
-      if (th.deco === 'garden') {
-        c.fillStyle = '#ffe066';
-        c.beginPath(); c.arc(1140, 110, 52, 0, Math.PI * 2); c.fill();
-        c.fillStyle = '#a8dba0';
-        hills(c, FLOOR_Y, rnd, 150);
-      }
-      if (th.deco === 'toys') {
-        for (let i = 0; i < 14; i++) {
-          c.globalAlpha = 0.18;
-          c.fillStyle = ['#ff6fae', '#ffd166', '#8e7dff', '#06d6a0'][i % 4];
-          const x = rnd() * BOARD_W, y = rnd() * 600;
-          if (i % 2) { c.beginPath(); c.arc(x, y, 14 + rnd() * 20, 0, 7); c.fill(); }
-          else { star(c, x, y, 22, 10, 5); c.fill(); }
-        }
-        c.globalAlpha = 1;
-      }
-      if (th.deco === 'wind') {
-        c.strokeStyle = 'rgba(255,255,255,.8)';
-        c.lineWidth = 4;
-        for (let i = 0; i < 7; i++) {
-          const x = rnd() * BOARD_W, y = 80 + rnd() * 500;
-          c.beginPath(); c.moveTo(x, y); c.bezierCurveTo(x + 40, y - 20, x + 80, y + 20, x + 120, y); c.stroke();
-        }
-        c.fillStyle = '#9fd8cf';
-        hills(c, FLOOR_Y, rnd, 110);
-      }
-      if (th.deco === 'fair') {
-        // striped tent tops and bunting
-        for (let i = 0; i < 4; i++) {
-          const x = 80 + i * 340 + rnd() * 60, w = 180;
-          c.globalAlpha = 0.22;
-          for (let k = 0; k < 6; k++) { c.fillStyle = k % 2 ? '#fff' : '#d1495b'; c.beginPath(); c.moveTo(x + w / 2, FLOOR_Y - 260); c.lineTo(x + (k * w) / 6, FLOOR_Y - 120); c.lineTo(x + ((k + 1) * w) / 6, FLOOR_Y - 120); c.closePath(); c.fill(); }
-          c.fillRect(x, FLOOR_Y - 120, w, 120);
-        }
-        c.globalAlpha = 0.55;
-        for (let x = 0; x < BOARD_W; x += 36) { c.fillStyle = ['#ffd166', '#06d6a0', '#118ab2', '#ef476f'][(x / 36) % 4]; c.beginPath(); c.moveTo(x, 40 + Math.sin(x / 90) * 10); c.lineTo(x + 30, 40 + Math.sin((x + 30) / 90) * 10); c.lineTo(x + 15, 66 + Math.sin(x / 90) * 10); c.closePath(); c.fill(); }
-        c.globalAlpha = 1;
-      }
-      if (th.deco === 'sea') {
-        // sea on the horizon and a lighthouse
-        c.fillStyle = 'rgba(0,150,199,.35)';
-        c.fillRect(0, FLOOR_Y - 150, BOARD_W, 150);
-        c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 3;
-        for (let y = FLOOR_Y - 140; y < FLOOR_Y; y += 34) { c.beginPath(); for (let x = 0; x <= BOARD_W; x += 20) c.lineTo(x, y + Math.sin(x / 40 + y) * 4); c.stroke(); }
-        c.globalAlpha = 0.3;
-        c.fillStyle = '#fff'; c.beginPath(); c.moveTo(1130, FLOOR_Y - 150); c.lineTo(1150, FLOOR_Y - 420); c.lineTo(1190, FLOOR_Y - 420); c.lineTo(1210, FLOOR_Y - 150); c.closePath(); c.fill();
-        c.fillStyle = '#e63946'; for (let k = 0; k < 3; k++) c.fillRect(1138 + k * 4, FLOOR_Y - 220 - k * 80, 64 - k * 8, 24);
-        c.fillStyle = '#ffd166'; c.fillRect(1146, FLOOR_Y - 460, 48, 40);
-        c.globalAlpha = 1;
-      }
-      if (th.deco === 'factory') {
-        c.fillStyle = 'rgba(169,111,63,.18)';
-        for (let x = 20; x < BOARD_W; x += 140 + rnd() * 80) {
-          const h = 120 + rnd() * 200, w = 70 + rnd() * 60;
-          c.fillRect(x, FLOOR_Y - h, w, h);
-          c.fillRect(x + w * 0.6, FLOOR_Y - h - 60, 16, 60);
-        }
-        c.strokeStyle = 'rgba(169,111,63,.25)';
-        c.lineWidth = 6;
-        for (let i = 0; i < 3; i++) gear(c, 150 + i * 480 + rnd() * 100, 140 + rnd() * 120, 40 + rnd() * 30);
-      }
-    }
-    // ground
-    c.fillStyle = th.ground;
-    c.fillRect(0, FLOOR_Y, BOARD_W, BOARD_H - FLOOR_Y);
-    c.fillStyle = th.ground2;
-    c.fillRect(0, FLOOR_Y, BOARD_W, 6);
-    c.strokeStyle = INK;
-    c.lineWidth = 3;
-    c.beginPath(); c.moveTo(0, FLOOR_Y); c.lineTo(BOARD_W, FLOOR_Y); c.stroke();
-    if (th.deco === 'garden') {
-      c.strokeStyle = '#5aa952';
-      c.lineWidth = 2;
-      for (let x = 6; x < BOARD_W; x += 9 + rnd() * 10) { c.beginPath(); c.moveTo(x, FLOOR_Y); c.lineTo(x - 3, FLOOR_Y - 6 - rnd() * 6); c.stroke(); }
-    }
+    paintBackground(c, th.deco, rnd);
+    paintGround(c, th, mulberry(this.theme * 131 + 5));
     this.bg = cv;
     this.bgTheme = this.theme;
   }
@@ -333,30 +188,40 @@ export class Renderer {
     c.stroke();
   }
 
-  /** The space around the board: a themed workshop wall instead of flat bars. */
+  /** The space around the board: a themed wall with a small motif, a lit mat and a solid shadow. Cached per size/theme. */
   private drawFrame() {
     const c = this.c;
-    const th = THEMES[this.theme] ?? THEMES[0];
     const W = this.canvas.width, H = this.canvas.height;
-    c.fillStyle = th.frame;
-    c.fillRect(0, 0, W, H);
-    c.save();
-    c.globalAlpha = 0.12;
-    c.strokeStyle = '#fff';
-    c.lineWidth = 2 * this.dpr;
-    const step = 26 * this.dpr;
-    c.beginPath();
-    for (let x = -H; x < W; x += step) { c.moveTo(x, H); c.lineTo(x + H, 0); }
-    c.stroke();
-    c.restore();
-    // soft shadow under the board
-    c.save();
-    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    c.fillStyle = 'rgba(0,0,0,.25)';
-    c.beginPath();
-    c.roundRect(this.ox + 4, this.oy + 6, BOARD_W * this.scale, BOARD_H * this.scale, 8);
-    c.fill();
-    c.restore();
+    const key = `${this.theme}|${W}|${H}|${this.ox}|${this.oy}|${this.scale}|${this.dpr}`;
+    if (key !== this.frameKey || !this.frameCv) {
+      this.frameKey = key;
+      const th = THEMES[this.theme] ?? THEMES[0];
+      const cv = this.frameCv ?? document.createElement('canvas');
+      cv.width = W; cv.height = H;
+      const f = cv.getContext('2d')!;
+      f.fillStyle = th.frame;
+      f.fillRect(0, 0, W, H);
+      const pat = f.createPattern(frameTile(th.deco, th.frame, this.dpr), 'repeat');
+      if (pat) { f.fillStyle = pat; f.fillRect(0, 0, W, H); }
+      // light from the top-left, a soft darkening toward the far corner
+      const lg = f.createLinearGradient(0, 0, W, H);
+      lg.addColorStop(0, 'rgba(255,255,255,.10)'); lg.addColorStop(0.5, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(0,0,0,.16)');
+      f.fillStyle = lg; f.fillRect(0, 0, W, H);
+      f.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      const bw = BOARD_W * this.scale, bh = BOARD_H * this.scale, m = 6;
+      // one solid shadow, down-right
+      f.fillStyle = mix(th.frame, '#000000', 0.38);
+      f.beginPath(); f.roundRect(this.ox - m + 5, this.oy - m + 6, bw + m * 2, bh + m * 2, 12); f.fill();
+      // a mat around the board, lit on its top-left edge
+      const mat = mix(th.frame, '#fff7e8', 0.22);
+      f.fillStyle = mat;
+      f.beginPath(); f.roundRect(this.ox - m, this.oy - m, bw + m * 2, bh + m * 2, 12); f.fill();
+      f.lineWidth = 2.5; f.strokeStyle = INK; f.stroke();
+      f.strokeStyle = alpha(mix(mat, '#ffffff', 0.6), 0.8); f.lineWidth = 2; f.lineCap = 'round';
+      f.beginPath(); f.moveTo(this.ox - m + 3, this.oy + bh * 0.6); f.lineTo(this.ox - m + 3, this.oy - m + 12); f.arcTo(this.ox - m + 3, this.oy - m + 3, this.ox - m + 12, this.oy - m + 3, 9); f.lineTo(this.ox + bw * 0.6, this.oy - m + 3); f.stroke();
+      this.frameCv = cv;
+    }
+    c.drawImage(this.frameCv, 0, 0);
   }
 
   drawPlacement(p: Placement, t: number, all?: Placement[]) {
@@ -454,24 +319,47 @@ export class Renderer {
         case 'toys': case 'fair': a.x += sway * 0.5; a.y += 0.6 * a.s; break;
         case 'wind': a.x += 3.2 * a.s; a.y += sway * 0.3; break;
         case 'factory': a.x += sway * 0.3; a.y -= 0.45 * a.s; break;
-        case 'sea': a.x += sway * 0.3; a.y -= 0.6 * a.s; break;
+        case 'sea': a.x += 0.35 + sway * 0.2; a.y += sway * 0.12; break;
+        case 'blueprint': a.x += sway * 0.15; a.y -= 0.2 * a.s; break;
         case 'mine': a.x += sway * 0.25; a.y -= 0.3 * a.s; break;
         case 'clock': a.x += 0.4 + sway * 0.3; a.y += 0.35 * a.s; break;
         default: a.x += sway * 0.2; a.y -= 0.15; break;
       }
       if (a.x > BOARD_W + 20) a.x = -20; if (a.x < -20) a.x = BOARD_W + 20;
       if (a.y > FLOOR_Y) a.y = -10; if (a.y < -10) a.y = FLOOR_Y;
-      c.globalAlpha = 0.55;
+      c.globalAlpha = 0.6;
       switch (th.deco) {
-        case 'garden': c.fillStyle = a.ph > 3 ? '#ffafcc' : '#a7c957'; c.beginPath(); c.ellipse(a.x, a.y, 6 * a.s, 3 * a.s, t + a.ph, 0, 7); c.fill(); break;
-        case 'toys': c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(a.x, a.y, 8 * a.s, 0, 7); c.stroke(); break;
-        case 'wind': c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(a.x, a.y); c.quadraticCurveTo(a.x + 20, a.y - 6, a.x + 46 * a.s, a.y); c.stroke(); break;
-        case 'factory': c.fillStyle = '#fff'; c.globalAlpha = 0.3; c.beginPath(); c.arc(a.x, a.y, 12 * a.s, 0, 7); c.fill(); break;
-        case 'fair': c.fillStyle = ['#ffd166', '#06d6a0', '#118ab2', '#ef476f'][Math.floor(a.ph) % 4]; c.save(); c.translate(a.x, a.y); c.rotate(t * 2 + a.ph); c.fillRect(-4, -2, 8, 4); c.restore(); break;
-        case 'sea': c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(a.x, a.y, 5 * a.s, 0, 7); c.stroke(); break;
-        case 'mine': c.fillStyle = a.ph > 3 ? '#7ae7ff' : '#ffd166'; c.globalAlpha = 0.4 + 0.4 * Math.sin(t * 3 + a.ph); c.beginPath(); c.arc(a.x, a.y, 2.5 * a.s, 0, 7); c.fill(); break;
-        case 'clock': c.fillStyle = '#fff3d6'; c.globalAlpha = 0.45; c.beginPath(); c.arc(a.x, a.y, 2.2 * a.s, 0, 7); c.fill(); break;
-        default: c.fillStyle = '#fff'; star(c, a.x, a.y, 4 * a.s, 1.6 * a.s, 4); c.fill();
+        case 'garden': {
+          // petals and little leaves: one colour, one highlight
+          const pink = a.ph > 3;
+          c.save(); c.translate(a.x, a.y); c.rotate(t + a.ph);
+          c.fillStyle = pink ? '#ffafcc' : '#a7c957'; c.beginPath(); c.ellipse(0, 0, 6 * a.s, 3.2 * a.s, 0, 0, 7); c.fill();
+          c.fillStyle = pink ? '#ffe0ec' : '#d4ec9a'; c.beginPath(); c.ellipse(-2 * a.s, -1 * a.s, 2.4 * a.s, 1.2 * a.s, 0, 0, 7); c.fill();
+          c.restore(); break;
+        }
+        case 'toys':
+          // soap bubbles with a window glint
+          c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.arc(a.x, a.y, 8 * a.s, 0, 7); c.stroke();
+          c.fillStyle = 'rgba(255,255,255,.25)'; c.fill();
+          c.fillStyle = '#fff'; c.beginPath(); c.arc(a.x - 3 * a.s, a.y - 3 * a.s, 1.8 * a.s, 0, 7); c.fill(); break;
+        case 'wind':
+          if (a.ph > 2) { c.strokeStyle = '#fff'; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(a.x, a.y); c.quadraticCurveTo(a.x + 20, a.y - 6, a.x + 46 * a.s, a.y); c.stroke(); }
+          else { c.save(); c.translate(a.x, a.y); c.rotate(t * 3 + a.ph); c.fillStyle = '#9ed8a0'; c.beginPath(); c.ellipse(0, 0, 7 * a.s, 3.5 * a.s, 0, 0, 7); c.fill(); c.restore(); }
+          break;
+        case 'factory': c.fillStyle = '#fff'; c.globalAlpha = 0.28; c.beginPath(); c.arc(a.x, a.y, 12 * a.s, 0, 7); c.arc(a.x + 9 * a.s, a.y - 5 * a.s, 8 * a.s, 0, 7); c.fill(); break;
+        case 'fair':
+          c.fillStyle = ['#ffd166', '#2ec4b6', '#4cc9f0', '#ef476f'][Math.floor(a.ph) % 4];
+          c.save(); c.translate(a.x, a.y); c.rotate(t * 2 + a.ph); c.scale(1, Math.cos(t * 4 + a.ph)); c.fillRect(-4.5, -2.5, 9, 5); c.restore(); break;
+        case 'sea': c.fillStyle = '#fff'; c.globalAlpha = 0.35 + 0.35 * Math.sin(t * 2.5 + a.ph); star(c, a.x, a.y, 4.5 * a.s, 1.5 * a.s, 4); c.fill(); break;
+        case 'mine': {
+          const k = 0.5 + 0.5 * Math.sin(t * 3 + a.ph);
+          c.fillStyle = a.ph > 3 ? '#7ae7ff' : '#ffd166';
+          c.globalAlpha = 0.15 * k; c.beginPath(); c.arc(a.x, a.y, 7 * a.s, 0, 7); c.fill();
+          c.globalAlpha = 0.35 + 0.45 * k; c.beginPath(); c.arc(a.x, a.y, 2.3 * a.s, 0, 7); c.fill(); break;
+        }
+        case 'clock': c.fillStyle = '#fff3d6'; c.globalAlpha = 0.3 + 0.25 * Math.sin(t * 2 + a.ph); c.beginPath(); c.arc(a.x, a.y, 2.2 * a.s, 0, 7); c.fill(); break;
+        case 'blueprint': c.strokeStyle = '#dcecff'; c.globalAlpha = 0.3; c.lineWidth = 2; c.beginPath(); c.moveTo(a.x - 4, a.y); c.lineTo(a.x + 4, a.y); c.moveTo(a.x, a.y - 4); c.lineTo(a.x, a.y + 4); c.stroke(); break;
+        default: c.fillStyle = '#fff'; c.globalAlpha = 0.3 + 0.4 * Math.sin(t * 2 + a.ph); star(c, a.x, a.y, 4 * a.s, 1.4 * a.s, 4); c.fill();
       }
     }
     c.restore();
@@ -917,31 +805,5 @@ function heart(c: C, x: number, y: number, s: number) {
   c.bezierCurveTo(x - s * 1.2, y - s * 0.1, x - s * 0.6, y - s * 1.0, x, y - s * 0.35);
   c.bezierCurveTo(x + s * 0.6, y - s * 1.0, x + s * 1.2, y - s * 0.1, x, y + s * 0.7);
   c.closePath();
-}
-function cloud(c: C, x: number, y: number, s: number) {
-  c.beginPath();
-  c.arc(x, y, 28 * s, 0, 7);
-  c.arc(x + 30 * s, y - 12 * s, 34 * s, 0, 7);
-  c.arc(x + 64 * s, y, 26 * s, 0, 7);
-  c.rect(x, y, 64 * s, 26 * s);
-  c.fill();
-}
-function hills(c: C, base: number, rnd: () => number, h: number) {
-  c.beginPath();
-  c.moveTo(0, base);
-  for (let x = 0; x <= BOARD_W + 200; x += 200) c.quadraticCurveTo(x + 100, base - h * (0.4 + rnd() * 0.6), x + 200, base);
-  c.closePath();
-  c.fill();
-}
-function gear(c: C, x: number, y: number, r: number) {
-  c.beginPath();
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2;
-    const rr = i % 2 ? r : r * 1.25;
-    c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
-  }
-  c.closePath();
-  c.stroke();
-  c.beginPath(); c.arc(x, y, r * 0.35, 0, 7); c.stroke();
 }
 export { mulberry } from './renderer.math';
