@@ -84,7 +84,7 @@ export const BASE_W2_LEVELS: LevelData[] = [
       text: { es: 'La goma se deforma y vuelve a su forma: devuelve la energía y rebota. El acero casi no se deforma y la energía del golpe se va en ruido y calor. ¡Pero un resorte puede devolvérsela!', en: 'Rubber squashes and springs back: it returns the energy and bounces. Steel barely squashes, so the energy turns into sound and heat. But a spring can give it back!' },
       home: { es: 'Soltá una pelota de goma y una bolita de plastilina desde la misma altura. Escuchá el ruido que hace cada una.', en: 'Drop a rubber ball and a ball of play-dough from the same height. Listen to the sound each one makes.' },
     },
-    solution: [{ t: 'trampoline', x: 100, y: 640, a: 15 }, { t: 'trampoline', x: 400, y: 610, a: 30 }],
+    solution: [{ t: 'trampoline', x: 140, y: 590, a: 15 }, { t: 'trampoline', x: 420, y: 600, a: 30 }],
   },
 ];
 
