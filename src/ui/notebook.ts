@@ -241,6 +241,6 @@ export function applyLook() {
 export function celebrate(list: Achievement[]) {
   for (const a of list) {
     audio.fx({ kind: 'spark', x: 0, y: 0 });
-    toast(`🏆 ${T('badgeUnlocked')}: ${a.icon} ${L(a.name)} · +${TIER_REWARD[a.tier]} ⭐`, 3500);
+    toast(`🏆 ${T('badgeUnlocked')} ${a.icon} ${L(a.name)} · +${TIER_REWARD[a.tier]} ⭐`, 3500);
   }
 }
