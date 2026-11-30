@@ -51,22 +51,37 @@ function setLight(angle: number, flip = false) {
 /** A closed outline, added to the current path (no beginPath inside). */
 type Shape = (c: C) => void;
 const box = (x: number, y: number, w: number, h: number, r: number): Shape => (c) => c.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
-const disc = (x: number, y: number, r: number): Shape => (c) => { c.moveTo(x + r, y); c.arc(x, y, r, 0, TAU); };
+type Disc = Shape & { cx?: number; cy?: number; r?: number };
+const disc = (x: number, y: number, r: number): Shape => {
+  const s: Disc = (c) => { c.moveTo(x + r, y); c.arc(x, y, r, 0, TAU); };
+  s.cx = x; s.cy = y; s.r = r;
+  return s;
+};
 const oval = (x: number, y: number, rx: number, ry: number): Shape => (c) => { c.moveTo(x + rx, y); c.ellipse(x, y, rx, ry, 0, 0, TAU); };
 const poly = (...pts: number[]): Shape => (c) => { c.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) c.lineTo(pts[i], pts[i + 1]); c.closePath(); };
 
 const SHADE = 'rgba(45,35,71,.24)';
-const BIG = 1200;
 /** The one solid shadow: the part of `s` not covered by itself nudged toward the light. */
 function shade(c: C, s: Shape, d = 5, col = SHADE) {
   const dx = LX * d, dy = LY * d;
+  const k = s as Disc;
+  if (k.r) {
+    // a disc's crescent is two arcs: no clipping needed (balls are drawn the most)
+    const th = Math.atan2(LY, LX), b = Math.acos(Math.min(1, d / (2 * k.r))), g = Math.PI - b;
+    c.beginPath();
+    c.arc(k.cx!, k.cy!, k.r, th - g, th + g);
+    c.arc(k.cx! - dx, k.cy! - dy, k.r, th + b, th - b, true);
+    c.closePath();
+    c.fillStyle = col; c.fill();
+    return;
+  }
   c.save();
   c.beginPath(); s(c); c.clip();
-  c.beginPath(); c.rect(-BIG, -BIG, BIG * 2, BIG * 2);
+  // inside the clip, (shape XOR shifted shape) is exactly the uncovered crescent
+  c.beginPath(); s(c);
   c.translate(-dx, -dy); s(c); c.translate(dx, dy);
-  c.clip('evenodd');
   c.fillStyle = col;
-  c.fillRect(-BIG, -BIG, BIG * 2, BIG * 2);
+  c.fill('evenodd');
   c.restore();
 }
 function fillS(c: C, s: Shape, fill: string | CanvasGradient) { c.beginPath(); s(c); c.fillStyle = fill; c.fill(); }
@@ -247,28 +262,30 @@ export function drawPart(c: C, p: Placement, pose: Pose, t: number, inst?: PartI
     case 'crate': {
       // a wooden crate: frame boards, three slats, a diagonal brace and nails
       const s = box(-28, -28, 56, 56, 5);
-      fillS(c, s, '#e3a868');
+      fillS(c, s, '#ebb574');
       // the recessed slats behind the frame
-      c.fillStyle = '#c98a4b';
-      c.fillRect(-21, -21, 42, 42);
-      c.strokeStyle = 'rgba(45,35,71,.4)'; c.lineWidth = 1.5;
-      c.beginPath(); c.moveTo(-21, -7); c.lineTo(21, -7); c.moveTo(-21, 7); c.lineTo(21, 7); c.stroke();
+      c.fillStyle = '#c4844a';
+      c.fillRect(-20, -20, 40, 40);
+      c.strokeStyle = 'rgba(45,35,71,.45)'; c.lineWidth = 1.6;
+      c.beginPath(); c.moveTo(-20, -7); c.lineTo(20, -7); c.moveTo(-20, 7); c.lineTo(20, 7); c.stroke();
       // brace
-      c.beginPath(); c.moveTo(-21, 14); c.lineTo(14, -21); c.lineTo(21, -21); c.lineTo(21, -14); c.lineTo(-14, 21); c.lineTo(-21, 21); c.closePath();
-      c.fillStyle = '#e3a868'; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
-      rr(c, -21, -21, 42, 42, 2); c.lineWidth = 2; c.stroke();
+      c.beginPath(); c.moveTo(-20, 11); c.lineTo(11, -20); c.lineTo(20, -20); c.lineTo(20, -11); c.lineTo(-11, 20); c.lineTo(-20, 20); c.closePath();
+      c.fillStyle = '#ebb574'; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+      c.strokeStyle = 'rgba(140,80,30,.45)'; c.lineWidth = 1.4;
+      c.beginPath(); c.moveTo(-12, 9); c.lineTo(2, -5); c.moveTo(6, -9); c.lineTo(12, -15); c.stroke();
+      rr(c, -20, -20, 40, 40, 2); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
       // grain on the frame boards
       c.strokeStyle = 'rgba(140,80,30,.45)'; c.lineWidth = 1.4;
       c.beginPath();
-      c.moveTo(-14, -25); c.quadraticCurveTo(-4, -27, 6, -25);
-      c.moveTo(-6, 25); c.quadraticCurveTo(4, 23, 14, 25);
-      c.moveTo(-25, -4); c.quadraticCurveTo(-23, 6, -25, 14);
-      c.moveTo(25, -14); c.quadraticCurveTo(23, -4, 25, 6);
+      c.moveTo(-14, -24.5); c.quadraticCurveTo(-4, -26.5, 6, -24.5);
+      c.moveTo(-6, 24.5); c.quadraticCurveTo(4, 22.5, 14, 24.5);
+      c.moveTo(-24.5, -4); c.quadraticCurveTo(-22.5, 6, -24.5, 14);
+      c.moveTo(24.5, -14); c.quadraticCurveTo(22.5, -4, 24.5, 6);
       c.stroke();
-      for (const [x, y] of [[-24.5, -24.5], [24.5, -24.5], [-24.5, 24.5], [24.5, 24.5]]) rivet(c, x, y, 2);
+      for (const [x, y] of [[-24, -24], [24, -24], [-24, 24], [24, 24]]) rivet(c, x, y, 2);
       shade(c, s, 5);
       edge(c, s);
-      streak(c, litX() * 22, litY() * 13, litX() * 22, litY() * 20, 2.2, 0.55);
+      streak(c, litX() * 24, litY() * 12, litX() * 24, litY() * 4, 2.2, 0.55);
       break;
     }
     case 'domino': {
@@ -885,16 +902,11 @@ function drawGearWheel(c: C, r: number, fill: string) {
     k.closePath();
   };
   fillS(c, gs, fill);
-  // recessed web with lightening holes
-  const web = disc(0, 0, r * 0.7);
-  fillS(c, web, 'rgba(180,110,20,.28)');
-  c.lineWidth = 2; c.strokeStyle = 'rgba(45,35,71,.55)'; c.beginPath(); web(c); c.stroke();
-  if (r >= 34) {
-    c.fillStyle = 'rgba(45,35,71,.4)';
-    for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU + 0.3; circle(c, Math.cos(a) * r * 0.42, Math.sin(a) * r * 0.42, r * 0.1); c.fill(); }
-  }
-  fillS(c, disc(0, 0, r * 0.26), fill);
-  c.lineWidth = 2; c.strokeStyle = INK; c.beginPath(); disc(0, 0, r * 0.26)(c); c.stroke();
+  // the web: an orange disc with a ring of rivets around the hub
+  const web = disc(0, 0, r * 0.58);
+  fillS(c, web, '#f4a261');
+  c.lineWidth = 2.5; c.strokeStyle = INK; c.beginPath(); web(c); c.stroke();
+  if (r >= 34) for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; rivet(c, Math.cos(a) * r * 0.4, Math.sin(a) * r * 0.4, 1.9); }
   shade(c, gs, 5);
   edge(c, gs);
   glint(c, 0, 0, r * 0.85, r * 0.2, r * 0.07, 0.6);

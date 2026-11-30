@@ -186,9 +186,9 @@ function garden(c: C, rnd: Rnd) {
   for (const [x, y, s] of [[230, 520, 0.6], [270, 530, 0.45], [820, 515, 0.55], [870, 528, 0.4]] as const) tree(c, x, y, s, '#9fd3b3', '#8cc3a2', null);
   hills(c, 640, 70, rnd, 220, '#a6dc94', '#8fcb7f', '#c4eab3', '#6fae66');
   // the big friendly tree on the right
-  tree(c, 1160, 520, 1.25, '#7cc56f', '#62ad59', edge('#7cc56f', 0.45));
+  tree(c, 1160, 520, 1.25, '#8fd083', '#78bf6d', edge('#8fd083', 0.62));
   // picket fence
-  fence(c, 680, '#fffaf0', '#e5dccb', edge('#fffaf0', 0.62));
+  fence(c, 680, '#fffaf0', '#e8e6d4', edge('#e9f5e0', 0.74));
   // a quiet near lawn and a few flowers
   hills(c, 742, 22, rnd, 300, '#93d47f', '#84c672', null, null);
   for (let i = 0; i < 14; i++) {
@@ -221,7 +221,7 @@ function tree(c: C, x: number, y: number, s: number, fill: string, shade: string
 }
 function fence(c: C, top: number, fill: string, shade: string, line: string) {
   c.save();
-  c.globalAlpha = 0.8;
+  c.globalAlpha = 0.6;
   const railY = [top + 22, top + 52];
   for (const y of railY) {
     c.fillStyle = shade; c.fillRect(0, y + 4, W, 12);
@@ -270,10 +270,10 @@ function toys(c: C, rnd: Rnd) {
   }
   // shelves with toys
   shelf(c, 40, 260, 360); shelf(c, 40, 440, 300); shelf(c, 900, 250, 340); shelf(c, 960, 430, 280);
-  const soft = (col: string) => mix(col, '#ffe6f1', 0.3);
-  blocks(c, 70, 260, soft); ball(c, 270, 260, 34, soft('#ef476f'), soft('#ffd166')); top(c, 350, 260, soft('#2ec4b6'));
+  const soft = (col: string) => mix(col, '#ffe6f1', 0.5);
+  blocks(c, 70, 260, soft); gift(c, 272, 260, 50, soft('#8e7dff'), soft('#ffd166')); top(c, 350, 260, soft('#2ec4b6'));
   rings(c, 110, 440, soft); drum(c, 250, 440, soft);
-  rocket(c, 950, 250, soft); blocks(c, 1080, 250, soft); ball(c, 1200, 250, 26, soft('#4cc9f0'), '#fff');
+  rocket(c, 950, 250, soft); blocks(c, 1080, 250, soft); gift(c, 1200, 250, 40, soft('#2ec4b6'), soft('#ef476f'));
   top(c, 1010, 430, soft('#8e7dff')); rings(c, 1140, 430, soft);
   // wainscot: a quiet lower wall
   c.fillStyle = '#f6c3da'; c.fillRect(0, 560, W, FY - 560);
@@ -286,7 +286,7 @@ function toys(c: C, rnd: Rnd) {
 function shelf(c: C, x: number, y: number, w: number) {
   c.fillStyle = '#d98fb5'; c.beginPath(); c.roundRect(x + 6, y + 6, w, 16, 6); c.fill();
   c.fillStyle = '#f0b2d0'; c.beginPath(); c.roundRect(x, y, w, 16, 6); c.fill();
-  c.lineWidth = 3; c.strokeStyle = edge('#f0b2d0', 0.55); c.stroke();
+  c.lineWidth = 3; c.strokeStyle = edge('#f0b2d0', 0.7); c.stroke();
   c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(x + 8, y + 3, w - 16, 3);
   for (const bx of [x + 30, x + w - 46]) { c.fillStyle = '#d98fb5'; c.beginPath(); c.moveTo(bx, y + 16); c.lineTo(bx + 16, y + 16); c.lineTo(bx + 16, y + 44); c.closePath(); c.fill(); }
 }
@@ -299,47 +299,49 @@ function blocks(c: C, x: number, y: number, soft: (s: string) => string) {
   const at = [[0, -40], [42, -40], [21, -80]];
   at.forEach(([dx, dy], i) => {
     const col = soft(cols[i]);
-    blob3d(c, () => { c.beginPath(); c.roundRect(x + dx, y + dy, 38, 38, 7); }, col, edge(col, 0.5));
+    blob3d(c, () => { c.beginPath(); c.roundRect(x + dx, y + dy, 38, 38, 7); }, col, edge(col, 0.7));
     c.fillStyle = 'rgba(255,255,255,.75)';
     if (i === 0) { c.beginPath(); c.arc(x + dx + 19, y + dy + 19, 8, 0, TAU); c.fill(); }
     else if (i === 1) { star(c, x + dx + 19, y + dy + 20, 10, 4.5, 5); c.fill(); }
     else { c.beginPath(); c.moveTo(x + dx + 19, y + dy + 9); c.lineTo(x + dx + 29, y + dy + 28); c.lineTo(x + dx + 9, y + dy + 28); c.closePath(); c.fill(); }
   });
 }
-function ball(c: C, x: number, y: number, r: number, a: string, b: string) {
-  blob3d(c, () => { c.beginPath(); c.arc(x, y - r, r, 0, TAU); }, a, edge(a, 0.5));
-  c.save(); c.beginPath(); c.arc(x, y - r, r - 1.5, 0, TAU); c.clip();
-  c.fillStyle = b; c.fillRect(x - r, y - r - r * 0.22, r * 2, r * 0.44); c.restore();
-  c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(x - r * 0.4, y - r * 1.45, r * 0.25, r * 0.15, -0.6, 0, TAU); c.fill();
+/** a wrapped present: a toy-shop shape that can't be mistaken for a board part */
+function gift(c: C, x: number, y: number, w: number, box: string, ribbon: string) {
+  blob3d(c, () => { c.beginPath(); c.roundRect(x - w / 2, y - w * 0.8, w, w * 0.8, 6); }, box, edge(box, 0.7));
+  c.fillStyle = ribbon; c.fillRect(x - 5, y - w * 0.8 + 1.5, 10, w * 0.8 - 3);
+  blob3d(c, () => { c.beginPath(); c.roundRect(x - w / 2 - 5, y - w * 0.8 - 12, w + 10, 14, 5); }, mix(box, '#ffffff', 0.25), edge(box, 0.7));
+  c.fillStyle = ribbon; c.strokeStyle = edge(box, 0.7); c.lineWidth = 2.5;
+  for (const k of [-1, 1]) { c.beginPath(); c.ellipse(x + k * 10, y - w * 0.8 - 20, 10, 7, k * 0.5, 0, TAU); c.fill(); c.stroke(); }
 }
 function top(c: C, x: number, y: number, col: string) {
-  blob3d(c, () => { c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - 34, y - 26, x - 30, y - 40); c.lineTo(x + 30, y - 40); c.quadraticCurveTo(x + 34, y - 26, x, y); c.closePath(); }, col, edge(col, 0.5));
-  c.fillStyle = mix(col, '#fff', 0.5); c.beginPath(); c.roundRect(x - 30, y - 46, 60, 10, 5); c.fill(); c.strokeStyle = edge(col, 0.5); c.lineWidth = 3; c.stroke();
-  c.fillStyle = edge(col, 0.5); c.fillRect(x - 3, y - 60, 6, 14);
+  blob3d(c, () => { c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - 34, y - 26, x - 30, y - 40); c.lineTo(x + 30, y - 40); c.quadraticCurveTo(x + 34, y - 26, x, y); c.closePath(); }, col, edge(col, 0.7));
+  c.fillStyle = mix(col, '#fff', 0.5); c.beginPath(); c.roundRect(x - 30, y - 46, 60, 10, 5); c.fill(); c.strokeStyle = edge(col, 0.7); c.lineWidth = 3; c.stroke();
+  c.fillStyle = edge(col, 0.7); c.fillRect(x - 3, y - 60, 6, 14);
 }
 function rings(c: C, x: number, y: number, soft: (s: string) => string) {
   c.fillStyle = soft('#d4a373'); c.fillRect(x - 4, y - 92, 8, 92);
   ['#8e7dff', '#2ec4b6', '#ffd166', '#ef476f'].forEach((col, i) => {
     const w = 64 - i * 12, yy = y - 14 - i * 20;
     const cc = soft(col);
-    blob3d(c, () => { c.beginPath(); c.roundRect(x - w / 2, yy - 8, w, 18, 9); }, cc, edge(cc, 0.5));
+    blob3d(c, () => { c.beginPath(); c.roundRect(x - w / 2, yy - 8, w, 18, 9); }, cc, edge(cc, 0.7));
   });
   c.fillStyle = soft('#ef476f'); c.beginPath(); c.arc(x, y - 96, 8, 0, TAU); c.fill();
 }
 function drum(c: C, x: number, y: number, soft: (s: string) => string) {
   const body = soft('#ef476f');
-  blob3d(c, () => { c.beginPath(); c.roundRect(x - 34, y - 52, 68, 52, 10); }, body, edge(body, 0.5));
+  blob3d(c, () => { c.beginPath(); c.roundRect(x - 34, y - 52, 68, 52, 10); }, body, edge(body, 0.7));
   c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 3;
   c.beginPath(); c.moveTo(x - 30, y - 44); c.lineTo(x - 10, y - 8); c.lineTo(x + 10, y - 44); c.lineTo(x + 30, y - 8); c.stroke();
   const rim = soft('#ffd166');
-  c.fillStyle = rim; c.beginPath(); c.ellipse(x, y - 52, 34, 9, 0, 0, TAU); c.fill(); c.strokeStyle = edge(rim, 0.5); c.lineWidth = 3; c.stroke();
+  c.fillStyle = rim; c.beginPath(); c.ellipse(x, y - 52, 34, 9, 0, 0, TAU); c.fill(); c.strokeStyle = edge(rim, 0.7); c.lineWidth = 3; c.stroke();
 }
 function rocket(c: C, x: number, y: number, soft: (s: string) => string) {
   const body = soft('#fff7e8'), fin = soft('#ef476f');
-  blob3d(c, () => { c.beginPath(); c.moveTo(x - 30, y); c.lineTo(x - 18, y - 30); c.lineTo(x - 14, y); c.closePath(); c.moveTo(x + 30, y); c.lineTo(x + 18, y - 30); c.lineTo(x + 14, y); c.closePath(); }, fin, edge(fin, 0.5));
-  blob3d(c, () => { c.beginPath(); c.moveTo(x - 18, y - 4); c.quadraticCurveTo(x - 22, y - 70, x, y - 100); c.quadraticCurveTo(x + 22, y - 70, x + 18, y - 4); c.closePath(); }, body, edge('#ffd6e8', 0.5));
+  blob3d(c, () => { c.beginPath(); c.moveTo(x - 30, y); c.lineTo(x - 18, y - 30); c.lineTo(x - 14, y); c.closePath(); c.moveTo(x + 30, y); c.lineTo(x + 18, y - 30); c.lineTo(x + 14, y); c.closePath(); }, fin, edge(fin, 0.7));
+  blob3d(c, () => { c.beginPath(); c.moveTo(x - 18, y - 4); c.quadraticCurveTo(x - 22, y - 70, x, y - 100); c.quadraticCurveTo(x + 22, y - 70, x + 18, y - 4); c.closePath(); }, body, edge('#ffd6e8', 0.7));
   const win = soft('#4cc9f0');
-  c.fillStyle = win; c.beginPath(); c.arc(x, y - 58, 9, 0, TAU); c.fill(); c.lineWidth = 3; c.strokeStyle = edge(win, 0.5); c.stroke();
+  c.fillStyle = win; c.beginPath(); c.arc(x, y - 58, 9, 0, TAU); c.fill(); c.lineWidth = 3; c.strokeStyle = edge(win, 0.7); c.stroke();
 }
 
 // ---------------------------------------------------------------- 3 · El Taller del Viento (air)
@@ -354,10 +356,10 @@ function wind(c: C, rnd: Rnd) {
   // far mountains, pale and blue
   hills(c, 520, 150, rnd, 300, '#cdece9', '#bfe2df', '#e0f5f2', null);
   // far windmills on the hills
-  windmill(c, 300, 470, 0.7, '#e6f5f2', '#cfe6e2', null, 0.35);
-  windmill(c, 1000, 450, 0.85, '#e6f5f2', '#cfe6e2', null, 1.1);
+  windmill(c, 300, 470, 0.7, '#b9ddd6', '#a9d2ca', null, 0.35);
+  windmill(c, 1000, 450, 0.85, '#b9ddd6', '#a9d2ca', null, 1.1);
   hills(c, 620, 80, rnd, 240, '#b2e0d4', '#9fd3c6', '#cbeee5', '#7fb9ad');
-  windmill(c, 640, 560, 1.15, '#fff7e8', '#f0dfc4', edge('#fff7e8', 0.55), 0.7);
+  windmill(c, 640, 560, 1.15, '#f2e3c8', '#e2cfae', edge('#f2e3c8', 0.66), 0.7);
   // kites riding the wind
   kite(c, 420, 150, 0.9, '#ef476f', '#ffd166');
   kite(c, 880, 300, 0.7, '#8e7dff', '#4cc9f0');
@@ -396,7 +398,7 @@ function windmill(c: C, x: number, y: number, s: number, fill: string, shade: st
   c.restore();
 }
 function kite(c: C, x: number, y: number, s: number, a: string, b: string) {
-  a = mix(a, '#d9f7f1', 0.25); b = mix(b, '#d9f7f1', 0.25);
+  a = mix(a, '#d9f7f1', 0.42); b = mix(b, '#d9f7f1', 0.42);
   c.save(); c.translate(x, y); c.scale(s, s); c.rotate(-0.25);
   c.strokeStyle = alpha('#5e979e', 0.6); c.lineWidth = 2;
   c.beginPath(); c.moveTo(0, 60); c.bezierCurveTo(-30, 120, 40, 160, -10, 230); c.stroke();
@@ -405,8 +407,8 @@ function kite(c: C, x: number, y: number, s: number, a: string, b: string) {
   c.save(); c.translate(5, 5); shape(); c.fillStyle = mix(a, INK, 0.2); c.fill(); c.restore();
   shape(); c.fillStyle = a; c.fill();
   c.save(); shape(); c.clip(); c.fillStyle = b; c.fillRect(0, -70, 50, 70); c.fillRect(-50, -8, 50, 80); c.restore();
-  shape(); c.lineWidth = 3.5; c.strokeStyle = edge(a, 0.5); c.lineJoin = 'round'; c.stroke();
-  c.strokeStyle = edge(a, 0.5); c.lineWidth = 2; c.beginPath(); c.moveTo(0, -58); c.lineTo(0, 60); c.moveTo(-42, -8); c.lineTo(42, -8); c.stroke();
+  shape(); c.lineWidth = 3.5; c.strokeStyle = edge(a, 0.66); c.lineJoin = 'round'; c.stroke();
+  c.strokeStyle = edge(a, 0.66); c.lineWidth = 2; c.beginPath(); c.moveTo(0, -58); c.lineTo(0, 60); c.moveTo(-42, -8); c.lineTo(42, -8); c.stroke();
   c.restore();
 }
 
@@ -438,10 +440,10 @@ function factory(c: C, rnd: Rnd) {
   // big pipe along the top with flanges and rivets
   pipeRun(c);
   // the wall gears, turning together
-  gearFilled(c, 170, 210, 78, 12, 0.1, '#f0be8a', '#d99f68', edge('#f0be8a', 0.5), '#ffe9cc');
-  gearFilled(c, 302, 300, 48, 9, 0.4, '#f6cf9c', '#dfae79', edge('#f6cf9c', 0.5), '#ffe9cc');
-  gearFilled(c, 1090, 230, 64, 11, 0.2, '#f0be8a', '#d99f68', edge('#f0be8a', 0.5), '#ffe9cc');
-  gearFilled(c, 980, 150, 36, 8, 0.5, '#f6cf9c', '#dfae79', edge('#f6cf9c', 0.5), '#ffe9cc');
+  gearFilled(c, 170, 210, 78, 12, 0.1, '#f6d2a8', '#efc496', edge('#f6d2a8', 0.8), '#ffe9cc');
+  gearFilled(c, 302, 300, 48, 9, 0.4, '#f9dcb6', '#f2cea4', edge('#f9dcb6', 0.82), '#ffe9cc');
+  gearFilled(c, 1090, 230, 64, 11, 0.2, '#f6d2a8', '#efc496', edge('#f6d2a8', 0.8), '#ffe9cc');
+  gearFilled(c, 980, 150, 36, 8, 0.5, '#f9dcb6', '#f2cea4', edge('#f9dcb6', 0.82), '#ffe9cc');
   // hazard stripes on a low wall band, quiet
   c.fillStyle = '#f2d3ad'; c.fillRect(0, 700, W, FY - 700);
   c.save(); c.beginPath(); c.rect(0, 700, W, 14); c.clip();
@@ -453,7 +455,7 @@ function factory(c: C, rnd: Rnd) {
   calm(c, '#fff3e3', 0.35);
 }
 function pipeRun(c: C) {
-  const col = '#e8b27e', sh = '#cf955f', line = edge(col, 0.5);
+  const col = '#f0c597', sh = '#e2af7f', line = edge(col, 0.68);
   c.fillStyle = sh; c.fillRect(0, 44, W, 30);
   c.fillStyle = col; c.fillRect(0, 38, W, 30);
   c.fillStyle = 'rgba(255,255,255,.45)'; c.fillRect(0, 43, W, 5);
@@ -524,9 +526,9 @@ function ferris(c: C, x: number, y: number, r: number) {
   c.restore();
 }
 function tent(c: C, x: number, base: number, w: number, a: string, b: string) {
-  a = mix(a, '#ffd3c0', 0.4); b = mix(b, '#ffd3c0', 0.25);
+  a = mix(a, '#ffd3c0', 0.55); b = mix(b, '#ffd3c0', 0.35);
   const h = w * 0.62, top = base - w * 0.55 - h * 0.6, eave = base - w * 0.55;
-  const line = edge(a, 0.55);
+  const line = edge(a, 0.68);
   const roof = () => { c.beginPath(); c.moveTo(x, top); c.quadraticCurveTo(x + w * 0.3, eave - 30, x + w * 0.55, eave); c.lineTo(x - w * 0.55, eave); c.quadraticCurveTo(x - w * 0.3, eave - 30, x, top); c.closePath(); };
   // walls
   c.fillStyle = mix(b, INK, 0.08); c.fillRect(x - w * 0.46 + 8, eave, w * 0.92, base - eave);
@@ -622,7 +624,7 @@ function sail(c: C, x: number, y: number, s: number) {
   c.restore();
 }
 function lighthouse(c: C, x: number, base: number) {
-  const line = edge('#d6ecf4', 0.5);
+  const line = edge('#d6ecf4', 0.64);
   // the light beam, soft
   c.save();
   const bg = c.createLinearGradient(x, 0, x - 700, 0);
@@ -633,7 +635,7 @@ function lighthouse(c: C, x: number, base: number) {
   const rock = (rx: number, ry: number, rw: number, rh: number, col: string) => {
     c.fillStyle = mix(col, INK, 0.2); c.beginPath(); c.ellipse(rx + 8, ry + 6, rw, rh, 0, Math.PI, 0); c.fill();
     c.fillStyle = col; c.beginPath(); c.ellipse(rx, ry, rw, rh, 0, Math.PI, 0); c.closePath(); c.fill();
-    c.lineWidth = 3; c.strokeStyle = edge(col, 0.5); c.stroke();
+    c.lineWidth = 3; c.strokeStyle = edge(col, 0.66); c.stroke();
     c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.ellipse(rx - rw * 0.35, ry - rh * 0.6, rw * 0.22, rh * 0.12, -0.3, 0, TAU); c.fill();
   };
   rock(x + 20, base + 160, 220, 150, '#9fb3bf');
@@ -740,13 +742,6 @@ function mine(c: C, rnd: Rnd) {
   c.fillStyle = '#ffe3a3'; c.beginPath(); c.arc(640, 420, 6, 0, TAU); c.fill();
   c.strokeStyle = 'rgba(80,56,80,.45)'; c.lineWidth = 3;
   c.beginPath(); c.moveTo(620, 720); c.lineTo(560, FY); c.moveTo(660, 720); c.lineTo(720, FY); c.stroke();
-  // back rock layer: lumpy and soft
-  const rockLayer = (y: number, amp: number, col: string, shade: string, line: string | null) => {
-    c.save();
-    c.translate(0, 0);
-    hills(c, y, amp, rnd, 180, col, shade, null, line);
-    c.restore();
-  };
   // ceiling and walls as big rounded lumps
   const lumps = (pts: [number, number, number][], col: string, shade: string, line: string) => {
     c.fillStyle = shade; for (const [x, y, r] of pts) { c.beginPath(); c.arc(x + 8, y + 8, r, 0, TAU); c.fill(); }
@@ -766,7 +761,6 @@ function mine(c: C, rnd: Rnd) {
   const rightWall: [number, number, number][] = [[W + 30, 200, 90], [W + 10, 360, 80], [W + 40, 520, 100], [W + 20, 680, 90]];
   lumps(leftWall, '#3a2e52', '#2e2442', '#251d36');
   lumps(rightWall, '#3a2e52', '#2e2442', '#251d36');
-  void rockLayer;
   // timber frames with hanging lanterns
   for (const x of [250, 1030]) timber(c, x, 150, 210);
   for (const x of [250, 1030]) lantern(c, x, 178);
@@ -853,17 +847,30 @@ function space(c: C, rnd: Rnd) {
   planet(c, 210, 170, 50);
   // crescent moon
   glow(c, 1110, 120, 110, '#fff6d6', 0.25);
-  c.save();
-  c.beginPath(); c.arc(1110, 120, 42, 0, TAU); c.arc(1132, 104, 40, 0, TAU, true); c.fillStyle = '#f6efd6'; c.fill('evenodd');
-  c.restore();
-  c.lineWidth = 3; c.strokeStyle = 'rgba(45,35,71,.5)';
-  c.fillStyle = 'rgba(220,210,180,.6)'; c.beginPath(); c.arc(1086, 136, 6, 0, TAU); c.fill(); c.beginPath(); c.arc(1080, 112, 4, 0, TAU); c.fill();
+  moon(c, 1110, 120, 42);
   // far hills with the observatory
   hills(c, 640, 70, rnd, 260, '#22386a', '#1d305c', '#2c4a80', null);
   observatory(c, 980, 600);
   hills(c, 720, 40, rnd, 300, '#2a4476', '#243b69', '#355690', null);
   // tiny lit windows of a town far off
   for (let i = 0; i < 14; i++) { c.fillStyle = `rgba(255,214,102,${0.35 + rnd() * 0.4})`; c.fillRect(80 + rnd() * 600, 700 + rnd() * 50, 5, 6); }
+}
+function moon(c: C, x: number, y: number, r: number) {
+  // a crescent: the disc with a bite taken out (cut on a scratch canvas so the sky stays intact)
+  const sz = Math.ceil(r * 2 + 8);
+  const cv = document.createElement('canvas');
+  const k = Math.max(1, c.getTransform().a);
+  cv.width = Math.ceil(sz * k); cv.height = Math.ceil(sz * k);
+  const m = cv.getContext('2d')!;
+  m.scale(k, k);
+  const cx = sz / 2, cy = sz / 2;
+  m.fillStyle = '#e2d6b4'; m.beginPath(); m.arc(cx + 3, cy + 3, r, 0, TAU); m.fill();
+  m.fillStyle = '#f6efd6'; m.beginPath(); m.arc(cx, cy, r, 0, TAU); m.fill();
+  m.fillStyle = 'rgba(220,206,170,.7)'; m.beginPath(); m.arc(cx - r * 0.55, cy + r * 0.3, r * 0.14, 0, TAU); m.fill(); m.beginPath(); m.arc(cx - r * 0.3, cy + r * 0.62, r * 0.09, 0, TAU); m.fill();
+  m.lineWidth = 3; m.strokeStyle = 'rgba(45,35,71,.55)'; m.beginPath(); m.arc(cx, cy, r - 1.5, 0, TAU); m.stroke();
+  m.globalCompositeOperation = 'destination-out';
+  m.beginPath(); m.arc(cx + r * 0.5, cy - r * 0.38, r * 0.92, 0, TAU); m.fill();
+  c.drawImage(cv, x - sz / 2, y - sz / 2, sz, sz);
 }
 function planet(c: C, x: number, y: number, r: number) {
   const ring = (front: boolean) => {
@@ -900,8 +907,8 @@ function observatory(c: C, x: number, base: number) {
   c.fillStyle = '#8295bf'; c.beginPath(); c.arc(x, base - 90, 110, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
   c.fillStyle = '#2a3a66'; c.beginPath(); c.moveTo(x - 4, base - 198); c.lineTo(x + 26, base - 196); c.lineTo(x + 26, base - 90); c.lineTo(x - 4, base - 90); c.closePath(); c.fill();
   c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.arc(x, base - 90, 92, Math.PI * 1.1, Math.PI * 1.4); c.stroke();
-  glow(c, x - 54, base - 40, 34, '#ffd166', 0.5);
-  c.fillStyle = '#ffd166'; c.beginPath(); c.roundRect(x - 66, base - 56, 24, 30, [12, 12, 2, 2]); c.fill(); c.lineWidth = 3; c.strokeStyle = line; c.stroke();
+  glow(c, x - 54, base - 40, 30, '#ffd166', 0.3);
+  c.fillStyle = '#d9c38a'; c.beginPath(); c.roundRect(x - 64, base - 52, 20, 20, 4); c.fill(); c.lineWidth = 3; c.strokeStyle = line; c.stroke();
   c.fillStyle = '#3b4c7a'; c.beginPath(); c.roundRect(x + 30, base - 46, 34, 86, [17, 17, 0, 0]); c.fill(); c.stroke();
 }
 
@@ -934,7 +941,7 @@ function clock(c: C, rnd: Rnd) {
   calm(c, '#fbe3c6', 0.4);
 }
 function tower(c: C, x: number) {
-  const brick = '#d79a6c', sh = '#c0835a', line = mix(INK, brick, 0.45), roof = '#a85a43';
+  const brick = '#dba47a', sh = '#c98e66', line = mix(INK, brick, 0.58), roof = '#b26a50';
   const top = 170;
   c.fillStyle = sh; c.fillRect(x - 100 + 10, top + 6, 200, FY - top);
   c.fillStyle = brick; c.fillRect(x - 100, top, 200, FY - top);
@@ -950,9 +957,10 @@ function tower(c: C, x: number) {
   c.fillStyle = brick; c.fillRect(x - 70, top - 110, 140, 92);
   c.strokeRect(x - 70, top - 110, 140, 92);
   c.fillStyle = '#8f5a47'; c.beginPath(); c.roundRect(x - 40, top - 96, 80, 76, [40, 40, 0, 0]); c.fill();
-  // the bell inside
-  c.fillStyle = '#ffd166'; c.beginPath(); c.moveTo(x - 24, top - 30); c.quadraticCurveTo(x - 22, top - 74, x, top - 76); c.quadraticCurveTo(x + 22, top - 74, x + 24, top - 30); c.closePath(); c.fill(); c.lineWidth = 3; c.stroke();
-  c.fillStyle = '#e0a93c'; c.beginPath(); c.arc(x, top - 28, 6, 0, TAU); c.fill();
+  // wooden louvres in the belfry
+  c.strokeStyle = '#b07a5c'; c.lineWidth = 5; c.lineCap = 'round';
+  for (let y = top - 74; y < top - 24; y += 13) { c.beginPath(); c.moveTo(x - 30, y); c.lineTo(x + 30, y + 4); c.stroke(); }
+  c.strokeStyle = line;
   c.lineWidth = 4;
   c.fillStyle = mix(roof, INK, 0.2); c.beginPath(); c.moveTo(x - 86 + 8, top - 108); c.quadraticCurveTo(x - 20, top - 160, x + 8, top - 238); c.quadraticCurveTo(x + 20, top - 160, x + 94, top - 108); c.closePath(); c.fill();
   c.fillStyle = roof; c.beginPath(); c.moveTo(x - 86, top - 110); c.quadraticCurveTo(x - 20, top - 160, x, top - 240); c.quadraticCurveTo(x + 20, top - 160, x + 86, top - 110); c.closePath(); c.fill(); c.stroke();
