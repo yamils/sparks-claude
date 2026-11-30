@@ -66,7 +66,7 @@ export const BASE_W2_LEVELS: LevelData[] = [
     hint: { es: 'El primer trampolín, debajo de la pelota y apenas inclinado, la manda hacia adelante; el segundo, en el piso donde aterriza, la lanza bien alto hacia la campana.', en: 'The first trampoline, under the ball and slightly tilted, sends it forward; the second one, on the floor where it lands, launches it high toward the bell.' },
     concept: {
       title: { es: 'Cadena de energía', en: 'Energy chain' },
-      text: { es: 'Cada trampolín le devuelve a la pelota la energía del golpe y un poquito más. Encadenando rebotes, la pelota puede llegar a lugares a los que nunca llegaría sola.', en: 'Each trampoline gives the ball back the energy of the hit, plus a little more. By chaining bounces, the ball can reach places it never could alone.' },
+      text: { es: 'Un trampolín guarda en sus resortes la energía del golpe y se la devuelve a la pelota, casi toda: un poquito siempre se pierde en ruido y calor. Por eso, solo, nunca la hace subir más alto de donde cayó. Los del taller tienen un empujoncito extra, como cuando vos te impulsás con las piernas en una cama elástica. Y encadenando rebotes inclinados, la pelota cambia de dirección y llega a lugares a los que nunca llegaría sola.', en: 'A trampoline stores the energy of the hit in its springs and gives it back to the ball — almost all of it: a little is always lost as sound and heat. That’s why, on its own, it never sends the ball higher than where it fell from. The workshop’s trampolines add a little push, like when you push off with your legs on a real trampoline. And by chaining tilted bounces, the ball changes direction and reaches places it never could alone.' },
       home: { es: 'Soltá una pelota de goma desde la altura de tu cintura. ¿Rebota hasta tu cintura otra vez? ¿Por qué no?', en: 'Drop a rubber ball from waist height. Does it bounce back to your waist? Why not?' },
     },
     solution: [{ t: 'trampoline', x: 110, y: 470, a: 15 }, { t: 'trampoline', x: 670, y: 550, a: 15 }],
@@ -108,7 +108,7 @@ export const BASE_W2_BRIEFS: Record<string, Brief> = {
     diff: 4,
   },
   'w2-4': {
-    idea: { es: 'Encadenar rebotes permite llegar más lejos y más alto que con uno solo.', en: 'Chaining bounces takes you farther and higher than a single one.' },
+    idea: { es: 'Encadenando rebotes, cada trampolín le cambia la dirección a la pelota y le da un empujoncito: así llega a donde uno solo no alcanza.', en: 'When you chain bounces, each trampoline changes the ball’s direction and gives it a little push: that’s how it reaches places one alone can’t.' },
     ask: { es: '¿Dónde tiene que caer la pelota después del primer salto?', en: 'Where does the ball need to land after the first jump?' },
     fact: { es: 'Los canguros saltan usando sus tendones como resortes: guardan energía al aterrizar y la usan en el próximo salto.', en: 'Kangaroos hop using their tendons as springs: they store energy on landing and use it for the next jump.' },
     diff: 3,
