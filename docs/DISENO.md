@@ -111,3 +111,10 @@ La dificultad sube sostenidamente y lo controlan los tests: desde el mundo 7, ca
 - **Objetivos nuevos**: campana, balde, planta, cañón de confeti, zona ⭐, bolos y hacer feliz a cada personaje.
 - **Pelota ajustable** en el Taller libre: peso y rebote en pasos grandes, para experimentar cambiando una sola variable.
 - **«¡Arreglá el invento!»**: cada mundo tiene niveles 6 a 8 con las mecánicas nuevas; al menos uno por mundo es una máquina casi completa a la que le falta una pieza clave. Un mundo que ya se visitó nunca se vuelve a cerrar al sumar niveles.
+
+## Dificultad medida y reinicio después de cambios grandes
+
+- **Dificultad medida, no a ojo.** Cada nivel se mide sin pantalla: cuántas piezas hay que poner, cuántos objetivos, cuántos señuelos, cuánto perdona correr una pieza 10, 20 o 30 px o girarla 15°, y qué tan fácil es dar con la solución probando lugares al azar. Con ese puntaje se fijan los engranajes de dificultad y el orden de cada mundo (`ORDER_WN` en `src/levels/plus/wN.ts`).
+- **Curva pareja.** Los tests exigen que dentro de cada mundo la dificultad nunca baje más de un engranaje de un nivel al siguiente, que la segunda mitad sea más difícil que la primera, que el pico de cada mundo no baje y que los mundos expertos sigan subiendo.
+- **Niveles originales renovados.** Varios de los cinco niveles originales de cada mundo ahora usan las mecánicas nuevas (campanas, zonas, cables, Tornillo, Pipa, cuerdas), manteniendo su idea física.
+- **Reinicio ofrecido.** Cuando una versión cambia niveles existentes, se sube `CONTENT_VERSION` en `src/storage.ts`. A cada jugador con progreso se le ofrece una sola vez empezar de nuevo; conserva su nombre, sus ajustes y lo que compró en la tienda (las estrellas gastadas se perdonan). También se puede hacer desde Ajustes → Juego.
