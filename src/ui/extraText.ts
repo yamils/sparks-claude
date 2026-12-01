@@ -19,10 +19,10 @@ const X = {
   sharedBad: { es: 'Ese enlace no trae un nivel que funcione.', en: 'That link doesn’t hold a working level.', pt: 'Esse link não traz uma fase que funcione.' },
   shareLink: { es: 'Compartir enlace', en: 'Share link', pt: 'Compartilhar link' },
   copyCode: { es: 'Copiar código', en: 'Copy code', pt: 'Copiar código' },
-  shareLevelText: { es: '¿Te animás a resolver mi nivel «{name}» en El Taller de Chispa?', en: 'Can you solve my level “{name}” in Spark’s Workshop?', pt: 'Topa resolver minha fase “{name}” n’A Oficina da Faísca?' },
+  shareLevelText: { es: '¿Te animás a resolver mi nivel «{name}» en El Taller de Yamil?', en: 'Can you solve my level “{name}” in Yamil’s Workshop?', pt: 'Topa resolver minha fase “{name}” n’A Oficina do Yamil?' },
   shareWin: { es: 'Compartir', en: 'Share', pt: 'Compartilhar' },
-  shareWinText: { es: '¡Resolví «{level}» en El Taller de Chispa! 🧪⚡', en: 'I solved “{level}” in Spark’s Workshop! 🧪⚡', pt: 'Resolvi “{level}” n’A Oficina da Faísca! 🧪⚡' },
-  shareWinTextStars: { es: '¡Resolví «{level}» con {stars} ⭐ en El Taller de Chispa! 🧪⚡', en: 'I solved “{level}” with {stars} ⭐ in Spark’s Workshop! 🧪⚡', pt: 'Resolvi “{level}” com {stars} ⭐ n’A Oficina da Faísca! 🧪⚡' },
+  shareWinText: { es: '¡Resolví «{level}» en El Taller de Yamil! 🧪⚡', en: 'I solved “{level}” in Yamil’s Workshop! 🧪⚡', pt: 'Resolvi “{level}” n’A Oficina do Yamil! 🧪⚡' },
+  shareWinTextStars: { es: '¡Resolví «{level}» con {stars} ⭐ en El Taller de Yamil! 🧪⚡', en: 'I solved “{level}” with {stars} ⭐ in Yamil’s Workshop! 🧪⚡', pt: 'Resolvi “{level}” com {stars} ⭐ n’A Oficina do Yamil! 🧪⚡' },
   shareSaved: { es: 'Listo: guardamos la imagen para que la compartas.', en: 'Done: the picture was saved so you can share it.', pt: 'Pronto: a imagem foi salva para você compartilhar.' },
   shareCopied: { es: 'Copiamos el texto y el enlace. ¡Pegalo donde quieras!', en: 'Text and link copied. Paste them anywhere!', pt: 'Texto e link copiados. Cole onde quiser!' },
 } satisfies Record<string, LStr>;

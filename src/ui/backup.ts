@@ -62,9 +62,9 @@ const S = {
   reading: { es: 'Leyendo…', en: 'Reading…', pt: 'Lendo…' },
   err: {
     empty: { es: 'No hay nada para leer. Elegí un archivo o pegá un código.', en: 'There’s nothing to read. Pick a file or paste a code.', pt: 'Não há nada para ler. Escolha um arquivo ou cole um código.' },
-    tooBig: { es: 'Eso es demasiado grande para ser una copia del Taller.', en: 'That’s too big to be a Spark’s Workshop backup.', pt: 'Isso é grande demais para ser uma cópia da Oficina.' },
-    notJson: { es: 'Eso no parece una copia del Taller de Chispa. Revisá que sea el archivo o código correcto (completo).', en: 'That doesn’t look like a Spark’s Workshop backup. Check that it’s the right file or code, and that it’s complete.', pt: 'Isso não parece uma cópia da Oficina da Faísca. Confira se é o arquivo ou código certo (completo).' },
-    foreign: { es: 'Eso no parece una copia del Taller de Chispa. Revisá que sea el archivo o código correcto (completo).', en: 'That doesn’t look like a Spark’s Workshop backup. Check that it’s the right file or code, and that it’s complete.', pt: 'Isso não parece uma cópia da Oficina da Faísca. Confira se é o arquivo ou código certo (completo).' },
+    tooBig: { es: 'Eso es demasiado grande para ser una copia del Taller.', en: 'That’s too big to be a Yamil’s Workshop backup.', pt: 'Isso é grande demais para ser uma cópia da Oficina.' },
+    notJson: { es: 'Eso no parece una copia del Taller de Yamil. Revisá que sea el archivo o código correcto (completo).', en: 'That doesn’t look like a Yamil’s Workshop backup. Check that it’s the right file or code, and that it’s complete.', pt: 'Isso não parece uma cópia da Oficina do Yamil. Confira se é o arquivo ou código certo (completo).' },
+    foreign: { es: 'Eso no parece una copia del Taller de Yamil. Revisá que sea el archivo o código correcto (completo).', en: 'That doesn’t look like a Yamil’s Workshop backup. Check that it’s the right file or code, and that it’s complete.', pt: 'Isso não parece uma cópia da Oficina do Yamil. Confira se é o arquivo ou código certo (completo).' },
     newer: { es: 'Esta copia es de una versión más nueva del juego. Actualizá el juego y probá otra vez.', en: 'This backup comes from a newer version of the game. Update the game and try again.', pt: 'Esta cópia é de uma versão mais nova do jogo. Atualize o jogo e tente de novo.' },
     noPlayers: { es: 'La copia no tiene jugadores para recuperar.', en: 'The backup has no players to restore.', pt: 'A cópia não tem jogadores para recuperar.' },
   } as Record<BackupError, LStr>,

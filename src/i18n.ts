@@ -12,7 +12,7 @@ export const LANGS: [Lang, string][] = [['es', 'Español'], ['en', 'English'], [
 export const gendered = (l: Lang = lang) => l !== 'en';
 
 const S = {
-  appName: { es: 'El Taller de Chispa', en: 'Spark’s Workshop', pt: 'A Oficina da Faísca' },
+  appName: { es: 'El Taller de Yamil', en: 'Yamil’s Workshop', pt: 'A Oficina do Yamil' },
   tagline: { es: 'Inventos locos, física de verdad', en: 'Wacky inventions, real physics', pt: 'Invenções malucas, física de verdade' },
   play: { es: 'Jugar', en: 'Play', pt: 'Jogar' },
   sandbox: { es: 'Taller libre', en: 'Free workshop', pt: 'Oficina livre' },

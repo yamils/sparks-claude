@@ -1,4 +1,4 @@
-# Kit de prensa · El Taller de Chispa
+# Kit de prensa · El Taller de Yamil
 
 ## En una línea
 Un juego de física para chicos desde los 7 años y para grandes: armás inventos en cadena con rampas, trampolines, imanes, poleas, engranajes y espejos, y aprendés física de verdad.
@@ -16,7 +16,7 @@ Un juego de física para chicos desde los 7 años y para grandes: armás invento
 | Funciona sin internet | Sí |
 
 ## Descripción corta
-¡Ayudá a Chispa a terminar el Gran Invento! La Abuela Tuerca, la inventora que construyó a Chispa, se fue de viaje y dejó la máquina del pueblo a medio hacer. En cada mundo hay una pieza escondida y una idea de física para descubrir: gravedad, energía, fuerzas, palancas, flotación, luz y electricidad.
+¡Ayudá a Chispa a terminar el Gran Invento! El Abuelo Yamil, el inventor de rulos y anteojos que construyó a Chispa, se fue de viaje y dejó la máquina del pueblo a medio hacer. En cada mundo hay una pieza escondida y una idea de física para descubrir: gravedad, energía, fuerzas, palancas, flotación, luz y electricidad.
 
 ## Qué lo hace distinto
 - **Pistas que hacen pensar**: Chispa nunca da la respuesta; ofrece hasta tres ideas y, recién después de muchos intentos, una pieza fantasma.

@@ -5,9 +5,9 @@ Tono: portugués de Brasil, cálido y pícaro, para chicos (desde los 7 años) y
 ## Nombres propios
 | Español | Português |
 |---|---|
-| El Taller de Chispa | A Oficina da Faísca |
+| El Taller de Yamil | A Oficina do Yamil |
 | Chispa (la robot) | Faísca (femenino: «a Faísca») |
-| la Abuela Tuerca | a Vovó Arruela |
+| el Abuelo Yamil (rulos y anteojos) | o Vovô Yamil |
 | Tornillo, Rulo, Pipa | Tornillo, Rulo, Pipa (no se traducen) |
 | el Gran Invento | a Grande Invenção |
 | la Fiesta de las Chispas | a Festa das Faíscas |

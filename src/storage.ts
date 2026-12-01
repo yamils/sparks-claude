@@ -284,6 +284,7 @@ export function resetProgress() {
  * anywhere by the game. Saves are stored as they are on disk and run through parse() on import,
  * so backups made by older versions migrate exactly like an old save on this device would.
  */
+/** internal id of backups (kept from the game's first name so older copies still load) */
 export const BACKUP_APP = 'el-taller-de-chispa';
 export const BACKUP_FORMAT = 1;
 /** larger than any real save set by far; protects against pasting/opening something huge */
@@ -323,7 +324,7 @@ export function exportBackup(ids?: string[]): BackupFile {
 }
 
 export const backupFileName = (d = new Date()) =>
-  `taller-de-chispa-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
+  `taller-de-yamil-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
 
 /** Fields that must be plain objects: anything else (a hand-edited file) falls back to the default. */
 const RECORDS = ['stars', 'drafts', 'tries', 'elegant', 'parts', 'otherWay', 'challenges', 'achievements', 'seen', 'tried', 'stats', 'owned', 'skins', 'scenes', 'play'] as const;

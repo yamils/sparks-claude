@@ -73,3 +73,7 @@ export function levelFromHash(hash: string): CustomLevel | null | undefined {
   if (!hash.startsWith(HASH)) return undefined;
   try { return decodeLevel(PREFIX + decodeURIComponent(hash.slice(HASH.length))); } catch { return null; }
 }
+
+/** Where printed QR codes point: a page of ours that forwards to the store or the presentation
+ *  (public/app.html), so printed codes keep working whatever the game's final address is. */
+export const QR_URL = `${PUBLIC_URL}app.html`;

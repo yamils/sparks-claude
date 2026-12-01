@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Taller de Yamil</title>
+<link rel="icon" href="icon-192.png" type="image/png">
+<script>
+  // Where every printed QR code points (diplomas, notebook, colouring pages, stickers, poster).
+  // Printed codes can't change, so they all go through this page: when the game is on Google Play,
+  // fill in PLAY_URL and Android phones go straight to the store; everyone else gets the
+  // presentation page. Nothing is recorded.
+  var PLAY_URL = ''; // e.g. 'https://play.google.com/store/apps/details?id=com.tallerdeyamil.app'
+  var android = /Android/i.test(navigator.userAgent);
+  location.replace(PLAY_URL && android ? PLAY_URL : 'presentacion.html');
+</script>
+<meta http-equiv="refresh" content="0; url=presentacion.html">
+</head>
+<body style="font-family:system-ui,sans-serif;background:#fff7e8;color:#2d2347;text-align:center;padding:40px 16px">
+<p><a href="presentacion.html">El Taller de Yamil</a></p>
+</body>
+</html>

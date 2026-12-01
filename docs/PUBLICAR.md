@@ -2,7 +2,7 @@
 
 ## 1. Nombre definitivo
 
-"El Taller de Chispa" es provisorio. Antes de gastar en diseño o marketing hay que elegir un nombre y confirmar que esté libre. Algunas alternativas originales:
+El nombre es **El Taller de Yamil** (inglés: *Yamil’s Workshop*; portugués: *A Oficina do Yamil*): el taller es del Abuelo Yamil, el inventor que construyó a Chispa. Antes era "El Taller de Chispa", que queda como alternativa. Antes de gastar en diseño o marketing hay que elegir un nombre y confirmar que esté libre. Algunas alternativas originales:
 
 | Nombre (es) | Nombre (en) | Comentario |
 |---|---|---|

@@ -3,7 +3,7 @@
 ## 1. Propiedad intelectual (antes de gastar en marketing)
 
 - **No usar "The Incredible Machine"** ni nada que lo evoque (nombre, logo, piezas o personajes icónicos). La mecánica de puzzles de máquinas no se puede registrar; la marca y el arte, sí. Este proyecto es 100% original.
-- **Nombre**: "El Taller de Chispa / Spark's Workshop" es provisorio. Antes de lanzar hay que buscarlo en INPI (Argentina), USPTO, EUIPO y en las tiendas, y registrarlo en las clases 9 y 41. Conviene tener 2 o 3 alternativas.
+- **Nombre**: "El Taller de Yamil / Yamil’s Workshop / A Oficina do Yamil" (antes "El Taller de Chispa"). Antes de lanzar hay que buscarlo en INPI (Argentina), USPTO, EUIPO y en las tiendas, y registrarlo en las clases 9 y 41. Conviene tener 2 o 3 alternativas.
 - Todo el arte, el código y el sonido son propios. La única dependencia es Matter.js (licencia MIT): hay que incluir su aviso de licencia en los créditos.
 
 ## 2. Legal y privacidad infantil

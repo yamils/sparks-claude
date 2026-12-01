@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { LEVELS } from '../src/levels';
 import { WORLDS } from '../src/levels/worlds';
+import { QR_CSS, qrBlock, qrDataUri } from './qr';
 
 const root = new URL('..', import.meta.url).pathname;
 const out = `${root}docs/imprimibles/`;
@@ -14,7 +15,9 @@ const b64 = (path: string, type: string) => `data:${type};base64,${readFileSync(
 const font = (f: string) => b64(`node_modules/@fontsource/${f}`, 'font/woff2');
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-const CSS = `
+const QR = await qrDataUri();
+const CSS = `${QR_CSS}
+
 @font-face{font-family:B;font-weight:800;src:url(${font('baloo-2/files/baloo-2-latin-800-normal.woff2')})}
 @font-face{font-family:N;font-weight:700;src:url(${font('nunito/files/nunito-latin-700-normal.woff2')})}
 @font-face{font-family:N;font-weight:800;src:url(${font('nunito/files/nunito-latin-800-normal.woff2')})}
@@ -50,18 +53,19 @@ const diplomas = WORLDS.map((w) => `
   <div class="frame">
     <img class="art" src="${art(w.n)}">
     <div class="txt">
-      <div class="kicker">Diploma del Taller de Chispa · Mundo ${w.n}</div>
+      <div class="kicker">Diploma del Taller de Yamil · Mundo ${w.n}</div>
       <h1>${esc(w.name.es)}</h1>
       <p class="for">Este diploma es para</p>
       <div class="name"></div>
       <p class="why">por terminar todos los inventos de <b>${esc(w.name.es)}</b> y aprender sobre <b>${esc(w.topic.es.toLowerCase())}</b>.</p>
-      <div class="sign"><div><span class="line"></span>Chispa ⚡</div><div class="date"><span class="line"></span>Fecha</div><div><span class="line"></span>Abuela Tuerca 🔧</div></div>
+      <div class="sign"><div><span class="line"></span>Chispa ⚡</div><div class="date"><span class="line"></span>Fecha</div><div><span class="line"></span>Abuelo Yamil 🔧</div></div>
     </div>
+    <div class="dip-qr">${qrBlock(QR, 'Escaneá y jugá', '20mm')}</div>
   </div>
 </section>`).join('');
 const DIP_CSS = `<style>
 .dip{background:var(--c);padding:9mm}
-.dip .frame{height:100%;background:#fff7e8;border:2.2mm solid #2d2347;border-radius:9mm;box-shadow:0 2.5mm 0 #2d2347;display:grid;grid-template-columns:46% 1fr;gap:8mm;padding:8mm;align-items:center}
+.dip .frame{position:relative;height:100%;background:#fff7e8;border:2.2mm solid #2d2347;border-radius:9mm;box-shadow:0 2.5mm 0 #2d2347;display:grid;grid-template-columns:46% 1fr;gap:8mm;padding:8mm;align-items:center}
 .dip .art{width:100%;height:100%;object-fit:cover;border:1.2mm solid #2d2347;border-radius:6mm}
 .dip .kicker{font-size:12pt;text-transform:uppercase;letter-spacing:.6pt;opacity:.7}
 .dip h1{font-size:34pt;line-height:1;margin:3mm 0 6mm;color:var(--c);-webkit-text-stroke:.6mm #2d2347;paint-order:stroke fill}
@@ -69,6 +73,8 @@ const DIP_CSS = `<style>
 .dip .name{height:20mm;border-bottom:.8mm dashed #2d2347;margin:2mm 0 5mm}
 .dip .why{font-size:14pt;line-height:1.4}
 .dip .sign{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;margin-top:14mm;font-size:11pt;text-align:center}
+.dip .dip-qr{position:absolute;right:7mm;bottom:7mm}
+.dip .sign{margin-right:30mm}
 .dip .line{display:block;border-bottom:.5mm solid #2d2347;height:10mm;margin-bottom:2mm}
 </style>`;
 
@@ -83,15 +89,17 @@ const cards = LEVELS.map((lv, i) => {
   </article>`;
 });
 const pages: string[] = [];
-for (let i = 0; i < cards.length; i += 2) pages.push(`<section class="page nb">${cards.slice(i, i + 2).join('')}<div class="foot">El Taller de Chispa · Cuaderno de experimentos</div></section>`);
-const cover = `<section class="page cover"><img src="${b64('src/assets/story/prologue.webp', 'image/webp')}"><h1>Mi cuaderno de experimentos</h1><p>${cards.length} experimentos del Taller de Chispa para probar en casa.<br>Cada vez que ganás un invento, buscá su ficha, probala con alguien grande y anotá qué pasó.</p><div class="who">Este cuaderno es de: <span></span></div></section>`;
+for (let i = 0; i < cards.length; i += 2) pages.push(`<section class="page nb">${cards.slice(i, i + 2).join('')}<div class="foot">El Taller de Yamil · Cuaderno de experimentos</div><img class="mini-qr" src="${QR}" alt=""></section>`);
+const cover = `<section class="page cover"><img src="${b64('src/assets/story/prologue.webp', 'image/webp')}"><h1>Mi cuaderno de experimentos</h1><p>${cards.length} experimentos del Taller de Yamil para probar en casa.<br>Cada vez que ganás un invento, buscá su ficha, probala con alguien grande y anotá qué pasó.</p><div class="who">Este cuaderno es de: <span></span></div><div class="cover-qr">${qrBlock(QR, 'Escaneá y jugá', '26mm')}</div></section>`;
 const NB_CSS = `<style>
-.cover{background:#ffd166;padding:16mm;display:flex;flex-direction:column;gap:8mm;text-align:center}
-.cover img{width:100%;border:1.5mm solid #2d2347;border-radius:8mm}
+.cover{position:relative;background:#ffd166;padding:16mm;display:flex;flex-direction:column;gap:8mm;text-align:center}
+.cover > img{width:100%;border:1.5mm solid #2d2347;border-radius:8mm}
 .cover h1{font-size:40pt;line-height:1}
 .cover p{font-size:15pt;line-height:1.45}
 .cover .who{font-size:16pt;display:flex;gap:4mm;align-items:end}.cover .who span{flex:1;border-bottom:.8mm dashed #2d2347;height:12mm}
-.nb{padding:10mm 12mm 14mm;display:grid;grid-template-rows:1fr 1fr;gap:8mm;background:#fff}
+.cover .cover-qr{display:flex;justify-content:center}
+.mini-qr{position:absolute;right:5mm;bottom:1.5mm;width:13mm;height:13mm;padding:1.6mm;background:#fff;box-sizing:content-box}
+.nb{position:relative;padding:10mm 12mm 14mm;display:grid;grid-template-rows:1fr 1fr;gap:8mm;background:#fff}
 .card{border:1mm solid #2d2347;border-radius:6mm;padding:6mm 7mm;display:flex;flex-direction:column;gap:3.5mm;background:#fff7e8;border-top:6mm solid var(--c)}
 .card header{display:flex;gap:4mm;align-items:center}
 .card .num{flex:none;width:13mm;height:13mm;border-radius:50%;background:var(--c);border:.8mm solid #2d2347;color:#fff;display:grid;place-items:center;font-family:B;font-size:15pt}
@@ -105,9 +113,9 @@ const NB_CSS = `<style>
 
 // ---------------------------------------------------------------- colouring + stickers
 const COLOR = [['chispa', 'Chispa arma un invento'], ['tornillo', 'Tornillo y la pelota'], ['rulo', 'Rulo prende la luz'], ['pipa', 'Pipa y el ventilador']];
-const coloring = COLOR.map(([id, t]) => `<section class="page col"><h2>${t}</h2><img src="${b64(`docs/imprimibles/arte/colorear-${id}.png`, 'image/png')}"><div class="foot">El Taller de Chispa · ¡Pintalo como quieras!</div></section>`).join('');
-const COL_CSS = `<style>.col{padding:12mm;display:flex;flex-direction:column;align-items:center;gap:6mm}.col h2{font-size:26pt}.col img{flex:1;min-height:0;max-width:100%;object-fit:contain}</style>`;
-const stickers = `<section class="page col"><h2>Mis stickers del Taller</h2><img src="${b64('docs/imprimibles/arte/stickers.jpg', 'image/jpeg')}"><div class="foot">Imprimí en papel autoadhesivo y recortá por el borde blanco</div></section>`;
+const coloring = COLOR.map(([id, t]) => `<section class="page col"><h2>${t}</h2><img src="${b64(`docs/imprimibles/arte/colorear-${id}.png`, 'image/png')}"><div class="foot">El Taller de Yamil · ¡Pintalo como quieras!</div><div class="col-qr">${qrBlock(QR, 'Escaneá y jugá', '18mm')}</div></section>`).join('');
+const COL_CSS = `<style>.col{padding:12mm;display:flex;flex-direction:column;align-items:center;gap:6mm}.col h2{font-size:26pt}.col img{flex:1;min-height:0;max-width:100%;object-fit:contain}.col .qr img{flex:none}.col .col-qr{position:absolute;right:8mm;bottom:8mm}</style>`;
+const stickers = `<section class="page col"><h2>Mis stickers del Taller</h2><img src="${b64('docs/imprimibles/arte/stickers.jpg', 'image/jpeg')}"><div class="foot">Imprimí en papel autoadhesivo y recortá por el borde blanco</div><div class="col-qr">${qrBlock(QR, 'Escaneá y jugá', '18mm')}</div></section>`;
 
 await pdf('diplomas.pdf', DIP_CSS + diplomas, true);
 await pdf('cuaderno-de-experimentos.pdf', NB_CSS + cover + pages.join(''));

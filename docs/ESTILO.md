@@ -1,6 +1,6 @@
 # Guía de estilo visual
 
-Resumen del manual de identidad («El Taller de Chispa · Identidad visual», en la carpeta privada de Canva del autor). Todo el arte del juego sigue estas reglas.
+Resumen del manual de identidad («El Taller de Yamil · Identidad visual», en la carpeta privada de Canva del autor). Todo el arte del juego sigue estas reglas.
 
 ## Esencia
 Cálido, pícaro, seguro y sorprendente. Para chicos desde los 7 años y para jugar en familia. Nunca infantiliza, nunca da miedo.
@@ -32,7 +32,7 @@ Cálido, pícaro, seguro y sorprendente. Para chicos desde los 7 años y para ju
 
 ## Personajes
 - Chispa: cabeza ≈ 40 % del alto, ojos siempre visibles, manos grandes y simples, legible a 48 px. Accesorios: gorros, mochila, lupa.
-- Tornillo (perrito), Rulo (hámster), Pipa (pajarita) y la Abuela Tuerca: misma familia visual, cabezas grandes, poses expresivas.
+- Tornillo (perrito), Rulo (hámster), Pipa (pajarita) y el Abuelo Yamil (rulos, anteojos, valija llena de tornillos): misma familia visual, cabezas grandes, poses expresivas.
 
 ## Fondos de mundos
 Capas de profundidad suaves (lejos más claro y menos saturado), el tercio inferior despejado para el piso de juego, sin personajes ni texto. Cada mundo tiene su ambiente: Patio (juego), Juguetería (asombro), Taller del Viento (aire), Fábrica (ritmo), Feria (ruido), Faro (mar), Laboratorio (experimento), Mina de Cristal (brillo), Observatorio (espacio), Torre del Reloj (precisión).

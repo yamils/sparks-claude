@@ -99,7 +99,7 @@ Decisiones éticas, pensando en chicos: sin rachas diarias, sin temporizadores, 
 
 ## Mundos 8 a 10: el Gran Reloj
 
-Después del Laboratorio sigue una segunda historia: el reloj de la torre del pueblo está parado y la Abuela Tuerca vuelve a casa cuando suene de nuevo. Cada mundo da una pieza: el Cristal Cantor (la Mina de Cristal, inventos largos en cadena), la Lente Estelar (el Observatorio: luz, polos, vacío y otras gravedades) y la Campana del Tiempo (la Torre del Reloj: todo junto). Cada nivel está en su propio archivo (`src/levels/world8.ts`, `world9.ts`, `world10.ts`).
+Después del Laboratorio sigue una segunda historia: el reloj de la torre del pueblo está parado y el Abuelo Yamil vuelve a casa cuando suene de nuevo. Cada mundo da una pieza: el Cristal Cantor (la Mina de Cristal, inventos largos en cadena), la Lente Estelar (el Observatorio: luz, polos, vacío y otras gravedades) y la Campana del Tiempo (la Torre del Reloj: todo junto). Cada nivel está en su propio archivo (`src/levels/world8.ts`, `world9.ts`, `world10.ts`).
 
 La dificultad sube sostenidamente y lo controlan los tests: desde el mundo 7, cada mundo tiene en promedio más dificultad y más complejidad (piezas a colocar + objetivos) que el anterior. Todos los niveles siguen cumpliendo las reglas de siempre: no se ganan sin el jugador, tienen solución verificada y perdonan errores de ±10 px.
 

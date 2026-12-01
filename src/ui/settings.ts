@@ -122,9 +122,9 @@ let familyPlayer = '';
 const F = {
   gameTab: { es: 'El juego', en: 'The game', pt: 'O jogo' },
   gameText: {
-    es: 'El Taller de Chispa es un juego de inventos: cada nivel es un problema que se resuelve armando un invento con piezas de la vida diaria. Se disfruta más desde los 7 años (los más chicos, con ayuda de un grande) y los últimos mundos son un desafío también para adultos. Cada perfil puede ser de un chico o de un grande, y el juego se adapta.',
-    en: 'Spark\u2019s Workshop is an inventing game: each level is a problem solved by building an invention from everyday parts. It\u2019s most fun from age 7 (younger kids with a grown-up\u2019s help), and the last worlds challenge adults too. Each profile can be a kid\u2019s or a grown-up\u2019s, and the game adapts.',
-    pt: 'A Oficina da Faísca é um jogo de invenções: cada fase é um problema que se resolve montando uma invenção com peças do dia a dia. É mais divertido a partir dos 7 anos (os menores, com a ajuda de um adulto), e os últimos mundos são um desafio também para adultos. Cada perfil pode ser de uma criança ou de um adulto, e o jogo se adapta.',
+    es: 'El Taller de Yamil es un juego de inventos: cada nivel es un problema que se resuelve armando un invento con piezas de la vida diaria. Se disfruta más desde los 7 años (los más chicos, con ayuda de un grande) y los últimos mundos son un desafío también para adultos. Cada perfil puede ser de un chico o de un grande, y el juego se adapta.',
+    en: 'Yamil\u2019s Workshop is an inventing game: each level is a problem solved by building an invention from everyday parts. It\u2019s most fun from age 7 (younger kids with a grown-up\u2019s help), and the last worlds challenge adults too. Each profile can be a kid\u2019s or a grown-up\u2019s, and the game adapts.',
+    pt: 'A Oficina do Yamil é um jogo de invenções: cada fase é um problema que se resolve montando uma invenção com peças do dia a dia. É mais divertido a partir dos 7 anos (os menores, com a ajuda de um adulto), e os últimos mundos são um desafio também para adultos. Cada perfil pode ser de uma criança ou de um adulto, e o jogo se adapta.',
   },
   learnTab: { es: 'Aprender', en: 'Learning', pt: 'Aprender' },
   learnText: {

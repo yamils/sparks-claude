@@ -132,7 +132,7 @@ describe('backup export / import', () => {
   });
 
   it('names the file with the date', () => {
-    expect(backupFileName(new Date(2026, 0, 5))).toBe('taller-de-chispa-2026-01-05.json');
+    expect(backupFileName(new Date(2026, 0, 5))).toBe('taller-de-yamil-2026-01-05.json');
   });
 });
 

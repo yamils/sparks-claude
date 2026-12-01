@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">El Taller de Chispa</string>
-    <string name="title_activity_main">El Taller de Chispa</string>
+    <string name="app_name">El Taller de Yamil</string>
+    <string name="title_activity_main">El Taller de Yamil</string>
     <string name="package_name">com.tallerdechispa.app</string>
     <string name="custom_url_scheme">com.tallerdechispa.app</string>
 </resources>

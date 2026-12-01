@@ -6,8 +6,8 @@ export { CLOCK_PIECES, PIECES, STORY_ORDER, type Piece } from './storyMeta';
 /**
  * The story told by Chispa (original script).
  *
- * Grandma Bolt ("la Abuela Tuerca"), the inventor who built Chispa, left on a
- * trip around the world. She left the town's Great Invention unfinished: the
+ * Grandpa Yamil ("el Abuelo Yamil"), the inventor who built Chispa (curly hair,
+ * glasses, a suitcase full of screws), left on a trip around the world. He left the town's Great Invention unfinished: the
  * machine that lights up the Spark Festival. Each world hides one piece and
  * teaches the idea that makes that piece work. The player is the apprentice
  * (inventor / inventora) who helps Chispa finish it.
@@ -25,17 +25,17 @@ export const SCENES: Record<string, Scene> = {
   prologue: {
     id: 'prologue', title: L('Una carta en el taller', 'A letter in the workshop', 'Uma carta na oficina'), mood: 'wow',
     lines: [
-      L('¡{Inv} {n}, mirá lo que encontré debajo de la mesa! Es una carta de la Abuela Tuerca, la inventora que me construyó.', '{Inv} {n}, look what I found under the table! It’s a letter from Grandma Bolt, the inventor who built me.', '{Inv} {n}, olha o que eu achei embaixo da mesa! É uma carta da Vovó Arruela, a inventora que me construiu.'),
+      L('¡{Inv} {n}, mirá lo que encontré debajo de la mesa! Es una carta del Abuelo Yamil, el inventor que me construyó.', '{Inv} {n}, look what I found under the table! It’s a letter from Grandpa Yamil, the inventor who built me.', '{Inv} {n}, olha o que eu achei embaixo da mesa! É uma carta do Vovô Yamil, o inventor que me construiu.'),
       L('Dice: "Chispa, me fui a recorrer el mundo. El Gran Invento del pueblo quedó a medio terminar."', 'It says: “Spark, I’ve gone to travel the world. The town’s Great Invention is still unfinished.”', 'Diz assim: “Faísca, fui conhecer o mundo. A Grande Invenção da cidade ficou pela metade.”'),
       L('"Sin él no se van a prender las luces de la Fiesta de las Chispas. Cada rincón del pueblo guarda una pieza."', '“Without it, the lights of the Spark Festival won’t turn on. Every corner of town hides one piece.”', '“Sem ela, as luzes da Festa das Faíscas não vão acender. Cada cantinho da cidade guarda uma peça.”'),
       L('"Buscá un aprendiz valiente y armenlo juntos." ¡Ese aprendiz sos vos! ¿Me ayudás?', '“Find a brave apprentice and build it together.” That apprentice is you! Will you help me?', '“Encontre um aprendiz corajoso e montem juntos.” Esse aprendiz é você! Você me ajuda?'),
-      L('Primera parada: el patio. La Abuela siempre decía que todo empieza por algo que cae.', 'First stop: the backyard. Grandma always said everything starts with something falling.', 'Primeira parada: o quintal. A Vovó sempre dizia que tudo começa com algo que cai.'),
+      L('Primera parada: el patio. El Abuelo siempre decía que todo empieza por algo que cae.', 'First stop: the backyard. Grandpa always said everything starts with something falling.', 'Primeira parada: o quintal. O Vovô sempre dizia que tudo começa com algo que cai.'),
     ],
   },
   'w1-in': {
     id: 'w1-in', title: L('El Patio', 'The Backyard', 'O Quintal'),
     lines: [
-      L('En el patio de la Abuela hay rampas, pelotas y una canasta vieja. ¡Y escondida por ahí, la Rueda que Rueda!', 'Grandma’s backyard has ramps, balls and an old basket. And hidden somewhere, the Rolling Wheel!', 'No quintal da Vovó tem rampas, bolas e uma cesta velha. E escondida por aí, a Roda que Rola!'),
+      L('En el patio del Abuelo hay rampas, pelotas y una canasta vieja. ¡Y escondida por ahí, la Rueda que Rueda!', 'Grandpa’s backyard has ramps, balls and an old basket. And hidden somewhere, the Rolling Wheel!', 'No quintal do Vovô tem rampas, bolas e uma cesta velha. E escondida por aí, a Roda que Rola!'),
       L('Acá vamos a descubrir la fuerza más famosa de todas: la gravedad. Tira de todo hacia abajo, siempre.', 'Here we’ll discover the most famous force of all: gravity. It pulls everything down, always.', 'Aqui vamos descobrir a força mais famosa de todas: a gravidade. Ela puxa tudo para baixo, sempre.'),
     ],
   },
@@ -44,7 +44,7 @@ export const SCENES: Record<string, Scene> = {
     lines: [
       L('¡Ahí está, adentro de la canasta! La Rueda que Rueda baja sola por cualquier rampa.', 'There it is, inside the basket! The Rolling Wheel rolls down any ramp all by itself.', 'Olha ela ali, dentro da cesta! A Roda que Rola desce sozinha por qualquer rampa.'),
       L('La gravedad la empuja y la rampa le dice para dónde ir. ¡Vos ya sabés usar las dos cosas, {inv}!', 'Gravity pulls it and the ramp tells it where to go. You already know how to use both, {inv}!', 'A gravidade puxa a roda e a rampa diz para onde ela vai. Você já sabe usar as duas coisas, {inv}!'),
-      L('La Abuela anotó la próxima pista: "El Resorte vive donde todo rebota." ¡A la juguetería!', 'Grandma’s next clue: “The Spring lives where everything bounces.” To the toy shop!', 'A Vovó anotou a próxima dica: “A Mola mora onde tudo quica.” Para a loja de brinquedos!'),
+      L('El Abuelo anotó la próxima pista: "El Resorte vive donde todo rebota." ¡A la juguetería!', 'Grandpa’s next clue: “The Spring lives where everything bounces.” To the toy shop!', 'O Vovô anotou a próxima dica: “A Mola mora onde tudo quica.” Para a loja de brinquedos!'),
     ],
   },
   'w2-in': {
@@ -88,7 +88,7 @@ export const SCENES: Record<string, Scene> = {
     id: 'w4-out', title: L('¡El Engranaje Maestro!', 'The Master Gear!', 'A Engrenagem Mestra!'), mood: 'wow', piece: PIECES[4],
     lines: [
       L('¡El Engranaje Maestro! Conecta todas las piezas del Gran Invento, como tu cadena de dominós.', 'The Master Gear! It connects every part of the Great Invention, like your chain of dominoes.', 'A Engrenagem Mestra! Ela conecta todas as peças da Grande Invenção, como a sua fila de dominós.'),
-      L('Ya tenemos cuatro piezas. La Abuela escribió: "La Cuerda Dorada te espera en la feria. ¡Divertite!"', 'We have four pieces. Grandma wrote: “The Golden Rope is waiting at the fair. Have fun!”', 'Já temos quatro peças. A Vovó escreveu: “A Corda Dourada espera por você no parque de diversões. Divirta-se!”'),
+      L('Ya tenemos cuatro piezas. El Abuelo escribió: "La Cuerda Dorada te espera en la feria. ¡Divertite!"', 'We have four pieces. Grandpa wrote: “The Golden Rope is waiting at the fair. Have fun!”', 'Já temos quatro peças. O Vovô escreveu: “A Corda Dourada espera por você no parque de diversões. Divirta-se!”'),
     ],
   },
   'w5-in': {
@@ -103,7 +103,7 @@ export const SCENES: Record<string, Scene> = {
     lines: [
       L('¡La Cuerda Dorada! Con ella el Gran Invento puede levantar cosas pesadas, como una polea gigante.', 'The Golden Rope! With it the Great Invention can lift heavy things, like a giant pulley.', 'A Corda Dourada! Com ela, a Grande Invenção consegue levantar coisas pesadas, como uma polia gigante.'),
       L('Armé todo lo que tenemos y… funciona, pero no se prende. Le falta el corazón.', 'I put together everything we have and… it works, but it won’t light up. It’s missing its heart.', 'Montei tudo o que temos e… funciona, mas não acende. Está faltando o coração.'),
-      L('La última pista de la Abuela: "El Corazón de Luz duerme en el faro, junto al agua."', 'Grandma’s last clue: “The Heart of Light sleeps in the lighthouse, by the water.”', 'A última dica da Vovó: “O Coração de Luz dorme no farol, perto da água.”'),
+      L('La última pista del Abuelo: "El Corazón de Luz duerme en el faro, junto al agua."', 'Grandpa’s last clue: “The Heart of Light sleeps in the lighthouse, by the water.”', 'A última dica do Vovô: “O Coração de Luz dorme no farol, perto da água.”'),
     ],
   },
   'w6-in': {
@@ -118,14 +118,14 @@ export const SCENES: Record<string, Scene> = {
     lines: [
       L('¡El Corazón de Luz! Lo pongo en el centro del Gran Invento y… ¡mirá!', 'The Heart of Light! I put it in the middle of the Great Invention and… look!', 'O Coração de Luz! Eu coloco ele no centro da Grande Invenção e… olha!'),
       L('Las luces se prenden una por una por todo el pueblo. ¡La Fiesta de las Chispas empezó!', 'The lights come on one by one all over town. The Spark Festival has begun!', 'As luzes vão acendendo uma por uma pela cidade inteira. A Festa das Faíscas começou!'),
-      L('Y llegó una postal de la Abuela Tuerca: "Sabía que lo ibas a lograr. Desde hoy sos {inv} del pueblo."', 'And a postcard from Grandma Bolt just arrived: “I knew you could do it. From today on, you’re the town’s {inv}.”', 'E chegou um cartão-postal da Vovó Arruela: “Eu sabia que você ia conseguir. A partir de hoje, você é {inv} da cidade.”'),
+      L('Y llegó una postal del Abuelo Yamil: "Sabía que lo ibas a lograr. Desde hoy sos {inv} del pueblo."', 'And a postcard from Grandpa Yamil just arrived: “I knew you could do it. From today on, you’re the town’s {inv}.”', 'E chegou um cartão-postal do Vovô Yamil: “Eu sabia que você ia conseguir. A partir de hoje, você é {inv} da cidade.”'),
       L('Ah, y dice algo más: "Te dejé la llave de mi laboratorio secreto. Ahí están mis desafíos más difíciles."', 'Oh, and there’s more: “I left you the key to my secret lab. My hardest challenges are in there.”', 'Ah, e diz mais uma coisa: “Deixei para você a chave do meu laboratório secreto. Lá estão os meus desafios mais difíceis.”'),
     ],
   },
   'w7-in': {
     id: 'w7-in', title: L('El Laboratorio secreto', 'The Secret Lab', 'O Laboratório secreto'),
     lines: [
-      L('¡El laboratorio secreto de la Abuela! Acá la gravedad cambia, hay piezas que no sirven y metas dobles.', 'Grandma’s secret lab! Here gravity changes, some parts won’t help and goals come in pairs.', 'O laboratório secreto da Vovó! Aqui a gravidade muda, tem peças que não servem e metas em dobro.'),
+      L('¡El laboratorio secreto del Abuelo! Acá la gravedad cambia, hay piezas que no sirven y metas dobles.', 'Grandpa’s secret lab! Here gravity changes, some parts won’t help and goals come in pairs.', 'O laboratório secreto do Vovô! Aqui a gravidade muda, tem peças que não servem e metas em dobro.'),
       L('Son desafíos para inventores con experiencia. Tomate tu tiempo: ¡pensar también es inventar!', 'These are challenges for experienced inventors. Take your time: thinking is inventing too!', 'São desafios para inventores com experiência. Vá com calma: pensar também é inventar!'),
     ],
   },
@@ -134,7 +134,7 @@ export const SCENES: Record<string, Scene> = {
     lines: [
       L('¡Superaste el laboratorio, {n}! Y mirá lo que había en el último cajón: un plano enorme, lleno de engranajes.', 'You beat the lab, {n}! And look what was in the last drawer: a huge blueprint, full of gears.', 'Você venceu o laboratório, {n}! E olha o que tinha na última gaveta: um projeto enorme, cheio de engrenagens.'),
       L('Es el Gran Reloj de la torre del pueblo. Hace años que está parado… ¡por eso siempre marca las tres!', 'It’s the Great Clock in the town tower. It stopped years ago… that’s why it always says three o’clock!', 'É o Grande Relógio da torre da cidade. Faz anos que ele está parado… por isso sempre marca três horas!'),
-      L('La Abuela anotó al costado: "Para que vuelva a andar hacen falta tres cosas: un cristal que cante, una lente que mire las estrellas y una campana."', 'Grandma wrote in the margin: “To make it tick again you need three things: a crystal that sings, a lens that watches the stars, and a bell.”', 'A Vovó anotou do lado: “Para ele voltar a funcionar, faltam três coisas: um cristal que canta, uma lente que olha as estrelas e um sino.”'),
+      L('El Abuelo anotó al costado: "Para que vuelva a andar hacen falta tres cosas: un cristal que cante, una lente que mire las estrellas y una campana."', 'Grandpa wrote in the margin: “To make it tick again you need three things: a crystal that sings, a lens that watches the stars, and a bell.”', 'O Vovô anotou do lado: “Para ele voltar a funcionar, faltam três coisas: um cristal que canta, uma lente que olha as estrelas e um sino.”'),
       L('Y abajo, con letra chiquita: "Cuando el reloj vuelva a sonar, vuelvo a casa." ¿Vamos, {inv}?', 'And underneath, in tiny letters: “When the clock rings again, I’ll come home.” Shall we, {inv}?', 'E embaixo, com letrinha miúda: “Quando o relógio voltar a tocar, eu volto para casa.” Vamos, {inv}?'),
     ],
   },
@@ -179,8 +179,8 @@ export const SCENES: Record<string, Scene> = {
     id: 'w10-out', title: L('¡El Gran Reloj vuelve a sonar!', 'The Great Clock rings again!', 'O Grande Relógio volta a tocar!'), mood: 'wow', piece: CLOCK_PIECES[10],
     lines: [
       L('¡Dong! ¡Dong! ¡Dong! El Gran Reloj vuelve a andar y todo el pueblo sale a la calle a mirar.', 'Dong! Dong! Dong! The Great Clock is ticking again and the whole town comes outside to look.', 'Dong! Dong! Dong! O Grande Relógio volta a funcionar e a cidade inteira sai na rua para ver.'),
-      L('Y entre la gente aparece alguien con una valija llena de tornillos… ¡es la Abuela Tuerca! ¡Volvió!', 'And through the crowd comes someone with a suitcase full of screws… it’s Grandma Bolt! She’s back!', 'E no meio do povo aparece alguém com uma mala cheia de parafusos… é a Vovó Arruela! Ela voltou!'),
-      L('"Escuché el reloj desde lejos y supe que lo habían logrado", dice. "{Inv} {n}: ahora este taller también es tuyo."', '“I heard the clock from far away and knew you’d done it,” she says. “{Inv} {n}: from now on this workshop is yours too.”', '“Ouvi o relógio de longe e soube que vocês tinham conseguido”, ela diz. “{Inv} {n}: agora esta oficina também é sua.”'),
+      L('Y entre la gente aparece alguien de rulos y anteojos, con una valija llena de tornillos… ¡es el Abuelo Yamil! ¡Volvió!', 'And through the crowd comes someone with curly hair and glasses, carrying a suitcase full of screws… it’s Grandpa Yamil! He’s back!', 'E no meio do povo aparece alguém de cabelo cacheado e óculos, com uma mala cheia de parafusos… é o Vovô Yamil! Ele voltou!'),
+      L('"Escuché el reloj desde lejos y supe que lo habían logrado", dice. "{Inv} {n}: ahora este taller también es tuyo."', '“I heard the clock from far away and knew you’d done it,” he says. “{Inv} {n}: from now on this workshop is yours too.”', '“Ouvi o relógio de longe e soube que vocês tinham conseguido”, ele diz. “{Inv} {n}: agora esta oficina também é sua.”'),
       L('Gracias por ayudarme, de verdad. Y ahora… ¿qué vas a inventar vos? El Taller libre te espera.', 'Thank you so much for helping me. And now… what will YOU invent? The Free workshop is waiting.', 'Obrigada por me ajudar, de verdade. E agora… o que você vai inventar? A Oficina livre está esperando por você.'),
     ],
   },
