@@ -395,8 +395,8 @@ const S = {
   chUnlocked1: { es: '🎯 ¡Se abrió un desafío extra en este nivel!', en: '🎯 An extra challenge unlocked on this level!', pt: '🎯 Abriu um desafio extra nesta fase!' },
   chBadge: { es: '{a} de {b} desafíos extra superados', en: '{a} of {b} extra challenges beaten', pt: '{a} de {b} desafios extras superados' },
   // win screen: Más ▾ and the postcard (src/ui/postcard.ts)
-  moreActions: { es: 'Más', en: 'More', pt: 'Mais' },
-  moreTitle: { es: 'Más para hacer con tu invento', en: 'More to do with your invention', pt: 'Mais coisas para fazer com sua invenção' },
+  moreActions: { es: 'Repetición', en: 'Replay', pt: 'Replay' },
+  moreTitle: { es: 'Mirá tu invento otra vez', en: 'Watch your invention again', pt: 'Veja sua invenção de novo' },
   postcard: { es: 'Postal', en: 'Postcard', pt: 'Cartão-postal' },
   postcardTitle: { es: 'La postal del invento', en: 'Invention postcard', pt: 'O cartão-postal da invenção' },
   postcardPrivacy: { es: 'La postal no se guarda: se borra al cerrar esta ventana. Si la querés, tocá Guardar.', en: 'The postcard isn\u2019t stored: it\u2019s deleted when you close this window. If you want it, tap Save.', pt: 'O cartão-postal não fica salvo: ele é apagado quando você fecha esta janela. Se quiser, toque em Salvar.' },

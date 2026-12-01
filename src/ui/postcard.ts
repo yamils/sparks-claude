@@ -7,6 +7,7 @@ import { chispaSVG } from '../render/mascot';
 import { star } from '../render/art';
 import { isNative, shareImageNative } from '../native';
 import { adultGate } from './gate';
+import { shareOut } from './shareOut';
 import { h, modal, toast } from './dom';
 
 /**
@@ -218,18 +219,24 @@ export async function makePostcard(g: GameView, info: PostcardInfo): Promise<Blo
 
 export const postcardFileName = (title: string) => `${T('appName')} - ${T('postcard')} - ${title}.png`.replace(/[\\/:*?"<>|]/g, '');
 
-/** The preview: the picture, Guardar and Compartir. Closing it frees the picture. */
-export async function postcardModal(g: GameView, info: PostcardInfo) {
+/** The preview: the picture, Guardar and Compartir. Closing it frees the picture. `share` is the
+ *  line (and link) that goes with the picture when it is shared from the win screen. */
+export async function postcardModal(g: GameView, info: PostcardInfo, share?: { text: string; url: string }) {
   const blob = await makePostcard(g, info);
   if (!blob) { toast(T('postcardFail')); return; }
   const name = postcardFileName(info.title);
   let url = URL.createObjectURL(blob);
   let file: File | null = new File([blob], name, { type: 'image/png' });
   const native = isNative();
-  const canShare = !native && !!navigator.canShare?.({ files: [file] });
   const img = h('img', { class: 'postcard-img', src: url, alt: `${T('postcardTitle')}: ${info.title}` }) as HTMLImageElement;
-  // sharing leaves the game: for grown-ups (adult gate)
-  const shareNative = h('button', { class: 'btn primary', onclick: async () => { if (!(await adultGate())) return; if (!(await shareImageNative(name, blob))) toast(T('postcardFail')); } }, `📤 ${T('postcardSaveShare')}`);
+  // sharing leaves the game: shareOut asks for the adult gate, then opens the device's share sheet
+  const shareBtn = h('button', { class: 'btn primary', onclick: () => {
+    if (file) void shareOut({ title: T('appName'), text: share?.text ?? T('shareText'), url: share?.url, file });
+  } }, `📤 ${T('postcardShare')}`);
+  // in the Android app the share sheet is also how the picture gets saved (Gallery, Files…)
+  const saveBtn = native
+    ? h('button', { class: 'btn', onclick: async () => { if (!(await adultGate())) return; if (!(await shareImageNative(name, blob))) toast(T('postcardFail')); } }, `💾 ${T('postcardSave')}`)
+    : h('a', { class: 'btn', href: url, download: name }, `💾 ${T('postcardSave')}`);
   const box = h('div', { class: 'panel postcard' },
     h('h3', {}, `🖼️ ${T('postcardTitle')}`),
     h('div', { class: 'pc-body' },
@@ -237,8 +244,9 @@ export async function postcardModal(g: GameView, info: PostcardInfo) {
       h('div', { class: 'pc-side' },
         h('p', { class: 'privacy' }, `🔒 ${T('postcardPrivacy')}`),
         h('div', { class: 'row end' },
-          native ? shareNative : h('a', { class: `btn ${canShare ? '' : 'primary'}`, href: url, download: name }, `💾 ${T('postcardSave')}`),
-          canShare ? h('button', { class: 'btn primary', onclick: async () => { if (file && await adultGate()) await navigator.share({ files: [file], title: T('appName'), text: T('shareText') }).catch(() => {}); } }, `📤 ${T('postcardShare')}`) : null))));
+          saveBtn,
+          // without a share sheet shareOut saves the picture and copies the line and link
+          shareBtn))));
   modal(box, { onClose: () => {
     // the picture was never stored: free it right away
     img.removeAttribute('src');

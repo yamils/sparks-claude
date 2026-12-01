@@ -18,7 +18,6 @@ import type { Playground } from '../levels/playgrounds';
 import { CLOCK_PIECES, PIECES, STORY_ORDER } from '../storyMeta';
 import { WEEKLY_STARS, currentWeekly, weekKey, type WeeklyState } from '../weekly';
 import { tx } from './extraText';
-import { shareOut } from './shareOut';
 import { PUBLIC_URL } from '../share';
 import { speak, stopSpeaking } from '../voice';
 import { checkAchievements, rank, track, unseenCount, type Achievement } from '../achievements';
@@ -876,10 +875,10 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
     sibling ? h('p', { class: 'sib-line' }, sibling) : null,
     // the main choices stay big; watching again, slow motion and recording live under "Más ▾"
     h('div', { class: 'row win-actions' },
-      h('button', { class: 'btn ghost', onclick: after(back) }, testing ? T('back') : T('levels')),
-      testing ? null : h('button', { class: 'btn postcard-btn', onclick: () => openPostcard(lv, stars, g) }, `🖼️ ${T('postcard')}`),
-      testing ? null : h('button', { class: 'btn share-btn', onclick: () => void shareWin(lv, stars, g) }, `📤 ${tx('shareWin')}`),
-      h('button', { class: 'btn more-btn', 'aria-haspopup': 'dialog', onclick: () => moreSheet(lv, g, testing, close) }, `${T('moreActions')} ▾`),
+      h('button', { class: 'btn', onclick: after(back) }, testing ? T('back') : T('levels')),
+      // one button for the picture: the postcard preview has Guardar and Compartir (with the game's link)
+      testing ? null : h('button', { class: 'btn postcard-btn', onclick: () => openPostcard(lv, stars, g, true) }, `📤 ${tx('shareWin')}`),
+      h('button', { class: 'btn more-btn', 'aria-haspopup': 'dialog', onclick: () => moreSheet(lv, g, testing, close) }, `🎬 ${T('moreActions')}`),
       next && !testing ? h('button', { class: 'btn primary', onclick: after(() => levelUnlockedOrWorlds(next)) }, `${T('next')} ▶`) : null),
   );
   closeModal = modal(box, { dismissable: false });
@@ -927,17 +926,10 @@ function postcardInfo(lv: LevelData, stars: number, g: GameView) {
     name: playerName(), medals, date: new Date(),
   };
 }
-function openPostcard(lv: LevelData, stars: number, g: GameView) {
-  void loading(import('./postcard')).then((m) => m.postcardModal(g, postcardInfo(lv, stars, g)));
-}
-/** "📤 Compartir": the postcard picture plus a line and the game's link, through the device's share sheet (after the adult gate). */
-async function shareWin(lv: LevelData, stars: number, g: GameView) {
+function openPostcard(lv: LevelData, stars: number, g: GameView, withLink = false) {
   const info = postcardInfo(lv, stars, g);
-  const m = await loading(import('./postcard'));
-  const blob = await m.makePostcard(g, info);
-  const file = blob ? new File([blob], m.postcardFileName(info.title), { type: 'image/png' }) : undefined;
   const text = info.stars ? tx('shareWinTextStars', { level: info.title, stars: info.stars }) : tx('shareWinText', { level: info.title });
-  if (await shareOut({ title: T('appName'), text, url: `${PUBLIC_URL}presentacion.html`, file })) track('sharedWin', 1);
+  void loading(import('./postcard')).then((m) => m.postcardModal(g, info, withLink ? { text, url: `${PUBLIC_URL}presentacion.html` } : undefined));
 }
 
 /**

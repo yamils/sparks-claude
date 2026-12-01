@@ -193,7 +193,7 @@ test.describe('game', () => {
     await expect(page.locator('.modal .win')).toBeVisible();
   });
 
-  // "Más ▾" holds watch again / slow motion / record, so the win screen keeps a few big buttons
+  // "🎬 Repetición" holds watch again / slow motion / record, so the win screen keeps a few big buttons
   test('win modal: más', async ({ page }) => {
     await open(page, SEED(), '/?level=w1-1&solution=1');
     await page.locator('.big-go').click();
