@@ -6,9 +6,10 @@ import { audio } from '../audio';
 import { L, T } from '../i18n';
 import { LEVELS, WORLDS, levelsOfWorld } from '../levels';
 import { BRIEFS } from '../levels/briefs';
+import { FORMULAS } from '../levels/formulas';
 import { chispaSVG, drawPart, partSkins } from '../render/art';
 import { applyLook } from './look';
-import { save, store } from '../storage';
+import { isAdult, save, store } from '../storage';
 import { confirmBox, h, icon, modal, toast } from './dom';
 import { pager } from './fit';
 import { SCENES, STORY_ORDER } from '../story';
@@ -83,11 +84,18 @@ export function openExperiment(id: string, refresh?: () => void) {
   const box = h('div', { class: 'experiment' },
     h('div', { class: 'exp-head' }, h('div', { class: 'mascot', html: chispaSVG(70) }), h('div', {}, h('div', { class: 'tag' }, `${T('experiment')} · ${L(lv.title)}`), h('h2', {}, L(lv.concept.title)))),
     h('p', { class: 'exp-text' }, L(lv.concept.text)),
+    formulaBox(id),
     b ? h('div', { class: 'fact' }, h('strong', {}, `🤯 ${T('didYouKnow')} `), L(b.fact)) : null,
     h('div', { class: 'home big' }, h('strong', {}, `🏠 ${T('tryAtHome')}: `), L(lv.concept.home)),
     h('div', { class: 'row end' }, h('button', { class: 'btn ghost', onclick: () => close() }, T('close')), tried));
   close = modal(box, { onClose: refresh });
   speak(`${L(lv.concept.title)}. ${L(lv.concept.text)}`);
+}
+
+/** the physics formula of a level, for adult profiles only (src/levels/formulas.ts) */
+export function formulaBox(id: string) {
+  const f = isAdult() ? FORMULAS[id] : undefined;
+  return f ? h('div', { class: 'formula' }, h('small', {}, `🧮 ${T('formula')}`), h('code', {}, f.f), h('p', {}, L(f.say))) : null;
 }
 
 // ------------------------------------------------------------------ story

@@ -11,9 +11,27 @@ test.describe('first run', () => {
     await expectFits(page, 'onboarding');
   });
 
+  test('who plays', async ({ page }) => {
+    await open(page, null);
+    await btn(page, /Prefiero no decirlo|Skip/i).click();
+    await expect(page.locator('.mode-card')).toHaveCount(2);
+    await expectFits(page, 'who plays');
+  });
+
+  test('adult profile: gate, then the worlds', async ({ page }) => {
+    await open(page, null);
+    await btn(page, /Prefiero no decirlo|Skip/i).click();
+    await page.locator('.mode-card').nth(1).click();
+    expect(await passAdultGate(page, () => expectFits(page, 'adult gate (onboarding)')), 'choosing "grown-up" must ask for the adult gate').toBe(true);
+    await expect(page.locator('.world').first()).toBeAttached();
+    await expect(page.locator('body.adult')).toBeAttached();
+    await expectFits(page, 'worlds (adult)');
+  });
+
   test('tutorial + skip', async ({ page }) => {
     await open(page, null);
     await btn(page, /Prefiero no decirlo|Skip/i).click();
+    await page.locator('.mode-card').first().click();
     await expect(page.locator('.game')).toBeVisible();
     await expect(page.locator('.skip-tut'), 'the tutorial must offer a skip button').toBeVisible();
     await expectFits(page, 'tutorial');
@@ -252,8 +270,8 @@ test.describe('game', () => {
   });
 });
 
-async function toNotebook(page: Page, tab = 0) {
-  await open(page, SEED());
+async function toNotebook(page: Page, tab = 0, extra: Save = {}) {
+  await open(page, SEED(extra));
   await (await titleItem(page, /Cuaderno|Notebook/i)).click();
   await expect(page.locator('.screen.notebook')).toBeVisible();
   if (tab) {
@@ -285,6 +303,14 @@ test.describe('notebook', () => {
     await page.locator('button.xcard').first().click();
     await expect(page.locator('.modal')).toBeVisible();
     await expectFits(page, 'experiment card');
+    await expect(page.locator('.modal .formula'), 'kids do not see formulas').toHaveCount(0);
+  });
+
+  test('experiment card (adult: with the formula)', async ({ page }) => {
+    await toNotebook(page, 0, { profile: { name: 'Clara', mode: 'explorer', onboarded: true, age: 'adult' } });
+    await page.locator('button.xcard').first().click();
+    await expect(page.locator('.modal .formula')).toBeVisible();
+    await expectFits(page, 'experiment card (adult)');
   });
 });
 

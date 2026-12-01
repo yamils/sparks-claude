@@ -46,7 +46,7 @@ Pendiente: narración por voz de los textos (para lectores que recién empiezan)
 
 ## Experiencia de usuario (v2)
 
-Decisiones de diseño para chicos de 8 a 12 años, sin aburrir a los adultos:
+Decisiones de diseño para chicos (se disfruta más desde los 7 años), sin aburrir a los adultos:
 
 - **Predecir → Observar → Explicar.** La ficha previa activa la idea y pide una predicción (sin dar la respuesta). Después se juega. La explicación ampliada llega al ganar, cuando la experiencia ya existe. Las fichas están en `src/levels/briefs.ts`.
 - **Mostrar antes que contar.** La portada tiene una máquina en vivo. Al empezar cada nivel se resaltan el objeto y la meta. Los menús muestran miniaturas reales de cada nivel.

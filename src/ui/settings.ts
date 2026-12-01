@@ -1,7 +1,7 @@
 import { audio } from '../audio';
 import { L, T, getLang, setLang } from '../i18n';
 import { WORLDS } from '../levels/worlds';
-import { BREAK_CHOICES, DAILY_CHOICES, deviceSettings, freshStart, resetProgress, save, setDeviceSetting, store, type BatteryMode } from '../storage';
+import { BREAK_CHOICES, DAILY_CHOICES, deviceSettings, freshStart, isAdult, resetProgress, save, setDeviceSetting, store, type BatteryMode } from '../storage';
 import { loadLevels } from '../levels/load';
 import { playToday } from '../wellbeing';
 import { fmtTime } from '../familyReport';
@@ -22,6 +22,7 @@ const W = {
   breakEvery: { es: 'Proponer una pausa cada', en: 'Suggest a break every' },
   daily: { es: 'Límite diario', en: 'Daily limit' },
   off: { es: 'No', en: 'Off' },
+  adultNoBreaks: { es: 'En los perfiles de grandes no hay pausas sugeridas ni límite diario. Los perfiles de chicos los siguen teniendo.', en: 'Grown-up profiles get no break suggestions and no daily limit. Kid profiles still do.' },
   breakHelp: { es: 'Chispa propone una pausa en un buen momento (al ganar o al volver a un menú), nunca en medio de una prueba. Siempre se puede seguir un ratito.', en: 'Spark suggests a break at a good moment (after a win or back at a menu), never in the middle of a run. Kids can always keep going a bit.' },
   dailyHelp: { es: 'Al llegar al límite, Chispa se despide hasta mañana. Solo un adulto puede seguir hoy. No se pierde nada.', en: 'When the limit is reached, Spark says goodbye until tomorrow. Only a grown-up can continue today. Nothing is lost.' },
   today: { es: 'Hoy jugó {t}.', en: 'Played {t} today.' },
@@ -80,7 +81,17 @@ export function settingsModal(tab = 0) {
         } }, v ? `${v} min` : w('off')));
         return h('div', { class: 'setting' }, h('span', {}, `🔒 ${label}`), row);
       };
+      // who plays this profile: making it an adult one is for grown-ups too (it turns the breaks off)
+      const ageRow = h('div', { class: 'setting' }, h('span', {}, T('profileAge')), h('div', { class: 'seg' },
+        ...(['kid', 'adult'] as const).map((g) => h('button', { class: `btn small ${(s.profile.age ?? 'kid') === g ? 'primary' : ''}`, onclick: async () => {
+          if ((s.profile.age ?? 'kid') === g) return;
+          close();
+          if (g === 'kid' || await adultGate()) { s.profile.age = g; save(); applyLook(); }
+          settingsModal(tab);
+        } }, g === 'kid' ? `🧒 ${T('ageKidShort')}` : `🧑 ${T('ageAdultShort')}`))));
+      if (isAdult()) return [ageRow, h('p', { class: 'setting-help' }, `☕ ${w('adultNoBreaks')}`)];
       return [
+        ageRow,
         gated(w('breakEvery'), BREAK_CHOICES, s.wellbeing.breakMin, (v) => { s.wellbeing.breakMin = v; }),
         h('p', { class: 'setting-help' }, `☕ ${w('breakHelp')}`),
         gated(w('daily'), DAILY_CHOICES, s.wellbeing.dailyMin, (v) => { s.wellbeing.dailyMin = v; }),
@@ -117,8 +128,8 @@ export async function familiesModal(tab = 0, player = familyPlayer) {
     [L(LEARNED_TAB), () => [learnedPanel(levels, player, (id) => { close(); void familiesModal(0, id); })]],
     [es ? 'El juego' : 'The game', () => [
       h('p', {}, es
-        ? 'El Taller de Chispa es un juego de inventos: cada nivel es un problema que se resuelve armando un invento con piezas de la vida diaria. Está pensado para chicos de 8 a 12 años, idealmente jugando junto a un adulto.'
-        : 'Spark\u2019s Workshop is an inventing game: each level is a problem solved by building a invention from everyday parts. It\u2019s designed for kids aged 8 to 12, ideally playing alongside an adult.'),
+        ? 'El Taller de Chispa es un juego de inventos: cada nivel es un problema que se resuelve armando un invento con piezas de la vida diaria. Se disfruta más desde los 7 años (los más chicos, con ayuda de un grande) y los últimos mundos son un desafío también para adultos. Cada perfil puede ser de un chico o de un grande, y el juego se adapta.'
+        : 'Spark\u2019s Workshop is an inventing game: each level is a problem solved by building a invention from everyday parts. It\u2019s most fun from age 7 (younger kids with a grown-up\u2019s help), and the last worlds challenge adults too. Each profile can be a kid\u2019s or a grown-up\u2019s, and the game adapts.'),
       h('ul', { class: 'compact' }, ...WORLDS.map((w) => h('li', {}, h('strong', {}, `${w.emoji} ${L(w.name)}: `), L(w.topic)))),
     ]],
     [es ? 'Aprender' : 'Learning', () => [

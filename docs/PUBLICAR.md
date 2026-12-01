@@ -64,7 +64,7 @@ Qué revisar en la tablet: que arranque acostado y sin barras arriba ni abajo (d
 
 ### 2.4. Formularios de Play Console para una app infantil
 
-- [ ] **Público objetivo y contenido**: edades 6–8 y 9–12 → entra en la política de **Familias** (*Diseñado para familias*). Confirmar que cumple sus requisitos.
+- [ ] **Público objetivo y contenido**: marcar 6–8, 9–12, 13–15, 16–17 y 18+ (público mixto). Como incluye chicos, rige la política de **Familias** (*Diseñado para familias*): el juego ya la cumple (sin anuncios, sin datos, sin compras). La pregunta «¿Quién va a jugar?» del primer ingreso es neutral (las dos opciones se ven iguales y ninguna viene marcada) y elegir «grande» pide la verificación de adulto. Confirmar igual los requisitos vigentes en la consola.
 - [ ] **Anuncios**: "No, mi app no tiene anuncios".
 - [ ] **Seguridad de los datos**: no recolecta ni comparte datos; todo queda en el dispositivo; no hace falta cuenta. (No hay SDKs de terceros: ni analíticas, ni anuncios, ni Firebase).
 - [ ] **Clasificación de contenido** (cuestionario IARC): sin violencia, sin compras, sin chat ni contenido de usuarios compartido.
@@ -87,7 +87,7 @@ Qué revisar en la tablet: que arranque acostado y sin barras arriba ni abajo (d
 
 ## 3. Ficha de Google Play
 
-**Categoría**: Educación. **Público**: menores de 13 → programa *Diseñado para familias*.
+**Categoría**: Educación. **Público**: mixto, chicos y adultos → programa *Diseñado para familias*.
 
 **Descripción breve (80 caracteres)**
 > Armá inventos locos y aprendé física de verdad con Chispa. Sin anuncios.
@@ -108,7 +108,7 @@ Qué revisar en la tablet: que arranque acostado y sin barras arriba ni abajo (d
 > • Funciona sin conexión
 > • Sin anuncios, sin compras dentro del juego, sin cuentas y sin recolección de datos
 >
-> Pensado para chicos de 8 a 12 años y divertido para jugar en familia.
+> Se disfruta más desde los 7 años, y con ayuda de un grande desde antes. Los últimos mundos son un desafío también para adultos: cada perfil puede ser de un chico o de un grande, y el juego se adapta (los grandes ven además las fórmulas de física).
 
 **Gráficos listos para subir** (en `docs/store/play/`):
 - Capturas con títulos (1920×1080): `01-portada.png` … `06-mundos.png`. Muestran el juego real; el título de arriba es un agregado. Sin el nombre de los chicos (se usó un jugador de ejemplo).

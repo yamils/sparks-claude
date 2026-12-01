@@ -81,7 +81,14 @@ export const DAILY_CHOICES = [0, 30, 45, 60, 90];
 export type BatteryMode = 'auto' | 'on' | 'off';
 
 export type PlayMode = 'explorer' | 'expert';
-export interface Profile { name: string; mode: PlayMode; onboarded: boolean; /** 'o' = inventor, 'a' = inventora */ g: 'o' | 'a' }
+export type AgeGroup = 'kid' | 'adult';
+export interface Profile {
+  name: string; mode: PlayMode; onboarded: boolean; /** 'o' = inventor, 'a' = inventora */ g: 'o' | 'a';
+  /** who plays: a kid (default, also for every save made before this existed) or an adult.
+   *  Adults get a calmer, denser interface, hints only on request, formulas in the notebook and
+   *  no healthy-break reminders. Switching a kid profile to adult asks for the adult gate. */
+  age?: AgeGroup;
+}
 
 /** legacy single-player save (migrated to player "p1") */
 const LEGACY_KEY = 'chispa.save.v1';
@@ -230,6 +237,8 @@ export function setDeviceSetting<K extends keyof DeviceSettings>(k: K, v: Device
 
 /** fast track is paused for now (kept in code for when it is calibrated) */
 export const isExpert = () => false;
+/** an adult plays this profile (see Profile.age) */
+export const isAdult = () => data.profile.age === 'adult';
 export const playerName = () => data.profile.name.trim();
 
 /** The game changed in a big way since this player last chose: offer a fresh start (only if they have progress). */
@@ -325,6 +334,7 @@ function sanitize(raw: Record<string, any>): Record<string, any> {
   if (isObj(out.parts)) out.parts = Object.fromEntries(Object.entries(out.parts).filter(([, v]) => validCount(v)));
   for (const k of ['profile', 'look', 'a11y', 'wellbeing']) if (k in out && !isObj(out[k])) delete out[k];
   if (isObj(out.profile) && typeof out.profile.name !== 'string') out.profile = { ...out.profile, name: '' };
+  if (isObj(out.profile) && out.profile.age !== undefined && out.profile.age !== 'kid' && out.profile.age !== 'adult') { const { age: _drop, ...rest } = out.profile; out.profile = rest; }
   if (!Array.isArray(out.custom)) delete out.custom;
   if (typeof out.spent !== 'number' || !isFinite(out.spent)) delete out.spent;
   if (out.lang !== 'es' && out.lang !== 'en') delete out.lang;

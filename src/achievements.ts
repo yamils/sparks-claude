@@ -4,7 +4,7 @@ import { WORLDS } from './levels/worlds';
 import { save, store } from './storage';
 
 /**
- * Gamification layer, designed for 8–12 year olds:
+ * Gamification layer, designed for kids (from about 7) and still fun for grown-ups:
  *  - competence: visible progress bars and tiers (bronze → gold)
  *  - collection: an album of experiments and badges to complete
  *  - surprise: a few secret badges discovered by playing around

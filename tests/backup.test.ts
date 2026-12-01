@@ -122,6 +122,15 @@ describe('backup export / import', () => {
     expect(b.players[1].data.stars).toEqual({ a: 3 });
   });
 
+  it('keeps a valid age group and drops a made-up one', () => {
+    const b = ok(JSON.stringify({ app: BACKUP_APP, format: 1, players: [
+      { id: 'p1', save: { profile: { name: 'Mamá', onboarded: true, age: 'adult' } } },
+      { id: 'p2', save: { profile: { name: 'Beni', onboarded: true, age: 'teen' } } },
+    ] }));
+    expect(b.players[0].data.profile.age).toBe('adult');
+    expect(b.players[1].data.profile.age).toBeUndefined();
+  });
+
   it('names the file with the date', () => {
     expect(backupFileName(new Date(2026, 0, 5))).toBe('taller-de-chispa-2026-01-05.json');
   });

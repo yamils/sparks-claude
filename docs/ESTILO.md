@@ -3,7 +3,7 @@
 Resumen del manual de identidad («El Taller de Chispa · Identidad visual», en la carpeta privada de Canva del autor). Todo el arte del juego sigue estas reglas.
 
 ## Esencia
-Cálido, pícaro, seguro y sorprendente. Para chicos de 8 a 12. Nunca infantiliza, nunca da miedo.
+Cálido, pícaro, seguro y sorprendente. Para chicos desde los 7 años y para jugar en familia. Nunca infantiliza, nunca da miedo.
 
 ## Paleta
 | Nombre | Color | Uso |

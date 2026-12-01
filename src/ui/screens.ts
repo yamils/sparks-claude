@@ -12,7 +12,7 @@ import { canFullscreen, canInstall, install, isFullscreen, toggleFullscreen } fr
 import { adultGate } from './gate';
 import type { TitleDemo } from './titleDemo';
 import { chispa, personalize } from '../chispa';
-import { createPlayer, deletePlayer, freshStart, isExpert, keepProgress, listPlayers, needsFreshStartOffer, notePartsUsed, playerName, save, setStars, store, switchPlayer } from '../storage';
+import { createPlayer, deletePlayer, freshStart, isAdult, isExpert, keepProgress, listPlayers, needsFreshStartOffer, notePartsUsed, playerName, save, setStars, store, switchPlayer, type AgeGroup } from '../storage';
 import { siblingLineFor } from '../siblings';
 import type { Playground } from '../levels/playgrounds';
 import { CLOCK_PIECES, PIECES, STORY_ORDER } from '../storyMeta';
@@ -72,10 +72,15 @@ function worldUnlocked(w: number) {
   if (w === 1 || isExpert()) return true;
   // a world stays open once the player has been there (new extra levels never lock progress)
   if (metaOfWorld(w).some(done) || store().scenes[`w${w}-in`]) return true;
-  return metaOfWorld(w - 1).every(done);
+  const prev = metaOfWorld(w - 1);
+  // adults move on once half of the previous world is solved; kids finish it first
+  if (isAdult()) return prev.filter(done).length * 2 >= prev.length;
+  return prev.every(done);
 }
 function levelUnlocked(lv: { id: string; world: number }) {
   if (isExpert()) return true;
+  // adults pick any level of an open world
+  if (isAdult()) return worldUnlocked(lv.world);
   const list = metaOfWorld(lv.world);
   const i = list.findIndex((m) => m.id === lv.id);
   return worldUnlocked(lv.world) && (i === 0 || done(list[i - 1]));
@@ -279,7 +284,7 @@ export function onboardingScreen(step = 1) {
   const s = store();
   if (step === 1) {
     const input = h('input', { class: 'nameinput', maxlength: 18, value: s.profile.name, placeholder: T('namePlaceholder'), 'aria-label': T('yourName'), autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'next' }) as HTMLInputElement;
-    const go = () => { s.profile.name = input.value.trim().slice(0, 18); save(); finishOnboarding(); };
+    const go = () => { s.profile.name = input.value.trim().slice(0, 18); save(); onboardingScreen(2); };
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
     const el = h('main', { class: 'screen onboard' },
       h('div', { class: 'lang-switch' },
@@ -292,36 +297,37 @@ export function onboardingScreen(step = 1) {
           ...(['o', 'a'] as const).map((g) => h('button', { class: `btn small ${s.profile.g === g ? 'primary' : ''}`, role: 'radio', 'aria-checked': String(s.profile.g === g), onclick: () => { s.profile.name = input.value.trim().slice(0, 18); s.profile.g = g; save(); onboardingScreen(1); } }, g === 'o' ? `🔧 ${T('iAmO')}` : `🔧 ${T('iAmA')}`))) : null,
         h('p', { class: 'privacy' }, `🔒 ${T('namePrivacy')}`),
         h('div', { class: 'row center' },
-          h('button', { class: 'btn ghost', onclick: () => { s.profile.name = ''; save(); finishOnboarding(); } }, T('skipName')),
+          h('button', { class: 'btn ghost', onclick: () => { s.profile.name = ''; save(); onboardingScreen(2); } }, T('skipName')),
           h('button', { class: 'btn big primary', onclick: go }, `${T('next')} ▶`))));
     mount(el);
     fitPanel(el.querySelector('.ob-card') as HTMLElement);
     setTimeout(() => input.focus(), 100);
     return;
   }
-  const pick = (mode: 'explorer' | 'expert') => {
-    s.profile.mode = mode;
-    s.profile.onboarded = true;
+  // Who plays? A neutral question: both answers look the same and neither is suggested. Choosing
+  // "adult" asks for the adult gate, so a kid can't skip the healthy-break reminders by it.
+  const pick = async (age: AgeGroup) => {
+    if (age === 'adult' && !(await adultGate())) return;
+    s.profile.age = age;
     save();
+    applyLook();
     audio.ui('pick');
-    if (mode === 'explorer') void playId(LEVEL_META[0].id); else worldsScreen();
+    finishOnboarding();
   };
   const el = h('main', { class: 'screen onboard' },
     h('div', { class: 'ob-card wide' },
       h('div', { class: 'speech-row' },
         h('div', { class: 'mascot', html: chispaSVG(100) }),
-        h('div', { class: 'speech' }, h('p', { class: 'big' }, personalize(T('obNice'))), h('p', {}, T('obHowPlay')))),
+        h('div', { class: 'speech' }, h('p', { class: 'big' }, personalize(T('obNice'))), h('p', {}, T('obWhoPlays')))),
       h('div', { class: 'modes' },
-        h('button', { class: 'mode-card', onclick: () => pick('explorer') },
-          h('div', { class: 'mode-emoji' }, '🧭'),
-          h('h3', {}, T('modeExplorer')),
-          h('p', {}, T('modeExplorerDesc')),
-          h('span', { class: 'mode-tag' }, T('modeExplorerFor'))),
-        h('button', { class: 'mode-card expert', onclick: () => pick('expert') },
-          h('div', { class: 'mode-emoji' }, '🚀'),
-          h('h3', {}, T('modeExpert')),
-          h('p', {}, T('modeExpertDesc')),
-          h('span', { class: 'mode-tag' }, T('modeExpertFor')))),
+        h('button', { class: 'mode-card', onclick: () => void pick('kid') },
+          h('div', { class: 'mode-emoji' }, '🧒'),
+          h('h3', {}, T('ageKid')),
+          h('p', {}, T('ageKidDesc'))),
+        h('button', { class: 'mode-card', onclick: () => void pick('adult') },
+          h('div', { class: 'mode-emoji' }, '🧑'),
+          h('h3', {}, T('ageAdult')),
+          h('p', {}, T('ageAdultDesc')))),
       h('p', { class: 'privacy' }, T('modeChangeLater')),
       h('button', { class: 'btn ghost', onclick: () => onboardingScreen(1) }, `◀ ${T('back')}`)));
   mount(el);
@@ -329,11 +335,13 @@ export function onboardingScreen(step = 1) {
 }
 
 // ------------------------------------------------------------------ title
-/** After the name: straight to the guided tutorial (the fast track is paused for now). */
+/** After the name and who plays: kids go straight to the guided tutorial; adults to the worlds,
+ *  where the tutorial is still the first card. */
 function finishOnboarding() {
   const s = store();
   s.profile.mode = 'explorer';
   s.profile.onboarded = true;
+  if (isAdult()) { s.tutorialDone = true; save(); worldsScreen(); return; }
   save();
   playTutorial();
 }

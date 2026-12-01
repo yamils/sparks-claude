@@ -1,13 +1,14 @@
 # Kit de prensa · El Taller de Chispa
 
 ## En una línea
-Un juego de física para chicos de 8 a 12 años: armás inventos en cadena con rampas, trampolines, imanes, poleas, engranajes y espejos, y aprendés física de verdad.
+Un juego de física para chicos desde los 7 años y para grandes: armás inventos en cadena con rampas, trampolines, imanes, poleas, engranajes y espejos, y aprendés física de verdad.
 
 ## Ficha
 | | |
 |---|---|
 | Género | Puzles de física / inventos en cadena |
-| Edad | 8 a 12 años (y en familia) |
+| Edad | Se disfruta más desde los 7 años; los últimos mundos desafían también a los adultos |
+| Perfiles | De chico (guiado, pausas, pistas automáticas) o de grande (pantallas despejadas, pistas a pedido, fórmulas) |
 | Contenido | 80 niveles en 10 mundos, tutorial guiado, historia narrada, taller libre |
 | Plataformas | Android (Google Play, próximamente) y navegador |
 | Idiomas | Español rioplatense e inglés |

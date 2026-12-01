@@ -17,6 +17,8 @@ export function applyA11y() {
   document.body.classList.toggle('a11y-big', a.big);
   document.body.classList.toggle('a11y-calm', a.calm);
   document.body.classList.toggle('a11y-cb', a.colorblind);
+  // adult profiles: a denser, calmer interface (big text, if chosen, wins)
+  document.body.classList.toggle('adult', store().profile.age === 'adult' && !a.big);
   renderPrefs.calm = a.calm || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   renderPrefs.colorblind = a.colorblind;
   applyBattery();

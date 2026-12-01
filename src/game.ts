@@ -16,7 +16,7 @@ import { track } from './achievements';
 import { speak, stopSpeaking, voiceAvailable } from './voice';
 import { CLUES } from './levels/clues';
 import { fitPanel } from './ui/fit';
-import { save, store } from './storage';
+import { isAdult, save, store } from './storage';
 import { partsLimit, winTime, type Challenge } from './core/challenge';
 import type { TUTORIAL_STEPS } from './levels/tutorial';
 import { History, restore, snapshot } from './core/history';
@@ -1230,7 +1230,8 @@ export class GameView {
       const miss = this.approach?.nearMisses(met)[0];
       this.approach = null;
       const guess = this.judgePrediction(false, !!miss || met.some(Boolean));
-      if (this.tries >= 10 && this.hintBtn && this.hintStep < 2 && this.o.level.solution?.length) {
+      // adults get help only when they ask for it (the 💡 button): no automatic offers
+      if (!isAdult() && this.tries >= 10 && this.hintBtn && this.hintStep < 2 && this.o.level.solution?.length) {
         // the adaptive help comes first: no "¡casi!" on top of it
         setTimeout(() => { if (!this.running) this.ghostHelp(); }, 1200);
         this.say(T('autoGhost'), 5000);
@@ -1246,7 +1247,7 @@ export class GameView {
       }
       if (guess) line = miss ? `${guess} ${line}` : guess;
       // Chispa doesn't suggest asking for clues before the 7th try
-      const offer = this.tries >= 7 && this.hintBtn && this.hintStep < 2;
+      const offer = !isAdult() && this.tries >= 7 && this.hintBtn && this.hintStep < 2;
       // Chispa's bubble moves to the top when the marker is in the bottom half, so it doesn't cover it
       const top = !!this.nearMiss && this.r.toScreen(this.nearMiss.at.x, this.nearMiss.at.y).y > this.canvas.clientHeight * 0.45;
       this.say(offer ? `${line} ${chispa('offerHint')}` : line, miss || offer ? 6500 : 5500, top);

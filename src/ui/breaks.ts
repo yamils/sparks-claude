@@ -4,7 +4,7 @@ import { L } from '../i18n';
 import { ofConcept, suggestedLevel } from '../familyReport';
 import { levelsNow, loadLevels } from '../levels/load';
 import { chispaSVG } from '../render/mascot';
-import { playerName, save, store } from '../storage';
+import { isAdult, playerName, save, store } from '../storage';
 import { LIMIT_GRACE_MIN, PlayClock, addPlay, dayKey, limitReached, playToday, type PlayState } from '../wellbeing';
 import { h, modal } from './dom';
 import { adultGate } from './gate';
@@ -46,7 +46,8 @@ let started = false;
 const blocked = () => !!document.querySelector('.intro, .story, #app > .screen.onboard');
 const state = (): PlayState => (document.hidden || !focused ? 'away' : inGame() ? 'play' : 'menu');
 const todaySec = (now: number) => playToday(store().play, now) + pendingMs / 1000;
-const limitNow = (now: number) => { const w = store().wellbeing; return limitReached(todaySec(now), w.dailyMin, w.unlockedDay, now); };
+// adult profiles: no break suggestions and no daily limit
+const limitNow = (now: number) => { if (isAdult()) return false; const w = store().wellbeing; return limitReached(todaySec(now), w.dailyMin, w.unlockedDay, now); };
 
 function flush(now = Date.now()) {
   if (pendingMs <= 0) return;
@@ -74,7 +75,7 @@ export function moment() {
   const now = Date.now();
   flush(now);
   if (limitNow(now)) { showLimit(); return; }
-  if (clock.breakDue(store().wellbeing.breakMin)) void showBreak();
+  if (!isAdult() && clock.breakDue(store().wellbeing.breakMin)) void showBreak();
 }
 
 const closeAllModals = () => document.querySelectorAll('.modal-back').forEach((m) => m.remove());
