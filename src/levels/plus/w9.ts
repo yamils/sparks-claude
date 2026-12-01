@@ -80,9 +80,9 @@ export const PLUS_W9_LEVELS: LevelData[] = [
     id: 'w9-7', world: 9, gravity: 0.17, air: 0,
     title: { es: 'Señal desde la Luna', en: 'A signal from the Moon', pt: 'Sinal da Lua' },
     intro: {
-      es: '¡Volvimos a la Luna{n,}! El cañón de confeti es nuestra señal para la Tierra, pero acá no hay enchufes: toda la corriente tiene que salir del panel solar. Y acordate: sin aire, nada sopla.',
-      en: 'Back on the Moon{n,}! The confetti cannon is our signal to Earth, but there are no sockets up here: all the current must come from the solar panel. And remember: with no air, nothing blows.',
-      pt: 'Voltamos para a Lua{n,}! O canhão de confete é o nosso sinal para a Terra, mas aqui não tem tomadas: toda a corrente tem que vir do painel solar. E lembre: sem ar, nada sopra.',
+      es: '¡Volvimos a la Luna{n,}! El cañón de confeti es nuestra señal para la Tierra, pero acá no hay enchufes: toda la corriente tiene que salir del panel solar. El cañón dispara un pompón: ¡que caiga en la canasta! Y acordate: sin aire, nada sopla.',
+      en: 'Back on the Moon{n,}! The confetti cannon is our signal to Earth, but there are no sockets up here: all the current must come from the solar panel. The cannon shoots a pompom: land it in the basket! And remember: with no air, nothing blows.',
+      pt: 'Voltamos para a Lua{n,}! O canhão de confete é o nosso sinal para a Terra, mas aqui não tem tomadas: toda a corrente tem que vir do painel solar. O canhão dispara um pompom: faça ele cair na cesta! E lembre: sem ar, nada sopra.',
     },
     goals: [{ type: 'lampOn' }, { type: 'fireConfetti' }, { type: 'inBasket', target: 'ball' }],
     parts: [
@@ -91,12 +91,14 @@ export const PLUS_W9_LEVELS: LevelData[] = [
       { t: 'flashlight', x: 1000, y: 700, a: 180, lock: true },
       { t: 'basket', x: 1222, y: 490, lock: true }, { t: 'wall', x: 1222, y: 542, w: 120, lock: true },
       S(600, 322), S(1060, 380),
+      // the panel already feeds the lamp: the player wires the lamp on to the cannon
+      wire(r7.solar, r7.lamp),
     ],
-    inventory: { mirror: 2, cable: 2, fan: 1, plank: 1 },
+    inventory: { mirror: 2, cable: 1, fan: 1, plank: 1 },
     hint: {
-      es: 'Dos espejos inclinados en la misma columna: el de abajo sube la luz de la linterna y el de arriba la manda a la izquierda, al panel. Después un cable del panel a la lámpara y otro de la lámpara al cañón.',
-      en: 'Two tilted mirrors in the same column: the lower one sends the flashlight’s beam up and the upper one sends it left, to the panel. Then a cable from the panel to the lamp and another from the lamp to the cannon.',
-      pt: 'Dois espelhos inclinados na mesma coluna: o de baixo sobe a luz da lanterna e o de cima manda a luz para a esquerda, até o painel. Depois um fio do painel até a lâmpada e outro da lâmpada até o canhão.',
+      es: 'Dos espejos inclinados en la misma columna: el de abajo sube la luz de la linterna y el de arriba la manda a la izquierda, al panel. El panel ya está conectado a la lámpara: falta un cable de la lámpara al cañón.',
+      en: 'Two tilted mirrors in the same column: the lower one sends the flashlight’s beam up and the upper one sends it left, to the panel. The panel is already wired to the lamp: you still need a cable from the lamp to the cannon.',
+      pt: 'Dois espelhos inclinados na mesma coluna: o de baixo sobe a luz da lanterna e o de cima manda a luz para a esquerda, até o painel. O painel já está ligado à lâmpada: falta um fio da lâmpada até o canhão.',
     },
     concept: {
       title: { es: 'Caer despacito en la Luna', en: 'Falling slowly on the Moon', pt: 'Cair devagarinho na Lua' },
@@ -114,7 +116,6 @@ export const PLUS_W9_LEVELS: LevelData[] = [
     solution: [
       { t: 'mirror', x: 400, y: 700, a: 45 },
       { t: 'mirror', x: 400, y: 560, a: 45 },
-      wire(r7.solar, r7.lamp, false),
       wire(r7.lamp, r7.can, false),
     ],
   },

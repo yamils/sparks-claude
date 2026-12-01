@@ -179,9 +179,9 @@ export const WORLD9_LEVELS: LevelData[] = [
     id: 'w9-5', world: 9, gravity: 0.17, air: 0,
     title: { es: 'La Lente Estelar', en: 'The Star Lens', pt: 'A Lente Estelar' },
     intro: {
-      es: '¡Encontramos la Lente Estelar, {n}! Está en la Luna, en la punta del estante. Hay que llevarla al telescopio (la canasta) y encender la cúpula. Acordate: en la Luna no hay aire y todo pesa muy poquito.',
-      en: 'We found the Star Lens, {n}! It’s on the Moon, at the end of the shelf. We have to get it into the telescope (the basket) and light up the dome. Remember: the Moon has no air and everything weighs very little.',
-      pt: 'Encontramos a Lente Estelar, {n}! Ela está na Lua, na ponta da prateleira. Precisamos levá-la até o telescópio (a cesta) e acender a cúpula. Lembre: na Lua não tem ar e tudo pesa bem pouquinho.',
+      es: '¡Encontramos la Lente Estelar, {n}! Está en la Luna, en la punta del estante. Viaja guardada en la pelota: hay que llevarla al telescopio (la canasta) y encender la cúpula. Acordate: en la Luna no hay aire y todo pesa muy poquito.',
+      en: 'We found the Star Lens, {n}! It’s on the Moon, at the end of the shelf. It travels inside the ball: we have to get it into the telescope (the basket) and light up the dome. Remember: the Moon has no air and everything weighs very little.',
+      pt: 'Encontramos a Lente Estelar, {n}! Ela está na Lua, na ponta da prateleira. Ela viaja guardada dentro da bola: precisamos levá-la até o telescópio (a cesta) e acender a cúpula. Lembre: na Lua não tem ar e tudo pesa bem pouquinho.',
     },
     goals: [{ type: 'inBasket', target: 'ball' }, { type: 'lampOn' }],
     parts: [

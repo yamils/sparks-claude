@@ -179,11 +179,11 @@ export const WORLD10_LEVELS: LevelData[] = [
   {
     // grand finale: light -> solar -> motor -> gear train -> paddle -> ball -> ramp -> bell; the fan pops the balloon
     id: 'w10-5', world: 10,
-    title: T('¡La Campana del Tiempo!', 'The Bell of Time!', 'O Sino do Tempo!'),
+    title: T('Un rayo para todo el reloj', 'One beam for the whole clock', 'Um raio para o relógio inteiro'),
     intro: T(
-      '¡La gran prueba, {n}! Un solo rayo de luz tiene que despertar a todo el reloj: el motor, los engranajes, el ventilador y la Campana del Tiempo. Pensalo de atrás para adelante.',
-      'The big test, {n}! A single beam of light has to wake up the whole clock: the motor, the gears, the fan and the Bell of Time. Plan it backwards.',
-      'A grande prova, {n}! Um único raio de luz tem que acordar o relógio inteiro: o motor, as engrenagens, o ventilador e o Sino do Tempo. Pense de trás para a frente.',
+      '¡La gran prueba, {n}! Un solo rayo de luz tiene que despertar a todo el reloj: la lámpara, el motor, los engranajes y la paleta, y además meter la pelota en la canasta y reventar el globo. Pensalo de atrás para adelante.',
+      'The big test, {n}! A single beam of light has to wake up the whole clock: the lamp, the motor, the gears and the paddle, then get the ball into the basket and pop the balloon. Plan it backwards.',
+      'A grande prova, {n}! Um único raio de luz tem que acordar o relógio inteiro: a lâmpada, o motor, as engrenagens e a pá, e ainda colocar a bola na cesta e estourar o balão. Pense de trás para a frente.',
     ),
     goals: [{ type: 'lampOn' }, { type: 'inBasket', target: 'ball' }, { type: 'popBalloons' }],
     parts: [

@@ -77,8 +77,9 @@ function worldUnlocked(w: number) {
   // a world stays open once the player has been there (new extra levels never lock progress)
   if (metaOfWorld(w).some(done) || store().scenes[`w${w}-in`]) return true;
   const prev = metaOfWorld(w - 1);
-  // adults move on once half of the previous world is solved; kids finish it first
-  if (isAdult()) return prev.filter(done).length * 2 >= prev.length;
+  // adults start with the first three worlds open and move on after two levels of the previous
+  // one (the early worlds are easy for them); kids finish each world first
+  if (isAdult()) return w <= 3 || prev.filter(done).length >= 2;
   return prev.every(done);
 }
 function levelUnlocked(lv: { id: string; world: number }) {
@@ -93,6 +94,13 @@ export const levelLabel = (lv: { id: string; world: number }) => `${lv.world}-${
 /** the first unfinished level, for the "Continue" button */
 function nextToPlay(): LevelMeta | typeof TUTORIAL | null {
   if (!store().tutorialDone) return TUTORIAL;
+  // adults skim: two levels of each world in story order, then the furthest open world
+  // (instead of every easy level of the first worlds)
+  if (isAdult()) {
+    const open = WORLDS.filter((w) => worldUnlocked(w.n) && metaOfWorld(w.n).some((l) => !done(l))).map((w) => w.n);
+    const skim = open.find((n) => metaOfWorld(n).filter(done).length < 2) ?? open[open.length - 1];
+    if (skim) return metaOfWorld(skim).find((l) => !done(l)) ?? null;
+  }
   return LEVEL_META.find((l) => !done(l) && levelUnlocked(l)) ?? null;
 }
 /** plays a level of the adventure by id, loading the levels first if needed */

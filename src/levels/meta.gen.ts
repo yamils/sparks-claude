@@ -79,6 +79,6 @@ export const LEVEL_ROWS: [string, number, string, string, string][] = [
   ["w10-7", 10, "La pesa del reloj", "The clock weight", "O peso do relógio"],
   ["w10-1", 10, "Los engranajes dormidos", "The sleeping gears", "As engrenagens adormecidas"],
   ["w10-3", 10, "La ventana del sol", "The sun window", "A janela do sol"],
-  ["w10-5", 10, "¡La Campana del Tiempo!", "The Bell of Time!", "O Sino do Tempo!"],
+  ["w10-5", 10, "Un rayo para todo el reloj", "One beam for the whole clock", "Um raio para o relógio inteiro"],
   ["w10-8", 10, "¡Arreglá el invento! El gran reloj", "Fix the invention! The Great Clock", "Conserte a invenção! O Grande Relógio"],
 ];

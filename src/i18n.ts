@@ -88,8 +88,8 @@ const S = {
   gBucket: { es: 'Llená el balde de agua', en: 'Fill the bucket with water', pt: 'Encha o balde de água' },
   gPlant: { es: 'Regá la plantita', en: 'Water the plant', pt: 'Regue a plantinha' },
   gConfetti: { es: 'Dispará el cañón de confeti', en: 'Fire the confetti cannon', pt: 'Dispare o canhão de confete' },
-  gZone: { es: 'Llevá {x} a la zona ⭐', en: 'Get {x} into the star zone', pt: 'Leve {x} até a zona ⭐' },
-  gZoneAny: { es: 'Llevá algo a la zona ⭐', en: 'Get something into the star zone', pt: 'Leve algo até a zona ⭐' },
+  gZone: { es: 'Llevá {x} a la zona ⭐ y que se quede ahí', en: 'Get {x} into the star zone and keep it there', pt: 'Leve {x} até a zona ⭐ e deixe lá' },
+  gZoneAny: { es: 'Llevá algo a la zona ⭐ y que se quede ahí', en: 'Get something into the star zone and keep it there', pt: 'Leve algo até a zona ⭐ e deixe lá' },
   gPins: { es: 'Tirá todos los bolos', en: 'Knock down every pin', pt: 'Derrube todos os pinos' },
   // ball lab (free workshop)
   labWeight: { es: 'Peso', en: 'Weight', pt: 'Peso' },

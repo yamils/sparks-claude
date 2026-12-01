@@ -71,5 +71,8 @@ export function challengeCheck(ch: Challenge, mine: Placement[], sim: Pick<Simul
 }
 
 /** seconds of simulated time until the machine won */
-export const winTime = (sim: Pick<Simulation, 'wonAt' | 'steps'>) => (sim.wonAt >= 0 ? sim.wonAt : sim.steps) / SIM_STEPS_PER_SEC;
+/** when every goal was met: the simulation only calls it a win after the goals hold for 0.4 s
+ *  (see Simulation.dwell), so that confirmation time is not counted against the player */
+export const WIN_DWELL_SEC = 0.4;
+export const winTime = (sim: Pick<Simulation, 'wonAt' | 'steps'>) => (sim.wonAt >= 0 ? Math.max(0, sim.wonAt / SIM_STEPS_PER_SEC - WIN_DWELL_SEC) : sim.steps / SIM_STEPS_PER_SEC);
 

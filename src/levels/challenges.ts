@@ -10,12 +10,6 @@ export const CHALLENGES: Record<string, Challenge[]> = {
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'plank', x: 390, y: 340, a: 30, w: 320}] },
     { id: 'jupiter', rule: {kind: 'gravity', g: 2.5}, solution: [{t: 'plank', x: 290, y: 270, a: 30, w: 280}] },
   ],
-  'w1-4': [
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'plank', x: 280, y: 340, a: 15, w: 360}] },
-  ],
-  'w1-6': [
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'plank', x: 620, y: 572, a: 30, w: 480}] },
-  ],
   'w1-5': [
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'plank', x: 360, y: 340, a: 30, w: 360},{t: 'plank', x: 610, y: 560, a: 60, w: 240}] },
     { id: 'fast', rule: {kind: 'fast', sec: 4}, solution: [{t: 'plank', x: 370, y: 310, a: 45, w: 360},{t: 'plank', x: 590, y: 600, a: 30, w: 120}] },
@@ -25,9 +19,6 @@ export const CHALLENGES: Record<string, Challenge[]> = {
   ],
   'w1-8': [
     { id: 'fast', rule: {kind: 'fast', sec: 3}, solution: [{t: 'plank', x: 230, y: 530, a: 45, w: 400}] },
-  ],
-  'w1-2': [
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'plank', x: 1200, y: 270, a: 300, w: 240},{t: 'plank', x: 820, y: 560, a: 15, w: 320}] },
   ],
   'w1-3': [
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'plank', x: 180, y: 380, a: 15, w: 280},{t: 'plank', x: 1080, y: 540, a: 330, w: 240}] },
@@ -66,9 +57,6 @@ export const CHALLENGES: Record<string, Challenge[]> = {
   'w3-3': [
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'conveyor', x: 340, y: 460, w: 360}] },
     { id: 'jupiter', rule: {kind: 'gravity', g: 2.5}, solution: [{t: 'conveyor', x: 440, y: 360, w: 480}] },
-  ],
-  'w3-2': [
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'fan', x: 280, y: 270}] },
   ],
   'w3-4': [
     { id: 'no-magnet', rule: {kind: 'without', part: 'magnet'}, solution: [{t: 'plank', x: 390, y: 380, a: 30, w: 120}] },
@@ -135,9 +123,6 @@ export const CHALLENGES: Record<string, Challenge[]> = {
     { id: 'no-ball', rule: {kind: 'without', part: 'ball'}, solution: [{t: 'balloon', x: 590, y: 510}] },
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'ball', x: 100, y: 100},{t: 'cord', x: 100, y: 100, x2: 420, y2: 147}] },
   ],
-  'w5-7': [
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'steelball', x: 680, y: 380},{t: 'cord', x: 600, y: 744, px: 640, py: 180, x2: 680, y2: 380}] },
-  ],
   'w5-8': [
     { id: 'no-cactus', rule: {kind: 'without', part: 'cactus'}, solution: [{t: 'belt', x: 820, y: 650, x2: 1060, y2: 680},{t: 'wheel', x: 190, y: 100, w: 80}] },
     { id: 'fast', rule: {kind: 'fast', sec: 2}, solution: [{t: 'cactus', x: 500, y: 600, a: 270},{t: 'belt', x: 820, y: 650, x2: 1060, y2: 680}] },
@@ -159,14 +144,8 @@ export const CHALLENGES: Record<string, Challenge[]> = {
   'w6-2': [
     { id: 'fast', rule: {kind: 'fast', sec: 2}, solution: [{t: 'gear', x: 610, y: 370, w: 90}] },
   ],
-  'w6-6': [
-    { id: 'jupiter', rule: {kind: 'gravity', g: 2.5}, solution: [{t: 'pipe', x: 417, y: 360, a: 15, w: 400}] },
-  ],
   'w6-8': [
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'cable', x: 480, y: 764, x2: 396, y2: 180},{t: 'pipe', x: 590, y: 510, a: 30, w: 400}] },
-  ],
-  'w6-4': [
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'mirror', x: 400, y: 300, a: 315},{t: 'mirror', x: 400, y: 80, a: 315}] },
   ],
   'w6-7': [
     { id: 'fast', rule: {kind: 'fast', sec: 4}, solution: [{t: 'mirror', x: 110, y: 250, a: 315},{t: 'lens', x: 740, y: 250},{t: 'fan', x: 270, y: 700, a: 0}] },
@@ -174,9 +153,6 @@ export const CHALLENGES: Record<string, Challenge[]> = {
   'w6-5': [
     { id: 'no-gear', rule: {kind: 'without', part: 'gear'}, solution: [{t: 'mirror', x: 420, y: 170, a: 315},{t: 'mirror', x: 400, y: 90, a: 315},{t: 'plank', x: 450, y: 650, a: 135, w: 200}] },
     { id: 'fast', rule: {kind: 'fast', sec: 2}, solution: [{t: 'mirror', x: 430, y: 170, a: 315},{t: 'mirror', x: 410, y: 80, a: 315},{t: 'gear', x: 630, y: 430, w: 60},{t: 'plank', x: 450, y: 330, a: 15, w: 200}] },
-  ],
-  'w7-7': [
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'belt', x: 340, y: 690, x2: 620, y2: 690},{t: 'cable', x: 642, y: 730, x2: 900, y2: 768}] },
   ],
   'w7-1': [
     { id: 'earth', rule: {kind: 'gravity', g: 1}, solution: [{t: 'trampoline', x: 130, y: 290, a: 60}] },
@@ -208,9 +184,6 @@ export const CHALLENGES: Record<string, Challenge[]> = {
     { id: 'no-magnet', rule: {kind: 'without', part: 'magnet'}, solution: [{t: 'plank', x: 390, y: 400, a: 15, w: 240},{t: 'trampoline', x: 970, y: 320, a: 330},{t: 'fan', x: 220, y: 480, a: 180, f: true}] },
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'plank', x: 320, y: 410, a: 15, w: 240},{t: 'magnet', x: 690, y: 490, a: 180, f: false},{t: 'trampoline', x: 980, y: 360, a: 285},{t: 'plank', x: 320, y: 540, a: 195, w: 200}] },
     { id: 'budget', rule: {kind: 'budget', max: 2}, solution: [{t: 'plank', x: 400, y: 420, a: 15, w: 240},{t: 'trampoline', x: 970, y: 300, a: 330}] },
-  ],
-  'w8-1': [
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'trampoline', x: 90, y: 730, a: 15}] },
   ],
   'w8-3': [
     { id: 'no-plank', rule: {kind: 'without', part: 'plank'}, solution: [{t: 'scissors', x: 300, y: 270, a: 90},{t: 'trampoline', x: 480, y: 470, a: 45}] },
@@ -245,9 +218,6 @@ export const CHALLENGES: Record<string, Challenge[]> = {
   'w9-8': [
     { id: 'no-mirror', rule: {kind: 'without', part: 'mirror'}, solution: [{t: 'cable', x: 860, y: 706, x2: 1150, y2: 436},{t: 'barmagnet', x: 610, y: 190},{t: 'lens', x: 630, y: 500, a: 285}] },
   ],
-  'w9-1': [
-    { id: 'jupiter', rule: {kind: 'gravity', g: 2.5}, solution: [{t: 'mirror', x: 400, y: 700, a: 315},{t: 'mirror', x: 400, y: 150, a: 315},{t: 'mirror', x: 640, y: 150, a: 45}] },
-  ],
   'w9-3': [
     { id: 'no-barmagnet', rule: {kind: 'without', part: 'barmagnet'}, solution: [{t: 'mirror', x: 1150, y: 110, a: 45},{t: 'mirror', x: 1150, y: 280, a: 315},{t: 'cable', x: 996, y: 300, x2: 380, y2: 515},{t: 'steelball', x: 1120, y: 160}] },
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'barmagnet', x: 450, y: 450, f: true},{t: 'mirror', x: 1130, y: 80, a: 45},{t: 'mirror', x: 1150, y: 280, a: 315},{t: 'cable', x: 996, y: 300, x2: 380, y2: 515},{t: 'steelball', x: 950, y: 150}] },
@@ -256,16 +226,13 @@ export const CHALLENGES: Record<string, Challenge[]> = {
   'w9-4': [
     { id: 'budget', rule: {kind: 'budget', max: 2}, solution: [{t: 'rocket', x: 640, y: 40, a: 180},{t: 'mirror', x: 570, y: 330, a: 285}] },
   ],
-  'w9-6': [
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'mirror', x: 90, y: 300, a: 45},{t: 'lens', x: 400, y: 300},{t: 'belt', x: 500, y: 703, x2: 820, y2: 720},{t: 'cable', x: 842, y: 760, x2: 1150, y2: 336}] },
-  ],
   'w9-5': [
     { id: 'no-plank', rule: {kind: 'without', part: 'plank'}, solution: [{t: 'barmagnet', x: 360, y: 180, f: true},{t: 'mirror', x: 910, y: 90, a: 45},{t: 'mirror', x: 920, y: 380, a: 45},{t: 'fan', x: 290, y: 330, a: 315}] },
     { id: 'earth', rule: {kind: 'gravity', g: 1}, solution: [{t: 'barmagnet', x: 290, y: 390, f: true},{t: 'mirror', x: 900, y: 120, a: 45},{t: 'mirror', x: 880, y: 390, a: 45},{t: 'fan', x: 130, y: 500, a: 45, f: false},{t: 'plank', x: 410, y: 710, a: 345, w: 200}] },
     { id: 'budget', rule: {kind: 'budget', max: 3}, solution: [{t: 'barmagnet', x: 470, y: 220, f: true},{t: 'mirror', x: 880, y: 130, a: 45},{t: 'mirror', x: 870, y: 390, a: 45}] },
   ],
   'w9-7': [
-    { id: 'earth', rule: {kind: 'gravity', g: 1}, solution: [{t: 'mirror', x: 420, y: 710, a: 15},{t: 'cable', x: 146, y: 560, x2: 640, y2: 768},{t: 'cable', x: 640, y: 768, x2: 99, y2: 321},{t: 'fan', x: 380, y: 130, a: 45, f: true},{t: 'mirror', x: 660, y: 440, a: 165},{t: 'plank', x: 90, y: 570, a: 270, w: 200}] },
+    { id: 'earth', rule: {kind: 'gravity', g: 1}, solution: [{t: 'mirror', x: 420, y: 710, a: 15},{t: 'cable', x: 640, y: 768, x2: 99, y2: 321},{t: 'fan', x: 380, y: 130, a: 45, f: true},{t: 'mirror', x: 660, y: 440, a: 165},{t: 'plank', x: 90, y: 570, a: 270, w: 200}] },
   ],
   'w10-4': [
     { id: 'no-plank', rule: {kind: 'without', part: 'plank'}, solution: [{t: 'steelball', x: 40, y: 200},{t: 'ball', x: 480, y: 170},{t: 'balloon', x: 490, y: 600}] },
@@ -287,9 +254,6 @@ export const CHALLENGES: Record<string, Challenge[]> = {
     { id: 'no-gear', rule: {kind: 'without', part: 'gear'}, solution: [{t: 'ball', x: 710, y: 200},{t: 'domino', x: 730, y: 120}] },
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'gear', x: 390, y: 310, w: 30},{t: 'gear', x: 450, y: 310, w: 70},{t: 'domino', x: 760, y: 210},{t: 'ball', x: 660, y: 420}] },
     { id: 'budget', rule: {kind: 'budget', max: 2}, solution: [{t: 'gear', x: 590, y: 280, w: 60},{t: 'domino', x: 340, y: 310}] },
-  ],
-  'w10-3': [
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'scissors', x: 350, y: 400},{t: 'mirror', x: 600, y: 300, a: 45},{t: 'mirror', x: 600, y: 640, a: 45}] },
   ],
   'w10-5': [
     { id: 'no-plank', rule: {kind: 'without', part: 'plank'}, solution: [{t: 'mirror', x: 770, y: 90, a: 45},{t: 'gear', x: 250, y: 460, w: 50},{t: 'gear', x: 350, y: 460, w: 40},{t: 'cactus', x: 1200, y: 220, a: 270},{t: 'gear', x: 450, y: 480, w: 90}] },

@@ -33,7 +33,7 @@ export const BASE_W2_LEVELS: LevelData[] = [
       { ...B, x: 1080, y: 738 }, { t: 'wall', x: 860, y: 640, w: 240, a: 90, lock: true }, S(340, 270), S(1024, 430),
     ],
     inventory: { plank: 1, trampoline: 1 },
-    hint: { es: 'Con el trampolín inclinado podés lanzar la pelota por encima de todo. Usá la tabla para que no se escape.', en: 'A tilted trampoline can launch the ball over everything. Use the plank so it doesn’t get away.', pt: 'Com a cama elástica inclinada, você pode lançar a bola por cima de tudo. Use a tábua para ela não escapar.' },
+    hint: { es: 'Con el trampolín inclinado podés lanzar la pelota por encima de todo. Si se escapa, una tabla la puede frenar.', en: 'A tilted trampoline can launch the ball over everything. If it gets away, a plank can stop it.', pt: 'Com a cama elástica inclinada, você pode lançar a bola por cima de tudo. Se ela escapar, uma tábua pode segurar.' },
     concept: {
       title: { es: 'El ángulo del rebote', en: 'The bounce angle', pt: 'O ângulo do quique' },
       text: { es: 'Una pelota rebota con el mismo ángulo con el que llega, como la luz en un espejo. Si inclinás la superficie, cambiás hacia dónde sale.', en: 'A ball bounces off at the same angle it arrives, like light on a mirror. Tilt the surface and you change where it goes.', pt: 'Uma bola quica com o mesmo ângulo com que chega, como a luz num espelho. Se você inclinar a superfície, muda para onde ela sai.' },
@@ -78,10 +78,10 @@ export const BASE_W2_LEVELS: LevelData[] = [
     goals: [{ type: 'inBasket', target: 'steelball' }, { type: 'inBasket', target: 'ball' }],
     parts: [{ t: 'steelball', x: 160, y: 100 }, { t: 'ball', x: 440, y: 100 }, { t: 'wall', x: 1140, y: 620, w: 280, lock: true }, { ...B, x: 1214, y: 568 }, S(440, 420), S(830, 220)],
     inventory: { trampoline: 2 },
-    hint: { es: 'Un trampolín debajo de cada bola. ¡El resorte hace saltar hasta al acero!', en: 'One trampoline under each ball. The spring makes even steel jump!', pt: 'Uma cama elástica embaixo de cada bola. A mola faz até o aço pular!' },
+    hint: { es: 'Un trampolín debajo de cada bola. ¡Sus resortes hacen saltar hasta al acero!', en: 'One trampoline under each ball. Its springs make even steel jump!', pt: 'Uma cama elástica embaixo de cada bola. As molas dela fazem até o aço pular!' },
     concept: {
       title: { es: 'Choques elásticos e inelásticos', en: 'Elastic and inelastic collisions', pt: 'Choques elásticos e inelásticos' },
-      text: { es: 'La goma se deforma y vuelve a su forma: devuelve la energía y rebota. El acero casi no se deforma y la energía del golpe se va en ruido y calor. ¡Pero un resorte puede devolvérsela!', en: 'Rubber squashes and springs back: it returns the energy and bounces. Steel barely squashes, so the energy turns into sound and heat. But a spring can give it back!', pt: 'A borracha se deforma e volta ao formato: devolve a energia e quica. O aço quase não se deforma, e a energia da batida vai embora em barulho e calor. Mas uma mola pode devolver essa energia!' },
+      text: { es: 'La goma se deforma y vuelve a su forma: devuelve la energía y rebota. El acero casi no se deforma y la energía del golpe se va en ruido y calor. ¡Pero los resortes de un trampolín pueden devolvérsela!', en: 'Rubber squashes and springs back: it returns the energy and bounces. Steel barely squashes, so the energy turns into sound and heat. But a trampoline’s springs can give it back!', pt: 'A borracha se deforma e volta ao formato: devolve a energia e quica. O aço quase não se deforma, e a energia da batida vai embora em barulho e calor. Mas as molas de uma cama elástica podem devolver essa energia!' },
       home: { es: 'Soltá una pelota de goma y una bolita de plastilina desde la misma altura. Escuchá el ruido que hace cada una.', en: 'Drop a rubber ball and a ball of play dough from the same height. Listen to the sound each one makes.', pt: 'Solte uma bola de borracha e uma bolinha de massinha da mesma altura. Escute o barulho que cada uma faz.' },
     },
     solution: [{ t: 'trampoline', x: 100, y: 640, a: 15 }, { t: 'trampoline', x: 400, y: 610, a: 30 }],
@@ -114,7 +114,7 @@ export const BASE_W2_BRIEFS: Record<string, Brief> = {
     diff: 3,
   },
   'w2-5': {
-    idea: { es: 'La goma devuelve la energía del choque; el acero casi no. Pero un resorte se la puede dar.', en: 'Rubber gives back the energy of a hit; steel barely does. But a spring can do it for steel.', pt: 'A borracha devolve a energia da batida; o aço quase não. Mas uma mola pode dar essa energia para ele.' },
+    idea: { es: 'La goma devuelve la energía del choque; el acero casi no. Pero los resortes de un trampolín se la pueden dar.', en: 'Rubber gives back the energy of a hit; steel barely does. But a trampoline’s springs can do it for steel.', pt: 'A borracha devolve a energia da batida; o aço quase não. Mas as molas de uma cama elástica podem dar essa energia para ele.' },
     ask: { es: '¿Qué va a rebotar más en el trampolín: la goma o el acero?', en: 'Which will bounce more on the trampoline: rubber or steel?', pt: 'O que vai quicar mais na cama elástica: a borracha ou o aço?' },
     fact: { es: 'Las pelotas de tenis se prueban soltándolas desde 2,5 metros: tienen que rebotar entre 1,35 y 1,47 metros.', en: 'Tennis balls are tested by dropping them from 2.5 meters: they must bounce between 1.35 and 1.47 meters.', pt: 'As bolas de tênis são testadas sendo soltas de 2,5 metros: elas têm que quicar entre 1,35 e 1,47 metro.' },
     diff: 4,

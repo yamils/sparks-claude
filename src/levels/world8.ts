@@ -147,7 +147,7 @@ export const WORLD8_BRIEFS: Record<string, Brief> = {
 export const WORLD8_CLUES: Record<string, [LStr, LStr, LStr]> = {
   'w8-1': [
     { es: '¿Qué tiene que pasar para que se prenda el ventilador? Seguí la cadena desde el final hacia atrás.', en: 'What has to happen for the fan to switch on? Follow the chain from the end backwards.', pt: 'O que precisa acontecer para o ventilador ligar? Siga a cadeia do fim para o começo.' },
-    { es: 'Lo que cae lleva energía. Un resorte puede guardarla y devolverla en otra dirección: para arriba y para adelante.', en: 'Falling things carry energy. A spring can store it and give it back in another direction: up and forward.', pt: 'O que cai leva energia. Uma mola pode guardar essa energia e devolver em outra direção: para cima e para a frente.' },
+    { es: 'Lo que cae lleva energía. Un trampolín puede guardarla y devolverla en otra dirección: para arriba y para adelante.', en: 'Falling things carry energy. A trampoline can store it and give it back in another direction: up and forward.', pt: 'O que cai leva energia. Uma cama elástica pode guardar essa energia e devolver em outra direção: para cima e para a frente.' },
     { es: 'Sola, la pelota cae derecho al piso. ¿Qué pieza de la caja puede mandarla hacia la repisa? Probá distintas inclinaciones.', en: 'On its own, the ball drops straight to the floor. Which part in the toolbox can send it toward the ledge? Try different tilts.', pt: 'Sozinha, a bola cai direto no chão. Qual peça da caixa pode mandá-la para a prateleira? Teste inclinações diferentes.' },
   ],
   'w8-2': [

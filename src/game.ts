@@ -1220,9 +1220,12 @@ export class GameView {
 
   private checkStuck() {
     if (this.o.mode !== 'puzzle' || this.won || this.toldNotYet) return;
-    const moving = this.sim.parts.some((p) => p.alive && CATALOG[p.type].dynamic && (Math.hypot(p.main.velocity.x, p.main.velocity.y) > 0.08 || p.type === 'balloon' && p.main.position.y > 0));
+    // something is still on its way (a balloon resting under a plank or a slow swing does not count)
+    const moving = this.sim.parts.some((p) => p.alive && CATALOG[p.type].dynamic && Math.hypot(p.main.velocity.x, p.main.velocity.y) > 0.08);
     this.restFrames = moving ? 0 : this.restFrames + 1;
-    if ((this.restFrames > 90 && this.sim.time > 2) || this.sim.time > 30) {
+    // the longest winning run takes ~12 s: after 14 s nothing new is going to happen (pendulums and
+    // ropes can swing for much longer, and waiting half a minute for "not yet" feels broken)
+    if ((this.restFrames > 90 && this.sim.time > 2) || this.sim.time > 14) {
       this.toldNotYet = true;
       // adaptive help: after many tries Chispa shows the ghost part on her own
       // adaptive help: clues are offered from the 7th try, the ghost part only from the 10th
