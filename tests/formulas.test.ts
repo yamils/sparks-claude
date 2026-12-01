@@ -11,11 +11,12 @@ describe('formulas for grown-ups', () => {
     const missing = LEVELS.filter((l) => !FORMULAS[l.id]).map((l) => l.id);
     expect(missing.length, missing.join(',')).toBeLessThanOrEqual(6);
   });
-  it('read in both languages', () => {
+  it('read in all three languages', () => {
     for (const [id, f] of Object.entries(FORMULAS)) {
       expect(f.f.trim(), id).not.toBe('');
       expect(f.say.es.trim(), id).not.toBe('');
       expect(f.say.en.trim(), id).not.toBe('');
+      expect(f.say.pt?.trim(), id).toBeTruthy();
     }
   });
 });

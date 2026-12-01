@@ -2,7 +2,7 @@ import './winextras.css';
 import { audio } from '../audio';
 import type { CustomLevel, LevelData } from '../core/types';
 import type { GameView } from '../game';
-import { L, NOUN, T, getLang, setLang } from '../i18n';
+import { L, LANGS, NOUN, T, gendered, getLang, setLang } from '../i18n';
 import { WORLDS } from '../levels/worlds';
 import { LEVEL_META, metaOfWorld, type LevelMeta } from '../levels/meta';
 import { loadLevels, levelsNow } from '../levels/load';
@@ -16,6 +16,10 @@ import { createPlayer, deletePlayer, freshStart, isAdult, isExpert, keepProgress
 import { siblingLineFor } from '../siblings';
 import type { Playground } from '../levels/playgrounds';
 import { CLOCK_PIECES, PIECES, STORY_ORDER } from '../storyMeta';
+import { WEEKLY_STARS, currentWeekly, weekKey, type WeeklyState } from '../weekly';
+import { tx } from './extraText';
+import { shareOut } from './shareOut';
+import { PUBLIC_URL } from '../share';
 import { speak, stopSpeaking } from '../voice';
 import { checkAchievements, rank, track, unseenCount, type Achievement } from '../achievements';
 import { applyLook } from './look';
@@ -168,7 +172,7 @@ function openLevel(lv: LevelData) {
 }
 
 /** A "Desafío extra" run: the same level and GameView, with the rule applied (see core/challenge.ts). */
-export async function playChallenge(lv: LevelData, ch: Challenge) {
+export async function playChallenge(lv: LevelData, ch: Challenge, opts: { back?: () => void } = {}) {
   const { GameView } = await loading(gameModule());
   const key = challengeDraftKey(lv.id, ch);
   const variant = challengeLevel(lv, ch);
@@ -177,7 +181,7 @@ export async function playChallenge(lv: LevelData, ch: Challenge) {
   // Chispa opens the run with the rule instead of the level's usual intro
   const intro = `${challengeIcon(ch)} ${challengeName(ch)}: ${challengeDesc(ch)}`;
   variant.intro = { es: intro, en: intro };
-  const back = () => { levelsScreen(lv.world); openLevel(lv); };
+  const back = opts.back ?? (() => { levelsScreen(lv.world); openLevel(lv); });
   const g: GameView = new GameView({
     mode: 'puzzle', level: variant, theme: WORLDS.find((w) => w.n === lv.world)?.theme ?? 0,
     draft: store().drafts[key] as any[] | undefined,
@@ -194,6 +198,7 @@ export async function playChallenge(lv: LevelData, ch: Challenge) {
       const walletBefore = earned();
       const rBefore = rank().i;
       store().challenges[challengeKey(lv.id, ch)] = true; save();
+      weeklyWon(lv.id, ch.id);
       const badges = checkAchievements(true);
       const rAfter = rank();
       challengeWinModal(lv, ch, g, first, { badges, gained: earned() - walletBefore, rankUp: rAfter.i > rBefore ? `${rAfter.icon} ${L(rAfter.name)}` : '' }, back);
@@ -288,12 +293,12 @@ export function onboardingScreen(step = 1) {
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
     const el = h('main', { class: 'screen onboard' },
       h('div', { class: 'lang-switch' },
-        ...(['es', 'en'] as const).map((l) => h('button', { class: `btn small ${getLang() === l ? 'primary' : 'ghost'}`, onclick: () => { s.lang = l; setLang(l); save(); onboardingScreen(1); } }, l === 'es' ? 'Español' : 'English'))),
+        ...LANGS.map(([l, name]) => h('button', { class: `btn small ${getLang() === l ? 'primary' : 'ghost'}`, onclick: () => { s.lang = l; setLang(l); save(); onboardingScreen(1); } }, name))),
       h('div', { class: 'ob-card' },
         h('div', { class: 'mascot big', html: chispaSVG(140) }),
         h('div', { class: 'speech' }, h('p', {}, T('obHello')), h('p', { class: 'big' }, T('obAskName'))),
         input,
-        getLang() === 'es' ? h('div', { class: 'seg gender', role: 'radiogroup', 'aria-label': T('howCallYou') },
+        gendered() ? h('div', { class: 'seg gender', role: 'radiogroup', 'aria-label': T('howCallYou') },
           ...(['o', 'a'] as const).map((g) => h('button', { class: `btn small ${s.profile.g === g ? 'primary' : ''}`, role: 'radio', 'aria-checked': String(s.profile.g === g), onclick: () => { s.profile.name = input.value.trim().slice(0, 18); s.profile.g = g; save(); onboardingScreen(1); } }, g === 'o' ? `🔧 ${T('iAmO')}` : `🔧 ${T('iAmA')}`))) : null,
         h('p', { class: 'privacy' }, `🔒 ${T('namePrivacy')}`),
         h('div', { class: 'row center' },
@@ -332,6 +337,65 @@ export function onboardingScreen(step = 1) {
       h('button', { class: 'btn ghost', onclick: () => onboardingScreen(1) }, `◀ ${T('back')}`)));
   mount(el);
   fitPanel(el.querySelector('.ob-card') as HTMLElement);
+}
+
+// ------------------------------------------------------------------ weekly challenge + level creator
+type WithWeekly = ReturnType<typeof store> & { weekly?: WeeklyState };
+const ws = () => store() as WithWeekly;
+/** this week's challenge, or null before the first win (needs the level data, see levelsNow) */
+function weeklyNow(): WeeklyState | null {
+  const lv = levelsNow();
+  if (!lv) return ws().weekly?.week === weekKey() ? ws().weekly! : null;
+  const won = LEVEL_META.filter(done).map((l) => l.id);
+  const w = currentWeekly(ws().weekly, lv.CHALLENGES, won, (l, c) => !!store().challenges?.[challengeKey(l, c)]);
+  if (w && (ws().weekly?.week !== w.week || ws().weekly?.level !== w.level || ws().weekly?.ch !== w.ch)) { ws().weekly = w; save(); }
+  return w;
+}
+/** beating the week's challenge: bonus stars, once */
+function weeklyWon(levelId: string, chId: string) {
+  const w = ws().weekly;
+  if (!w || w.done || w.week !== weekKey() || w.level !== levelId || w.ch !== chId) return;
+  w.done = true;
+  store().stats.weeklyStars = (store().stats.weeklyStars ?? 0) + WEEKLY_STARS;
+  track('weekly', 1);
+  save();
+  setTimeout(() => toast(`🎯 ${tx('weeklyWon', { n: WEEKLY_STARS })}`, 4500), 900);
+}
+function weeklyCard() {
+  const w = weeklyNow();
+  const meta = w ? LEVEL_META.find((l) => l.id === w.level) : undefined;
+  const ch = w ? challengesOf(w.level).find((c) => c.id === w.ch) : undefined;
+  const open = !!w && !!meta;
+  const go = async () => {
+    if (!w) { toast(tx('weeklyLocked')); return; }
+    const lm = await loading(loadLevels());
+    const lv = lm.levelById(w.level);
+    const c = lm.CHALLENGES[w.level]?.find((x) => x.id === w.ch);
+    if (lv && c) void playChallenge(lv, c, { back: () => worldsScreen() });
+  };
+  const card = h('button', { class: `world weekly-card ${open ? (w!.done ? 'done' : 'next') : 'locked'}`, style: { '--wc': '#ef476f' }, onclick: () => void go() },
+    h('div', { class: 'wart' }, meta ? levelThumb(meta.id, 300) : h('div', { class: 'thumb sandbox-art', 'aria-hidden': 'true' }, h('span', {}, '🎯')), open ? null : h('div', { class: 'wlock' }, '🔒')),
+    h('div', { class: 'wbody' },
+      h('div', { class: 'wnum' }, `🎯 ${tx('weeklyTitle')}`),
+      h('div', { class: 'wname' }, meta ? (ch ? `${challengeIcon(ch)} ${challengeName(ch)}` : L(meta.title)) : tx('weeklyLocked')),
+      h('div', { class: 'wtopic' }, meta ? `${levelLabel(meta)} · ${ch ? challengeDesc(ch) : ''}` : ''),
+      h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, !open ? '🔒' : w!.done ? `✅ ${tx('weeklyDone')}` : tx('weeklyBonus', { n: WEEKLY_STARS })))));
+  // the challenges come with the level data: once it is here, the card fills in
+  if (!levelsNow()) void loadLevels().then(() => { if (card.isConnected) card.replaceWith(weeklyCard()); }).catch(() => {});
+  return card;
+}
+function creatorCard() {
+  const free = store().tutorialDone;
+  const n = store().custom.length;
+  return h('button', { class: `world creator-card ${free ? '' : 'locked'}`, style: { '--wc': '#8e7dff' }, 'aria-label': tx('creatorTitle'),
+    onclick: () => (free ? myLevelsScreen() : toast(personalize(T('tutorialFirst')))) },
+    h('div', { class: 'wart' }, h('div', { class: 'thumb sandbox-art creator-art', 'aria-hidden': 'true' }, h('span', {}, '✏️'), h('i', {}, '📐'), h('i', {}, '🔗'), h('i', {}, '⭐')),
+      free ? null : h('div', { class: 'wlock' }, '🔒')),
+    h('div', { class: 'wbody' },
+      h('div', { class: 'wnum' }, `✏️ ${tx('creatorTitle')}`),
+      h('div', { class: 'wname' }, tx('creatorName')),
+      h('div', { class: 'wtopic' }, tx('creatorTopic')),
+      h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, free ? (n ? `📁 ${n}` : '▶') : '🔒'))));
 }
 
 // ------------------------------------------------------------------ title
@@ -638,6 +702,7 @@ export function worldsScreen() {
       h('div', { class: 'wname' }, L(FREE_CARD.name)),
       h('div', { class: 'wtopic' }, L(FREE_CARD.topic)),
       h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, free ? '▶' : '🔒')))));
+  grid.append(weeklyCard(), creatorCard());
   const strip = h('div', { class: 'gi-strip', title: T('greatInvention') }, h('span', {}, `🔧 ${T('greatInvention')}:`),
     ...Object.entries(PIECES).map(([w, pc]) => h('span', { class: `gi ${metaOfWorld(+w).every(done) || store().scenes[`w${w}-out`] ? 'on' : ''}`, title: L(pc.name) }, pc.icon)),
     // the second arc shows up once the lab is done
@@ -797,6 +862,7 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
     h('div', { class: 'row win-actions' },
       h('button', { class: 'btn ghost', onclick: after(back) }, testing ? T('back') : T('levels')),
       testing ? null : h('button', { class: 'btn postcard-btn', onclick: () => openPostcard(lv, stars, g) }, `🖼️ ${T('postcard')}`),
+      testing ? null : h('button', { class: 'btn share-btn', onclick: () => void shareWin(lv, stars, g) }, `📤 ${tx('shareWin')}`),
       h('button', { class: 'btn more-btn', 'aria-haspopup': 'dialog', onclick: () => moreSheet(lv, g, testing, close) }, `${T('moreActions')} ▾`),
       next && !testing ? h('button', { class: 'btn primary', onclick: after(() => levelUnlockedOrWorlds(next)) }, `${T('next')} ▶`) : null),
   );
@@ -829,7 +895,7 @@ function moreSheet(lv: LevelData, g: GameView, testing: boolean, closeWin: () =>
 }
 
 /** "🖼️ Postal": the invention postcard (drawn on the device, kept in memory until the family saves or shares it). */
-function openPostcard(lv: LevelData, stars: number, g: GameView) {
+function postcardInfo(lv: LevelData, stars: number, g: GameView) {
   const s = store();
   const chs = challengesOf(lv.id);
   const nCh = chs.filter((c) => challengeDone(lv.id, c)).length;
@@ -840,10 +906,22 @@ function openPostcard(lv: LevelData, stars: number, g: GameView) {
     { icon: '🧩', text: g.partsUsed === 1 ? T('postcardPart1') : T('postcardParts', { n: String(g.partsUsed) }) },
   ].filter((m): m is { icon: string; text: string } => !!m);
   const tutorial = lv.id === TUTORIAL.id;
-  void loading(import('./postcard')).then((m) => m.postcardModal(g, {
+  return {
     label: tutorial ? '🎓' : levelLabel(lv), title: L(lv.title), theme: g.theme, stars: s.stars[lv.id] ? Math.max(stars, s.stars[lv.id]) : stars,
     name: playerName(), medals, date: new Date(),
-  }));
+  };
+}
+function openPostcard(lv: LevelData, stars: number, g: GameView) {
+  void loading(import('./postcard')).then((m) => m.postcardModal(g, postcardInfo(lv, stars, g)));
+}
+/** "📤 Compartir": the postcard picture plus a line and the game's link, through the device's share sheet (after the adult gate). */
+async function shareWin(lv: LevelData, stars: number, g: GameView) {
+  const info = postcardInfo(lv, stars, g);
+  const m = await loading(import('./postcard'));
+  const blob = await m.makePostcard(g, info);
+  const file = blob ? new File([blob], m.postcardFileName(info.title), { type: 'image/png' }) : undefined;
+  const text = info.stars ? tx('shareWinTextStars', { level: info.title, stars: info.stars }) : tx('shareWinText', { level: info.title });
+  if (await shareOut({ title: T('appName'), text, url: `${PUBLIC_URL}presentacion.html`, file })) track('sharedWin', 1);
 }
 
 /**

@@ -1,11 +1,12 @@
 import './postcard.css';
 import type { GameView } from '../game';
 import type { Path } from '../core/learn';
-import { T, getLang } from '../i18n';
+import { LOCALE, T, getLang } from '../i18n';
 import { THEMES } from '../render/renderer';
 import { chispaSVG } from '../render/mascot';
 import { star } from '../render/art';
 import { isNative, shareImageNative } from '../native';
+import { adultGate } from './gate';
 import { h, modal, toast } from './dom';
 
 /**
@@ -198,7 +199,7 @@ export async function drawPostcard(cv: HTMLCanvasElement, board: HTMLCanvasEleme
   c.fillStyle = INK; c.fillText(who, 80, by2);
   c.font = `700 24px ${TEXT}`;
   c.fillStyle = '#6b6385';
-  c.fillText(info.date.toLocaleDateString(getLang() === 'en' ? 'en' : 'es-AR', { day: 'numeric', month: 'long', year: 'numeric' }), 80, by3);
+  c.fillText(info.date.toLocaleDateString(LOCALE[getLang()], { day: 'numeric', month: 'long', year: 'numeric' }), 80, by3);
   c.textAlign = 'right';
   c.font = `800 26px ${DISPLAY}`;
   c.fillStyle = PRIMARY;
@@ -227,7 +228,8 @@ export async function postcardModal(g: GameView, info: PostcardInfo) {
   const native = isNative();
   const canShare = !native && !!navigator.canShare?.({ files: [file] });
   const img = h('img', { class: 'postcard-img', src: url, alt: `${T('postcardTitle')}: ${info.title}` }) as HTMLImageElement;
-  const shareNative = h('button', { class: 'btn primary', onclick: async () => { if (!(await shareImageNative(name, blob))) toast(T('postcardFail')); } }, `📤 ${T('postcardSaveShare')}`);
+  // sharing leaves the game: for grown-ups (adult gate)
+  const shareNative = h('button', { class: 'btn primary', onclick: async () => { if (!(await adultGate())) return; if (!(await shareImageNative(name, blob))) toast(T('postcardFail')); } }, `📤 ${T('postcardSaveShare')}`);
   const box = h('div', { class: 'panel postcard' },
     h('h3', {}, `🖼️ ${T('postcardTitle')}`),
     h('div', { class: 'pc-body' },
@@ -236,7 +238,7 @@ export async function postcardModal(g: GameView, info: PostcardInfo) {
         h('p', { class: 'privacy' }, `🔒 ${T('postcardPrivacy')}`),
         h('div', { class: 'row end' },
           native ? shareNative : h('a', { class: `btn ${canShare ? '' : 'primary'}`, href: url, download: name }, `💾 ${T('postcardSave')}`),
-          canShare ? h('button', { class: 'btn primary', onclick: () => file && navigator.share({ files: [file], title: T('appName'), text: T('shareText') }).catch(() => {}) }, `📤 ${T('postcardShare')}`) : null))));
+          canShare ? h('button', { class: 'btn primary', onclick: async () => { if (file && await adultGate()) await navigator.share({ files: [file], title: T('appName'), text: T('shareText') }).catch(() => {}); } }, `📤 ${T('postcardShare')}`) : null))));
   modal(box, { onClose: () => {
     // the picture was never stored: free it right away
     img.removeAttribute('src');

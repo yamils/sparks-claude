@@ -1,6 +1,6 @@
 import './family.css';
 import type { LevelData, LStr } from '../core/types';
-import { L, getLang } from '../i18n';
+import { L, LOCALE, getLang } from '../i18n';
 import { chispaSVG } from '../render/mascot';
 import { COLORS } from '../shop';
 import { listPlayers, readPlayer } from '../storage';
@@ -14,42 +14,42 @@ import { pager } from './fit';
  */
 
 const S = {
-  tab: { es: 'Lo que aprendió', en: 'What they learned' },
-  who: { es: '¿De quién?', en: 'Whose?' },
-  noName: { es: 'Sin nombre', en: 'No name' },
-  local: { es: '🔒 Calculado en este dispositivo. Nada se envía.', en: '🔒 Worked out on this device. Nothing is sent.' },
-  time: { es: 'Tiempo jugando', en: 'Time playing' },
-  week: { es: 'Esta semana', en: 'This week' },
-  total: { es: 'En total', en: 'In total' },
-  timeNote: { es: 'Solo cuenta el tiempo con un nivel o el taller en pantalla.', en: 'Only counts time with a level or the workshop on screen.' },
-  progress: { es: 'Logros', en: 'Achievements' },
-  stars: { es: 'estrellas', en: 'stars' },
-  levels: { es: 'niveles resueltos', en: 'levels solved' },
-  level1: { es: 'nivel resuelto', en: 'level solved' },
-  elegant: { es: 'con pocas piezas', en: 'with few parts' },
-  otherWay: { es: 'resueltos a su manera', en: 'solved their own way' },
-  badges: { es: 'insignias', en: 'badges' },
-  ideaTitle: { es: 'Para hacer juntos', en: 'To do together' },
-  idea: { es: 'Pueden probar juntos el experimento {c}.', en: 'You could try {c} together.' },
-  ideaNone: { es: 'Jueguen juntos el primer nivel y, antes de arrancar, pregunten: ¿qué creés que va a pasar?', en: 'Play the first level together and, before pressing Go, ask: what do you think will happen?' },
-  ideas: { es: 'Ideas de física', en: 'Physics ideas' },
-  noIdeas: { es: 'Todavía ninguna: ¡cada nivel ganado suma una idea nueva!', en: 'None yet: every level won adds a new idea!' },
-  home: { es: 'Experimentos en casa', en: 'Experiments at home' },
-  homeCount: { es: '{n} de {m} probados', en: '{n} of {m} tried' },
-  homeNone: { es: 'Marquen en el Cuaderno los experimentos que prueben en casa.', en: 'Mark the experiments you try at home in the Notebook.' },
-  stuck: { es: 'Le costaron (¡y siguió intentando!)', en: 'Tough ones (and they kept trying!)' },
-  stuckNone: { es: 'Ningún nivel le costó demasiado por ahora.', en: 'No level was too hard so far.' },
-  tries: { es: '{n} intentos', en: '{n} tries' },
-  ghost: { es: 'usó la pieza fantasma', en: 'used the ghost part' },
-  solved: { es: 'resuelto', en: 'solved' },
-  pending: { es: 'sin resolver todavía', en: 'not solved yet' },
-  stuckTip: { es: 'Una pregunta que ayuda: ¿qué probaste y qué pasó?', en: 'A question that helps: what did you try and what happened?' },
-  more: { es: '+{n} más', en: '+{n} more' },
+  tab: { es: 'Lo que aprendió', en: 'What they learned', pt: 'O que aprendeu' },
+  who: { es: '¿De quién?', en: 'Whose?', pt: 'De quem?' },
+  noName: { es: 'Sin nombre', en: 'No name', pt: 'Sem nome' },
+  local: { es: '🔒 Calculado en este dispositivo. Nada se envía.', en: '🔒 Worked out on this device. Nothing is sent.', pt: '🔒 Calculado neste aparelho. Nada é enviado.' },
+  time: { es: 'Tiempo jugando', en: 'Time playing', pt: 'Tempo jogando' },
+  week: { es: 'Esta semana', en: 'This week', pt: 'Esta semana' },
+  total: { es: 'En total', en: 'In total', pt: 'No total' },
+  timeNote: { es: 'Solo cuenta el tiempo con un nivel o el taller en pantalla.', en: 'Only counts time with a level or the workshop on screen.', pt: 'Só conta o tempo com uma fase ou a oficina na tela.' },
+  progress: { es: 'Logros', en: 'Achievements', pt: 'Conquistas' },
+  stars: { es: 'estrellas', en: 'stars', pt: 'estrelas' },
+  levels: { es: 'niveles resueltos', en: 'levels solved', pt: 'fases resolvidas' },
+  level1: { es: 'nivel resuelto', en: 'level solved', pt: 'fase resolvida' },
+  elegant: { es: 'con pocas piezas', en: 'with few parts', pt: 'com poucas peças' },
+  otherWay: { es: 'resueltos a su manera', en: 'solved their own way', pt: 'resolvidas do seu jeito' },
+  badges: { es: 'insignias', en: 'badges', pt: 'medalhas' },
+  ideaTitle: { es: 'Para hacer juntos', en: 'To do together', pt: 'Para fazer juntos' },
+  idea: { es: 'Pueden probar juntos el experimento {c}.', en: 'You could try {c} together.', pt: 'Vocês podem testar juntos a versão caseira {c}.' },
+  ideaNone: { es: 'Jueguen juntos el primer nivel y, antes de arrancar, pregunten: ¿qué creés que va a pasar?', en: 'Play the first level together and, before pressing Go, ask: what do you think will happen?', pt: 'Joguem juntos a primeira fase e, antes de começar, perguntem: o que você acha que vai acontecer?' },
+  ideas: { es: 'Ideas de física', en: 'Physics ideas', pt: 'Ideias de física' },
+  noIdeas: { es: 'Todavía ninguna: ¡cada nivel ganado suma una idea nueva!', en: 'None yet: every level won adds a new idea!', pt: 'Nenhuma ainda: cada fase vencida soma uma ideia nova!' },
+  home: { es: 'Experimentos en casa', en: 'Experiments at home', pt: 'Experimentos em casa' },
+  homeCount: { es: '{n} de {m} probados', en: '{n} of {m} tried', pt: '{n} de {m} testados' },
+  homeNone: { es: 'Marquen en el Cuaderno los experimentos que prueben en casa.', en: 'Mark the experiments you try at home in the Notebook.', pt: 'Marquem no Caderno os experimentos que testarem em casa.' },
+  stuck: { es: 'Le costaron (¡y siguió intentando!)', en: 'Tough ones (and they kept trying!)', pt: 'Foram difíceis (e continuou tentando!)' },
+  stuckNone: { es: 'Ningún nivel le costó demasiado por ahora.', en: 'No level was too hard so far.', pt: 'Nenhuma fase foi difícil demais até agora.' },
+  tries: { es: '{n} intentos', en: '{n} tries', pt: '{n} tentativas' },
+  ghost: { es: 'usó la pieza fantasma', en: 'used the ghost part', pt: 'usou a peça fantasma' },
+  solved: { es: 'resuelto', en: 'solved', pt: 'resolvida' },
+  pending: { es: 'sin resolver todavía', en: 'not solved yet', pt: 'ainda sem resolver' },
+  stuckTip: { es: 'Una pregunta que ayuda: ¿qué probaste y qué pasó?', en: 'A question that helps: what did you try and what happened?', pt: 'Uma pergunta que ajuda: o que você testou e o que aconteceu?' },
+  more: { es: '+{n} más', en: '+{n} more', pt: '+{n} mais' },
 } satisfies Record<string, LStr>;
 const t = (k: keyof typeof S, vars: Record<string, string | number> = {}) => L(S[k]).replace(/\{(\w+)\}/g, (_, v) => String(vars[v] ?? ''));
 export const LEARNED_TAB = S.tab;
 
-const DAYS: LStr = { es: 'DLMMJVS', en: 'SMTWTFS' };
+const DAYS: LStr = { es: 'DLMMJVS', en: 'SMTWTFS', pt: 'DSTQQSS' };
 
 const card = (cls: string, icon: string, title: string, ...body: (HTMLElement | null)[]) =>
   h('section', { class: `fam-card ${cls}` }, h('h4', {}, h('span', { 'aria-hidden': 'true' }, icon), ` ${title}`), ...body);
@@ -111,7 +111,7 @@ export function learnedPanel(levels: LevelData[], playerId: string, onPick: (id:
         : h('p', { class: 'fam-note' }, t('stuckNone')),
       r.stuck.length ? h('p', { class: 'fam-note' }, t('stuckTip')) : null),
   ];
-  const date = new Date(now).toLocaleDateString(getLang() === 'es' ? 'es-AR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const date = new Date(now).toLocaleDateString(LOCALE[getLang()], { day: 'numeric', month: 'short', year: 'numeric' });
   return h('div', { class: 'fam-learned' },
     h('div', { class: 'fam-head' }, picker, h('p', { class: 'fam-local' }, `${date} · ${t('local')}`)),
     pager(cards, 'fam-cards'));

@@ -1,5 +1,5 @@
 import { audio } from '../audio';
-import { L, T, getLang, setLang } from '../i18n';
+import { L, LANGS, T, gendered, getLang, setLang } from '../i18n';
 import { WORLDS } from '../levels/worlds';
 import { BREAK_CHOICES, DAILY_CHOICES, deviceSettings, freshStart, isAdult, resetProgress, save, setDeviceSetting, store, type BatteryMode } from '../storage';
 import { loadLevels } from '../levels/load';
@@ -18,14 +18,14 @@ import { inGame, titleScreen, worldsScreen } from './screens';
 
 // ------------------------------------------------------------------ settings
 const W = {
-  tab: { es: 'Pausas', en: 'Breaks' },
-  breakEvery: { es: 'Proponer una pausa cada', en: 'Suggest a break every' },
-  daily: { es: 'Límite diario', en: 'Daily limit' },
-  off: { es: 'No', en: 'Off' },
-  adultNoBreaks: { es: 'En los perfiles de grandes no hay pausas sugeridas ni límite diario. Los perfiles de chicos los siguen teniendo.', en: 'Grown-up profiles get no break suggestions and no daily limit. Kid profiles still do.' },
-  breakHelp: { es: 'Chispa propone una pausa en un buen momento (al ganar o al volver a un menú), nunca en medio de una prueba. Siempre se puede seguir un ratito.', en: 'Spark suggests a break at a good moment (after a win or back at a menu), never in the middle of a run. Kids can always keep going a bit.' },
-  dailyHelp: { es: 'Al llegar al límite, Chispa se despide hasta mañana. Solo un adulto puede seguir hoy. No se pierde nada.', en: 'When the limit is reached, Spark says goodbye until tomorrow. Only a grown-up can continue today. Nothing is lost.' },
-  today: { es: 'Hoy jugó {t}.', en: 'Played {t} today.' },
+  tab: { es: 'Pausas', en: 'Breaks', pt: 'Pausas' },
+  breakEvery: { es: 'Proponer una pausa cada', en: 'Suggest a break every', pt: 'Sugerir uma pausa a cada' },
+  daily: { es: 'Límite diario', en: 'Daily limit', pt: 'Limite diário' },
+  off: { es: 'No', en: 'Off', pt: 'Não' },
+  adultNoBreaks: { es: 'En los perfiles de grandes no hay pausas sugeridas ni límite diario. Los perfiles de chicos los siguen teniendo.', en: 'Grown-up profiles get no break suggestions and no daily limit. Kid profiles still do.', pt: 'Nos perfis de adultos não há pausas sugeridas nem limite diário. Os perfis de crianças continuam tendo.' },
+  breakHelp: { es: 'Chispa propone una pausa en un buen momento (al ganar o al volver a un menú), nunca en medio de una prueba. Siempre se puede seguir un ratito.', en: 'Spark suggests a break at a good moment (after a win or back at a menu), never in the middle of a run. Kids can always keep going a bit.', pt: 'A Faísca sugere uma pausa num bom momento (ao vencer ou ao voltar a um menu), nunca no meio de um teste. Sempre dá para continuar mais um pouquinho.' },
+  dailyHelp: { es: 'Al llegar al límite, Chispa se despide hasta mañana. Solo un adulto puede seguir hoy. No se pierde nada.', en: 'When the limit is reached, Spark says goodbye until tomorrow. Only a grown-up can continue today. Nothing is lost.', pt: 'Ao chegar no limite, a Faísca se despede até amanhã. Só um adulto pode liberar mais tempo hoje. Nada se perde.' },
+  today: { es: 'Hoy jugó {t}.', en: 'Played {t} today.', pt: 'Hoje jogou {t}.' },
 };
 const w = (k: keyof typeof W, vars: Record<string, string> = {}) => L(W[k]).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
 
@@ -48,8 +48,8 @@ export function settingsModal(tab = 0) {
         inp.addEventListener('change', () => { s.profile.name = inp.value.trim().slice(0, 18); save(); });
         return h('div', { class: 'setting' }, h('span', {}, T('yourName')), inp);
       })(),
-      ...(getLang() === 'es' ? [seg(T('howCallYou'), [['o', T('iAmO')], ['a', T('iAmA')]], s.profile.g, (v) => { s.profile.g = v as any; save(); })] : []),
-      seg(T('language'), [['es', 'Español'], ['en', 'English']], getLang(), (v) => { s.lang = v as any; setLang(s.lang); save(); rerender(); }),
+      ...(gendered() ? [seg(T('howCallYou'), [['o', T('iAmO')], ['a', T('iAmA')]], s.profile.g, (v) => { s.profile.g = v as any; save(); })] : []),
+      seg(T('language'), LANGS, getLang(), (v) => { s.lang = v as any; setLang(s.lang); save(); rerender(); }),
       onOff(T('sound'), s.sound, (v) => { s.sound = v; audio.soundOn = v; save(); }),
       onOff(T('music'), s.music, (v) => { s.music = v; audio.unlock(); audio.setMusic(v); save(); }),
       ...(voiceAvailable() ? [onOff(T('voice'), s.voice, (v) => { s.voice = v; save(); if (v) speak(T('voiceHello'), true); })] : []),
@@ -118,41 +118,65 @@ function rerender() {
 
 let familyPlayer = '';
 
+// ------------------------------------------------------------------ families
+const F = {
+  gameTab: { es: 'El juego', en: 'The game', pt: 'O jogo' },
+  gameText: {
+    es: 'El Taller de Chispa es un juego de inventos: cada nivel es un problema que se resuelve armando un invento con piezas de la vida diaria. Se disfruta más desde los 7 años (los más chicos, con ayuda de un grande) y los últimos mundos son un desafío también para adultos. Cada perfil puede ser de un chico o de un grande, y el juego se adapta.',
+    en: 'Spark\u2019s Workshop is an inventing game: each level is a problem solved by building an invention from everyday parts. It\u2019s most fun from age 7 (younger kids with a grown-up\u2019s help), and the last worlds challenge adults too. Each profile can be a kid\u2019s or a grown-up\u2019s, and the game adapts.',
+    pt: 'A Oficina da Faísca é um jogo de invenções: cada fase é um problema que se resolve montando uma invenção com peças do dia a dia. É mais divertido a partir dos 7 anos (os menores, com a ajuda de um adulto), e os últimos mundos são um desafio também para adultos. Cada perfil pode ser de uma criança ou de um adulto, e o jogo se adapta.',
+  },
+  learnTab: { es: 'Aprender', en: 'Learning', pt: 'Aprender' },
+  learnText: {
+    es: 'Antes de cada nivel, una ficha muestra la idea clave y una pregunta para predecir. Cada nivel ganado desbloquea un experimento en el Cuaderno de inventos, con la explicación y algo para probar en casa.',
+    en: 'Before each level, a card shows the key idea and a prediction question. Every level won unlocks an experiment in the Inventions notebook, with the explanation and something to try at home.',
+    pt: 'Antes de cada fase, um cartão mostra a ideia principal e uma pergunta para prever. Cada fase vencida desbloqueia um experimento no Caderno de invenções, com a explicação e algo para testar em casa.',
+  },
+  tip1: { es: 'Antes de apretar “¡Arrancar!”, pregunten: ¿qué creés que va a pasar?', en: 'Before pressing “Go!”, ask: what do you think will happen?', pt: 'Antes de apertar “Começar!”, perguntem: o que você acha que vai acontecer?' },
+  tip2: { es: 'Si no sale, no es un error: es un experimento. ¿Qué cambiamos?', en: 'If it fails, it\u2019s not a mistake, it\u2019s an experiment. What should we change?', pt: 'Se não der certo, não é um erro: é um experimento. O que vamos mudar?' },
+  tip3: { es: 'Marquen en el Cuaderno los experimentos que prueben en casa: ¡suman puntos!', en: 'Mark the experiments you try at home in the notebook: they earn points!', pt: 'Marquem no Caderno os experimentos que testarem em casa: eles valem pontos!' },
+  privacyTab: { es: 'Privacidad', en: 'Privacy', pt: 'Privacidade' },
+  privacy1: {
+    es: 'Sin publicidad, sin compras dentro del juego, sin cuentas y sin recolección de datos. El nombre y todo el progreso se guardan solo en este dispositivo.',
+    en: 'No ads, no in-app purchases, no accounts and no data collection. The name and all progress are stored only on this device.',
+    pt: 'Sem publicidade, sem compras dentro do jogo, sem contas e sem coleta de dados. O nome e todo o progresso ficam salvos só neste aparelho.',
+  },
+  privacy2: {
+    es: 'Tampoco hay rachas diarias, cuentas regresivas ni rankings: se juega al ritmo de cada chico. El tiempo de juego y el panel “Lo que aprendió” se calculan solo en este dispositivo; las pausas sugeridas y el límite diario opcional se ajustan en Ajustes › Pausas.',
+    en: 'There are no daily streaks, countdowns or leaderboards either: kids play at their own pace. Play time and the “What they learned” panel are worked out on this device only; suggested breaks and the optional daily limit are in Settings › Breaks.',
+    pt: 'Também não há sequências diárias, contagens regressivas nem rankings: cada criança joga no seu ritmo. O tempo de jogo e o painel “O que aprendeu” são calculados só neste aparelho; as pausas sugeridas e o limite diário opcional ficam em Configurações › Pausas.',
+  },
+  privacyLink: { es: 'Leer la política de privacidad completa', en: 'Read the full privacy policy', pt: 'Ler a política de privacidade completa' },
+};
+
 export async function familiesModal(tab = 0, player = familyPlayer) {
   let close = () => {};
-  const es = getLang() === 'es';
   familyPlayer = player;
   // the panel needs the level texts (concepts and experiments)
   const levels = tab === 0 ? (await loadLevels()).LEVELS : [];
   const pages: [string, () => HTMLElement[]][] = [
     [L(LEARNED_TAB), () => [learnedPanel(levels, player, (id) => { close(); void familiesModal(0, id); })]],
-    [es ? 'El juego' : 'The game', () => [
-      h('p', {}, es
-        ? 'El Taller de Chispa es un juego de inventos: cada nivel es un problema que se resuelve armando un invento con piezas de la vida diaria. Se disfruta más desde los 7 años (los más chicos, con ayuda de un grande) y los últimos mundos son un desafío también para adultos. Cada perfil puede ser de un chico o de un grande, y el juego se adapta.'
-        : 'Spark\u2019s Workshop is an inventing game: each level is a problem solved by building a invention from everyday parts. It\u2019s most fun from age 7 (younger kids with a grown-up\u2019s help), and the last worlds challenge adults too. Each profile can be a kid\u2019s or a grown-up\u2019s, and the game adapts.'),
+    [L(F.gameTab), () => [
+      h('p', {}, L(F.gameText)),
       h('ul', { class: 'compact' }, ...WORLDS.map((w) => h('li', {}, h('strong', {}, `${w.emoji} ${L(w.name)}: `), L(w.topic)))),
     ]],
-    [es ? 'Aprender' : 'Learning', () => [
-      h('p', {}, es
-        ? 'Antes de cada nivel, una ficha muestra la idea clave y una pregunta para predecir. Cada nivel ganado desbloquea un experimento en el Cuaderno de inventos, con la explicación y algo para probar en casa.'
-        : 'Before each level, a card shows the key idea and a prediction question. Every level won unlocks an experiment in the Inventions notebook, with the explanation and something to try at home.'),
+    [L(F.learnTab), () => [
+      h('p', {}, L(F.learnText)),
       h('ul', { class: 'compact' },
-        h('li', {}, es ? 'Antes de apretar “¡Arrancar!”, pregunten: ¿qué creés que va a pasar?' : 'Before pressing “Go!”, ask: what do you think will happen?'),
-        h('li', {}, es ? 'Si no sale, no es un error: es un experimento. ¿Qué cambiamos?' : 'If it fails, it\u2019s not a mistake, it\u2019s an experiment. What should we change?'),
-        h('li', {}, es ? 'Marquen en el Cuaderno los experimentos que prueben en casa: ¡suman puntos!' : 'Mark the experiments you try at home in the notebook: they earn points!')),
+        h('li', {}, L(F.tip1)),
+        h('li', {}, L(F.tip2)),
+        h('li', {}, L(F.tip3))),
     ]],
-    [es ? 'Privacidad' : 'Privacy', () => [
-      h('p', {}, es
-        ? 'Sin publicidad, sin compras dentro del juego, sin cuentas y sin recolección de datos. El nombre y todo el progreso se guardan solo en este dispositivo.'
-        : 'No ads, no in-app purchases, no accounts and no data collection. The name and all progress are stored only on this device.'),
-      h('p', {}, es ? 'Tampoco hay rachas diarias, cuentas regresivas ni rankings: se juega al ritmo de cada chico. El tiempo de juego y el panel “Lo que aprendió” se calculan solo en este dispositivo; las pausas sugeridas y el límite diario opcional se ajustan en Ajustes › Pausas.' : 'There are no daily streaks, countdowns or leaderboards either: kids play at their own pace. Play time and the “What they learned” panel are worked out on this device only; suggested breaks and the optional daily limit are in Settings › Breaks.'),
+    [L(F.privacyTab), () => [
+      h('p', {}, L(F.privacy1)),
+      h('p', {}, L(F.privacy2)),
       // opt-in, this device only: a friendly line about how a sibling solved the same level (src/siblings.ts)
       h('div', { class: 'setting sib-setting' }, h('span', {}, `👫 ${T('sibSetting')}`),
         h('div', { class: 'seg' }, ...([[true, T('on')], [false, T('off')]] as const).map(([v, txt]) =>
           h('button', { class: `btn small ${deviceSettings().siblings === v ? 'primary' : ''}`, 'aria-pressed': String(deviceSettings().siblings === v), onclick: () => { setDeviceSetting('siblings', v); close(); void familiesModal(tab, player); } }, txt)))),
       h('p', { class: 'setting-help' }, T('sibSettingHelp')),
       // leaves the app: behind the parental gate (a pass from a moment ago counts)
-      h('p', {}, h('a', { href: './privacidad.html', target: '_blank', rel: 'noopener', onclick: (e: Event) => { e.preventDefault(); openExternal('./privacidad.html'); } }, es ? 'Leer la política de privacidad completa' : 'Read the full privacy policy')),
+      h('p', {}, h('a', { href: './privacidad.html', target: '_blank', rel: 'noopener', onclick: (e: Event) => { e.preventDefault(); openExternal('./privacidad.html'); } }, L(F.privacyLink))),
     ]],
   ];
   const box = h('div', { class: `panel families ${tab === 0 ? 'fam-wide' : ''}` },

@@ -15,7 +15,7 @@ export const voiceAvailable = () => !!synth;
 export const voiceOn = () => !!synth && store().voice;
 
 function pickVoice(lang: string) {
-  const prefs = lang === 'es' ? ['es-AR', 'es-419', 'es-US', 'es-MX', 'es'] : ['en-GB', 'en-US', 'en'];
+  const prefs = lang === 'es' ? ['es-AR', 'es-419', 'es-US', 'es-MX', 'es'] : lang === 'pt' ? ['pt-BR', 'pt'] : ['en-GB', 'en-US', 'en'];
   for (const p of prefs) {
     const v = voices.find((x) => x.lang.replace('_', '-').startsWith(p));
     if (v) return v;
@@ -39,7 +39,7 @@ export function speak(text: string, force = false) {
   synth.cancel();
   const u = new SpeechSynthesisUtterance(t);
   const lang = getLang();
-  u.lang = lang === 'es' ? 'es-AR' : 'en-US';
+  u.lang = lang === 'es' ? 'es-AR' : lang === 'pt' ? 'pt-BR' : 'en-US';
   const v = pickVoice(lang);
   if (v) u.voice = v;
   u.rate = 1;

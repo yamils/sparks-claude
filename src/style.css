@@ -1211,3 +1211,10 @@ body.adult .story-mascot svg, body.adult .wb-chispa svg { animation: none; }
 .formula small { display: block; font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: .4px; opacity: .7; }
 .formula code { display: block; font: 800 22px/1.3 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; margin: 2px 0 4px; white-space: normal; overflow-wrap: anywhere; }
 .formula p { margin: 0; font-size: 15px; line-height: 1.4; }
+
+/* ---------------------------------------------------------------- weekly challenge, creator, share */
+.weekly-card .sandbox-art { background: linear-gradient(135deg, #ffd6de, #ffe9a8); }
+.creator-art { background: linear-gradient(135deg, #e3ddff, #d4f3ef) !important; }
+.weekly-card.done .wstars { color: var(--teal, #2ec4b6); }
+.shared-level { text-align: center; }
+.shared-level .mascot { display: flex; justify-content: center; }

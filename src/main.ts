@@ -7,6 +7,8 @@ import '@fontsource/nunito/latin-800.css';
 import './style.css';
 import { audio } from './audio';
 import { setLang } from './i18n';
+import { levelFromHash } from './share';
+import { editorModule } from './ui/lazy';
 import { load, store } from './storage';
 import { loadLevels } from './levels/load';
 import { playChallenge, playLevel, titleScreen } from './ui/screens';
@@ -46,7 +48,15 @@ if (id) {
     if (params.get('solution')) store().drafts[lv.id] = lv.solution ?? [];
     playLevel(lv);
   });
-} else playIntro(titleScreen);
+} else {
+  // a level shared as a link (https://…/#nivel=…): offered once the title is up, then the hash is cleared
+  const shared = levelFromHash(location.hash);
+  if (shared !== undefined) history.replaceState(null, '', location.pathname + location.search);
+  playIntro(() => {
+    titleScreen();
+    if (shared !== undefined) void editorModule().then((m) => m.receiveSharedLevel(shared));
+  });
+}
 
 // the Android app already has every file inside it: no service worker there
 if ('serviceWorker' in navigator && import.meta.env.PROD && !isNative()) {

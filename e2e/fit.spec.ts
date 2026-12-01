@@ -280,6 +280,71 @@ async function toNotebook(page: Page, tab = 0, extra: Save = {}) {
   }
 }
 
+test.describe('weekly challenge, level creator, shared links', () => {
+  const toCard = async (page: Page, sel: string) => {
+    await toWorlds(page);
+    await settle(page);
+    const card = page.locator(sel);
+    const next = page.locator('.pager-btn').last();
+    for (let i = 0; i < 20 && !(await card.isVisible()) && (await next.isEnabled()); i++) await next.click();
+    return card;
+  };
+
+  test('weekly challenge card + run', async ({ page }) => {
+    const card = await toCard(page, '.world.weekly-card');
+    await expect(card).not.toHaveClass(/locked/);
+    await expectFits(page, 'worlds, weekly challenge card');
+    await card.click();
+    await expect(page.locator('.game')).toBeVisible();
+    await expectFits(page, 'weekly challenge run');
+  });
+
+  test('level creator from the worlds screen', async ({ page }) => {
+    const card = await toCard(page, '.world.creator-card');
+    await card.click();
+    await expect(page.locator('.mylevels, .emptybox').first()).toBeVisible();
+    await expectFits(page, 'my levels');
+  });
+
+  test('a shared level link', async ({ page }) => {
+    const code = 'CHISPA1:' + Buffer.from(JSON.stringify({ n: 'Nivel compartido', g: [{ type: 'inBasket', target: 'ball' }], p: [{ t: 'ball', x: 200, y: 100 }, { t: 'basket', x: 900, y: 600 }], i: { plank: 2 } })).toString('base64url');
+    await open(page, SEED(), `/#nivel=${code.slice('CHISPA1:'.length)}`);
+    await expect(page.locator('.modal .shared-level')).toBeVisible();
+    await expectFits(page, 'shared level offer');
+    await page.locator('.modal .shared-level .btn.primary').click();
+    await expect(page.locator('.game')).toBeVisible();
+  });
+});
+
+test.describe('Português', () => {
+  const PT = () => SEED({ lang: 'pt' });
+  test('title (pt)', async ({ page }) => {
+    await open(page, PT());
+    await expect(page.locator('#app > .screen.home, #app > .screen.title')).toBeVisible();
+    await expectFits(page, 'title (pt)');
+  });
+  test('game w10-8 (pt)', async ({ page }) => {
+    await open(page, PT(), '/?level=w10-8');
+    await page.locator('.big-go').click();
+    await expect(page.locator('.game .stage')).toBeVisible();
+    await expectFits(page, 'game w10-8 (pt)');
+  });
+  test('win modal (pt)', async ({ page }) => {
+    await open(page, PT(), '/?level=w1-1&solution=1');
+    await page.locator('.big-go').click();
+    await page.locator('.gamefoot .btn.play').click();
+    await expect(page.locator('.modal .win')).toBeVisible({ timeout: 15_000 });
+    await settle(page, 900);
+    await expectFits(page, 'win modal (pt)');
+  });
+  test('settings (pt)', async ({ page }) => {
+    await open(page, PT());
+    await (await titleItem(page, /Configurações|Ajustes|Settings/i)).click();
+    await expect(page.locator('.panel.settings')).toBeVisible();
+    await expectFits(page, 'settings (pt)');
+  });
+});
+
 test.describe('notebook', () => {
   ['experiments', 'story', 'badges', 'shop'].forEach((name, i) => {
     test(`notebook: ${name}`, async ({ page }) => {

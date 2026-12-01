@@ -4,13 +4,15 @@ import { GameView, goalText, partIcon } from '../game';
 import { L, T } from '../i18n';
 import { chispaSVG } from '../render/mascot';
 import { save, store } from '../storage';
-import { decodeLevel, encodeLevel } from '../share';
+import { decodeLevel, encodeLevel, levelLink } from '../share';
+import { tx } from './extraText';
+import { shareOut } from './shareOut';
 import { track } from '../achievements';
 import { confirmBox, h, icon, modal, toast } from './dom';
 import { pager } from './fit';
-import { mount, playLevel, setCurrent, titleScreen, topbar } from './screens';
+import { mount, playLevel, setCurrent, topbar, worldsScreen } from './screens';
 
-// The level editor and "my levels" (paused for now; loaded only when opened).
+// The level editor and "my levels" (opened from the last cards of the worlds screen; loaded only when opened).
 
 // ------------------------------------------------------------------ editor
 export function myLevelsScreen() {
@@ -34,7 +36,7 @@ export function myLevelsScreen() {
         } }, '🗑'))));
   }
   mount(h('main', { class: 'screen' },
-    topbar(T('myLevels'), () => titleScreen(), h('div', { class: 'row' },
+    topbar(T('myLevels'), () => worldsScreen(), h('div', { class: 'row' },
       h('button', { class: 'btn', onclick: () => importLevel() }, `📋 ${T('importCode')}`),
       h('button', { class: 'btn primary', onclick: () => editorScreen() }, `✨ ${T('newLevel')}`))),
     levels.length ? pager([...list.children] as HTMLElement[], 'mylevels') : list));
@@ -49,11 +51,45 @@ export function customToLevel(c: CustomLevel): LevelData {
   };
 }
 
+/** Sharing a level: a link that opens it straight in the game (through the share sheet, after the
+ *  adult gate) or the plain code to paste anywhere. */
 function shareLevel(c: CustomLevel) {
-  const code = encodeLevel(c);
-  track('shared', 1);
-  navigator.clipboard?.writeText(code).then(() => toast(T('copied'), 3500), () => showCode(code));
-  if (!navigator.clipboard) showCode(code);
+  let close = () => {};
+  const copy = () => {
+    close();
+    const code = encodeLevel(c);
+    track('shared', 1);
+    navigator.clipboard?.writeText(code).then(() => toast(T('copied'), 3500), () => showCode(code));
+    if (!navigator.clipboard) showCode(code);
+  };
+  const link = async () => {
+    close();
+    if (await shareOut({ title: T('appName'), text: tx('shareLevelText', { name: c.name }), url: levelLink(c) })) track('shared', 1);
+  };
+  close = modal(h('div', { class: 'confirm' },
+    h('p', {}, `🔗 ${c.name}`),
+    h('div', { class: 'row end' },
+      h('button', { class: 'btn', onclick: copy }, `📋 ${tx('copyCode')}`),
+      h('button', { class: 'btn primary', onclick: () => void link() }, `📤 ${tx('shareLink')}`))));
+}
+
+/** A level that arrived in a link (see main.ts): save it and play it, or leave it. */
+export function receiveSharedLevel(c: CustomLevel | null) {
+  if (!c) { toast(tx('sharedBad'), 4000); return; }
+  let close = () => {};
+  close = modal(h('div', { class: 'confirm shared-level' },
+    h('div', { class: 'mascot', html: chispaSVG(80, 'wow') }),
+    h('h3', {}, `📬 ${tx('sharedTitle')}`),
+    h('p', {}, tx('sharedAsk', { name: c.name })),
+    h('div', { class: 'row end' },
+      h('button', { class: 'btn ghost', onclick: () => close() }, T('back')),
+      h('button', { class: 'btn primary', onclick: () => {
+        close();
+        store().custom.push(c);
+        save();
+        track('imported', 1);
+        playLevel(customToLevel(c), { custom: c });
+      } }, `▶ ${tx('sharedPlay')}`))));
 }
 function showCode(code: string) {
   const ta = h('textarea', { class: 'code', readonly: true, rows: 5 }, code) as HTMLTextAreaElement;

@@ -19,20 +19,20 @@ import { inGame, titleScreen } from './screens';
  */
 
 const S = {
-  breakTitle: { es: '¡Llevamos un buen rato inventando!', en: 'We’ve been inventing for a good while!' },
-  breakAsk: { es: '¿Y si probamos en la vida real el experimento {c}?', en: 'How about trying {c} in real life?' },
-  breakAskPlain: { es: '¿Y si hacemos una pausa, tomamos agua y estiramos las piernas?', en: 'How about a break: a glass of water and a little stretch?' },
-  snooze: { es: 'Seguir un ratito', en: 'Keep going a bit' },
-  pause: { es: '¡Dale, pausa!', en: 'OK, let’s pause!' },
-  pauseTitle: { es: '¡Pausa de inventor!', en: 'Inventor’s break!' },
-  pauseText: { es: 'Tomá agua, mirá lejos por la ventana y mové el cuerpo. Tu invento te espera acá: todo quedó guardado.', en: 'Have some water, look far out of the window and move around. Your invention waits for you here: everything is saved.' },
-  ok: { es: '¡Listo!', en: 'Done!' },
-  dayTitle: { es: '¡Por hoy terminamos{n}!', en: 'That’s it for today{n}!' },
-  dayText: { es: 'Inventamos un montón. Todo lo que hiciste quedó guardado, y mañana seguimos desde acá.', en: 'We invented a lot. Everything you made is saved, and tomorrow we’ll carry on from here.' },
-  dayIdea: { es: 'Idea para lo que queda del día', en: 'An idea for the rest of the day' },
-  dayBye: { es: '¡Nos vemos mañana! 👋', en: 'See you tomorrow! 👋' },
-  dayAdult: { es: 'Para adultos: seguir hoy', en: 'Grown-ups: keep playing today' },
-  dayRest: { es: 'Dibujá en un papel el invento más loco que se te ocurra. ¡Mañana lo armamos!', en: 'Draw the craziest invention you can think of on paper. Tomorrow we’ll build it!' },
+  breakTitle: { es: '¡Llevamos un buen rato inventando!', en: 'We’ve been inventing for a good while!', pt: 'Já faz um tempão que estamos inventando!' },
+  breakAsk: { es: '¿Y si probamos en la vida real el experimento {c}?', en: 'How about trying {c} in real life?', pt: 'Que tal testar na vida real a versão caseira {c}?' },
+  breakAskPlain: { es: '¿Y si hacemos una pausa, tomamos agua y estiramos las piernas?', en: 'How about a break: a glass of water and a little stretch?', pt: 'Que tal uma pausa para beber água e esticar as pernas?' },
+  snooze: { es: 'Seguir un ratito', en: 'Keep going a bit', pt: 'Mais um pouquinho' },
+  pause: { es: '¡Dale, pausa!', en: 'OK, let’s pause!', pt: 'Bora, pausa!' },
+  pauseTitle: { es: '¡Pausa de inventor!', en: 'Inventor’s break!', pt: 'Pausa de inventor!' },
+  pauseText: { es: 'Tomá agua, mirá lejos por la ventana y mové el cuerpo. Tu invento te espera acá: todo quedó guardado.', en: 'Have some water, look far out of the window and move around. Your invention waits for you here: everything is saved.', pt: 'Beba água, olhe bem longe pela janela e mexa o corpo. Sua invenção espera você aqui: ficou tudo salvo.' },
+  ok: { es: '¡Listo!', en: 'Done!', pt: 'Pronto!' },
+  dayTitle: { es: '¡Por hoy terminamos{n}!', en: 'That’s it for today{n}!', pt: 'Por hoje é só{n}!' },
+  dayText: { es: 'Inventamos un montón. Todo lo que hiciste quedó guardado, y mañana seguimos desde acá.', en: 'We invented a lot. Everything you made is saved, and tomorrow we’ll carry on from here.', pt: 'Inventamos um montão. Tudo o que você fez ficou salvo, e amanhã continuamos daqui.' },
+  dayIdea: { es: 'Idea para lo que queda del día', en: 'An idea for the rest of the day', pt: 'Uma ideia para o resto do dia' },
+  dayBye: { es: '¡Nos vemos mañana! 👋', en: 'See you tomorrow! 👋', pt: 'Até amanhã! 👋' },
+  dayAdult: { es: 'Para adultos: seguir hoy', en: 'Grown-ups: keep playing today', pt: 'Para adultos: continuar hoje' },
+  dayRest: { es: 'Dibujá en un papel el invento más loco que se te ocurra. ¡Mañana lo armamos!', en: 'Draw the craziest invention you can think of on paper. Tomorrow we’ll build it!', pt: 'Desenhe num papel a invenção mais maluca que você imaginar. Amanhã a gente monta!' },
 } satisfies Record<string, LStr>;
 const t = (k: keyof typeof S, vars: Record<string, string> = {}) => L(S[k]).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
 

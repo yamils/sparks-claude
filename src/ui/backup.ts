@@ -1,4 +1,5 @@
-import { L } from '../i18n';
+import { L, LOCALE, getLang } from '../i18n';
+import type { LStr } from '../core/types';
 import { chispaSVG } from '../render/mascot';
 import { COLORS } from '../shop';
 import {
@@ -16,57 +17,59 @@ import './backup.css';
  * never sends anything anywhere.
  */
 const S = {
-  title: { es: 'Copia de seguridad', en: 'Backup' },
+  title: { es: 'Copia de seguridad', en: 'Backup', pt: 'Cópia de segurança' },
   intro: {
     es: 'Guardá las estrellas, medallas y cosas de la tienda por si se borran los datos del navegador o cambiás de dispositivo. La copia queda en tu dispositivo; vos elegís dónde guardarla.',
     en: 'Keep stars, badges and shop items safe in case the browser data is cleared or you change devices. The backup stays on your device; you choose where to keep it.',
+    pt: 'Guarde as estrelas, medalhas e coisas da loja caso os dados do navegador sejam apagados ou você troque de aparelho. A cópia fica no seu aparelho; você escolhe onde guardá-la.',
   },
-  what: { es: 'Qué guardar:', en: 'What to save:' },
-  all: { es: 'Todos', en: 'Everyone' },
-  noName: { es: 'Sin nombre', en: 'No name' },
-  saveFile: { es: 'Guardar copia', en: 'Save backup' },
-  sendFile: { es: 'Enviar copia', en: 'Send backup' },
-  copyCode: { es: 'Copiar código', en: 'Copy code' },
-  restore: { es: 'Recuperar copia', en: 'Restore backup' },
-  close: { es: 'Cerrar', en: 'Close' },
-  back: { es: 'Volver', en: 'Back' },
-  saved: { es: 'Copia guardada (mirá en Descargas)', en: 'Backup saved (check Downloads)' },
-  codeTitle: { es: 'Código de la copia', en: 'Backup code' },
-  codeHelp: { es: 'Copialo y pegalo en una nota o en un mensaje para vos. Para recuperarlo, pegalo en «Recuperar copia».', en: 'Copy it and paste it into a note or a message to yourself. To restore it, paste it in “Restore backup”.' },
-  copy: { es: 'Copiar', en: 'Copy' },
-  copied: { es: '¡Código copiado!', en: 'Code copied!' },
-  copyFail: { es: 'Mantené apretado el código para copiarlo', en: 'Press and hold the code to copy it' },
-  restoreHelp: { es: 'Elegí el archivo de la copia o pegá el código.', en: 'Pick the backup file or paste the code.' },
-  pickFile: { es: 'Elegir archivo', en: 'Choose file' },
-  paste: { es: 'Pegá el código acá', en: 'Paste the code here' },
-  readCode: { es: 'Leer código', en: 'Read code' },
-  found: { es: 'Encontramos esta copia', en: 'We found this backup' },
-  from: { es: 'Del', en: 'From' },
-  players1: { es: '1 jugador', en: '1 player' },
-  playersN: { es: '{n} jugadores', en: '{n} players' },
-  badges: { es: 'medallas', en: 'badges' },
-  how: { es: '¿Qué hacemos?', en: 'What should we do?' },
-  merge: { es: 'Sumar a los de acá', en: 'Add to the ones here' },
-  replace: { es: 'Reemplazar todo', en: 'Replace everything' },
+  what: { es: 'Qué guardar:', en: 'What to save:', pt: 'O que guardar:' },
+  all: { es: 'Todos', en: 'Everyone', pt: 'Todos' },
+  noName: { es: 'Sin nombre', en: 'No name', pt: 'Sem nome' },
+  saveFile: { es: 'Guardar copia', en: 'Save backup', pt: 'Salvar cópia' },
+  sendFile: { es: 'Enviar copia', en: 'Send backup', pt: 'Enviar cópia' },
+  copyCode: { es: 'Copiar código', en: 'Copy code', pt: 'Copiar código' },
+  restore: { es: 'Recuperar copia', en: 'Restore backup', pt: 'Recuperar cópia' },
+  close: { es: 'Cerrar', en: 'Close', pt: 'Fechar' },
+  back: { es: 'Volver', en: 'Back', pt: 'Voltar' },
+  saved: { es: 'Copia guardada (mirá en Descargas)', en: 'Backup saved (check Downloads)', pt: 'Cópia salva (veja em Downloads)' },
+  codeTitle: { es: 'Código de la copia', en: 'Backup code', pt: 'Código da cópia' },
+  codeHelp: { es: 'Copialo y pegalo en una nota o en un mensaje para vos. Para recuperarlo, pegalo en «Recuperar copia».', en: 'Copy it and paste it into a note or a message to yourself. To restore it, paste it in “Restore backup”.', pt: 'Copie e cole numa nota ou numa mensagem para você mesmo. Para recuperar, cole em “Recuperar cópia”.' },
+  copy: { es: 'Copiar', en: 'Copy', pt: 'Copiar' },
+  copied: { es: '¡Código copiado!', en: 'Code copied!', pt: 'Código copiado!' },
+  copyFail: { es: 'Mantené apretado el código para copiarlo', en: 'Press and hold the code to copy it', pt: 'Toque e segure o código para copiar' },
+  restoreHelp: { es: 'Elegí el archivo de la copia o pegá el código.', en: 'Pick the backup file or paste the code.', pt: 'Escolha o arquivo da cópia ou cole o código.' },
+  pickFile: { es: 'Elegir archivo', en: 'Choose file', pt: 'Escolher arquivo' },
+  paste: { es: 'Pegá el código acá', en: 'Paste the code here', pt: 'Cole o código aqui' },
+  readCode: { es: 'Leer código', en: 'Read code', pt: 'Ler código' },
+  found: { es: 'Encontramos esta copia', en: 'We found this backup', pt: 'Encontramos esta cópia' },
+  from: { es: 'Del', en: 'From', pt: 'De' },
+  players1: { es: '1 jugador', en: '1 player', pt: '1 jogador' },
+  playersN: { es: '{n} jugadores', en: '{n} players', pt: '{n} jogadores' },
+  badges: { es: 'medallas', en: 'badges', pt: 'medalhas' },
+  how: { es: '¿Qué hacemos?', en: 'What should we do?', pt: 'O que vamos fazer?' },
+  merge: { es: 'Sumar a los de acá', en: 'Add to the ones here', pt: 'Somar aos daqui' },
+  replace: { es: 'Reemplazar todo', en: 'Replace everything', pt: 'Substituir tudo' },
   confirmReplace: {
     es: 'Se van a borrar los jugadores de este dispositivo ({names}) y en su lugar quedan los de la copia. ¿Seguimos?',
     en: 'The players on this device ({names}) will be removed and the ones in the backup will take their place. Go ahead?',
+    pt: 'Os jogadores deste aparelho ({names}) serão apagados e os da cópia ficarão no lugar deles. Continuamos?',
   },
-  yesReplace: { es: 'Sí, reemplazar', en: 'Yes, replace' },
-  doneTitle: { es: '¡Listo!', en: 'All done!' },
-  done: { es: 'Recuperamos {n}. Ya pueden seguir jugando donde lo dejaron.', en: 'We restored {n}. You can keep playing where you left off.' },
-  go: { es: 'Seguir jugando', en: 'Keep playing' },
-  reading: { es: 'Leyendo…', en: 'Reading…' },
+  yesReplace: { es: 'Sí, reemplazar', en: 'Yes, replace', pt: 'Sim, substituir' },
+  doneTitle: { es: '¡Listo!', en: 'All done!', pt: 'Pronto!' },
+  done: { es: 'Recuperamos {n}. Ya pueden seguir jugando donde lo dejaron.', en: 'We restored {n}. You can keep playing where you left off.', pt: 'Recuperamos {n}. Já dá para continuar jogando de onde pararam.' },
+  go: { es: 'Seguir jugando', en: 'Keep playing', pt: 'Continuar jogando' },
+  reading: { es: 'Leyendo…', en: 'Reading…', pt: 'Lendo…' },
   err: {
-    empty: { es: 'No hay nada para leer. Elegí un archivo o pegá un código.', en: 'There’s nothing to read. Pick a file or paste a code.' },
-    tooBig: { es: 'Eso es demasiado grande para ser una copia del Taller.', en: 'That’s too big to be a Spark’s Workshop backup.' },
-    notJson: { es: 'Eso no parece una copia del Taller de Chispa. Revisá que sea el archivo o código correcto (completo).', en: 'That doesn’t look like a Spark’s Workshop backup. Check that it’s the right file or code, and that it’s complete.' },
-    foreign: { es: 'Eso no parece una copia del Taller de Chispa. Revisá que sea el archivo o código correcto (completo).', en: 'That doesn’t look like a Spark’s Workshop backup. Check that it’s the right file or code, and that it’s complete.' },
-    newer: { es: 'Esta copia es de una versión más nueva del juego. Actualizá el juego y probá otra vez.', en: 'This backup comes from a newer version of the game. Update the game and try again.' },
-    noPlayers: { es: 'La copia no tiene jugadores para recuperar.', en: 'The backup has no players to restore.' },
-  } as Record<BackupError, { es: string; en: string }>,
+    empty: { es: 'No hay nada para leer. Elegí un archivo o pegá un código.', en: 'There’s nothing to read. Pick a file or paste a code.', pt: 'Não há nada para ler. Escolha um arquivo ou cole um código.' },
+    tooBig: { es: 'Eso es demasiado grande para ser una copia del Taller.', en: 'That’s too big to be a Spark’s Workshop backup.', pt: 'Isso é grande demais para ser uma cópia da Oficina.' },
+    notJson: { es: 'Eso no parece una copia del Taller de Chispa. Revisá que sea el archivo o código correcto (completo).', en: 'That doesn’t look like a Spark’s Workshop backup. Check that it’s the right file or code, and that it’s complete.', pt: 'Isso não parece uma cópia da Oficina da Faísca. Confira se é o arquivo ou código certo (completo).' },
+    foreign: { es: 'Eso no parece una copia del Taller de Chispa. Revisá que sea el archivo o código correcto (completo).', en: 'That doesn’t look like a Spark’s Workshop backup. Check that it’s the right file or code, and that it’s complete.', pt: 'Isso não parece uma cópia da Oficina da Faísca. Confira se é o arquivo ou código certo (completo).' },
+    newer: { es: 'Esta copia es de una versión más nueva del juego. Actualizá el juego y probá otra vez.', en: 'This backup comes from a newer version of the game. Update the game and try again.', pt: 'Esta cópia é de uma versão mais nova do jogo. Atualize o jogo e tente de novo.' },
+    noPlayers: { es: 'La copia no tiene jugadores para recuperar.', en: 'The backup has no players to restore.', pt: 'A cópia não tem jogadores para recuperar.' },
+  } as Record<BackupError, LStr>,
 };
-const t = (s: { es: string; en: string }, vars: Record<string, string | number> = {}) =>
+const t = (s: LStr, vars: Record<string, string | number> = {}) =>
   L(s).replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
 const playersLabel = (n: number) => (n === 1 ? t(S.players1) : t(S.playersN, { n }));
 
@@ -200,7 +203,7 @@ export function openBackup(): void {
 
   // ---------------------------------------------------------------- preview + apply
   const preview = (b: ParsedBackup) => {
-    const date = b.created && !isNaN(Date.parse(b.created)) ? new Date(b.created).toLocaleDateString(L({ es: 'es-AR', en: 'en-GB' })) : '';
+    const date = b.created && !isNaN(Date.parse(b.created)) ? new Date(b.created).toLocaleDateString(LOCALE[getLang()]) : '';
     const list = h('div', { class: 'bk-players' }, ...b.players.map((p) =>
       h('div', { class: 'bk-player' },
         h('span', { class: 'pmascot', html: chispaSVG(40, 'happy', { color: COLORS[p.data.look.color] ?? COLORS.orange, hat: p.data.look.hat }) }),

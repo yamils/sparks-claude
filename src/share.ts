@@ -60,3 +60,16 @@ export function decodeLevel(code: string): CustomLevel | null {
     return null;
   }
 }
+
+/** The public web version: shared links open there (the Android app can open them too). */
+export const PUBLIC_URL = 'https://yamils.github.io/sparks-claude/';
+const HASH = '#nivel=';
+
+/** A link that opens the level straight in the game, e.g. https://…/#nivel=eyJu… */
+export const levelLink = (c: CustomLevel) => PUBLIC_URL + HASH + encodeLevel(c).slice(PREFIX.length);
+
+/** The level inside a link's hash (location.hash), or null if there is none or it is broken. */
+export function levelFromHash(hash: string): CustomLevel | null | undefined {
+  if (!hash.startsWith(HASH)) return undefined;
+  try { return decodeLevel(PREFIX + decodeURIComponent(hash.slice(HASH.length))); } catch { return null; }
+}
