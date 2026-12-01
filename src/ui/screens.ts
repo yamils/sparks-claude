@@ -469,7 +469,6 @@ function progressStrip() {
 export function titleScreen() {
   if (!store().profile.onboarded) return onboardingScreen(1);
   const next = nextToPlay();
-  const name = playerName();
   checkAchievements(true);
   const unseen = unseenCount();
   const shopNew = newAffordable().length > 0;
@@ -501,10 +500,8 @@ export function titleScreen() {
   const el = h('main', { class: 'screen home' },
     canvas, sparkles, hint,
     h('div', { class: 'home-left' },
+      homeLogo(),
       h('div', { class: 'home-panel' },
-        h('button', { class: 'player-chip', onclick: () => playersModal(), 'aria-label': T('whoPlays') },
-          h('span', { html: chispaSVG(30) }), h('span', {}, name || T('noName')), h('span', { class: 'swap' }, '⇄')),
-        h('h1', { class: 'home-logo' }, T('appName')),
         heroCard(next),
         h('nav', { class: 'tiles', 'aria-label': T('appName') },
           tile('🗺️', T('worlds'), () => worldsScreen()),
@@ -513,7 +510,7 @@ export function titleScreen() {
           // the level editor is paused for now (myLevelsScreen stays in the code); the shop takes its place
           tile('🛍️', T('shop'), () => openShop(), shopNew ? h('span', { class: 'dot', title: T('newInShop'), 'aria-label': T('newInShop') }, '!') : null)),
         progressStrip())),
-    h('div', { class: 'host' }, h('div', { class: 'host-bubble' }, say), host),
+    h('div', { class: 'host' }, h('div', { class: 'host-bubble' }, h('span', { class: 'tail-fill', 'aria-hidden': 'true' }), say), host),
     h('button', { class: 'btn icon round home-gear', 'aria-label': T('moreOptions'), title: T('moreOptions'), html: icon('gear'), onclick: () => optionsSheet() }),
     h('p', { class: 'dedication' }, T('dedication')),
   );
@@ -535,12 +532,29 @@ export function titleScreen() {
   if (needsFreshStartOffer()) setTimeout(freshStartOffer, 400);
 }
 
+/**
+ * The game's logo, drawn like the intro animation's title (white letters, ink outline, orange
+ * shadow) and big. The last word gets its own large line so it reads well in the narrow column.
+ */
+function homeLogo() {
+  const words = T('appName').split(' ');
+  const last = words.pop()!;
+  let i = 0;
+  const letters = (txt: string) => [...txt].map((ch) => h('span', { class: ch === ' ' ? 'il sp' : 'il', style: { animationDelay: `${0.05 + i++ * 0.035}s` } }, ch === ' ' ? '\u00a0' : ch));
+  return h('h1', { class: 'home-logo', 'aria-label': T('appName') },
+    h('span', { class: 'lg-top', 'aria-hidden': 'true' }, ...letters(words.join(' '))),
+    h('span', { class: 'lg-main', 'aria-hidden': 'true' }, ...letters(last)));
+}
+
 /** The ⚙️ corner menu: settings, fullscreen, install, backup and (behind the parental gate) the families section. */
 function optionsSheet() {
   let close = () => {};
   const item = (emoji: string, label: string, fn: () => void, cls = '') =>
     h('button', { class: `btn sheet-item ${cls}`, onclick: () => { close(); fn(); } }, h('span', { class: 'sheet-ic', 'aria-hidden': 'true' }, emoji), h('span', {}, label));
-  const items: HTMLElement[] = [item('⚙️', T('settings'), () => settingsModal())];
+  const items: HTMLElement[] = [
+    item('👤', `${T('whoPlays')} · ${playerName() || T('noName')}`, () => playersModal()),
+    item('⚙️', T('settings'), () => settingsModal()),
+  ];
   if (canFullscreen()) items.push(isFullscreen() ? item('🗗', T('exitFullscreen'), () => toggleFullscreen()) : item('⛶', T('fullscreen'), () => toggleFullscreen()));
   if (canInstall()) items.push(item('📲', T('installApp'), async () => { if (await install()) toast(`📲 ${T('installed')}`); }, 'install-btn'));
   // backup can share files out of the app and overwrite progress: grown-ups only
