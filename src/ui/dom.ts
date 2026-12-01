@@ -1,4 +1,7 @@
 import { audio } from '../audio';
+import { L } from '../i18n';
+
+const CLOSE = { es: 'Cerrar', en: 'Close', pt: 'Fechar' };
 
 type Child = Node | string | null | undefined | false;
 type Attrs = Record<string, any>;
@@ -36,9 +39,15 @@ export function modal(content: HTMLElement, opts: { onClose?: () => void; dismis
   const back = h('div', { class: 'modal-back' });
   const box = h('div', { class: 'modal', role: 'dialog', 'aria-modal': 'true' }, content);
   back.append(box);
+  // a visible way out: a ✕ in the corner of every dialog that can be dismissed
+  // (tapping outside still works; dialogs that bring their own ✕ keep it)
+  let close = () => {};
+  if (opts.dismissable !== false && !content.querySelector('.bk-x, .modal-x')) {
+    box.append(h('button', { class: 'btn icon tiny modal-x', 'aria-label': L(CLOSE), title: L(CLOSE), html: '✕', onclick: () => close() }));
+  }
   // every dialog shrinks to fit small screens instead of scrolling
   queueMicrotask(() => import('./fit').then((f) => f.fitPanel(box, { min: 0.45, margin: 8 })));
-  const close = () => { back.classList.add('out'); setTimeout(() => back.remove(), 200); opts.onClose?.(); };
+  close = () => { back.classList.add('out'); setTimeout(() => back.remove(), 200); opts.onClose?.(); };
   if (opts.dismissable !== false) back.addEventListener('pointerdown', (e) => { if (e.target === back) close(); });
   document.body.append(back);
   return close;

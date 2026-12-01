@@ -1,6 +1,6 @@
 {
   "name": "El Taller de Yamil",
-  "short_name": "Chispa",
+  "short_name": "Taller de Yamil",
   "description": "Un juego de inventos para aprender física armando máquinas locas.",
   "start_url": "./",
   "scope": "./",

@@ -6,7 +6,9 @@ import '@fontsource/nunito/latin-700.css';
 import '@fontsource/nunito/latin-800.css';
 import './style.css';
 import { audio } from './audio';
-import { setLang } from './i18n';
+import { T, setLang } from './i18n';
+import { h } from './ui/dom';
+import { chispaSVG } from './render/mascot';
 import { levelFromHash } from './share';
 import { editorModule } from './ui/lazy';
 import { load, store } from './storage';
@@ -26,6 +28,9 @@ audio.soundOn = s.sound;
 audio.musicOn = s.music;
 document.addEventListener('pointerdown', () => audio.unlock(), { once: true });
 applyLook();
+// phones held upright: every screen asks to turn the phone (the game needs a landscape board)
+document.body.append(h('div', { class: 'rotate-all', role: 'status', 'aria-live': 'polite' },
+  h('div', { class: 'mascot', html: chispaSVG(110) }), h('p', {}, `🔄 ${T('rotatePhone')}`)));
 onUnlock(celebrate);
 // healthy breaks: play time per day (on this device only), break suggestions, optional daily limit
 startWellbeing();

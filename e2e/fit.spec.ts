@@ -18,14 +18,14 @@ test.describe('first run', () => {
     await expectFits(page, 'who plays');
   });
 
-  test('adult profile: gate, then the worlds', async ({ page }) => {
+  test('adult profile: gate, then the tutorial', async ({ page }) => {
     await open(page, null);
     await btn(page, /Prefiero no decirlo|Skip/i).click();
     await page.locator('.mode-card').nth(1).click();
     expect(await passAdultGate(page, () => expectFits(page, 'adult gate (onboarding)')), 'choosing "grown-up" must ask for the adult gate').toBe(true);
-    await expect(page.locator('.world').first()).toBeAttached();
+    await expect(page.locator('.game')).toBeVisible();
     await expect(page.locator('body.adult')).toBeAttached();
-    await expectFits(page, 'worlds (adult)');
+    await expectFits(page, 'tutorial (adult)');
   });
 
   test('tutorial + skip', async ({ page }) => {
@@ -380,7 +380,7 @@ test.describe('notebook', () => {
 });
 
 test.describe('settings and families', () => {
-  ['general', 'game', 'breaks', 'accessibility'].forEach((name, i) => {
+  ['general', 'sound', 'game', 'breaks', 'accessibility'].forEach((name, i) => {
     test(`settings: ${name}`, async ({ page }) => {
       await open(page, SEED());
       await (await titleItem(page, /Ajustes|Settings/i)).click();

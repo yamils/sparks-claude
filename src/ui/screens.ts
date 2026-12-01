@@ -375,6 +375,7 @@ function weeklyCard() {
   const ch = w ? challengesOf(w.level).find((c) => c.id === w.ch) : undefined;
   const open = !!w && !!meta;
   const go = async () => {
+    const w = weeklyNow();
     if (!w) { toast(tx('weeklyLocked')); return; }
     const lm = await loading(loadLevels());
     const lv = lm.levelById(w.level);
@@ -389,7 +390,13 @@ function weeklyCard() {
       h('div', { class: 'wtopic' }, meta ? `${levelLabel(meta)} · ${ch ? challengeDesc(ch) : ''}` : ''),
       h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, !open ? '🔒' : w!.done ? `✅ ${tx('weeklyDone')}` : tx('weeklyBonus', { n: WEEKLY_STARS })))));
   // the challenges come with the level data: once it is here, the card fills in
-  if (!levelsNow()) void loadLevels().then(() => { if (card.isConnected) card.replaceWith(weeklyCard()); }).catch(() => {});
+  // (in place: the carousel keeps track of this very element)
+  if (!levelsNow()) void loadLevels().then(() => {
+    if (!card.isConnected) return;
+    const fresh = weeklyCard();
+    card.className = fresh.className;
+    card.replaceChildren(...fresh.childNodes);
+  }).catch(() => {});
   return card;
 }
 function creatorCard() {
@@ -407,13 +414,12 @@ function creatorCard() {
 }
 
 // ------------------------------------------------------------------ title
-/** After the name and who plays: kids go straight to the guided tutorial; adults to the worlds,
- *  where the tutorial is still the first card. */
+/** After the name and who plays: straight to the guided tutorial (about a minute; it can be
+ *  skipped). It is the only place that shows how to place, turn and stretch a part. */
 function finishOnboarding() {
   const s = store();
   s.profile.mode = 'explorer';
   s.profile.onboarded = true;
-  if (isAdult()) { s.tutorialDone = true; save(); worldsScreen(); return; }
   save();
   playTutorial();
 }
@@ -861,10 +867,10 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
     worldDone ? h('div', { class: 'world-done' }, `🎉 ${chispa('worldDone')}`) : null,
     elegantPar ? h('div', { class: 'elegant' }, T('elegant', { n: String(elegantPar) })) : null,
     unlocks.otherWay ? h('div', { class: 'elegant other-way' }, T('otherWay')) : null,
-    !testing && unlocks.experiment && challengesOf(lv.id).length ? h('div', { class: 'elegant ch-unlocked' }, T('chUnlocked', { n: String(challengesOf(lv.id).length) })) : null,
+    !testing && unlocks.experiment && challengesOf(lv.id).length ? h('div', { class: 'elegant ch-unlocked' }, (challengesOf(lv.id).length === 1 ? T('chUnlocked1') : T('chUnlocked', { n: String(challengesOf(lv.id).length) }))) : null,
     !testing && L(lv.concept.title) ? h('p', { class: 'learned' }, `💡 ${T('youLearned')}: `, h('strong', {}, L(lv.concept.title))) : null,
     rewards.childElementCount ? rewards : null,
-    !testing && stars < 3 ? h('p', { class: 'more-stars' }, `⭐ ${T('moreStars')}`) : (!testing && par && !elegantPar && !store().elegant[lv.id] ? h('p', { class: 'more-stars' }, T('elegantGoal', { n: String(par) })) : null),
+    !testing && stars < 3 ? h('p', { class: 'more-stars' }, `⭐ ${T('moreStars')}`) : (!testing && par && !elegantPar && !store().elegant[lv.id] ? h('p', { class: 'more-stars' }, (par === 1 ? T('elegantGoal1') : T('elegantGoal', { n: String(par) }))) : null),
     sibling ? h('p', { class: 'sib-line' }, sibling) : null,
     // the main choices stay big; watching again, slow motion and recording live under "Más ▾"
     h('div', { class: 'row win-actions' },

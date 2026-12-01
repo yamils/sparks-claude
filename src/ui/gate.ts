@@ -1,4 +1,5 @@
 import { T } from '../i18n';
+import { isAdult } from '../storage';
 import { h, modal, toast } from './dom';
 
 /**
@@ -27,6 +28,8 @@ export function gateQuestion() {
 
 /** Resolves true when an adult answered correctly (or did so a moment ago). */
 export function adultGate(): Promise<boolean> {
+  // an adult profile already passed this when it was made adult: don't ask grown-ups again and again
+  if (isAdult()) return Promise.resolve(true);
   if (Date.now() - passedAt < GRACE_MS) return Promise.resolve(true);
   return new Promise((res) => {
     let settled = false;

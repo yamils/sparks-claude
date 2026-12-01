@@ -28,6 +28,8 @@ const W = {
   today: { es: 'Hoy jugó {t}.', en: 'Played {t} today.', pt: 'Hoje jogou {t}.' },
 };
 /** the version line at the bottom of Settings (testers quote it in their feedback) */
+/** short lists per tab: a long one would shrink the whole panel on landscape phones */
+const SOUND_TAB = { es: 'Sonido', en: 'Sound', pt: 'Som' };
 const VERSION_LABEL = { es: 'Versión de prueba', en: 'Test version', pt: 'Versão de teste' };
 const w = (k: keyof typeof W, vars: Record<string, string> = {}) => L(W[k]).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
 
@@ -43,6 +45,14 @@ export function settingsModal(tab = 0) {
     return h('div', { class: 'setting' }, h('span', {}, label), row);
   };
   const onOff = (label: string, val: boolean, set: (v: boolean) => void) => seg(label, [['1', T('on')], ['0', T('off')]], val ? '1' : '0', (v) => set(v === '1'));
+  // who plays this profile: making it an adult one is for grown-ups too (it turns the breaks off)
+  const ageRow = () => h('div', { class: 'setting' }, h('span', {}, T('profileAge')), h('div', { class: 'seg' },
+      ...(['kid', 'adult'] as const).map((g) => h('button', { class: `btn small ${(s.profile.age ?? 'kid') === g ? 'primary' : ''}`, onclick: async () => {
+        if ((s.profile.age ?? 'kid') === g) return;
+        close();
+        if (g === 'kid' || await adultGate()) { s.profile.age = g; save(); applyLook(); }
+        settingsModal(tab);
+      } }, g === 'kid' ? `🧒 ${T('ageKidShort')}` : `🧑 ${T('ageAdultShort')}`))));
   const pages: [string, () => HTMLElement[]][] = [
     [T('tabGeneral'), () => [
       (() => {
@@ -52,6 +62,9 @@ export function settingsModal(tab = 0) {
       })(),
       ...(gendered() ? [seg(T('howCallYou'), [['o', T('iAmO')], ['a', T('iAmA')]], s.profile.g, (v) => { s.profile.g = v as any; save(); })] : []),
       seg(T('language'), LANGS, getLang(), (v) => { s.lang = v as any; setLang(s.lang); save(); rerender(); }),
+      ageRow(),
+    ]],
+    [L(SOUND_TAB), () => [
       onOff(T('sound'), s.sound, (v) => { s.sound = v; audio.soundOn = v; save(); }),
       onOff(T('music'), s.music, (v) => { s.music = v; audio.unlock(); audio.setMusic(v); save(); }),
       ...(voiceAvailable() ? [onOff(T('voice'), s.voice, (v) => { s.voice = v; save(); if (v) speak(T('voiceHello'), true); })] : []),
@@ -83,17 +96,8 @@ export function settingsModal(tab = 0) {
         } }, v ? `${v} min` : w('off')));
         return h('div', { class: 'setting' }, h('span', {}, `🔒 ${label}`), row);
       };
-      // who plays this profile: making it an adult one is for grown-ups too (it turns the breaks off)
-      const ageRow = h('div', { class: 'setting' }, h('span', {}, T('profileAge')), h('div', { class: 'seg' },
-        ...(['kid', 'adult'] as const).map((g) => h('button', { class: `btn small ${(s.profile.age ?? 'kid') === g ? 'primary' : ''}`, onclick: async () => {
-          if ((s.profile.age ?? 'kid') === g) return;
-          close();
-          if (g === 'kid' || await adultGate()) { s.profile.age = g; save(); applyLook(); }
-          settingsModal(tab);
-        } }, g === 'kid' ? `🧒 ${T('ageKidShort')}` : `🧑 ${T('ageAdultShort')}`))));
-      if (isAdult()) return [ageRow, h('p', { class: 'setting-help' }, `☕ ${w('adultNoBreaks')}`)];
+      if (isAdult()) return [h('p', { class: 'setting-help' }, `☕ ${w('adultNoBreaks')}`)];
       return [
-        ageRow,
         gated(w('breakEvery'), BREAK_CHOICES, s.wellbeing.breakMin, (v) => { s.wellbeing.breakMin = v; }),
         h('p', { class: 'setting-help' }, `☕ ${w('breakHelp')}`),
         gated(w('daily'), DAILY_CHOICES, s.wellbeing.dailyMin, (v) => { s.wellbeing.dailyMin = v; }),

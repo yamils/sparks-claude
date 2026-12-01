@@ -13,7 +13,7 @@ import { h, icon, toast } from './ui/dom';
 import type { Brief } from './levels/briefs';
 import { chispa, personalize } from './chispa';
 import { track } from './achievements';
-import { speak, stopSpeaking, voiceAvailable } from './voice';
+import { speak } from './voice';
 import { CLUES } from './levels/clues';
 import { fitPanel } from './ui/fit';
 import { isAdult, save, store } from './storage';
@@ -75,6 +75,9 @@ export function goalText(g: Goal) {
     case 'knockPins': return T('gPins');
   }
 }
+
+/** the stop button after a run that didn't make it */
+const RETRY = { es: 'Ajustar', en: 'Adjust', pt: 'Ajustar' };
 
 export class GameView {
   el: HTMLElement;
@@ -227,27 +230,9 @@ export class GameView {
     // world settings live in the header so the bottom bar fits on small phones
     if (o.mode !== 'puzzle' && o.pickers !== false) header.append(h('div', { class: 'world-pickers' }, this.gravityPicker(), this.airPicker()));
     if (o.mode === 'puzzle') controls.append(h('button', { class: 'btn icon', title: T('clearAll'), 'aria-label': T('clearAll'), html: icon('reset'), onclick: () => this.clearMine() }));
-    // always-visible switch between the floating menu and two-finger gestures
-    const gestureBox = h('input', { type: 'checkbox', checked: this.gestureMode, 'aria-label': T('controlsGestures') }) as HTMLInputElement;
-    gestureBox.addEventListener('change', () => {
-      store().controls = gestureBox.checked ? 'gestures' : 'menu';
-      save();
-      audio.ui('click');
-      this.renderActionBar();
-      this.renderCoach();
-      if (gestureBox.checked && !store().stats.gestureTip) { store().stats.gestureTip = 1; this.say(T('gestureTip'), 9000); }
-    });
-    // always-visible switch for Chispa reading texts out loud (off by default)
-    const voiceBox = h('input', { type: 'checkbox', checked: store().voice, 'aria-label': T('voice') }) as HTMLInputElement;
-    voiceBox.addEventListener('change', () => {
-      store().voice = voiceBox.checked;
-      save();
-      audio.ui('click');
-      if (voiceBox.checked) speak(T('voiceHello'), true); else stopSpeaking();
-    });
-    controls.append(
-      ...(voiceAvailable() ? [h('label', { class: 'gesture-toggle voice-toggle', title: T('voice') }, voiceBox, h('span', {}, `🗣️ ${T('voiceShort')}`))] : []),
-      h('label', { class: 'gesture-toggle', title: T('controlsHelp') }, gestureBox, h('span', {}, `🤏🏻 ${T('twoFingers')}`)), this.playBtn);
+    // (the old "voice" and "2 fingers" checkboxes left the bar: voice lives in Settings › Sound; parts are
+    // rotated and resized with their floating buttons, and players who had turned gestures on keep them)
+    controls.append(this.playBtn);
 
     this.coachEl = h('div', { class: 'coach hidden', role: 'status', 'aria-live': 'polite' });
     this.viewCtl = this.viewControls();
@@ -892,9 +877,9 @@ export class GameView {
     else this.start();
   }
 
-  /** "¿Va a funcionar?" now and then: the 1st run of an unsolved level, then every 3rd (never in the tutorial, sandbox or custom levels) */
+  /** "¿Va a funcionar?" now and then: the 1st run of an unsolved level, then every 3rd (never in the tutorial, sandbox or custom levels, and not for adult profiles) */
   private wantsPrediction() {
-    return this.o.mode === 'puzzle' && !this.o.coach && !!this.o.brief && !(store().stars[this.o.level.id] > 0) && this.runsHere % 3 === 0;
+    return this.o.mode === 'puzzle' && !isAdult() && !this.o.coach && !!this.o.brief && !(store().stars[this.o.level.id] > 0) && this.runsHere % 3 === 0;
   }
 
   private askPrediction() {
@@ -1031,8 +1016,11 @@ export class GameView {
   }
 
   private updatePlayBtn() {
-    this.playBtn.innerHTML = this.running ? `${icon('stop')}<span>${T('stop')}</span>` : `${icon('play')}<span>${T('start')}</span>`;
+    // after a run that didn't make it, the stop button says what to do next and calls attention
+    const retry = this.running && this.toldNotYet && !this.won;
+    this.playBtn.innerHTML = this.running ? `${icon(retry ? 'reset' : 'stop')}<span>${retry ? L(RETRY) : T('stop')}</span>` : `${icon('play')}<span>${T('start')}</span>`;
     this.playBtn.classList.toggle('stopping', this.running);
+    this.playBtn.classList.toggle('retry', retry);
   }
 
   private frame(now: number) {
@@ -1227,6 +1215,7 @@ export class GameView {
     // ropes can swing for much longer, and waiting half a minute for "not yet" feels broken)
     if ((this.restFrames > 90 && this.sim.time > 2) || this.sim.time > 14) {
       this.toldNotYet = true;
+      this.updatePlayBtn();
       // adaptive help: after many tries Chispa shows the ghost part on her own
       // adaptive help: clues are offered from the 7th try, the ghost part only from the 10th
       const met = this.sim.goalStatus();
