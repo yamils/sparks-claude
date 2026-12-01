@@ -78,14 +78,8 @@ textarea, input { -webkit-user-select: text; user-select: text; }
 .pill { background: var(--card); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; color: #e9a300; }
 .pill span { color: var(--gold); }
 
-.title { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; }
-.title-hero h1 { font-size: clamp(40px, 7vw, 76px); margin: 4px 0 0; line-height: 1; color: var(--ink); letter-spacing: -1px;
-  text-shadow: 3px 3px 0 var(--gold), 6px 6px 0 rgba(45,35,71,.12); }
-.tagline { font-size: 22px; margin: 8px 0 0; color: var(--muted); font-weight: 700; }
 .mascot.big svg { animation: bob 2.6s ease-in-out infinite; }
 @keyframes bob { 50% { transform: translateY(-8px) rotate(-2deg); } }
-.menu { display: flex; flex-direction: column; gap: 14px; }
-.title-foot { display: flex; gap: 10px; }
 
 .worlds { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; max-width: 1100px; margin: 0 auto; }
 .world {
@@ -238,7 +232,6 @@ textarea, input { -webkit-user-select: text; user-select: text; }
   .gamebar { min-height: 52px; padding-top: 4px; padding-bottom: 4px; }
   .tool { width: 58px; height: 58px; }
   .btn.play { min-height: 52px; min-width: 120px; }
-  .title-hero .mascot.big svg { width: 90px; height: 90px; }
   .btn.big { min-height: 54px; font-size: 20px; }
 }
 @media (max-width: 760px) and (min-height: 561px) {
@@ -341,20 +334,6 @@ textarea, input { -webkit-user-select: text; user-select: text; }
 .mode-tag { align-self: flex-start; margin-top: 6px; background: var(--gold); border: 2px solid var(--ink); border-radius: 99px; padding: 2px 10px; font-weight: 800; font-size: 14px; }
 @media (max-width: 640px) { .modes { grid-template-columns: 1fr; } }
 
-/* ---------------------------------------------------------------- v2: title with live machine */
-.title { position: relative; overflow: hidden; background: #bfe9ff; }
-.title-demo { position: absolute; inset: 0; width: 100%; height: 100%; }
-.title-panel { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 22px 34px; background: rgba(255,243,220,.92); border: 4px solid var(--ink); border-radius: 30px; box-shadow: 0 8px 0 var(--ink); backdrop-filter: blur(3px); }
-.title .btn.big { flex-direction: column; gap: 0; line-height: 1.1; }
-.btn .sub { font-size: 14px; font-weight: 700; opacity: .9; }
-.menu-row { display: flex; gap: 10px; justify-content: center; }
-.menu-row .btn { flex: 1; }
-@media (max-height: 560px) {
-  .title-panel { padding: 10px 20px; gap: 8px; }
-  .title-hero h1 { font-size: 34px; }
-  .tagline { font-size: 16px; }
-}
-
 /* ---------------------------------------------------------------- v2: worlds & levels */
 .worlds { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
 .world { padding: 0; overflow: hidden; text-align: left; align-items: stretch; gap: 0; }
@@ -392,24 +371,6 @@ textarea, input { -webkit-user-select: text; user-select: text; }
   .big-go { grid-column: 1 / -1; }
 }
 
-.dedication {
-  position: absolute; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 1;
-  margin: 0; padding: 5px 14px; max-width: calc(100% - 24px); text-align: center;
-  background: rgba(255,243,220,.9); border: 2px solid var(--ink); border-radius: 99px;
-  font-size: 14px; font-weight: 700; color: var(--ink);
-}
-@media (max-height: 560px) { .dedication { font-size: 11px; bottom: 4px; padding: 2px 10px; } }
-@media (max-height: 560px) {
-  .title { justify-content: flex-start; padding-top: 8px; padding-bottom: 34px; overflow-y: auto; }
-  .title-hero .mascot { display: none; }
-  .title-hero h1 { font-size: 30px; }
-  .title .tagline { font-size: 14px; margin-top: 4px; }
-  .title .menu { gap: 6px; }
-  .title .btn.big { min-height: 44px; font-size: 18px; padding: 4px 20px; min-width: 240px; }
-  .title .btn .sub { font-size: 12px; }
-  .title .menu-row .btn { min-height: 38px; font-size: 15px; }
-  .title-foot .btn { min-height: 32px; font-size: 14px; }
-}
 .elegant { background: #e8f7ee; border: 3px solid var(--ink); border-radius: 14px; padding: 8px 12px; font-weight: 800; font-size: 17px; margin-top: 12px; }
 .medal { font-size: 20px; }
 .elegant.other-way { background: #fff3c4; }
@@ -567,9 +528,6 @@ ul.compact li { margin: 3px 0; }
   .rotate-hint .mascot svg { animation: tilt 2s ease-in-out infinite; }
   @keyframes tilt { 50% { transform: rotate(-90deg); } }
 }
-.title { justify-content: center; gap: 8px; }
-.title .dedication { position: relative; left: auto; bottom: auto; transform: none; z-index: 1; flex: 0 0 auto; }
-.title .title-panel { flex: 0 0 auto; }
 .lmeta { flex-wrap: wrap; gap: 2px 6px; justify-content: center; }
 .lmeta .gears span { font-size: 14px; }
 @media (max-height: 560px) {
@@ -580,9 +538,6 @@ ul.compact li { margin: 3px 0; }
 .toolbox.drop-remove { background: #ffe0e6; outline: 3px dashed var(--danger); outline-offset: -3px; border-radius: 14px; position: relative; }
 .toolbox.drop-remove::after { content: '🗑'; position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 30px; }
 .setting-help { font-size: 14px; color: var(--muted); font-weight: 600; margin: 2px 0 8px; line-height: 1.35; }
-.player-chip { position: absolute; top: -18px; left: 14px; display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 3px solid var(--ink); border-radius: 99px; padding: 2px 12px 2px 4px; font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 var(--ink); }
-.player-chip .swap { color: var(--primary); }
-.title-panel { position: relative; }
 .players { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
 .player { display: flex; align-items: center; gap: 8px; }
 .player-pick { flex: 1; display: flex; align-items: center; gap: 12px; border: 3px solid var(--ink); border-radius: 16px; background: #fff; padding: 4px 14px 4px 6px; font: inherit; cursor: pointer; box-shadow: 0 3px 0 var(--ink); text-align: left; }
@@ -681,7 +636,8 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 @keyframes popout { 0% { transform: translateY(40px) scale(0); } 60% { transform: translateY(-30px) scale(1.12, .92); } 80% { transform: translateY(0) scale(.94, 1.06); } 100% { transform: translateY(-6px) scale(1); } }
 .ispark { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; background: #ffd60a; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; animation: burst .8s ease-out forwards; }
 @keyframes burst { 0% { opacity: 1; transform: translate(0, 0) scale(.4); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.4) rotate(160deg); } }
-.intro-title { position: absolute; top: 62%; margin: 0; font-size: clamp(34px, 7vw, 72px); color: #fff; letter-spacing: -1px; text-shadow: 3px 3px 0 #ff8c42, 0 0 0 #2d2347, -2px -2px 0 #2d2347, 2px -2px 0 #2d2347, -2px 2px 0 #2d2347, 5px 5px 0 #2d2347; white-space: nowrap; }
+.intro-title { position: absolute; top: 62%; margin: 0; font-size: clamp(34px, 7vw, 72px); white-space: nowrap; }
+.intro-title .il { white-space: pre; }
 .il { display: inline-block; opacity: 0; transform: translateY(-60px); animation: drop .5s cubic-bezier(.3,1.7,.5,1) forwards; }
 @keyframes drop { to { opacity: 1; transform: none; } }
 .intro-tag { position: absolute; top: calc(62% + clamp(48px, 9vw, 90px)); margin: 0; color: #2d2347; font-weight: 800; font-size: clamp(16px, 2.4vw, 24px); opacity: 0; animation: tagin .5s 2.6s forwards; }
@@ -824,12 +780,6 @@ body.a11y-cb .btn.danger { background: #d55e00; }
   .goals.many .goal .gtxt { overflow: hidden; text-overflow: ellipsis; }
 }
 .fresh-start { max-width: 560px; } .fresh-start p { font-weight: 700; } .fresh-keep { color: var(--muted); font-size: 14px; }
-/* Baloo 2 is taller and wider than the old system font: keep the title clear of the player chip and buttons on one line */
-.title-panel { padding-top: 26px; }
-.title-hero h1 { line-height: 1; margin-top: 4px; }
-.menu-row .btn { white-space: nowrap; }
-@media (max-height: 560px) { .title-panel { padding-top: 22px; } }
-.btn .sub { font-family: var(--font); }
 
 /* ---------------------------------------------------------------- board zoom: + / − / reset (bottom-left of the stage) */
 .viewctl { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 8px; z-index: 4; pointer-events: none; }
@@ -965,78 +915,6 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 }
 .device-btns { display: contents; } .install-btn { color: var(--primary-d); }
 
-/* ---------------------------------------------------------------- v4: title screen (home) */
-/* left: a compact panel; middle: Chispa the host; right: the live machine you can tap */
-.home { --col: clamp(290px, 40vw, 500px); position: relative; overflow: hidden; background: #bfe9ff; padding: 0; display: block; }
-.home .title-demo { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; touch-action: manipulation; transform: scaleX(-1); }
-.home .sparkles { pointer-events: none; }
-.home-left { position: absolute; z-index: 1; top: 0; bottom: 0; left: 0; width: var(--col); display: flex; flex-direction: column; justify-content: center;
-  padding: 24px 10px 34px max(12px, env(safe-area-inset-left)); pointer-events: none; }
-.home-panel { position: relative; pointer-events: auto; display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 32px 14px 12px;
-  background: rgba(255,243,220,.94); border: 4px solid var(--ink); border-radius: 26px; box-shadow: 0 6px 0 var(--ink); }
-.home-logo { margin: 0; text-align: center; font-size: clamp(24px, 3.2vw, 40px); line-height: 1; color: var(--ink); letter-spacing: -.5px; text-shadow: 2px 2px 0 var(--gold); white-space: nowrap; }
-.home .player-chip { top: -18px; left: 14px; min-height: 40px; }
-
-/* the hero: one big, obvious "keep playing" */
-.hero { --wc: #7bc96f; display: flex; align-items: stretch; gap: 10px; width: 100%; padding: 8px; text-align: left; font: inherit; color: #fff; cursor: pointer;
-  background: var(--primary); border: 4px solid var(--ink); border-radius: 20px; box-shadow: 0 6px 0 var(--ink); transition: transform .12s; position: relative; overflow: hidden; }
-.hero:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
-.hero:focus-visible { outline: 4px solid var(--accent); outline-offset: 2px; }
-.hero::after { content: ''; position: absolute; top: -50%; left: -60%; width: 40%; height: 200%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); transform: rotate(20deg); animation: shine 4.2s ease-in-out infinite; pointer-events: none; }
-.hero-art { position: relative; flex: 0 0 46%; line-height: 0; border: 3px solid var(--ink); border-radius: 12px; overflow: hidden; background: var(--wc); }
-.hero-art .thumb { width: 100%; height: 100%; aspect-ratio: 1.6; object-fit: cover; display: block; }
-.hero-play { position: absolute; right: 6px; bottom: 6px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #06d6a0; color: #fff; border: 3px solid var(--ink); font-size: 16px; line-height: 1; }
-.hero-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; }
-.hero-kicker { font-size: 12px; font-weight: 800; opacity: .95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hero-title { font-family: var(--font-display); font-size: 26px; font-weight: 800; line-height: 1.05; text-shadow: 0 2px 0 rgba(0,0,0,.18); }
-.hero-level { font-size: 13px; font-weight: 800; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.hero .stars { font-size: 18px; margin-top: 2px; }
-.hero .st:not(.on) { color: rgba(255,255,255,.55); }
-.hero.tutorial { background: #06d6a0; }
-
-/* secondary actions: four icon tiles */
-.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
-.tile { position: relative; min-height: 62px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 4px 2px; font: inherit; cursor: pointer; color: var(--ink);
-  background: #fff; border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); transition: transform .12s; }
-.tile:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
-.tile:focus-visible { outline: 4px solid var(--accent); outline-offset: 2px; }
-.tile-ic { font-size: 26px; line-height: 1; }
-.tile-lb { font-family: var(--font-display); font-weight: 800; font-size: 13px; line-height: 1; text-align: center; }
-.tile .dot { top: -9px; right: -7px; min-width: 24px; height: 24px; font-size: 12px; border-width: 2px; }
-
-/* progress at a glance */
-.home-progress { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; font-weight: 800; }
-.hp-set { display: inline-flex; gap: 3px; align-items: center; }
-.home-progress .gi { font-size: 17px; width: 27px; height: 27px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 9px; background: #fff; filter: grayscale(1); opacity: .35; }
-.home-progress .gi.on { filter: none; opacity: 1; background: #fff7d6; }
-.hp-sep { font-size: 16px; margin-left: 2px; }
-.hp-wallet { display: inline-flex; align-items: center; gap: 2px; padding: 1px 9px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; color: #b37a00; font-size: 15px; white-space: nowrap; }
-.hp-wallet .ic { color: var(--gold); }
-.hp-rank { font-size: 18px; }
-
-.home-progress:has(.clock) .hp-rank { display: none; }
-
-/* Chispa, the host */
-.host { position: absolute; z-index: 2; left: calc(var(--col) + 4px); bottom: 30px; display: flex; flex-direction: column; align-items: flex-start; pointer-events: none; max-width: min(300px, calc(100% - var(--col) - 16px)); }
-.host-bubble { position: relative; margin: 0 0 6px 30px; padding: 8px 12px; background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 3px 0 var(--ink); pointer-events: auto; animation: pop .35s ease-out; }
-.host-bubble::after { content: ''; position: absolute; left: 26px; bottom: -13px; width: 18px; height: 18px; background: #fff; border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(45deg) skew(8deg, 8deg); border-bottom-right-radius: 4px; }
-.host-say { margin: 0; font-weight: 800; font-size: 15px; line-height: 1.3; color: var(--ink); }
-.host-chispa { pointer-events: auto; background: none; border: 0; padding: 0; cursor: pointer; line-height: 0; border-radius: 50%; touch-action: manipulation; }
-.host-chispa:focus-visible { outline: 4px solid var(--accent); outline-offset: 2px; }
-.host-body { display: inline-block; transform-origin: 50% 95%; }
-.host-body svg { width: 150px; height: 150px; animation: bob 2.8s ease-in-out infinite; }
-.host .chispa .ch-arm { animation: homewave 6s ease-in-out infinite; }
-@keyframes homewave { 0%, 30%, 100% { transform: rotate(-25deg); } 7.5%, 22.5% { transform: rotate(-62deg); } 15% { transform: rotate(-30deg); } }
-.host-body.squash { animation: squash .5s ease-out; }
-@keyframes squash { 0% { transform: scale(1); } 25% { transform: scale(1.14, .84); } 55% { transform: scale(.92, 1.1) translateY(-10px); } 80% { transform: scale(1.03, .97); } 100% { transform: scale(1); } }
-
-/* the machine's hint and the corner menu */
-.demo-hint { position: absolute; z-index: 1; top: calc(12px + env(safe-area-inset-top)); right: calc(74px + env(safe-area-inset-right)); padding: 6px 12px; border-radius: 99px; background: rgba(255,255,255,.88); border: 2px solid var(--ink);
-  font-weight: 800; font-size: 14px; color: var(--ink); pointer-events: none; animation: hintbob 2.4s ease-in-out infinite; transition: opacity .4s; }
-.demo-hint.gone { opacity: 0; }
-@keyframes hintbob { 50% { transform: translateY(4px); } }
-.home-gear { position: absolute; z-index: 3; top: calc(8px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); width: 52px; min-width: 52px; min-height: 52px; font-size: 26px; background: #fff; }
-.home .dedication { z-index: 2; left: 0; right: 0; margin: 0 auto; width: fit-content; transform: none; }
 .sheet { min-width: min(340px, 86vw); }
 .sheet h3 { margin-top: 0; }
 .sheet-list { display: flex; flex-direction: column; gap: 10px; }
@@ -1054,40 +932,6 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 .gate-opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 10px; }
 .gate-opt.btn.big { min-width: 0; font-size: 28px; }
 
-@media (max-height: 430px) {
-  .home-left { padding-top: 20px; padding-bottom: 28px; }
-  .home-panel { gap: 7px; padding: 28px 10px 9px; border-radius: 22px; }
-  .home-logo { font-size: 24px; }
-  .hero { padding: 6px; border-radius: 17px; }
-  .hero-title { font-size: 22px; }
-  .hero .stars { font-size: 15px; }
-  .tile { min-height: 54px; border-radius: 13px; }
-  .tile-ic { font-size: 22px; }
-  .tile-lb { font-size: 12px; }
-  .host { bottom: 24px; max-width: min(250px, calc(100% - var(--col) - 16px)); }
-  .host-body svg { width: 112px; height: 112px; }
-  .host-say { font-size: 14px; }
-  .host-bubble { margin-left: 18px; }
-  .demo-hint { font-size: 12px; padding: 4px 10px; }
-  .home-gear { width: 46px; min-width: 46px; min-height: 46px; font-size: 22px; }
-}
-@media (min-height: 600px) and (min-width: 1000px) {
-  .home-panel { gap: 14px; padding: 30px 20px 16px; }
-  .hero { padding: 10px; }
-  .hero-title { font-size: 34px; }
-  .hero-kicker { font-size: 15px; }
-  .hero-level { font-size: 16px; }
-  .hero .stars { font-size: 24px; }
-  .tile { min-height: 84px; }
-  .tile-ic { font-size: 34px; }
-  .tile-lb { font-size: 15px; }
-  .home-progress .gi { width: 34px; height: 34px; font-size: 21px; }
-  .host-body svg { width: 200px; height: 200px; }
-  .host-say { font-size: 18px; }
-  .host { max-width: 340px; bottom: 50px; }
-}
-.home-progress .gi.all { position: relative; }
-.home-progress .gi.all b { position: absolute; right: -6px; bottom: -6px; width: 16px; height: 16px; border-radius: 50%; background: #06d6a0; color: #fff; border: 2px solid var(--ink); font-size: 9px; line-height: 12px; text-align: center; }
 /* win screen on short phones: rewards in two columns so the text stays readable */
 @media (max-height: 520px) {
   .win .rewards { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
@@ -1166,42 +1010,182 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 }
 .screen-overlay { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; height: 100dvh; background: var(--paper); }
 
-/* ---------------------------------------------------------------- v5: home logo + host bubble */
-/* the logo is the intro animation's title: white letters, ink outline, orange shadow; big and on top */
-.home-logo { pointer-events: none; margin: 0 0 10px; display: flex; flex-direction: column; align-items: center; line-height: .92; white-space: nowrap;
-  color: #fff; letter-spacing: -1px; text-shadow: 3px 3px 0 #ff8c42, -2px -2px 0 #2d2347, 2px -2px 0 #2d2347, -2px 2px 0 #2d2347, 2px 2px 0 #2d2347, 5px 5px 0 #2d2347; }
-.home-logo .lg-top { font-size: calc(var(--col) * .085); }
-.home-logo .lg-main { font-size: calc(var(--col) * .19); }
-.home-logo .il { animation-duration: .55s; }
-.a11y-calm .home-logo .il { animation: none; opacity: 1; transform: none; }
-.home-panel { padding-top: 12px; }
-@media (max-height: 430px) {
-  .home-logo { margin-bottom: 6px; }
-  .home-logo .lg-top { font-size: calc(var(--col) * .07); }
-  .home-logo .lg-main { font-size: calc(var(--col) * .14); }
-  .home-panel { padding-top: 9px; }
+/* ---------------------------------------------------------------- title screen (home) */
+/*
+ * The logo on top of the menu (Chispa the host beside the panel), both centred on the screen; the
+ * dedication in its own strip at the bottom (--foot is kept free for it). The live machine runs behind everything as a calm, tappable backdrop.
+ * Sizes come from a few tokens, re-set per screen size at the end of the block:
+ *   --cw  Chispa's size · --hw  the host column (Chispa + the bubble beside him) · --pw  the panel's widest
+ */
+.screen.home {
+  --cw: 116px; --hw: calc(var(--cw) + 170px); --pw: 560px;
+  --foot: calc(26px + env(safe-area-inset-bottom));
+  position: relative; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, max-content); align-content: center;
+  padding: 0 0 var(--foot); border-radius: 0; background: #bfe9ff; font-size: 16px; line-height: 1.3;
 }
-@media (min-height: 600px) and (min-width: 1000px) { .home-panel { padding-top: 18px; } }
+.home .title-demo { position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; touch-action: manipulation; transform: scaleX(-1); }
+/* a soft wash over the middle of the machine so the menu reads first */
+.home-veil { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 58% 75% at 50% 52%, rgba(255,250,240,.72), rgba(255,250,240,.38) 62%, rgba(255,250,240,0) 92%); }
+.home .sparkles { pointer-events: none; }
+.home-top, .home-main, .home-foot { position: relative; z-index: 2; pointer-events: none; display: flex; justify-content: center; min-width: 0; }
+.home-top { padding: calc(6px + env(safe-area-inset-top)) 72px 0; }
+.home-main { align-items: flex-end; gap: 14px; min-height: 0; padding: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left)); }
+.home-foot { position: absolute; left: 0; right: 0; bottom: 0; height: var(--foot); align-items: flex-start; padding: 0 12px; }
 
-/* Chispa's speech bubble sits up and to the right of the antenna, with a diagonal tail toward the face */
-.host { max-width: min(380px, calc(100% - var(--col) - 16px)); }
-.host-bubble { margin: 0 0 -22px 54%; z-index: 1; }
-.host-bubble::after { content: none; }
-.host-bubble::before { content: ''; position: absolute; left: -21px; bottom: 6px; width: 30px; height: 24px; background: var(--ink);
-  clip-path: polygon(100% 0, 100% 72%, 0 100%); }
-.host-bubble .tail-fill { position: absolute; left: -14px; bottom: 9px; width: 20px; height: 15px; background: #fff; clip-path: polygon(100% 0, 100% 70%, 0 100%); }
-@media (max-height: 430px) { .host-bubble { margin: 0 0 -16px 58%; } }
-.home-logo .lg-top { letter-spacing: .5px; }
-.home-logo .lg-top .il.sp { width: .32em; }
-.host-bubble { width: max-content; min-width: 200px; max-width: min(300px, calc(100vw - var(--col) - 120px)); }
-.host-bubble::before { left: -26px; bottom: 4px; width: 36px; height: 30px; }
-.host-bubble .tail-fill { left: -18px; bottom: 8px; width: 26px; height: 20px; }
-@media (min-height: 600px) and (min-width: 1000px) { .host-bubble { max-width: 340px; } }
-/* bubble placed from Chispa's size so it never leaves the screen */
-.home { --cw: 150px; }
-@media (max-height: 430px) { .home { --cw: 112px; } }
-@media (min-height: 600px) and (min-width: 1000px) { .home { --cw: 200px; } }
-.host { max-width: none; }
-.host-bubble { position: absolute; margin: 0; left: calc(var(--cw) * .66); bottom: calc(var(--cw) * .74); width: max-content; min-width: 0;
-  max-width: min(340px, calc(100vw - var(--col) - var(--cw) * .66 - 28px)); }
-@media (max-height: 430px) { .host-bubble { margin: 0; } }
+/* the logo: the intro's title (white letters, ink outline, orange + ink drop) on one line, the last word big */
+.home-logo, .intro-title { color: #fff; letter-spacing: .03em; text-shadow: .045em .06em 0 #ff8c42, .08em .11em 0 var(--ink); }
+.home-logo .il, .intro-title .il { -webkit-text-stroke: .15em var(--ink); paint-order: stroke fill; }
+.home-logo { margin: 0; display: flex; align-items: baseline; gap: .3em; font-family: var(--font-display); font-weight: 800; line-height: 1; white-space: nowrap; pointer-events: none; }
+.home-logo .lg-top { font-size: 27px; letter-spacing: .07em; }
+.home-logo .lg-main { font-size: 50px; letter-spacing: .04em; }
+.home-logo .lg-top .il { -webkit-text-stroke-width: .17em; }
+.home-logo .il { animation-duration: .55s; }
+.home-logo .il.sp { width: .28em; }
+.a11y-calm .home-logo .il { animation: none; opacity: 1; transform: none; }
+
+/* the menu panel */
+.home-panel { pointer-events: auto; flex: 0 1 auto; width: min(var(--pw), calc(100vw - var(--hw) - 50px)); display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 12px;
+  background: rgba(255,246,228,.97); border: 4px solid var(--ink); border-radius: 26px; box-shadow: 0 8px 0 var(--ink); }
+
+/* the hero: one big, obvious "keep playing" */
+.hero { --wc: #7bc96f; position: relative; overflow: hidden; display: flex; align-items: stretch; gap: 12px; width: 100%; padding: 8px; text-align: left; font: inherit; color: #fff; cursor: pointer;
+  background: var(--primary); border: 4px solid var(--ink); border-radius: 20px; box-shadow: 0 6px 0 var(--ink); transition: transform .12s; }
+.hero:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
+.hero:focus-visible { outline: 4px solid var(--accent); outline-offset: 2px; }
+.hero::after { content: ''; position: absolute; top: -50%; left: -60%; width: 40%; height: 200%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent); transform: rotate(20deg); animation: shine 4.2s ease-in-out infinite; pointer-events: none; }
+.a11y-calm .hero::after { animation: none; display: none; }
+.hero.tutorial { background: #06d6a0; }
+.hero-art { position: relative; flex: 0 0 45%; line-height: 0; border: 3px solid var(--ink); border-radius: 13px; overflow: hidden; background: var(--wc); }
+.hero-art .thumb { width: 100%; height: 100%; aspect-ratio: 1.7; object-fit: cover; display: block; }
+.hero-play { position: absolute; right: 7px; bottom: 7px; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: #06d6a0; color: #fff; border: 3px solid var(--ink); font-size: 19px; line-height: 1; box-shadow: 0 3px 0 var(--ink); }
+.hero-body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+.hero-kicker { font-size: 14px; font-weight: 800; opacity: .95; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-title { font-family: var(--font-display); font-size: 34px; font-weight: 800; line-height: 1; text-shadow: 0 3px 0 rgba(0,0,0,.18); }
+.hero-level { font-size: 15px; font-weight: 800; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hero .stars { font-size: 20px; margin-top: 2px; }
+.hero .st:not(.on) { color: rgba(255,255,255,.55); }
+
+/* three big tiles: worlds, notebook, shop */
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.tile { position: relative; min-height: 60px; display: flex; align-items: center; justify-content: center; gap: 11px; padding: 6px 8px; font: inherit; cursor: pointer; color: var(--ink);
+  background: #fff; border: 3px solid var(--ink); border-radius: 16px; box-shadow: 0 5px 0 var(--ink); transition: transform .12s; }
+.tile:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.tile:focus-visible { outline: 4px solid var(--accent); outline-offset: 2px; }
+.tile-ic { position: relative; font-size: 30px; line-height: 1; }
+.tile-lb { font-family: var(--font-display); font-weight: 800; font-size: 18px; line-height: 1; text-align: center; }
+/* novelty badge: sits on the icon's corner, inside the tile */
+.tile .dot { top: -9px; right: -7px; min-width: 22px; height: 22px; padding: 0 5px; font-family: var(--font); font-size: 12px; border-width: 2px; box-shadow: 0 2px 0 var(--ink); animation: dotpulse 1.6s ease-in-out infinite; }
+@keyframes dotpulse { 50% { transform: scale(1.14); } }
+.a11y-calm .tile .dot { animation: none; }
+
+/* progress at a glance */
+.home-progress { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap; font-weight: 800; }
+.hp-set { display: inline-flex; gap: 4px; align-items: center; }
+.home-progress .gi { position: relative; font-size: 18px; width: 30px; height: 30px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 9px; background: #fff; filter: grayscale(1); opacity: .35; }
+.home-progress .gi.on { filter: none; opacity: 1; background: #fff7d6; }
+.home-progress .gi.all b { position: absolute; right: -6px; bottom: -6px; width: 16px; height: 16px; border-radius: 50%; background: #06d6a0; color: #fff; border: 2px solid var(--ink); font-size: 9px; line-height: 12px; text-align: center; }
+.hp-sep { font-size: 16px; margin-left: 2px; }
+.hp-wallet { display: inline-flex; align-items: center; gap: 2px; padding: 1px 10px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; color: #b37a00; font-size: 16px; white-space: nowrap; }
+.hp-wallet .ic { color: var(--gold); }
+.hp-rank { font-size: 19px; }
+.home-progress:has(.clock) .hp-rank { display: none; }
+
+/* Chispa, the host, with a comic bubble beside the head: the tail runs down-left to the face, well below the antenna's bolt */
+.host { position: relative; flex: 0 0 var(--hw); width: var(--hw); pointer-events: none; }
+.host-bubble { position: absolute; left: var(--cw); bottom: calc(var(--cw) * .56); width: max-content; max-width: calc(var(--hw) - var(--cw)); min-width: 90px;
+  padding: 7px 12px; background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink); pointer-events: auto; animation: pop .35s ease-out; }
+.host-say { margin: 0; font-weight: 800; font-size: 15px; line-height: 1.25; color: var(--ink); }
+/* tail tip at ≈ (86 %, 48 %) of Chispa's box: just outside the right headphone, at eye height */
+.host-tail { position: absolute; right: calc(100% - 3px); bottom: calc(var(--cw) * -.04); width: calc(var(--cw) * .14 + 3px); height: calc(var(--cw) * .2); line-height: 0; pointer-events: none; }
+.host-tail svg { width: 100%; height: 100%; overflow: visible; }
+.host-chispa { pointer-events: auto; display: block; background: none; border: 0; padding: 0; cursor: pointer; line-height: 0; border-radius: 50%; touch-action: manipulation; }
+.host-chispa:focus-visible { outline: 4px solid var(--accent); outline-offset: 2px; }
+.host-body { display: inline-block; transform-origin: 50% 95%; }
+.host-body svg { width: var(--cw); height: var(--cw); animation: hostbob 2.8s ease-in-out infinite; }
+@keyframes hostbob { 50% { transform: translateY(-4px) rotate(-1.5deg); } }
+.host .chispa .ch-arm { animation: homewave 6s ease-in-out infinite; }
+@keyframes homewave { 0%, 30%, 100% { transform: rotate(-25deg); } 7.5%, 22.5% { transform: rotate(-62deg); } 15% { transform: rotate(-30deg); } }
+.host-body.squash { animation: squash .5s ease-out; }
+@keyframes squash { 0% { transform: scale(1); } 25% { transform: scale(1.14, .84); } 55% { transform: scale(.92, 1.1) translateY(-10px); } 80% { transform: scale(1.03, .97); } 100% { transform: scale(1); } }
+.a11y-calm .host-body svg, .a11y-calm .host .chispa .ch-arm, .a11y-calm .host-body.squash { animation: none; }
+
+/* the machine's hint (only where a good piece of the machine shows) and the corner menu */
+.demo-hint { display: none; position: absolute; z-index: 2; top: calc(16px + env(safe-area-inset-top)); right: calc(80px + env(safe-area-inset-right)); padding: 6px 12px; border-radius: 99px;
+  background: rgba(255,255,255,.9); border: 2px solid var(--ink); font-weight: 800; font-size: 14px; color: var(--ink); pointer-events: none; animation: hintbob 2.4s ease-in-out infinite; transition: opacity .4s; }
+.demo-hint.gone { opacity: 0; }
+@keyframes hintbob { 50% { transform: translateY(4px); } }
+.home-gear { position: absolute; z-index: 3; top: calc(8px + env(safe-area-inset-top)); right: calc(10px + env(safe-area-inset-right)); width: 52px; min-width: 52px; min-height: 52px; font-size: 26px; background: #fff; }
+
+/* the dedication gets its own row at the bottom */
+.dedication { margin: 0; padding: 2px 12px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; pointer-events: auto;
+  background: rgba(255,246,228,.92); border: 2px solid var(--ink); border-radius: 99px; font-size: 12px; font-weight: 700; color: var(--ink); }
+
+/* phones in landscape (≈ 390–430 px tall) */
+@media (max-height: 430px) {
+  .screen.home { --cw: 108px; --hw: calc(var(--cw) + 160px); --pw: 540px; --foot: calc(22px + env(safe-area-inset-bottom)); }
+  .home-top { padding-top: calc(4px + env(safe-area-inset-top)); }
+  .home-logo .lg-top { font-size: 23px; }
+  .home-logo .lg-main { font-size: 42px; }
+  .home-main { padding-top: 4px; padding-bottom: 4px; }
+  .home-panel { gap: 8px; padding: 9px; border-radius: 22px; }
+  .hero { padding: 6px; gap: 10px; border-radius: 17px; }
+  .hero-title { font-size: 30px; }
+  .hero-kicker { font-size: 13px; }
+  .hero-level { font-size: 14px; }
+  .hero .stars { font-size: 18px; }
+  .tile { min-height: 54px; border-radius: 14px; }
+  .tile-ic { font-size: 26px; }
+  .tile-lb { font-size: 17px; }
+  .home-progress .gi { width: 27px; height: 27px; font-size: 16px; }
+  .hp-wallet { font-size: 15px; }
+  .host-say { font-size: 14px; }
+  .home-gear { width: 48px; min-width: 48px; min-height: 48px; font-size: 23px; }
+  .dedication { font-size: 11px; padding: 1px 10px; }
+}
+/* small phones (≈ 360 px tall) */
+@media (max-height: 380px) {
+  .screen.home { --cw: 92px; --hw: calc(var(--cw) + 148px); }
+  .home-logo .lg-top { font-size: 20px; }
+  .home-logo .lg-main { font-size: 36px; }
+  .home-panel { gap: 7px; padding: 8px; }
+  .hero-title { font-size: 27px; }
+  .host-say { font-size: 13px; }
+  .host-bubble { padding: 5px 10px; }
+}
+/* tablets and desktops */
+@media (min-height: 600px) and (min-width: 1000px) {
+  .screen.home { --cw: 200px; --hw: calc(var(--cw) + 260px); --pw: 760px; --foot: calc(44px + env(safe-area-inset-bottom)); }
+  .home-top { padding-top: calc(10px + env(safe-area-inset-top)); }
+  .home-main { padding-top: 14px; }
+  .home-logo .lg-top { font-size: 44px; }
+  .home-logo .lg-main { font-size: 92px; }
+  .home-panel { gap: 14px; padding: 16px; }
+  .hero { padding: 10px; gap: 16px; }
+  .hero-title { font-size: 44px; }
+  .hero-kicker { font-size: 17px; }
+  .hero-level { font-size: 18px; }
+  .hero .stars { font-size: 26px; }
+  .hero-play { width: 54px; height: 54px; font-size: 24px; }
+  .tile { min-height: 84px; gap: 12px; }
+  .tile-ic { font-size: 40px; }
+  .tile-lb { font-size: 22px; }
+  .tile .dot { min-width: 26px; height: 26px; font-size: 14px; }
+  .home-progress .gi { width: 38px; height: 38px; font-size: 23px; }
+  .hp-wallet { font-size: 19px; }
+  .host-say { font-size: 18px; }
+  .host-bubble { padding: 10px 16px; }
+  .dedication { font-size: 14px; padding: 4px 14px; }
+}
+@media (min-width: 1100px) { .demo-hint { display: block; } }
+
+/* the free workshop's card on the worlds screen: a blueprint with tools */
+.sandbox-card { --wc: #3a86ff; }
+.wart .sandbox-art { position: relative; display: grid; place-items: center; overflow: hidden; background-color: #1d4e89;
+  background-image: linear-gradient(rgba(255,255,255,.16) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.16) 1px, transparent 1px); background-size: 18px 18px; }
+.sandbox-art span { font-size: 64px; line-height: 1; filter: drop-shadow(0 4px 0 rgba(0,0,0,.3)); }
+.sandbox-art i { position: absolute; font-style: normal; font-size: 28px; line-height: 1; opacity: .9; }
+.sandbox-art i:nth-of-type(1) { left: 12%; top: 18%; transform: rotate(-12deg); }
+.sandbox-art i:nth-of-type(2) { right: 13%; top: 14%; transform: rotate(10deg); }
+.sandbox-art i:nth-of-type(3) { right: 18%; bottom: 14%; transform: rotate(-8deg); }
+@media (max-height: 560px) { .sandbox-art span { font-size: 44px; } .sandbox-art i { font-size: 20px; } }

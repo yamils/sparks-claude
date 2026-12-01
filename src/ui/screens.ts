@@ -476,7 +476,7 @@ export function titleScreen() {
   const sparkles = h('div', { class: 'sparkles', 'aria-hidden': 'true' },
     ...Array.from({ length: 10 }, (_, i) => h('span', { style: { left: `${45 + ((i * 71) % 55)}%`, animationDelay: `${(i * 0.7) % 6}s`, animationDuration: `${6 + (i % 4)}s` } })));
   const tile = (emoji: string, label: string, onclick: () => void, dot?: HTMLElement | null) =>
-    h('button', { class: 'tile', onclick, 'aria-label': label }, h('span', { class: 'tile-ic', 'aria-hidden': 'true' }, emoji), h('span', { class: 'tile-lb' }, label), dot ?? null);
+    h('button', { class: 'tile', onclick, 'aria-label': label }, h('span', { class: 'tile-ic' }, h('span', { 'aria-hidden': 'true' }, emoji), dot ?? null), h('span', { class: 'tile-lb' }, label));
 
   // Chispa, the host: a line picked from the player's state; tapping changes mood and line
   const lines = hostLines(next);
@@ -494,37 +494,40 @@ export function titleScreen() {
     audio.fx({ kind: 'boing', x: 0, y: 0 });
     speak(line);
   } }, body);
+  // the comic tail: from the bubble's left edge down-left to Chispa's face, far below the antenna
+  const tail = h('span', { class: 'host-tail', 'aria-hidden': 'true', html: '<svg viewBox="0 0 30 40" preserveAspectRatio="none"><path d="M30 2 L0 40 L30 24" fill="#fff" stroke="#2d2347" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>' });
+  // the live machine is a backdrop now: the hint only shows where enough of it is visible (wide screens)
   const hint = h('div', { class: 'demo-hint', 'aria-hidden': 'true' }, `👆 ${T('tapToTry')}`);
   canvas.addEventListener('pointerdown', () => { audio.unlock(); demo?.restart(); hint.classList.add('gone'); });
 
+  const panel = h('div', { class: 'home-panel' },
+    heroCard(next),
+    h('nav', { class: 'tiles', 'aria-label': T('appName') },
+      tile('🗺️', T('worlds'), () => worldsScreen()),
+      tile('📒', T('notebookShort'), () => notebookScreen(() => titleScreen()), unseen ? h('span', { class: 'dot', 'aria-label': String(unseen) }, unseen > 99 ? '99+' : String(unseen)) : null),
+      // the level editor is paused for now (myLevelsScreen stays in the code); the free workshop lives on the worlds screen
+      tile('🛍️', T('shop'), () => openShop(), shopNew ? h('span', { class: 'dot', title: T('newInShop'), 'aria-label': T('newInShop') }, '!') : null)),
+    progressStrip());
   const el = h('main', { class: 'screen home' },
-    canvas, sparkles, hint,
-    h('div', { class: 'home-left' },
-      homeLogo(),
-      h('div', { class: 'home-panel' },
-        heroCard(next),
-        h('nav', { class: 'tiles', 'aria-label': T('appName') },
-          tile('🗺️', T('worlds'), () => worldsScreen()),
-          tile('📒', T('notebookShort'), () => notebookScreen(() => titleScreen()), unseen ? h('span', { class: 'dot', 'aria-label': String(unseen) }, String(unseen)) : null),
-          tile('🛠️', T('sandbox'), () => sandboxScreen()),
-          // the level editor is paused for now (myLevelsScreen stays in the code); the shop takes its place
-          tile('🛍️', T('shop'), () => openShop(), shopNew ? h('span', { class: 'dot', title: T('newInShop'), 'aria-label': T('newInShop') }, '!') : null)),
-        progressStrip())),
-    h('div', { class: 'host' }, h('div', { class: 'host-bubble' }, h('span', { class: 'tail-fill', 'aria-hidden': 'true' }), say), host),
+    canvas, h('div', { class: 'home-veil', 'aria-hidden': 'true' }), sparkles, hint,
+    h('header', { class: 'home-top' }, homeLogo()),
+    h('div', { class: 'home-main' },
+      h('div', { class: 'host' }, h('div', { class: 'host-bubble' }, say, tail), host),
+      panel),
     h('button', { class: 'btn icon round home-gear', 'aria-label': T('moreOptions'), title: T('moreOptions'), html: icon('gear'), onclick: () => optionsSheet() }),
-    h('p', { class: 'dedication' }, T('dedication')),
+    h('footer', { class: 'home-foot' }, h('p', { class: 'dedication' }, T('dedication'))),
   );
   mount(el);
   audio.setTheme(-1); // back to the title tune after a level
-  fitPanel(el.querySelector('.home-panel') as HTMLElement, { margin: 0, min: 0.6 });
+  fitPanel(panel, { margin: 0, min: 0.6 });
   // the live machine (physics engine + board renderer) is not in the first download: the menu
   // shows right away and the machine starts behind it as soon as its code arrives
   void import('./titleDemo').then(({ TitleDemo }) => {
     if (!canvas.isConnected || demo) return;
-    demo = new TitleDemo(canvas, () => ({
-      menu: (el.querySelector('.home-left') as HTMLElement).getBoundingClientRect().right,
-      host: body.getBoundingClientRect().right + 30,
-    }));
+    demo = new TitleDemo(canvas, () => {
+      const right = panel.getBoundingClientRect().right;
+      return { menu: right, host: right };
+    });
   }, () => {});
   // the level data follows in the background, so the next tap doesn't wait for it
   void loadLevels().catch(() => {});
@@ -534,13 +537,13 @@ export function titleScreen() {
 
 /**
  * The game's logo, drawn like the intro animation's title (white letters, ink outline, orange
- * shadow) and big. The last word gets its own large line so it reads well in the narrow column.
+ * shadow): one line, the last word big ("El Taller de" + CHISPA). Letters drop in one by one.
  */
 function homeLogo() {
   const words = T('appName').split(' ');
   const last = words.pop()!;
   let i = 0;
-  const letters = (txt: string) => [...txt].map((ch) => h('span', { class: ch === ' ' ? 'il sp' : 'il', style: { animationDelay: `${0.05 + i++ * 0.035}s` } }, ch === ' ' ? '\u00a0' : ch));
+  const letters = (txt: string) => [...txt].map((ch) => h('span', { class: ch === ' ' ? 'il sp' : 'il', style: { animationDelay: `${0.05 + i++ * 0.035}s` } }, ch === ' ' ? ' ' : ch));
   return h('h1', { class: 'home-logo', 'aria-label': T('appName') },
     h('span', { class: 'lg-top', 'aria-hidden': 'true' }, ...letters(words.join(' '))),
     h('span', { class: 'lg-main', 'aria-hidden': 'true' }, ...letters(last)));
@@ -582,6 +585,16 @@ function freshStartOffer() {
 }
 
 // ------------------------------------------------------------------ worlds
+const FREE_CARD = {
+  name: { es: 'Inventá lo que quieras', en: 'Invent anything you like' },
+  topic: { es: 'Todas las piezas, sin reglas', en: 'Every part, no rules' },
+};
+/** The worlds pager opens on the world to play next; with everything done, on the free workshop (last card). */
+function worldsStart() {
+  if (!store().tutorialDone) return 0;
+  const w = WORLDS.findIndex((x) => worldUnlocked(x.n) && metaOfWorld(x.n).some((l) => !done(l)));
+  return w < 0 && !nextToPlay() ? WORLDS.length + 1 : 1 + Math.max(0, w);
+}
 export function worldsScreen() {
   const total = LEVEL_META.length * 3;
   const got = LEVEL_META.reduce((a, l) => a + (store().stars[l.id] ?? 0), 0);
@@ -606,6 +619,17 @@ export function worldsScreen() {
           h('span', { class: 'wstars' }, h('span', { html: icon('star') }), ` ${worldStars(w.n)}/${levels.length * 3}`))));
     grid.append(card);
   }
+  // the free workshop: every part, no goals; open once the tutorial is done
+  const free = store().tutorialDone;
+  grid.append(h('button', { class: `world sandbox-card ${free ? '' : 'locked'}`, style: { '--wc': '#3a86ff' }, 'aria-label': `${T('sandbox')}: ${L(FREE_CARD.name)}`,
+    onclick: () => (free ? void sandboxScreen() : toast(personalize(T('tutorialFirst')))) },
+    h('div', { class: 'wart' }, h('div', { class: 'thumb sandbox-art', 'aria-hidden': 'true' }, h('span', {}, '🛠️'), h('i', {}, '⚙️'), h('i', {}, '🎈'), h('i', {}, '🧲')),
+      free ? null : h('div', { class: 'wlock' }, '🔒')),
+    h('div', { class: 'wbody' },
+      h('div', { class: 'wnum' }, `🛠️ ${T('sandbox')}`),
+      h('div', { class: 'wname' }, L(FREE_CARD.name)),
+      h('div', { class: 'wtopic' }, L(FREE_CARD.topic)),
+      h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, free ? '▶' : '🔒')))));
   const strip = h('div', { class: 'gi-strip', title: T('greatInvention') }, h('span', {}, `🔧 ${T('greatInvention')}:`),
     ...Object.entries(PIECES).map(([w, pc]) => h('span', { class: `gi ${metaOfWorld(+w).every(done) || store().scenes[`w${w}-out`] ? 'on' : ''}`, title: L(pc.name) }, pc.icon)),
     // the second arc shows up once the lab is done
@@ -614,7 +638,7 @@ export function worldsScreen() {
   mount(h('main', { class: 'screen' },
     topbar(T('worlds'), () => titleScreen(), h('div', { class: 'pill' }, h('span', { html: icon('star') }), ` ${got} / ${total}`)),
     strip,
-    pager([...grid.children] as HTMLElement[], 'worlds', { startAt: store().tutorialDone ? 1 + Math.max(0, WORLDS.findIndex((w) => worldUnlocked(w.n) && metaOfWorld(w.n).some((l) => !done(l)))) : 0 })));
+    pager([...grid.children] as HTMLElement[], 'worlds', { startAt: worldsStart() })));
 }
 
 export function topbar(title: string, back: () => void, right?: HTMLElement) {

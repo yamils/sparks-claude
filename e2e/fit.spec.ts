@@ -238,9 +238,15 @@ test.describe('game', () => {
     await expectFits(page, 'challenge win modal');
   });
 
+  // the free workshop is the last card of the worlds pager
   test('sandbox', async ({ page }) => {
-    await open(page, SEED());
-    await (await titleItem(page, /Taller libre|Free workshop/i)).click();
+    await toWorlds(page);
+    await settle(page);
+    const card = page.locator('.world.sandbox-card');
+    const next = page.locator('.pager-btn').last();
+    for (let i = 0; i < 20 && !(await card.isVisible()) && (await next.isEnabled()); i++) await next.click();
+    await expectFits(page, 'worlds, free workshop card');
+    await card.click();
     await expect(page.locator('.game.mode-sandbox')).toBeVisible();
     await expectFits(page, 'sandbox');
   });
