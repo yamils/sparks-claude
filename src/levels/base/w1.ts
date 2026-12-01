@@ -19,7 +19,7 @@ export const BASE_W1_LEVELS: LevelData[] = [
     concept: {
       title: { es: 'La gravedad', en: 'Gravity' },
       text: { es: 'La Tierra tira de todas las cosas hacia abajo: eso es la gravedad. Por eso la pelota cae sola. La rampa no la empuja: solo cambia la dirección en la que cae.', en: 'Earth pulls everything downward: that’s gravity. That’s why the ball falls on its own. The ramp doesn’t push it, it just changes the direction it falls.' },
-      home: { es: 'Soltá una medialuna de papel y una cuchara a la vez desde la misma altura. ¿Cuál llega primero? ¿Por qué?', en: 'Drop a crumpled paper ball and a spoon from the same height at the same time. Which lands first? Why?' },
+      home: { es: 'Soltá un bollito de papel y una cuchara a la vez desde la misma altura. ¿Cuál llega primero? ¿Por qué?', en: 'Drop a crumpled paper ball and a spoon from the same height at the same time. Which lands first? Why?' },
     },
     solution: [{ t: 'plank', x: 280, y: 280, a: 30, w: 200 }],
   },

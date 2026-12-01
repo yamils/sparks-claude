@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Taller de Chispa · Juego de física para chicos</title>
+<meta name="description" content="Armá inventos locos y aprendé física de verdad. 80 niveles, sin anuncios, sin datos personales y sin internet. Para chicos de 8 a 12 años.">
+<meta property="og:title" content="El Taller de Chispa">
+<meta property="og:description" content="Armá inventos locos y aprendé física de verdad. Sin anuncios.">
+<meta property="og:image" content="presentacion/portada.webp">
+<link rel="icon" href="icon-192.png" type="image/png">
+<style>
+  /* Landing page. Plain HTML so it loads fast and needs nothing from third parties (no fonts,
+     no trackers, no cookies). Same palette as the game (docs/ESTILO.md). */
+  :root { --ink: #2d2347; --paper: #fff7e8; --orange: #ff8c42; --teal: #2ec4b6; --gold: #ffd166; --violet: #8e7dff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.55 ui-rounded, "Nunito", system-ui, sans-serif; }
+  img { display: block; max-width: 100%; height: auto; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+  header { background: var(--orange); padding: 28px 0 40px; text-align: center; }
+  header img { border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 6px 0 var(--ink); margin: 0 auto; }
+  h1 { font-size: clamp(30px, 6vw, 52px); line-height: 1.05; margin: 26px 0 8px; color: #fff; -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; }
+  .lead { font-size: clamp(19px, 2.6vw, 24px); font-weight: 800; margin: 0 0 22px; }
+  .btn { display: inline-block; background: var(--teal); color: #fff; font-weight: 900; font-size: 22px; text-decoration: none; padding: 14px 30px; border: 4px solid var(--ink); border-radius: 999px; box-shadow: 0 6px 0 var(--ink); }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--ink); }
+  .soon { display: block; margin-top: 12px; font-weight: 700; font-size: 15px; }
+  section { padding: 44px 0; }
+  h2 { font-size: clamp(26px, 4vw, 36px); margin: 0 0 18px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; }
+  .row img { border: 4px solid var(--ink); border-radius: 20px; }
+  .pills { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; padding: 0; list-style: none; }
+  .pills li { background: #fff; border: 3px solid var(--ink); border-radius: 18px; padding: 14px 16px; box-shadow: 0 4px 0 var(--ink); font-weight: 800; }
+  .pills small { display: block; font-weight: 600; font-size: 15px; margin-top: 4px; }
+  .band { background: var(--gold); }
+  .band.v { background: #e9e4ff; }
+  footer { padding: 30px 0 40px; text-align: center; font-size: 15px; }
+  footer a { color: var(--ink); }
+  @media (max-width: 720px) { .row { grid-template-columns: 1fr; } .row.rev img { order: -1; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <img src="presentacion/portada.webp" width="1024" height="500" alt="Chispa, un robot naranja, junto a un invento con rampa, engranajes y una campana">
+    <h1>El Taller de Chispa</h1>
+    <p class="lead">Armá inventos locos y aprendé física de verdad.</p>
+    <a class="btn" href="./">▶ Jugar ahora</a>
+    <span class="soon">Versión de prueba en el navegador · Muy pronto en Google Play</span>
+  </div>
+</header>
+
+<section>
+  <div class="wrap row">
+    <div>
+      <h2>¿Cómo se juega?</h2>
+      <p>En cada nivel hay algo para lograr: hacer sonar una campana, regar una planta, despertar a Tornillo… Ponés rampas, trampolines, ventiladores, imanes, poleas, engranajes o espejos, apretás <b>Arrancar</b> y mirás la reacción en cadena.</p>
+      <p>Si no sale, se prueba otra vez. Chispa da pistas que hacen pensar, nunca la respuesta.</p>
+    </div>
+    <img src="presentacion/juego.webp" width="1280" height="720" alt="Un invento en marcha dentro de la Torre del Reloj" loading="lazy">
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap row rev">
+    <img src="presentacion/fabrica.webp" width="1200" height="600" alt="Chispa en la Fábrica, junto al Engranaje Maestro" loading="lazy">
+    <div>
+      <h2>Una historia en 10 mundos</h2>
+      <p>La Abuela Tuerca, la inventora que construyó a Chispa, dejó el Gran Invento del pueblo a medio terminar. Del Patio a la Torre del Reloj, cada mundo guarda una pieza y enseña una idea: gravedad, energía, fuerzas, palancas, flotación, luz y electricidad.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Pensado para familias</h2>
+    <ul class="pills">
+      <li>🚫 Sin anuncios<small>Ni banners ni videos.</small></li>
+      <li>💳 Sin compras dentro del juego<small>Se paga una sola vez.</small></li>
+      <li>🔒 Sin datos personales<small>No hay cuentas: todo queda en el dispositivo.</small></li>
+      <li>📶 Funciona sin internet<small>En el auto, en un viaje, donde sea.</small></li>
+      <li>🏠 Experimentos para casa<small>Cada invento trae uno para probar juntos.</small></li>
+      <li>👪 Varios jugadores<small>Cada hermano con su progreso.</small></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band v">
+  <div class="wrap row">
+    <div>
+      <h2>Para chicos de 8 a 12</h2>
+      <p>Empieza fácil, con un tutorial guiado, y la dificultad sube de a poco. Los últimos mundos son un desafío también para los grandes.</p>
+      <p><a class="btn" href="./">▶ Probalo</a></p>
+    </div>
+    <img src="presentacion/observatorio.webp" width="1200" height="600" alt="Chispa en el Observatorio, con un rayo de luz que rebota en espejos" loading="lazy">
+  </div>
+</section>
+
+<footer>
+  <img src="presentacion/fiesta.webp" width="1200" height="600" alt="" loading="lazy" style="width:min(420px,100%);margin:0 auto 18px;border:3px solid var(--ink);border-radius:16px">
+  <p>El Taller de Chispa · Un juego original · <a href="privacidad.html">Privacidad</a></p>
+</footer>
+</body>
+</html>

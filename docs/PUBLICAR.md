@@ -110,7 +110,12 @@ Qué revisar en la tablet: que arranque acostado y sin barras arriba ni abajo (d
 >
 > Pensado para chicos de 8 a 12 años y divertido para jugar en familia.
 
-**Capturas**: las de `docs/store/` (1920×1080). Se regeneran con el script de capturas cuando cambie el juego.
+**Gráficos listos para subir** (en `docs/store/play/`):
+- Capturas con títulos (1920×1080): `01-portada.png` … `06-mundos.png`. Muestran el juego real; el título de arriba es un agregado. Sin el nombre de los chicos (se usó un jugador de ejemplo).
+- Imagen destacada (1024×500): `feature-graphic.png`.
+- Ícono de la ficha (512×512): `icono-512.png`. El mismo dibujo es el ícono de la app web y de Android.
+- Portada del tráiler: `portada-video.png`.
+- Las capturas sin títulos están en `docs/prensa/capturas/`.
 
 **Política de privacidad**: publicar `privacidad.html`, que ya está en el sitio: `https://yamils.github.io/sparks-claude/privacidad.html`. Antes de publicar hay que completar el correo de contacto.
 

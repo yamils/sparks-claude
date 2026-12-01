@@ -3,6 +3,7 @@ import { personalize } from '../chispa';
 import { L, T } from '../i18n';
 import { chispaSVG } from '../render/mascot';
 import { SCENES } from '../story';
+import { sceneArt } from '../storyArt';
 import { save, store } from '../storage';
 import { speak, stopSpeaking } from '../voice';
 import { h } from './dom';
@@ -43,7 +44,12 @@ export function showScene(id: string, onDone: () => void, opts: { replay?: boole
   };
   const advance = () => { audio.ui('click'); if (i < sc.lines.length - 1) { i++; render(); } else finish(); };
   next.addEventListener('click', (e) => { e.stopPropagation(); advance(); });
-  const card = h('div', { class: 'story-card' },
+  const art = sceneArt(id);
+  const pic = art ? h('img', { class: 'story-art', src: art, alt: '', decoding: 'async', draggable: 'false' }) as HTMLImageElement : null;
+  // the card is sized to the screen once the picture knows its height
+  pic?.addEventListener('load', () => fitPanel(card, { margin: 6 }));
+  const card = h('div', { class: 'story-card' + (pic ? ' has-art' : '') },
+    ...(pic ? [pic] : []),
     h('div', { class: 'story-title' }, `📖 ${L(sc.title)}`),
     h('div', { class: 'story-body' }, mascot, h('div', { class: 'story-speech' }, bubble, pieceEl)),
     h('div', { class: 'story-foot' },

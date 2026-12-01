@@ -4,8 +4,8 @@
 // works without internet after the very first visit. The cache only ever holds the
 // CURRENT version: old code bundles are deleted on each update, and pages are stored
 // once (not once per URL), so the installed app doesn't grow over time.
-const CACHE = 'chispa-v6';
-const SHELL = ['./', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './privacidad.html'];
+const CACHE = 'chispa-v7';
+const SHELL = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './privacidad.html'];
 const PAGE = new URL('./', self.location).href;
 
 async function currentAssets() {
