@@ -27,6 +27,8 @@ const W = {
   dailyHelp: { es: 'Al llegar al límite, Chispa se despide hasta mañana. Solo un adulto puede seguir hoy. No se pierde nada.', en: 'When the limit is reached, Spark says goodbye until tomorrow. Only a grown-up can continue today. Nothing is lost.', pt: 'Ao chegar no limite, a Faísca se despede até amanhã. Só um adulto pode liberar mais tempo hoje. Nada se perde.' },
   today: { es: 'Hoy jugó {t}.', en: 'Played {t} today.', pt: 'Hoje jogou {t}.' },
 };
+/** the version line at the bottom of Settings (testers quote it in their feedback) */
+const VERSION_LABEL = { es: 'Versión de prueba', en: 'Test version', pt: 'Versão de teste' };
 const w = (k: keyof typeof W, vars: Record<string, string> = {}) => L(W[k]).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
 
 export function settingsModal(tab = 0) {
@@ -107,7 +109,8 @@ export function settingsModal(tab = 0) {
   const box = h('div', { class: 'panel settings' },
     h('h3', {}, `⚙️ ${T('settings')}`),
     h('nav', { class: 'tabs small' }, ...pages.map(([label], i) => h('button', { class: `tab ${i === tab ? 'on' : ''}`, onclick: () => { close(); settingsModal(i); } }, label))),
-    ...pages[tab][1]());
+    ...pages[tab][1](),
+    h('p', { class: 'app-version' }, `${L(VERSION_LABEL)} ${__APP_VERSION__}`));
   close = modal(box);
 }
 
@@ -183,7 +186,8 @@ export async function familiesModal(tab = 0, player = familyPlayer) {
     h('div', { class: 'fam-top' },
       h('h3', {}, `👪 ${T('families')}`),
       h('nav', { class: 'tabs small' }, ...pages.map(([label], i) => h('button', { class: `tab ${i === tab ? 'on' : ''}`, onclick: () => { close(); void familiesModal(i, player); } }, label)))),
-    ...pages[tab][1]());
+    ...pages[tab][1](),
+    h('p', { class: 'app-version' }, `${L(VERSION_LABEL)} ${__APP_VERSION__}`));
   close = modal(box);
 }
 

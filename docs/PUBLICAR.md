@@ -76,7 +76,7 @@ Qué revisar en la tablet: que arranque acostado y sin barras arriba ni abajo (d
 
 ### 2.5. Detalles técnicos (para quien mantenga el proyecto)
 
-- `capacitor.config.json`: `appId` `com.tallerdechispa.app` (es el identificador permanente en Google Play: **no se puede cambiar después de publicar**; si preferís uno con tu nombre, por ejemplo `com.tunombre.tallerdechispa`, cambialo **antes** de la primera subida en `capacitor.config.json`, `android/app/build.gradle` (`namespace` y `applicationId`), `android/app/src/main/res/values/strings.xml` y la carpeta/paquete de `MainActivity.java`).
+- `capacitor.config.json`: `appId` **`com.tallerdeyamil.app`**: es el identificador permanente en Google Play y **no se puede cambiar después de la primera subida**. Está igual en `android/app/build.gradle` (`namespace` y `applicationId`), `android/app/src/main/res/values/strings.xml` y el paquete de `MainActivity.java` (`android/app/src/main/java/com/tallerdeyamil/app/`).
 - Orientación: `android:screenOrientation="sensorLandscape"` en `AndroidManifest.xml`. Pantalla completa: `MainActivity.java` esconde las barras del sistema.
 - Copias en la nube: `allowBackup="false"` y `res/xml/data_extraction_rules.xml` (en Android 12+ solo se permite pasar los datos de un teléfono a otro directamente, al configurar un equipo nuevo). Para guardar el progreso está la copia de seguridad del juego.
 - Íconos y pantalla de inicio: generados desde `public/icon-512.png` e `icon-maskable-512.png` con `python3 scripts/android-icons.py` (necesita Pillow). Los PNG ya están en el repo; solo hay que volver a correrlo si cambia el ícono.

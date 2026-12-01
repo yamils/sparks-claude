@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 
 /**
@@ -24,8 +25,13 @@ function precacheManifest(): Plugin {
   };
 }
 
+// shown in Settings › About (and in feedback) so testers can say which version they played
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
+const stamp = new Date().toISOString().slice(0, 10);
+
 export default defineConfig({
   base: './',
+  define: { __APP_VERSION__: JSON.stringify(`${pkg.version} · ${stamp}`) },
   plugins: [precacheManifest()],
   build: { target: 'es2020', chunkSizeWarningLimit: 900 },
   test: { environment: 'node', testTimeout: 60000, include: ['tests/**/*.test.ts'] },

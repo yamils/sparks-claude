@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "com.tallerdechispa.app"
+    namespace = "com.tallerdeyamil.app"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.tallerdechispa.app"
+        applicationId "com.tallerdeyamil.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Every update sent to Google Play needs a HIGHER versionCode (1, 2, 3...).

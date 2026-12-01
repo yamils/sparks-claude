@@ -1,4 +1,4 @@
-# El Taller de Chispa · *Spark's Workshop*
+# El Taller de Yamil · *Yamil’s Workshop* · *A Oficina do Yamil*
 
 Un juego de inventos para aprender física: cada nivel es un problema que se resuelve armando una máquina en cadena con piezas de la vida diaria (rampas, pelotas, trampolines, ventiladores, imanes, balancines, dominós…). Inspirado en el género de puzzles de máquinas de Rube Goldberg, con nombre, personaje, arte, piezas y niveles **100% originales**.
 
@@ -14,7 +14,7 @@ Pensado para chicos de 7 a 12 años, idealmente jugando con un adulto. Bilingüe
   5. *La Feria*: cuerdas, poleas, péndulos, tijeras, cohetes (acción y reacción) y un nivel sin aire.
   6. *El Faro*: flotación, engranajes, polos magnéticos y reflexión de la luz.
   7. *El Laboratorio* (desafíos para expertos y adultos): gravedad de la Luna y de Júpiter, piezas señuelo, varias metas a la vez.
-- **Historia**: Chispa y la Abuela Tuerca. En cada mundo se consigue una pieza del Gran Invento que enciende la Fiesta de las Chispas. Las escenas se pueden saltear y repasar en el Cuaderno.
+- **Historia**: Chispa y el Abuelo Yamil, el inventor que la construyó (rulos, anteojos, valija llena de tornillos). En cada mundo se consigue una pieza del Gran Invento que enciende la Fiesta de las Chispas. Las escenas se pueden saltear y repasar en el Cuaderno.
 - **Voz de Chispa**: lee la historia, las fichas, el tutorial y los experimentos con la síntesis de voz del dispositivo (sin conexión).
 - **Inventos e inventor/a**: el juego llama "inventos" a lo que arma el chico y lo trata de inventor o inventora.
 - **Varios jugadores** en el mismo dispositivo; se abre el último que jugó.
@@ -23,7 +23,7 @@ Pensado para chicos de 7 a 12 años, idealmente jugando con un adulto. Bilingüe
 - **Onboarding**: Chispa pregunta el nombre (opcional, queda solo en el dispositivo) y lo usa a lo largo del juego.
 - **Dos modos**: *Explorador* (guiado, mundos que se van abriendo) y *Modo rápido* (todo abierto, menos charla, directo a los desafíos).
 - **Predecir → Observar → Explicar**: antes de cada nivel, una ficha con la *idea clave* y una *pregunta para predecir*. Al ganar, la explicación, un *¿Sabías que…?* y el experimento para casa.
-- **Ayuda progresiva**: la primera pista es un texto, la segunda muestra una pieza fantasma de la solución. Si el jugador falla 3 veces, Chispa la ofrece.
+- **Ayuda progresiva**: hasta tres pistas que hacen pensar (pedidas con 💡); desde el 7.º intento Chispa ofrece pistas y desde el 10.º, una pieza fantasma. En los perfiles de grandes, solo cuando se piden.
 - **Señalización**: al empezar, se resaltan el objeto a mover y la meta.
 - Al ganar, cada nivel muestra **"¿Qué pasó acá?"** (el concepto en 2 frases) y **"Probalo en casa"** (un experimento real).
 - **Herramientas de laboratorio**: cámara lenta, rastro de la trayectoria, flechas de velocidad y gravedad de la Tierra, la Luna, Júpiter o el espacio.

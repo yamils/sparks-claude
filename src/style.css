@@ -1218,3 +1218,4 @@ body.adult .story-mascot svg, body.adult .wb-chispa svg { animation: none; }
 .weekly-card.done .wstars { color: var(--teal, #2ec4b6); }
 .shared-level { text-align: center; }
 .shared-level .mascot { display: flex; justify-content: center; }
+.app-version { margin: 10px 0 0; text-align: center; font-size: 12px; opacity: .55; }
