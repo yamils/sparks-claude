@@ -36,6 +36,8 @@ export default defineConfig({
       use: { viewport: { width, height } },
     })),
     { name: 'portrait', testMatch: /portrait\.spec\.ts/, use: { viewport: { width: 390, height: 844 } } },
+    // the offline worker itself (allowed only here)
+    { name: 'offline', testMatch: /offline\.spec\.ts/, use: { viewport: { width: 844, height: 390 }, serviceWorkers: 'allow' } },
   ],
   // Tests the production build (what gets published). A dev server would also reload the page
   // mid-test whenever a source file changes. In CI `npm run build` already made dist/, so E2E_SKIP_BUILD=1 serves that.

@@ -16,8 +16,11 @@ export const voiceOn = () => !!synth && store().voice;
 
 function pickVoice(lang: string) {
   const prefs = lang === 'es' ? ['es-AR', 'es-419', 'es-US', 'es-MX', 'es'] : lang === 'pt' ? ['pt-BR', 'pt'] : ['en-GB', 'en-US', 'en'];
+  // only voices that run on the device: some browsers also offer online voices (e.g. Chrome's
+  // "Google …"), which would send what Chispa says, the child's name included, to a server
+  const local = voices.filter((x) => x.localService);
   for (const p of prefs) {
-    const v = voices.find((x) => x.lang.replace('_', '-').startsWith(p));
+    const v = local.find((x) => x.lang.replace('_', '-').startsWith(p));
     if (v) return v;
   }
   return undefined;
@@ -41,6 +44,8 @@ export function speak(text: string, force = false) {
   const lang = getLang();
   u.lang = lang === 'es' ? 'es-AR' : lang === 'pt' ? 'pt-BR' : 'en-US';
   const v = pickVoice(lang);
+  // the list of voices is known and none of them is on the device for this language: stay quiet
+  if (!v && voices.length) return;
   if (v) u.voice = v;
   u.rate = 1;
   u.pitch = 1.25; // a little higher: Chispa is a small robot

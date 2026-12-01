@@ -6,12 +6,14 @@ import '@fontsource/nunito/latin-700.css';
 import '@fontsource/nunito/latin-800.css';
 import './style.css';
 import { audio } from './audio';
-import { T, setLang } from './i18n';
-import { h } from './ui/dom';
+import { L, T, setLang } from './i18n';
+import { h, toast } from './ui/dom';
+
+const SAVE_FAIL = { es: 'No se pudo guardar el progreso: el dispositivo se quedó sin espacio.', en: 'Progress could not be saved: the device is out of space.', pt: 'Não deu para salvar o progresso: o aparelho está sem espaço.' };
 import { chispaSVG } from './render/mascot';
 import { levelFromHash } from './share';
 import { editorModule } from './ui/lazy';
-import { load, store } from './storage';
+import { load, saveFailure, store } from './storage';
 import { loadLevels } from './levels/load';
 import { playChallenge, playLevel, titleScreen } from './ui/screens';
 import { challengeDraftKey } from './core/challenge';
@@ -23,6 +25,8 @@ import { isNative } from './native';
 import { startWellbeing } from './ui/breaks';
 
 const s = load();
+// the device ran out of room (or blocks storage): say it once instead of silently losing progress
+saveFailure.notify = () => toast(`⚠️ ${L(SAVE_FAIL)}`, 6000);
 setLang(s.lang);
 audio.soundOn = s.sound;
 audio.musicOn = s.music;

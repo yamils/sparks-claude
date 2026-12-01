@@ -1,4 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 
 /**
@@ -9,6 +11,7 @@ import { defineConfig, type Plugin } from 'vite';
  * reads .woff2.
  */
 function precacheManifest(): Plugin {
+  let buildId = 'dev';
   return {
     name: 'chispa-precache-manifest',
     apply: 'build',
@@ -21,6 +24,12 @@ function precacheManifest(): Plugin {
       };
       const files = Object.keys(bundle).filter((f) => f.startsWith('assets/') && !f.endsWith('.map') && !f.endsWith('.woff') && !nativeOnly(f)).sort();
       this.emitFile({ type: 'asset', fileName: 'precache.json', source: JSON.stringify({ files }, null, 1) });
+      buildId = createHash('sha256').update(files.join('\n')).digest('hex').slice(0, 12);
+    },
+    // the worker's cache name changes with every build (public/sw.js has a __BUILD__ token)
+    writeBundle(opts) {
+      const sw = join(opts.dir ?? 'dist', 'sw.js');
+      if (existsSync(sw)) writeFileSync(sw, readFileSync(sw, 'utf8').replace('__BUILD__', buildId));
     },
   };
 }

@@ -106,7 +106,10 @@ let index: { current: string; ids: string[] } = { current: 'p1', ids: ['p1'] };
 function parse(raw: string | null): SaveData {
   const d = defaults();
   if (!raw) return d;
-  const loaded = JSON.parse(raw);
+  // the same repairs as a backup import: a half-broken save must never leave a white screen
+  const parsed = JSON.parse(raw);
+  if (!isObj(parsed)) return d;
+  const loaded = sanitize(parsed);
   const out: SaveData = { ...d, ...loaded, profile: { ...d.profile, ...(loaded.profile ?? {}) }, look: { ...d.look, ...(loaded.look ?? {}) }, a11y: { ...d.a11y, ...(loaded.a11y ?? {}) } };
   // the fast-track mode is paused while it gets calibrated: everyone plays the guided path
   out.profile.mode = 'explorer';
@@ -150,13 +153,22 @@ export function load(): SaveData {
       if (legacy) localStorage.setItem(keyOf('p1'), legacy);
       localStorage.setItem(PLAYERS_KEY, JSON.stringify(index));
     }
-    data = parse(localStorage.getItem(keyOf(index.current)));
+    const raw = localStorage.getItem(keyOf(index.current));
+    try { data = parse(raw); } catch {
+      // unreadable save (cut in half?): keep a copy aside before the next save replaces it
+      try { if (raw) localStorage.setItem(`${keyOf(index.current)}.corrupt`, raw); } catch { /* full */ }
+      data = defaults();
+    }
   } catch { /* private mode or blocked storage: play without saving */ }
   return data;
 }
 
+/** called once if saving fails (storage full or blocked); set by main.ts to show a notice */
+export const saveFailure: { notify?: () => void; told?: boolean } = {};
 export function save() {
-  try { localStorage.setItem(keyOf(index.current), JSON.stringify(data)); } catch { /* ignore */ }
+  try { localStorage.setItem(keyOf(index.current), JSON.stringify(data)); } catch {
+    if (!saveFailure.told) { saveFailure.told = true; saveFailure.notify?.(); }
+  }
 }
 
 // ------------------------------------------------------------------ players
@@ -337,6 +349,7 @@ function sanitize(raw: Record<string, any>): Record<string, any> {
   if (isObj(out.profile) && typeof out.profile.name !== 'string') out.profile = { ...out.profile, name: '' };
   if (isObj(out.profile) && out.profile.age !== undefined && out.profile.age !== 'kid' && out.profile.age !== 'adult') { const { age: _drop, ...rest } = out.profile; out.profile = rest; }
   if (!Array.isArray(out.custom)) delete out.custom;
+  else out.custom = out.custom.filter((c: any) => isObj(c) && typeof c.id === 'string' && Array.isArray(c.parts) && Array.isArray(c.goals));
   if (typeof out.spent !== 'number' || !isFinite(out.spent)) delete out.spent;
   if (out.lang !== 'es' && out.lang !== 'en' && out.lang !== 'pt') delete out.lang;
   return out;

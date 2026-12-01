@@ -13,6 +13,7 @@ let fitQueued = false;
 export function fitPanel(el: HTMLElement, opts: { min?: number; margin?: number; reserve?: number } = {}) {
   (el as any)._fit = opts;
   fitted.add(el);
+  sweepSoon();
   requestAnimationFrame(() => applyFit(el));
 }
 
@@ -45,6 +46,19 @@ window.addEventListener('orientationchange', () => setTimeout(refitAll, 250));
 
 // ------------------------------------------------------------------ pager
 const pagers = new Set<{ layout: () => void; el: HTMLElement }>();
+
+// Panels and pagers of screens that are gone must be forgotten, or each one keeps a whole old
+// screen (canvases included) alive. A second after something new is fitted, drop the ones that
+// left the page (not at once: a panel can be fitted a moment before it is mounted).
+let sweepTimer = 0;
+function sweepSoon() {
+  if (sweepTimer) return;
+  sweepTimer = window.setTimeout(() => {
+    sweepTimer = 0;
+    for (const el of fitted) if (!el.isConnected) fitted.delete(el);
+    for (const p of pagers) if (!p.el.isConnected) pagers.delete(p);
+  }, 1000);
+}
 
 /**
  * Lays `items` out in `trackClass` (a CSS grid) and shows only as many as fit,
@@ -102,6 +116,7 @@ export function pager(items: HTMLElement[], trackClass: string, opts: { startAt?
   });
   const ctl = { layout, el };
   pagers.add(ctl);
+  sweepSoon();
   requestAnimationFrame(layout);
   return el;
 }

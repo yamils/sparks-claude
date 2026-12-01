@@ -1,4 +1,4 @@
-import { isNative } from '../native';
+import { isNative, shareImageNative } from '../native';
 import { adultGate } from './gate';
 import { toast } from './dom';
 import { tx } from './extraText';
@@ -16,7 +16,6 @@ export async function shareOut(o: { title: string; text: string; url?: string; f
     try {
       const { Share } = await import('@capacitor/share');
       if (o.file) {
-        const { shareImageNative } = await import('../native');
         return await shareImageNative(o.file.name, o.file);
       }
       await Share.share({ title: o.title, text: o.text, url: o.url, dialogTitle: o.title });

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Files the app may hand to the Android share sheet (only the backup file, written to the
-     app's cache folder by src/native.ts). -->
+<!-- Files the app may hand to the Android share sheet (only the backup file and the invention
+     postcard, written to the app's cache folder by src/native.ts and removed right after). -->
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <cache-path name="cache" path="." />
-    <files-path name="files" path="." />
 </paths>

@@ -4,7 +4,9 @@
 // works without internet after the very first visit. The cache only ever holds the
 // CURRENT version: old code bundles are deleted on each update, and pages are stored
 // once (not once per URL), so the installed app doesn't grow over time.
-const CACHE = 'chispa-v7';
+// one cache per build: the build writes its own id here (see precacheManifest() in vite.config.ts),
+// so every deploy changes this file, the browser installs the new worker and precaches the new files
+const CACHE = 'chispa-__BUILD__';
 const SHELL = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './privacidad.html'];
 const PAGE = new URL('./', self.location).href;
 
@@ -51,18 +53,32 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
-  const isPage = req.mode === 'navigate';
-  // every page URL (e.g. ?level=…) shares ONE cached copy of the app page
-  const key = isPage ? PAGE : req.url;
+  const scope = new URL('./', self.location).pathname;
+  // only the game's own page shares ONE cached copy (whatever ?level=… it carries); other pages
+  // (privacidad, presentacion, app) are their own documents and must never take its place
+  const gamePage = req.mode === 'navigate' && (url.pathname === scope || url.pathname === `${scope}index.html`);
+  const asset = url.pathname.includes('/assets/');
+  const shell = SHELL.some((s) => url.href === new URL(s, self.location).href);
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const hit = await cache.match(key, { ignoreVary: true, ignoreSearch: isPage });
-    const net = fetch(req).then((res) => {
-      // only the app itself is cached (page, bundles, icons); nothing else is stored
-      const cacheable = res.ok && (isPage || url.pathname.includes('/assets/') || SHELL.some((s) => url.href === new URL(s, self.location).href));
-      if (cacheable) cache.put(key, res.clone());
+    if (gamePage) {
+      const hit = await cache.match(PAGE, { ignoreVary: true, ignoreSearch: true });
+      const net = fetch(req).then((res) => { if (res.ok) cache.put(PAGE, res.clone()); return res; });
+      return hit ? (net.catch(() => hit), hit) : net.catch(() => Response.error());
+    }
+    // build files have their content hash in the name: once cached they never change
+    if (asset) {
+      const hit = await cache.match(req, { ignoreVary: true });
+      if (hit) return hit;
+      return fetch(req).then((res) => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => Response.error());
+    }
+    // everything else: the network first (other pages, icons, the manifest), the cache when offline
+    try {
+      const res = await fetch(req);
+      if (res.ok && shell) cache.put(req, res.clone());
       return res;
-    }).catch(() => hit);
-    return hit || net;
+    } catch {
+      return (await cache.match(req, { ignoreVary: true })) ?? Response.error();
+    }
   })());
 });

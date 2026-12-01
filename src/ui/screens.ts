@@ -446,6 +446,8 @@ export function playersModal() {
         pl.current ? h('span', { class: 'pnow' }, T('playingNow')) : null),
       listPlayers().length > 1 ? h('button', { class: 'btn icon tiny danger', 'aria-label': T('delete'), title: T('delete'), html: icon('trash'), onclick: async () => {
         close();
+        // erasing someone's progress is for grown-ups (a kid could wipe a sibling's game)
+        if (!(await adultGate())) { playersModal(); return; }
         if (await confirmBox(T('confirmDeletePlayer', { n: pl.name || T('noName') }), T('delete'), T('back'))) { deletePlayer(pl.id); enterPlayer(); }
         else playersModal();
       } }) : null));
@@ -672,8 +674,8 @@ function freshStartOffer() {
 
 // ------------------------------------------------------------------ worlds
 const FREE_CARD = {
-  name: { es: 'Inventá lo que quieras', en: 'Invent anything you like' },
-  topic: { es: 'Todas las piezas, sin reglas', en: 'Every part, no rules' },
+  name: { es: 'Inventá lo que quieras', en: 'Invent anything you like', pt: 'Invente o que quiser' },
+  topic: { es: 'Todas las piezas, sin reglas', en: 'Every part, no rules', pt: 'Todas as peças, sem regras' },
 };
 /** The worlds pager opens on the world to play next; with everything done, on the free workshop (last card). */
 function worldsStart() {
@@ -1023,7 +1025,7 @@ function levelUnlockedOrWorlds(lv: LevelData) {
 export async function sandboxScreen() {
   const { GameView } = await loading(gameModule());
   const lv: LevelData = {
-    id: 'sandbox', world: 0, title: { es: 'Taller libre', en: 'Free workshop' }, intro: { es: '', en: '' },
+    id: 'sandbox', world: 0, title: { es: 'Taller libre', en: 'Free workshop', pt: 'Oficina livre' }, intro: { es: '', en: '', pt: '' },
     goals: [], parts: (store().drafts['sandbox'] as any[]) ?? [], inventory: {}, hint: { es: '', en: '' },
     concept: { title: { es: '', en: '' }, text: { es: '', en: '' }, home: { es: '', en: '' } },
   };

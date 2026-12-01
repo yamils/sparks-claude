@@ -1,4 +1,4 @@
-import { T } from '../i18n';
+import { L, T } from '../i18n';
 import { isAdult } from '../storage';
 import { h, modal, toast } from './dom';
 
@@ -10,6 +10,10 @@ import { h, modal, toast } from './dom';
  * families section isn't asked twice in a row.
  */
 const GRACE_MS = 90_000;
+const ADULT_GRACE_MS = 10 * 60_000;
+const LOCK_MS = 30_000;
+let lockedUntil = 0;
+const WAIT = { es: 'Esperá un ratito y probá de nuevo.', en: 'Wait a little and try again.', pt: 'Espere um pouquinho e tente de novo.' };
 let passedAt = 0;
 
 const rnd = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));
@@ -28,9 +32,11 @@ export function gateQuestion() {
 
 /** Resolves true when an adult answered correctly (or did so a moment ago). */
 export function adultGate(): Promise<boolean> {
-  // an adult profile already passed this when it was made adult: don't ask grown-ups again and again
-  if (isAdult()) return Promise.resolve(true);
-  if (Date.now() - passedAt < GRACE_MS) return Promise.resolve(true);
+  // always asked (a kid could be on a grown-up's profile), but a pass lasts longer for adult
+  // profiles so grown-ups aren't asked again and again
+  if (Date.now() - passedAt < (isAdult() ? ADULT_GRACE_MS : GRACE_MS)) return Promise.resolve(true);
+  // a wrong answer locks the gate for a while: guessing among four answers would be too easy
+  if (Date.now() < lockedUntil) { toast(`🔒 ${L(WAIT)}`); return Promise.resolve(false); }
   return new Promise((res) => {
     let settled = false;
     const done = (v: boolean) => { if (settled) return; settled = true; if (v) passedAt = Date.now(); res(v); };
@@ -43,7 +49,7 @@ export function adultGate(): Promise<boolean> {
       h('div', { class: 'gate-opts' }, ...q.options.map((n) => h('button', { class: 'btn big gate-opt', onclick: () => {
         done(n === q.ok);
         close();
-        if (n !== q.ok) toast(`🔒 ${T('gateWrong')}`);
+        if (n !== q.ok) { lockedUntil = Date.now() + LOCK_MS; toast(`🔒 ${T('gateWrong')}`); }
       } }, String(n)))),
       h('div', { class: 'row end' }, h('button', { class: 'btn ghost', onclick: () => { done(false); close(); } }, T('back'))));
     close = modal(box, { onClose: () => done(false) });
