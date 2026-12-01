@@ -161,6 +161,20 @@ test.describe('game', () => {
     await expectFits(page, 'win modal');
   });
 
+  // going into a reward from the win screen and pressing back must return to the win screen (keeps the flow)
+  test('win modal: reward -> notebook -> back returns to the win screen', async ({ page }) => {
+    await open(page, SEED(), '/?level=w1-1&solution=1');
+    await page.locator('.big-go').click();
+    await page.locator('.gamefoot .btn.play').click();
+    await expect(page.locator('.modal .win')).toBeVisible({ timeout: 15_000 });
+    await page.locator('.modal .win .reward').first().click();
+    await expect(page.locator('.screen-overlay .notebook')).toBeVisible({ timeout: 10_000 });
+    await expectFits(page, 'notebook over the win screen');
+    await page.locator('.screen-overlay .topbar .btn.icon').first().click();
+    await expect(page.locator('.screen-overlay')).toHaveCount(0);
+    await expect(page.locator('.modal .win')).toBeVisible();
+  });
+
   // "Más ▾" holds watch again / slow motion / record, so the win screen keeps a few big buttons
   test('win modal: más', async ({ page }) => {
     await open(page, SEED(), '/?level=w1-1&solution=1');

@@ -717,7 +717,12 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
   const sub = testing ? '' : tries <= 1 ? chispa('winFast') : tries >= 5 ? chispa('winPersist') : '';
   // opt-in (Para familias): one friendly line about a sibling who solved this level on this device
   const sibling = testing || lv.id === TUTORIAL.id ? null : siblingLineFor(lv.id);
-  const goNotebook = (tab: NotebookTab) => after(() => notebookScreen(() => (next ? levelsScreen(lv.world) : worldsScreen()), tab))();
+  // a reward opens the notebook ON TOP of the level; its back button returns to this same win screen
+  const goNotebook = (tab: NotebookTab) => {
+    const back = box.closest('.modal-back') as HTMLElement | null;
+    back?.classList.add('hidden');
+    notebookOverlay(tab, () => { back?.classList.remove('hidden'); });
+  };
   const rewards = h('div', { class: 'rewards' },
     unlocks.experiment ? h('button', { class: 'reward exp', onclick: () => goNotebook('experiments') },
       h('span', { class: 'r-icon' }, '🧪'), h('span', {}, h('small', {}, T('newExperiment')), h('strong', {}, L(lv.concept.title)))) : null,
@@ -752,6 +757,15 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
   closeModal = modal(box, { dismissable: false });
   speak(praise);
   setTimeout(() => (box.querySelector('.btn.primary') as HTMLElement)?.focus(), 80);
+}
+
+/** The notebook shown over the current screen (used from the win screen so "back" returns to it). */
+function notebookOverlay(tab: NotebookTab, onBack: () => void) {
+  const layer = h('div', { class: 'screen-overlay' });
+  document.body.append(layer);
+  const mountHere = (el: HTMLElement) => { layer.innerHTML = ''; layer.append(el); };
+  const back = () => { layer.remove(); onBack(); };
+  void loading(Promise.all([notebookModule(), loadLevels()])).then(([m]) => m.notebookScreen(mountHere, back, tab));
 }
 
 /** "Más ▾" on the win screen: the ways to watch the invention again (big buttons, never tiny). */
