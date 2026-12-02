@@ -64,7 +64,7 @@ Qué revisar en la tablet: que arranque acostado y sin barras arriba ni abajo (d
 
 ### 2.4. Formularios de Play Console para una app infantil
 
-- [ ] **Público objetivo y contenido**: marcar 6–8, 9–12, 13–15, 16–17 y 18+ (público mixto). Como incluye chicos, rige la política de **Familias** (*Diseñado para familias*): el juego ya la cumple (sin anuncios, sin datos, sin compras). La pregunta «¿Quién va a jugar?» del primer ingreso es neutral (las dos opciones se ven iguales y ninguna viene marcada) y elegir «grande» pide la verificación de adulto. Confirmar igual los requisitos vigentes en la consola.
+- [ ] **Público objetivo y contenido**: marcar 6–8, 9–12, 13–15, 16–17 y 18+ (público mixto). Como incluye chicos, rige la política de **Familias** (*Diseñado para familias*): el juego ya la cumple (sin anuncios, sin datos, sin compras). La pregunta «¿Quién va a jugar?» del primer ingreso es neutral (las dos opciones se ven iguales y ninguna viene marcada) y se toma tal cual la responde la persona (no hay verificación de edad: solo adapta la interfaz y los recordatorios de pausa). Confirmar igual los requisitos vigentes en la consola.
 - [ ] **Anuncios**: "No, mi app no tiene anuncios".
 - [ ] **Seguridad de los datos**: no recolecta ni comparte datos; todo queda en el dispositivo; no hace falta cuenta. (No hay SDKs de terceros: ni analíticas, ni anuncios, ni Firebase).
 - [ ] **Clasificación de contenido** (cuestionario IARC): sin violencia, sin compras, sin chat ni contenido de usuarios compartido.

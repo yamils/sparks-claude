@@ -46,12 +46,12 @@ export function settingsModal(tab = 0) {
     return h('div', { class: 'setting' }, h('span', {}, label), row);
   };
   const onOff = (label: string, val: boolean, set: (v: boolean) => void) => seg(label, [['1', T('on')], ['0', T('off')]], val ? '1' : '0', (v) => set(v === '1'));
-  // who plays this profile: making it an adult one is for grown-ups too (it turns the breaks off)
+  // who plays this profile: taken at face value, like the first-time question
   const ageRow = () => h('div', { class: 'setting' }, h('span', {}, T('profileAge')), h('div', { class: 'seg' },
       ...(['kid', 'adult'] as const).map((g) => h('button', { class: `btn small ${(s.profile.age ?? 'kid') === g ? 'primary' : ''}`, onclick: async () => {
         if ((s.profile.age ?? 'kid') === g) return;
         close();
-        if (g === 'kid' || await adultGate()) { s.profile.age = g; save(); applyLook(); }
+        s.profile.age = g; save(); applyLook();
         settingsModal(tab);
       } }, g === 'kid' ? `🧒 ${T('ageKidShort')}` : `🧑 ${T('ageAdultShort')}`))));
   const pages: [string, () => HTMLElement[]][] = [

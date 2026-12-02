@@ -318,10 +318,9 @@ export function onboardingScreen(step = 1) {
     setTimeout(() => input.focus(), 100);
     return;
   }
-  // Who plays? A neutral question: both answers look the same and neither is suggested. Choosing
-  // "adult" asks for the adult gate, so a kid can't skip the healthy-break reminders by it.
-  const pick = async (age: AgeGroup) => {
-    if (age === 'adult' && !(await adultGate())) return;
+  // Who plays? A neutral question: both answers look the same and neither is suggested. The
+  // answer is taken at face value (no check): it only tunes the interface and the reminders.
+  const pick = (age: AgeGroup) => {
     s.profile.age = age;
     save();
     applyLook();

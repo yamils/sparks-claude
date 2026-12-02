@@ -18,11 +18,11 @@ test.describe('first run', () => {
     await expectFits(page, 'who plays');
   });
 
-  test('adult profile: gate, then the tutorial', async ({ page }) => {
+  test('adult profile: straight to the tutorial (no age check)', async ({ page }) => {
     await open(page, null);
     await btn(page, /Prefiero no decirlo|Skip/i).click();
     await page.locator('.mode-card').nth(1).click();
-    expect(await passAdultGate(page, () => expectFits(page, 'adult gate (onboarding)')), 'choosing "grown-up" must ask for the adult gate').toBe(true);
+    expect(await passAdultGate(page), 'choosing "grown-up" is taken at face value: no adult gate').toBe(false);
     await expect(page.locator('.game')).toBeVisible();
     await expect(page.locator('body.adult')).toBeAttached();
     await expectFits(page, 'tutorial (adult)');
