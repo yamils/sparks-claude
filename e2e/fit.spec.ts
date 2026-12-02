@@ -390,13 +390,20 @@ test.describe('settings and families', () => {
     });
   });
 
+  // the adult gate stays only where something leaves the app (backup, sharing, external links)
+  test('backup: the adult gate fits', async ({ page }) => {
+    await open(page, SEED());
+    await (await titleItem(page, /Copia de seguridad|Backup/i)).click();
+    await settle(page, 250);
+    expect(await passAdultGate(page, () => expectFits(page, 'adult gate'))).toBe(true);
+  });
+
   ['what they learned', 'the game', 'learning', 'privacy'].forEach((name, i) => {
     test(`families: ${name}`, async ({ page }) => {
       await open(page, SEED());
       await (await titleItem(page, /familias|families/i)).click();
       await settle(page, 250);
-      if (await passAdultGate(page, () => expectFits(page, 'adult gate'))) test.info().annotations.push({ type: 'note', description: 'passed the adult gate' });
-      await expect(page.locator('.panel.families')).toBeVisible();
+      await expect(page.locator('.panel.families'), 'Para familias opens straight away (no adult gate)').toBeVisible();
       if (i) await page.locator('.panel.families .tabs .tab').nth(i).click();
       await expectFits(page, `families tab "${name}"`);
     });

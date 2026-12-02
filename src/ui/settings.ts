@@ -11,7 +11,7 @@ import { applyBattery, batteryActive } from './battery';
 import { speak, voiceAvailable } from '../voice';
 import { buzz, canVibrate } from '../haptics';
 import { applyLook } from './look';
-import { adultGate, openExternal } from './gate';
+import { openExternal } from './gate';
 import { confirmBox, h, modal } from './dom';
 import { inGame, titleScreen, worldsScreen } from './screens';
 
@@ -76,8 +76,7 @@ export function settingsModal(tab = 0) {
       h('p', { class: 'setting-help' }, `🔋 ${T('batteryNote')}${(s.battery ?? 'auto') === 'auto' && batteryActive() ? ` ${T('batteryNowOn')}` : ''}`),
       h('div', { class: 'setting' }, h('span', {}, ''), h('button', { class: 'btn small danger', onclick: async () => {
         close();
-        // erasing everything is for grown-ups (parental gate), then one more "are you sure?"
-        if (!(await adultGate())) return;
+        // one "are you sure?" before erasing everything
         if (await confirmBox(T('confirmReset'), T('resetProgress'), T('back'))) { resetProgress(); rerender(); }
       } }, T('resetProgress'))),
       h('div', { class: 'setting' }, h('span', {}, T('freshSetting')), h('button', { class: 'btn small', onclick: async () => {
@@ -86,22 +85,21 @@ export function settingsModal(tab = 0) {
       } }, `✨ ${T('freshGo')}`)),
     ]],
     [w('tab'), () => {
-      // changing the breaks or the daily limit is for grown-ups (parental gate)
-      const gated = (label: string, opts: number[], val: number, set: (v: number) => void) => {
+      const choice = (label: string, opts: number[], val: number, set: (v: number) => void) => {
         const row = h('div', { class: 'seg' });
         for (const v of opts) row.append(h('button', { class: `btn small ${v === val ? 'primary' : ''}`, onclick: async () => {
           if (v === val) return;
           close();
-          if (await adultGate()) { set(v); save(); }
+          set(v); save();
           settingsModal(tab);
         } }, v ? `${v} min` : w('off')));
-        return h('div', { class: 'setting' }, h('span', {}, `🔒 ${label}`), row);
+        return h('div', { class: 'setting' }, h('span', {}, label), row);
       };
       if (isAdult()) return [h('p', { class: 'setting-help' }, `☕ ${w('adultNoBreaks')}`)];
       return [
-        gated(w('breakEvery'), BREAK_CHOICES, s.wellbeing.breakMin, (v) => { s.wellbeing.breakMin = v; }),
+        choice(w('breakEvery'), BREAK_CHOICES, s.wellbeing.breakMin, (v) => { s.wellbeing.breakMin = v; }),
         h('p', { class: 'setting-help' }, `☕ ${w('breakHelp')}`),
-        gated(w('daily'), DAILY_CHOICES, s.wellbeing.dailyMin, (v) => { s.wellbeing.dailyMin = v; }),
+        choice(w('daily'), DAILY_CHOICES, s.wellbeing.dailyMin, (v) => { s.wellbeing.dailyMin = v; }),
         h('p', { class: 'setting-help' }, `🌙 ${w('dailyHelp')} ${w('today', { t: fmtTime(playToday(s.play, Date.now())) })}`),
       ];
     }],

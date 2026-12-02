@@ -7,7 +7,6 @@ import { chispaSVG } from '../render/mascot';
 import { isAdult, playerName, save, store } from '../storage';
 import { LIMIT_GRACE_MIN, PlayClock, addPlay, dayKey, limitReached, playToday, type PlayState } from '../wellbeing';
 import { h, modal } from './dom';
-import { adultGate } from './gate';
 import { notebookModule } from './lazy';
 import { inGame, titleScreen } from './screens';
 
@@ -131,13 +130,12 @@ function showLimit() {
         h('div', { class: 'home wb-day-idea' }, h('strong', {}, `🏠 ${t('dayIdea')}: `), lv ? L(lv.concept.home) : t('dayRest')),
         h('p', { class: 'wb-bye' }, t('dayBye')),
         h('div', { class: 'row end' },
-          h('button', { class: 'btn small ghost wb-adult', onclick: async () => {
-            if (!(await adultGate())) return;
+          h('button', { class: 'btn small ghost wb-adult', onclick: () => {
             store().wellbeing.unlockedDay = dayKey(Date.now());
             save();
             el.remove();
             showing = null;
-          } }, `🔒 ${t('dayAdult')}`)))));
+          } }, t('dayAdult'))))));
   document.body.append(el);
   void import('./fit').then((f) => f.fitPanel(el.querySelector('.wb-day-card') as HTMLElement, { min: 0.5, margin: 10 }));
 }

@@ -146,7 +146,7 @@ Pellizcar con dos dedos en un lugar vacío acerca o aleja (en modo 🤏🏻, dos
 - **Chispa anfitrión:** grande, saluda, reacciona al tocarlo y dice una frase según cómo viene el chico (cuánto falta para la próxima pieza, novedades del Cuaderno, algo que ya se puede comprar, un experimento para casa).
 - **Progreso a la vista:** piezas del Gran Invento y del Gran Reloj, estrellas y rango.
 - **Menú ⚙️** con Ajustes, Pantalla completa, Instalar, Copia de seguridad y Para familias.
-- **Control para adultos** (`src/ui/gate.ts`): una multiplicación antes de Para familias, links externos, Borrar progreso y Copia de seguridad.
+- **Control para adultos** (`src/ui/gate.ts`): una multiplicación solo donde algo sale de la app (lo que pide Google para apps de familias): links externos, compartir o guardar la postal y la copia de seguridad. Para familias, Borrar progreso, borrar jugador, las pausas y el límite diario ya no lo piden (se confía en quien usa la app; borrar sigue pidiendo confirmación).
 - **Copia de seguridad** (`src/ui/backup.ts`): archivo, envío o código de texto; recuperar sumando o reemplazando jugadores. Nada sale del dispositivo salvo que la familia lo elija.
 - **Música por mundo** (`src/music.ts`): una pieza generativa distinta para la portada y cada uno de los 10 mundos.
 - **Control automático de pantallas** antes de cada publicación (`e2e/`, ver `PUBLICAR.md`).

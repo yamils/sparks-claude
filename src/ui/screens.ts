@@ -446,8 +446,6 @@ export function playersModal() {
         pl.current ? h('span', { class: 'pnow' }, T('playingNow')) : null),
       listPlayers().length > 1 ? h('button', { class: 'btn icon tiny danger', 'aria-label': T('delete'), title: T('delete'), html: icon('trash'), onclick: async () => {
         close();
-        // erasing someone's progress is for grown-ups (a kid could wipe a sibling's game)
-        if (!(await adultGate())) { playersModal(); return; }
         if (await confirmBox(T('confirmDeletePlayer', { n: pl.name || T('noName') }), T('delete'), T('back'))) { deletePlayer(pl.id); enterPlayer(); }
         else playersModal();
       } }) : null));
@@ -653,7 +651,7 @@ function optionsSheet() {
     if (!(await adultGate())) return;
     try { (await import('./backup')).openBackup(); } catch { toast(T('backupSoon')); }
   }));
-  items.push(item(uic('family'), T('families'), async () => { if (await adultGate()) familiesModal(); }, 'gated'));
+  items.push(item(uic('family'), T('families'), () => familiesModal()));
   const box = h('div', { class: 'panel sheet' }, h('h3', { class: 'with-uic' }, uic('gear'), T('moreOptions')), h('div', { class: 'sheet-list' }, ...items));
   close = modal(box);
 }
