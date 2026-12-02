@@ -85,6 +85,22 @@ Qué revisar en la tablet: que arranque acostado y sin barras arriba ni abajo (d
 - Versiones fijas: `@capacitor/core`, `cli` y `android` 8.4.3; `app` 8.1.2; `filesystem` 8.1.5; `share` 8.0.3; `haptics` 8.0.2; `splash-screen` 8.0.2. Capacitor 8 usa Java 21 (viene con Android Studio) y Android 7.0 (API 24) como mínimo.
 - **No verificado todavía**: la compilación con Gradle y la prueba en un dispositivo real (se preparó en una máquina sin Android SDK). Lo que sí se verificó: `npx cap sync android` funciona, los XML son válidos, y en el navegador simulando la app se esconden los botones y la copia cae al código de texto si falla compartir.
 
+### 2.6. Sin Android Studio: la app se arma sola en GitHub
+
+Cada vez que se publica (push a `main`), el flujo **App de Android** (`.github/workflows/android.yml`) compila la app en GitHub:
+
+- **APK de prueba** (siempre): en GitHub › *Actions* › *App de Android* › la última corrida › *Artifacts* › `taller-apk-prueba`. Bajalo en el celular, descomprimilo y abrí el `.apk` (Android pide permitir "instalar apps de origen desconocido" para el navegador o el administrador de archivos). Sirve para probar la app nativa sin cables.
+- **AAB firmado para Google Play** (cuando cargues la clave): artifact `taller-aab-play`. El `versionCode` es el número de corrida, así que cada AAB que subas es mayor que el anterior.
+
+Para que firme, creá la clave **una sola vez** en tu compu (Java ya viene con Android Studio, o instalá un JDK):
+
+```bash
+keytool -genkeypair -v -keystore taller-subida.jks -alias taller -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 taller-subida.jks > clave-base64.txt     # en Mac: base64 -i taller-subida.jks -o clave-base64.txt
+```
+
+y cargá cuatro *secrets* en GitHub › *Settings* › *Secrets and variables* › *Actions*: `ANDROID_KEYSTORE_BASE64` (el contenido de `clave-base64.txt`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (`taller`) y `ANDROID_KEY_PASSWORD`. Después borrá `clave-base64.txt` y guardá el `.jks` y las contraseñas en dos lugares seguros. En Play Console dejá activada la **firma de apps de Google Play**: esa clave pasa a ser solo la "clave de subida", y si algún día se pierde, Google permite cambiarla.
+
 ## 3. Ficha de Google Play
 
 **Categoría**: Educación. **Público**: mixto, chicos y adultos → programa *Diseñado para familias*.
