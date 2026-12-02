@@ -9,7 +9,7 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Every update sent to Google Play needs a HIGHER versionCode (1, 2, 3...).
         // versionName is what people see in the store ("1.0", "1.1"...). See docs/PUBLICAR.md.
-        versionCode 1
+        versionCode((System.getenv('ANDROID_VERSION_CODE') ?: '1') as int)
         versionName "0.9.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -18,8 +18,26 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    // Release signing: from android/keystore.properties on your computer (see docs/PUBLICAR.md) or,
+    // in GitHub Actions, from the repository secrets (.github/workflows/android.yml). Without
+    // either, release builds come out unsigned and debug builds use Android's debug key.
+    def ksProps = new Properties()
+    def ksFile = rootProject.file('keystore.properties')
+    if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
+    def ksPath = System.getenv('ANDROID_KEYSTORE_FILE') ?: ksProps.getProperty('storeFile')
+    signingConfigs {
+        if (ksPath) {
+            release {
+                storeFile file(ksPath)
+                storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD') ?: ksProps.getProperty('storePassword')
+                keyAlias System.getenv('ANDROID_KEY_ALIAS') ?: ksProps.getProperty('keyAlias')
+                keyPassword System.getenv('ANDROID_KEY_PASSWORD') ?: ksProps.getProperty('keyPassword')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (ksPath) signingConfig signingConfigs.release
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

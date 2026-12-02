@@ -1,0 +1,72 @@
+name: App de Android
+
+# Builds the Android app on GitHub, so no Android Studio is needed:
+#  - always: an APK to install on a phone or tablet for testing (artifact "taller-apk-prueba")
+#  - when the signing secrets exist: the signed AAB to upload to Google Play (artifact "taller-aab-play")
+# Secrets (Settings › Secrets and variables › Actions), see docs/PUBLICAR.md:
+#   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+# The versionCode is the run number, so each build sent to Google Play is higher than the last.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Compilar el juego y copiarlo a la app
+        run: npm run android:sync
+      - name: APK de prueba
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: taller-apk-prueba
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+      - name: Clave de firma
+        id: key
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "file=$RUNNER_TEMP/release.jks" >> "$GITHUB_OUTPUT"
+          fi
+      - name: AAB firmado para Google Play
+        if: steps.key.outputs.file != ''
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ steps.key.outputs.file }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon bundleRelease
+      - if: steps.key.outputs.file != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: taller-aab-play
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30

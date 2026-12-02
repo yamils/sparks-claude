@@ -53,7 +53,7 @@ export function showScene(id: string, onDone: () => void, opts: { replay?: boole
     h('div', { class: 'story-title' }, `📖 ${L(sc.title)}`),
     h('div', { class: 'story-body' }, mascot, h('div', { class: 'story-speech' }, bubble, pieceEl)),
     h('div', { class: 'story-foot' },
-      h('button', { class: 'btn ghost', onclick: (e: Event) => { e.stopPropagation(); finish(); } }, T('skip')),
+      h('button', { class: 'btn ghost story-skip', onclick: (e: Event) => { e.stopPropagation(); finish(); } }, T('skip')),
       dots,
       h('button', { class: 'btn icon round', title: T('listen'), 'aria-label': T('listen'), html: '🔊', onclick: (e: Event) => { e.stopPropagation(); speak(bubble.textContent ?? '', true); } }),
       next));
