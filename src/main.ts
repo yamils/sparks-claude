@@ -5,6 +5,7 @@ import '@fontsource/nunito/latin-600.css';
 import '@fontsource/nunito/latin-700.css';
 import '@fontsource/nunito/latin-800.css';
 import './style.css';
+import './ui/theme.css';
 import { audio } from './audio';
 import { L, T, setLang } from './i18n';
 import { h, toast } from './ui/dom';

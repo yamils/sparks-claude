@@ -1,4 +1,5 @@
 import { audio } from './audio';
+import { uic } from './ui/uiIcons';
 import { BALL_LAB, CATALOG, TOOLBOX_ORDER } from './core/catalog';
 import { hitDistance, placementValid } from './core/geometry';
 import { BOARD_H, BOARD_W, DEG, FLOOR_Y, STEPS_PER_SEC, Simulation, toLocal, toWorld } from './core/simulation';
@@ -209,8 +210,8 @@ export class GameView {
       o.headerExtra ?? null,
       // (wrapped so the compact phone layout can move them together; display: contents otherwise)
       h('div', { class: 'gbtns' },
-        o.brief ? h('button', { class: 'btn icon round briefbtn', title: T('keyIdea'), 'aria-label': T('keyIdea'), html: '📘', onclick: () => this.showBriefing() }) : null,
-        (this.hintBtn = o.mode !== 'editor' && lv.hint && L(lv.hint) ? h('button', { class: 'btn icon round hintbtn', title: T('askChispa'), 'aria-label': T('askChispa'), html: icon('bulb'), onclick: () => this.hint() }) : null)),
+        o.brief ? h('button', { class: 'btn icon round briefbtn', title: T('keyIdea'), 'aria-label': T('keyIdea'), onclick: () => this.showBriefing() }, uic('book')) : null,
+        (this.hintBtn = o.mode !== 'editor' && lv.hint && L(lv.hint) ? h('button', { class: 'btn icon round hintbtn', title: T('askChispa'), 'aria-label': T('askChispa'), onclick: () => this.hint() }, uic('bulb')) : null)),
     );
 
     const controls = h('div', { class: 'controls' });

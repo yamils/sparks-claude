@@ -39,3 +39,12 @@ Capas de profundidad suaves (lejos más claro y menos saturado), el tercio infer
 
 ## Interfaz
 Botones grandes con sombra sólida de 8 px hacia abajo, tarjetas redondeadas, zonas táctiles de 48 px como mínimo y 16 px entre acciones. Estados: normal, pulsado y bloqueado.
+
+## Estilo de menús: «taller + juguete» (diciembre 2026)
+
+Mezcla elegida de las propuestas de `docs/estilo-ui/` (A taller de madera + C juguete brillante):
+
+- **Madera del taller** (`src/assets/ui/wood.webp`, del proyecto de Canva) en el panel de la portada, los carteles de título de cada pantalla, el marco de las ventanas y la mesa de trabajo alrededor del tablero. Remaches de bronce en las esquinas del panel principal.
+- **Botones brillantes**: degradé de arriba (más claro) hacia abajo, un brillo suave en la mitad superior y la base sólida en tinta. Las palabras blancas sobre botones de color llevan un contorno de tinta para que se lean siempre.
+- **Íconos ilustrados** (`src/assets/ui/*.webp`, helper `uic()` en `src/ui/uiIcons.ts`) en lugar de emojis en los menús: mapa, cuaderno, tienda, engranaje, lamparita, libro, compartir, niveles, claqueta, familias, trofeo, pergamino.
+- Todo vive en `src/ui/theme.css`, cargado después de `style.css`: solo cambia colores, fondos y sombras, nunca tamaños, para que las pantallas sigan entrando.

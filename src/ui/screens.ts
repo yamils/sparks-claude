@@ -1,4 +1,6 @@
 import './winextras.css';
+import { uic } from './uiIcons';
+import type { UiIcon } from './uiIcons';
 import { audio } from '../audio';
 import type { CustomLevel, LevelData } from '../core/types';
 import type { GameView } from '../game';
@@ -562,8 +564,8 @@ export function titleScreen() {
   const canvas = h('canvas', { class: 'title-demo', 'aria-hidden': 'true' }) as HTMLCanvasElement;
   const sparkles = h('div', { class: 'sparkles', 'aria-hidden': 'true' },
     ...Array.from({ length: 10 }, (_, i) => h('span', { style: { left: `${45 + ((i * 71) % 55)}%`, animationDelay: `${(i * 0.7) % 6}s`, animationDuration: `${6 + (i % 4)}s` } })));
-  const tile = (emoji: string, label: string, onclick: () => void, dot?: HTMLElement | null) =>
-    h('button', { class: 'tile', onclick, 'aria-label': label }, h('span', { class: 'tile-ic' }, h('span', { 'aria-hidden': 'true' }, emoji), dot ?? null), h('span', { class: 'tile-lb' }, label));
+  const tile = (ic: UiIcon, label: string, onclick: () => void, dot?: HTMLElement | null) =>
+    h('button', { class: `tile tile-${ic}`, onclick, 'aria-label': label }, h('span', { class: 'tile-ic' }, uic(ic), dot ?? null), h('span', { class: 'tile-lb' }, label));
 
   // Chispa, the host: a line picked from the player's state; tapping changes mood and line
   const lines = hostLines(next);
@@ -590,10 +592,10 @@ export function titleScreen() {
   const panel = h('div', { class: 'home-panel' },
     heroCard(next),
     h('nav', { class: 'tiles', 'aria-label': T('appName') },
-      tile('🗺️', T('worlds'), () => worldsScreen()),
-      tile('📒', T('notebookShort'), () => notebookScreen(() => titleScreen()), unseen ? h('span', { class: 'dot', 'aria-label': String(unseen) }, unseen > 99 ? '99+' : String(unseen)) : null),
+      tile('map', T('worlds'), () => worldsScreen()),
+      tile('notebook', T('notebookShort'), () => notebookScreen(() => titleScreen()), unseen ? h('span', { class: 'dot', 'aria-label': String(unseen) }, unseen > 99 ? '99+' : String(unseen)) : null),
       // the level editor is paused for now (myLevelsScreen stays in the code); the free workshop lives on the worlds screen
-      tile('🛍️', T('shop'), () => openShop(), shopNew ? h('span', { class: 'dot', title: T('newInShop'), 'aria-label': T('newInShop') }, '!') : null)),
+      tile('shop', T('shop'), () => openShop(), shopNew ? h('span', { class: 'dot', title: T('newInShop'), 'aria-label': T('newInShop') }, '!') : null)),
     progressStrip());
   const el = h('main', { class: 'screen home' },
     canvas, h('div', { class: 'home-veil', 'aria-hidden': 'true' }), sparkles, hint,
@@ -601,7 +603,7 @@ export function titleScreen() {
     h('div', { class: 'home-main' },
       h('div', { class: 'host' }, h('div', { class: 'host-bubble' }, say, tail), host),
       panel),
-    h('button', { class: 'btn icon round home-gear', 'aria-label': T('moreOptions'), title: T('moreOptions'), html: icon('gear'), onclick: () => optionsSheet() }),
+    h('button', { class: 'btn icon round home-gear', 'aria-label': T('moreOptions'), title: T('moreOptions'), onclick: () => optionsSheet() }, uic('gear')),
     h('footer', { class: 'home-foot' }, h('p', { class: 'dedication' }, T('dedication'))),
   );
   mount(el);
@@ -639,11 +641,11 @@ function homeLogo() {
 /** The ⚙️ corner menu: settings, fullscreen, install, backup and (behind the parental gate) the families section. */
 function optionsSheet() {
   let close = () => {};
-  const item = (emoji: string, label: string, fn: () => void, cls = '') =>
+  const item = (emoji: string | Node, label: string, fn: () => void, cls = '') =>
     h('button', { class: `btn sheet-item ${cls}`, onclick: () => { close(); fn(); } }, h('span', { class: 'sheet-ic', 'aria-hidden': 'true' }, emoji), h('span', {}, label));
   const items: HTMLElement[] = [
     item('👤', `${T('whoPlays')} · ${playerName() || T('noName')}`, () => playersModal()),
-    item('⚙️', T('settings'), () => settingsModal()),
+    item(uic('gear'), T('settings'), () => settingsModal()),
   ];
   if (canFullscreen()) items.push(isFullscreen() ? item('🗗', T('exitFullscreen'), () => toggleFullscreen()) : item('⛶', T('fullscreen'), () => toggleFullscreen()));
   if (canInstall()) items.push(item('📲', T('installApp'), async () => { if (await install()) toast(`📲 ${T('installed')}`); }, 'install-btn'));
@@ -652,8 +654,8 @@ function optionsSheet() {
     if (!(await adultGate())) return;
     try { (await import('./backup')).openBackup(); } catch { toast(T('backupSoon')); }
   }));
-  items.push(item('👪', T('families'), async () => { if (await adultGate()) familiesModal(); }, 'gated'));
-  const box = h('div', { class: 'panel sheet' }, h('h3', {}, `⚙️ ${T('moreOptions')}`), h('div', { class: 'sheet-list' }, ...items));
+  items.push(item(uic('family'), T('families'), async () => { if (await adultGate()) familiesModal(); }, 'gated'));
+  const box = h('div', { class: 'panel sheet' }, h('h3', { class: 'with-uic' }, uic('gear'), T('moreOptions')), h('div', { class: 'sheet-list' }, ...items));
   close = modal(box);
 }
 
@@ -875,10 +877,10 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
     sibling ? h('p', { class: 'sib-line' }, sibling) : null,
     // the main choices stay big; watching again, slow motion and recording live under "Más ▾"
     h('div', { class: 'row win-actions' },
-      h('button', { class: 'btn', onclick: after(back) }, testing ? T('back') : T('levels')),
+      h('button', { class: 'btn', onclick: after(back) }, testing ? null : uic('levels'), testing ? T('back') : T('levels')),
       // one button for the picture: the postcard preview has Guardar and Compartir (with the game's link)
-      testing ? null : h('button', { class: 'btn postcard-btn', onclick: () => openPostcard(lv, stars, g, true) }, `📤 ${tx('shareWin')}`),
-      h('button', { class: 'btn more-btn', 'aria-haspopup': 'dialog', onclick: () => moreSheet(lv, g, testing, close) }, `🎬 ${T('moreActions')}`),
+      testing ? null : h('button', { class: 'btn postcard-btn', onclick: () => openPostcard(lv, stars, g, true) }, uic('share'), tx('shareWin')),
+      h('button', { class: 'btn more-btn', 'aria-haspopup': 'dialog', onclick: () => moreSheet(lv, g, testing, close) }, uic('clapper'), T('moreActions')),
       next && !testing ? h('button', { class: 'btn primary', onclick: after(() => levelUnlockedOrWorlds(next)) }, `${T('next')} ▶`) : null),
   );
   closeModal = modal(box, { dismissable: false });

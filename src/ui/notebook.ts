@@ -1,4 +1,5 @@
 import { ACHIEVEMENTS, RANKS, checkAchievements, rank, xp } from '../achievements';
+import { uic } from './uiIcons';
 import { COLORS, SHOP, TIER_REWARD, SKIN_PARTS, badgeStars, buy, equip, isAvailable, isEquipped, isOwned, levelStars, wallet, type ShopItem } from '../shop';
 import { CATALOG } from '../core/catalog';
 import type { PartType, Placement } from '../core/types';
@@ -27,13 +28,13 @@ export function notebookScreen(mount: (el: HTMLElement) => void, back: () => voi
   const r = rank();
   const header = h('header', { class: 'topbar' },
     h('button', { class: 'btn icon round', 'aria-label': T('back'), html: '‹', onclick: back }),
-    h('h2', {}, `📒 ${T('notebook')}`),
+    h('h2', { class: 'with-uic' }, uic('notebook'), T('notebook')),
     h('div', { class: 'chips-right' },
       h('div', { class: 'rankchip walletchip', title: T('wallet'), html: `${icon('star')} ${wallet()}` }),
       h('div', { class: 'rankchip', title: T('inventorRank') }, `${r.icon} ${L(r.name)}`)));
   const tabs = h('nav', { class: 'tabs', role: 'tablist' },
-    ...([['experiments', `🧪 ${T('experiments')}`], ['story', `📖 ${T('story')}`], ['badges', `🏆 ${T('badges')}`], ['chispa', `🛍️ ${T('shop')}`]] as const).map(([id, label]) =>
-      h('button', { class: `tab ${tab === id ? 'on' : ''}`, role: 'tab', 'aria-selected': String(tab === id), onclick: () => notebookScreen(mount, back, id) }, label)));
+    ...([['experiments', 'book', T('experiments')], ['story', 'scroll', T('story')], ['badges', 'trophy', T('badges')], ['chispa', 'shop', T('shop')]] as const).map(([id, ic, label]) =>
+      h('button', { class: `tab ${tab === id ? 'on' : ''}`, role: 'tab', 'aria-selected': String(tab === id), onclick: () => notebookScreen(mount, back, id) }, uic(ic), label)));
   const body = tab === 'experiments' ? experimentsTab(() => notebookScreen(mount, back, 'experiments')) : tab === 'story' ? storyTab() : tab === 'badges' ? badgesTab() : shopTab(() => notebookScreen(mount, back, 'chispa'));
   mount(h('main', { class: 'screen notebook' }, header, tabs, body));
 }

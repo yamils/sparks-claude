@@ -111,5 +111,7 @@ export async function fitProblems(page: Page): Promise<string[]> {
 export async function expectFits(page: Page, what: string) {
   await settle(page);
   const problems = await fitProblems(page);
+  // SHOTS=<dir> also saves a picture of every checked screen (for design reviews)
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${page.viewportSize()!.width}-${what.replace(/[^\w-]+/g, '_')}.png` });
   expect(problems, `${what} does not fit ${page.viewportSize()!.width}x${page.viewportSize()!.height}:\n  ${problems.join('\n  ')}`).toEqual([]);
 }

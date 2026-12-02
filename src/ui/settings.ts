@@ -1,4 +1,5 @@
 import { audio } from '../audio';
+import { uic } from './uiIcons';
 import { L, LANGS, T, gendered, getLang, setLang } from '../i18n';
 import { WORLDS } from '../levels/worlds';
 import { BREAK_CHOICES, DAILY_CHOICES, deviceSettings, freshStart, isAdult, resetProgress, save, setDeviceSetting, store, type BatteryMode } from '../storage';
@@ -111,7 +112,7 @@ export function settingsModal(tab = 0) {
     ]],
   ];
   const box = h('div', { class: 'panel settings' },
-    h('h3', {}, `⚙️ ${T('settings')}`),
+    h('h3', { class: 'with-uic' }, uic('gear'), T('settings')),
     h('nav', { class: 'tabs small' }, ...pages.map(([label], i) => h('button', { class: `tab ${i === tab ? 'on' : ''}`, onclick: () => { close(); settingsModal(i); } }, label))),
     ...pages[tab][1](),
     h('p', { class: 'app-version' }, `${L(VERSION_LABEL)} ${__APP_VERSION__}`));
@@ -188,7 +189,7 @@ export async function familiesModal(tab = 0, player = familyPlayer) {
   ];
   const box = h('div', { class: `panel families ${tab === 0 ? 'fam-wide' : ''}` },
     h('div', { class: 'fam-top' },
-      h('h3', {}, `👪 ${T('families')}`),
+      h('h3', { class: 'with-uic' }, uic('family'), T('families')),
       h('nav', { class: 'tabs small' }, ...pages.map(([label], i) => h('button', { class: `tab ${i === tab ? 'on' : ''}`, onclick: () => { close(); void familiesModal(i, player); } }, label)))),
     ...pages[tab][1](),
     h('p', { class: 'app-version' }, `${L(VERSION_LABEL)} ${__APP_VERSION__}`));

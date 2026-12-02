@@ -1,0 +1,89 @@
+/* ---------------------------------------------------------------- the workshop look
+   Loaded after style.css and only restyles: wooden frames and benches from Grandpa Yamil's
+   workshop (the texture comes from the author's Canva project) and glossy "candy" buttons with
+   a lit top and a solid base. Sizes, paddings and borders stay as in style.css, so every screen
+   keeps fitting (e2e/fit.spec.ts). */
+:root {
+  --wood: url('../assets/ui/wood.webp');
+  --wood-c: #e3a256;
+  --gloss: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .1) 42%, rgba(255, 255, 255, 0) 52%);
+  /* white words on coloured buttons: an ink outline keeps them readable on any shade */
+  --ink-text: 0 1.5px 0 var(--ink), 0 -1px 0 rgba(45, 35, 71, .55), 1px 0 0 rgba(45, 35, 71, .55), -1px 0 0 rgba(45, 35, 71, .55);
+  --lift: inset 0 2px 0 rgba(255, 255, 255, .85), inset 0 -4px 0 rgba(45, 35, 71, .14);
+  /* brass rivets in the four corners of a wooden frame */
+  --rivet: radial-gradient(circle, #fff3c4 0 1.5px, #e8b84a 2.5px, #a8701c 4.5px, #5c3b0f 5.5px, transparent 6.5px);
+}
+.wood {
+  background:
+    var(--rivet) 9px 9px / 14px 14px no-repeat, var(--rivet) calc(100% - 9px) 9px / 14px 14px no-repeat,
+    var(--rivet) 9px calc(100% - 9px) / 14px 14px no-repeat, var(--rivet) calc(100% - 9px) calc(100% - 9px) / 14px 14px no-repeat,
+    var(--wood) center / 520px auto, var(--wood-c);
+}
+
+/* illustrated icons */
+.uic { width: 1.4em; height: 1.4em; object-fit: contain; flex: none; pointer-events: none; filter: drop-shadow(0 2px 0 rgba(45, 35, 71, .28)); }
+.btn .uic { margin: -4px 0; }
+.btn.icon .uic { width: 32px; height: 32px; margin: 0; }
+.with-uic { display: flex; align-items: center; gap: 8px; }
+.with-uic .uic { width: 1.3em; height: 1.3em; }
+.tab .uic { width: 1.35em; height: 1.35em; margin: -4px 6px -4px -4px; vertical-align: middle; }
+.sheet-ic .uic { width: 30px; height: 30px; }
+
+/* ---------------------------------------------------------------- candy buttons */
+.btn { background: var(--gloss), linear-gradient(180deg, #fffdf8, #f6e7cc); box-shadow: var(--lift), 0 4px 0 var(--ink), 0 7px 12px rgba(45, 35, 71, .16); }
+.btn:hover { background: var(--gloss), linear-gradient(180deg, #ffffff, #fbeed6); }
+.btn:active { box-shadow: inset 0 2px 0 rgba(255, 255, 255, .6), 0 1px 0 var(--ink); }
+.btn.primary, .btn.tog.on, .btn.icon.on, .btn.danger, .tab.on, .hero { text-shadow: var(--ink-text); }
+.btn.primary, .btn.primary:hover { background: var(--gloss), linear-gradient(180deg, #ffa761, #ff8c42 55%, #f0711f); }
+.btn.play { background: var(--gloss), linear-gradient(180deg, #3fe8b8, #06d6a0 55%, #04b487); }
+.btn.play.stopping, .btn.danger { background: var(--gloss), linear-gradient(180deg, #ff7a98, #ef476f 55%, #d93158); }
+.btn.tog.on, .btn.icon.on { background: var(--gloss), linear-gradient(180deg, #5fe0d4, #2ec4b6 55%, #1fa497); }
+.hintbtn { background: var(--gloss), linear-gradient(180deg, #ffe08f, #ffd166 55%, #f5b938) !important; }
+.btn.ghost, .btn.ghost:hover { background: transparent; box-shadow: none; }
+.btn.ghost:hover { background: rgba(45, 35, 71, .06); }
+.btn:disabled, .btn[disabled] { box-shadow: 0 3px 0 rgba(45, 35, 71, .45); }
+
+.tab { background: var(--gloss), linear-gradient(180deg, #fffdf8, #f3e2c3); box-shadow: var(--lift), 0 3px 0 var(--ink); }
+.tab.on { background: var(--gloss), linear-gradient(180deg, #ffa761, #ff8c42 55%, #f0711f); }
+.pill, .rankchip { background: var(--gloss), linear-gradient(180deg, #fffdf8, #f6e7cc); box-shadow: var(--lift); }
+
+/* ---------------------------------------------------------------- home */
+.home-panel {
+  background:
+    var(--rivet) 10px 10px / 14px 14px no-repeat, var(--rivet) calc(100% - 10px) 10px / 14px 14px no-repeat,
+    var(--rivet) 10px calc(100% - 10px) / 14px 14px no-repeat, var(--rivet) calc(100% - 10px) calc(100% - 10px) / 14px 14px no-repeat,
+    var(--wood) center / 560px auto, var(--wood-c);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .35), inset 0 -5px 0 rgba(92, 59, 15, .3), 0 8px 0 var(--ink), 0 14px 26px rgba(45, 35, 71, .28);
+}
+.hero { background: var(--gloss), linear-gradient(180deg, #ffa761, #ff8c42 55%, #ee6d1c); box-shadow: inset 0 3px 0 rgba(255, 255, 255, .5), 0 6px 0 var(--ink); }
+.hero.tutorial { background: var(--gloss), linear-gradient(180deg, #3fe8b8, #06d6a0 55%, #04b487); }
+.hero-play { background: var(--gloss), linear-gradient(180deg, #3fe8b8, #06d6a0 55%, #04b487); }
+.tile { --t: #2ec4b6; --t2: #1fa497; color: #fff; background: var(--gloss), linear-gradient(180deg, color-mix(in srgb, var(--t) 78%, #fff), var(--t) 55%, var(--t2));
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .5), inset 0 -4px 0 rgba(0, 0, 0, .12), 0 5px 0 var(--ink); }
+.tile-notebook { --t: #8e7dff; --t2: #6f5be6; }
+.tile-shop { --t: #ef5d8f; --t2: #d33f73; }
+.tile-lb { text-shadow: -1.5px -1.5px 0 var(--ink), 1.5px -1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink), 1.5px 1.5px 0 var(--ink), 0 3px 0 var(--ink); letter-spacing: .2px; }
+.tile-ic { font-size: 0; }
+.tile-ic .uic { width: 44px; height: 44px; margin: -6px 0; filter: drop-shadow(0 3px 0 rgba(45, 35, 71, .35)); }
+.home-progress { background: rgba(255, 247, 232, .92); border: 3px solid var(--ink); border-radius: 999px; padding: 2px 12px; align-self: center; box-shadow: 0 3px 0 rgba(45, 35, 71, .5); }
+.home-gear { overflow: visible; }
+.home-gear .uic { width: 34px; height: 34px; }
+
+/* ---------------------------------------------------------------- screens and panels */
+.topbar h2 { flex: 0 1 auto; margin-right: auto; min-width: 0; color: #fff; padding: 0 16px; border: 3px solid var(--ink); border-radius: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: var(--wood) center / 420px auto, var(--wood-c); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35), inset 0 -3px 0 rgba(92, 59, 15, .3), 0 4px 0 var(--ink);
+  text-shadow: -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink), 2px 2px 0 var(--ink), 0 3px 0 var(--ink); }
+.topbar h2.with-uic { display: flex; }
+.modal { border-color: #b97a35; box-shadow: 0 0 0 3px var(--ink), 0 9px 0 3px var(--ink), 0 18px 40px rgba(45, 35, 71, .35);
+  background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--wood) center / 520px auto border-box; }
+.panel h3.with-uic, .modal h3.with-uic { display: flex; }
+
+/* world and level cards: a lit top edge and a softer drop */
+.world, .lvl { box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55), 0 5px 0 var(--ink), 0 10px 18px rgba(45, 35, 71, .16); }
+
+/* ---------------------------------------------------------------- the workbench around the board */
+.gamebar, .gamefoot, .toolwrap, .controls { background: var(--wood) center / 460px auto, var(--wood-c); }
+.gamebar { box-shadow: inset 0 -4px 0 rgba(92, 59, 15, .28); }
+.gname { color: #fff; text-shadow: -1.5px -1.5px 0 var(--ink), 1.5px -1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink), 1.5px 1.5px 0 var(--ink), 0 2px 0 var(--ink); }
+.tool { background: var(--gloss), linear-gradient(180deg, #fffdf8, #f3e2c3); box-shadow: var(--lift), 0 4px 0 var(--ink); }
+.goal { box-shadow: 0 2px 0 var(--ink); }
