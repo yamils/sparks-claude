@@ -101,10 +101,13 @@ export class Renderer {
     this.liteAt = renderPrefs.lite;
     this.canvas.width = Math.round(r.width * this.dpr);
     this.canvas.height = Math.round(r.height * this.dpr);
-    // breathing room so the frame shows (thinner on short phone screens, where every pixel of height counts)
-    const m = r.width > 700 && r.height > 420 ? 12 : 6;
-    const scale = Math.min((r.width - m * 2) / BOARD_W, (r.height - m * 2) / BOARD_H);
-    this.fit = { scale, ox: (r.width - BOARD_W * scale) / 2, oy: (r.height - BOARD_H * scale) / 2, w: BOARD_W * scale, h: BOARD_H * scale };
+    // the whole frame shows with the same gap on every side: the mat (6px all round, see drawFrame)
+    // plus its shadow (6px more to the right and below) plus breathing room (a bit less on short phones)
+    const gap = r.width > 700 && r.height > 420 ? 12 : 8;
+    const near = 6 + gap, far = 12 + gap;
+    const scale = Math.min((r.width - near - far) / BOARD_W, (r.height - near - far) / BOARD_H);
+    const w = BOARD_W * scale, h = BOARD_H * scale;
+    this.fit = { scale, ox: near + (r.width - near - far - w) / 2, oy: near + (r.height - near - far - h) / 2, w, h };
     this.applyView();
     this.bgTheme = -1;
   }

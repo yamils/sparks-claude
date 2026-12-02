@@ -30,7 +30,9 @@ body {
   overscroll-behavior: none;
   overflow: hidden;
 }
-#app { height: 100dvh; display: flex; flex-direction: column; }
+/* the height actually visible (set from JS: some phones report a 100dvh that runs under the
+   navigation bar), minus the system bars' area when the page is drawn edge to edge */
+#app { height: var(--app-h, 100dvh); box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom); display: flex; flex-direction: column; }
 button { font: inherit; color: inherit; }
 h1, h2, h3, .btn, .tab, .chip, .wname, .gname, .lname, .intro-title, .wallet-big, .rankchip, .tag, .wnum, .coach-step, .clue-kind, .goal.sparks { font-family: var(--font-display); }
 h1, h2, h3 { letter-spacing: .2px; line-height: 1.1; }
@@ -131,7 +133,7 @@ textarea, input { -webkit-user-select: text; user-select: text; }
 .mode-puzzle .board, .mode-sandbox .board, .mode-editor .board { cursor: grab; }
 .running .board { cursor: default; }
 .gamefoot {
-  display: flex; align-items: center; gap: 10px; padding: 8px max(10px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 10px; padding: 8px max(10px, env(safe-area-inset-left)) 8px;
   background: var(--paper); border-top: 3px solid var(--ink);
 }
 .toolbox { flex: 1; display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 6px; scrollbar-width: thin; min-width: 0; }
@@ -248,7 +250,7 @@ textarea, input { -webkit-user-select: text; user-select: text; }
   .gamebar .btn.icon { width: 38px; min-width: 38px; min-height: 38px; font-size: 18px; }
   .gname { font-size: 15px; }
   .goal { font-size: 12px; padding: 0 8px; }
-  .gamefoot { flex-wrap: nowrap; padding-top: 4px; padding-bottom: calc(4px + env(safe-area-inset-bottom)); }
+  .gamefoot { flex-wrap: nowrap; padding-top: 4px; padding-bottom: 4px; }
   .toolbox { flex-basis: auto; padding: 6px 2px 4px; }
   .tool { width: 50px; height: 50px; border-radius: 12px; }
   .tool .picon { width: 40px !important; height: 40px !important; }
@@ -1018,7 +1020,7 @@ body.a11y-cb .btn.danger { background: #d55e00; }
   .ch-item .ch-txt small { font-size: 12px; }
   .ch-badges { font-size: 12px; }
 }
-.screen-overlay { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; height: 100dvh; background: var(--paper); }
+.screen-overlay { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; height: var(--app-h, 100dvh); box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom); background: var(--paper); }
 
 /* ---------------------------------------------------------------- title screen (home) */
 /*
@@ -1029,7 +1031,7 @@ body.a11y-cb .btn.danger { background: #d55e00; }
  */
 .screen.home {
   --cw: 116px; --hw: calc(var(--cw) + 170px); --pw: 560px;
-  --foot: calc(26px + env(safe-area-inset-bottom));
+  --foot: 26px;
   position: relative; overflow: hidden; display: grid; grid-template-rows: auto minmax(0, max-content); align-content: center;
   padding: 0 0 var(--foot); border-radius: 0; background: #bfe9ff; font-size: 16px; line-height: 1.3;
 }
@@ -1133,7 +1135,7 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 
 /* phones in landscape (≈ 390–430 px tall) */
 @media (max-height: 430px) {
-  .screen.home { --cw: 108px; --hw: calc(var(--cw) + 160px); --pw: 540px; --foot: calc(22px + env(safe-area-inset-bottom)); }
+  .screen.home { --cw: 108px; --hw: calc(var(--cw) + 160px); --pw: 540px; --foot: 22px; }
   .home-top { padding-top: calc(4px + env(safe-area-inset-top)); }
   .home-logo .lg-top { font-size: 23px; }
   .home-logo .lg-main { font-size: 42px; }
@@ -1165,7 +1167,7 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 }
 /* tablets and desktops */
 @media (min-height: 600px) and (min-width: 1000px) {
-  .screen.home { --cw: 200px; --hw: calc(var(--cw) + 260px); --pw: 760px; --foot: calc(44px + env(safe-area-inset-bottom)); }
+  .screen.home { --cw: 200px; --hw: calc(var(--cw) + 260px); --pw: 760px; --foot: 44px; }
   .home-top { padding-top: calc(10px + env(safe-area-inset-top)); }
   .home-main { padding-top: 14px; }
   .home-logo .lg-top { font-size: 44px; }
