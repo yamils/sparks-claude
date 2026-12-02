@@ -102,3 +102,4 @@
   .wb-talk h2 { font-size: 24px; }
   .wb-talk p { font-size: 17px; }
 }
+.fam-spread { justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }

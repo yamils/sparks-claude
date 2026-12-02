@@ -12,8 +12,13 @@ import { speak, voiceAvailable } from '../voice';
 import { buzz, canVibrate } from '../haptics';
 import { applyLook } from './look';
 import { openExternal } from './gate';
+import { PUBLIC_URL } from '../share';
 import { confirmBox, h, modal } from './dom';
 import { inGame, titleScreen, worldsScreen } from './screens';
+
+/** The game's page on Google Play (also opens the Play app on Android). */
+const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.tallerdeyamil.app';
+
 
 // Settings and the families section (loaded the first time one of them opens).
 
@@ -25,7 +30,7 @@ const W = {
   off: { es: 'No', en: 'Off', pt: 'Não' },
   adultNoBreaks: { es: 'En los perfiles de grandes no hay pausas sugeridas ni límite diario. Los perfiles de chicos los siguen teniendo.', en: 'Grown-up profiles get no break suggestions and no daily limit. Kid profiles still do.', pt: 'Nos perfis de adultos não há pausas sugeridas nem limite diário. Os perfis de crianças continuam tendo.' },
   breakHelp: { es: 'Chispa propone una pausa en un buen momento (al ganar o al volver a un menú), nunca en medio de una prueba. Siempre se puede seguir un ratito.', en: 'Spark suggests a break at a good moment (after a win or back at a menu), never in the middle of a run. Kids can always keep going a bit.', pt: 'A Faísca sugere uma pausa num bom momento (ao vencer ou ao voltar a um menu), nunca no meio de um teste. Sempre dá para continuar mais um pouquinho.' },
-  dailyHelp: { es: 'Al llegar al límite, Chispa se despide hasta mañana. Solo un adulto puede seguir hoy. No se pierde nada.', en: 'When the limit is reached, Spark says goodbye until tomorrow. Only a grown-up can continue today. Nothing is lost.', pt: 'Ao chegar no limite, a Faísca se despede até amanhã. Só um adulto pode liberar mais tempo hoje. Nada se perde.' },
+  dailyHelp: { es: 'Al llegar al límite, Chispa se despide hasta mañana. Desde esa pantalla, un adulto puede seguir hoy. No se pierde nada.', en: 'When the limit is reached, Spark says goodbye until tomorrow. From that screen, a grown-up can keep playing today. Nothing is lost.', pt: 'Ao chegar no limite, a Faísca se despede até amanhã. Nessa tela, um adulto pode liberar mais tempo hoje. Nada se perde.' },
   today: { es: 'Hoy jugó {t}.', en: 'Played {t} today.', pt: 'Hoje jogou {t}.' },
 };
 /** the version line at the bottom of Settings (testers quote it in their feedback) */
@@ -152,6 +157,13 @@ const F = {
     en: 'There are no daily streaks, countdowns or leaderboards either: kids play at their own pace. Play time and the “What they learned” panel are worked out on this device only; suggested breaks and the optional daily limit are in Settings › Breaks.',
     pt: 'Também não há sequências diárias, contagens regressivas nem rankings: cada criança joga no seu ritmo. O tempo de jogo e o painel “O que aprendeu” são calculados só neste aparelho; as pausas sugeridas e o limite diário opcional ficam em Configurações › Pausas.',
   },
+  rate: { es: 'Calificar en Google Play', en: 'Rate on Google Play', pt: 'Avaliar no Google Play' },
+  recommend: { es: 'Recomendar a otra familia', en: 'Tell another family', pt: 'Indicar para outra família' },
+  recommendText: {
+    es: 'Mis chicos están jugando a El Taller de Yamil: arman inventos y aprenden física jugando. Sin publicidad y sin datos. ¡Pruébenlo!',
+    en: 'My kids are playing Yamil’s Workshop: they build inventions and learn physics by playing. No ads, no data. Give it a try!',
+    pt: 'Meus filhos estão jogando A Oficina do Yamil: montam invenções e aprendem física brincando. Sem publicidade e sem dados. Experimentem!',
+  },
   privacyLink: { es: 'Leer la política de privacidad completa', en: 'Read the full privacy policy', pt: 'Ler a política de privacidade completa' },
 };
 
@@ -172,6 +184,13 @@ export async function familiesModal(tab = 0, player = familyPlayer) {
         h('li', {}, L(F.tip1)),
         h('li', {}, L(F.tip2)),
         h('li', {}, L(F.tip3))),
+      // word of mouth from grown-ups: both leave the app, so both go through the parental gate
+      h('div', { class: 'row fam-spread' },
+        h('button', { class: 'btn small', onclick: () => void openExternal(PLAY_URL) }, `⭐ ${L(F.rate)}`),
+        h('button', { class: 'btn small primary', onclick: async () => {
+          const { shareOut } = await import('./shareOut');
+          void shareOut({ title: T('families'), text: L(F.recommendText), url: PUBLIC_URL });
+        } }, `💌 ${L(F.recommend)}`)),
     ]],
     [L(F.privacyTab), () => [
       h('p', {}, L(F.privacy1)),

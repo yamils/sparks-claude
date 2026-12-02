@@ -92,13 +92,27 @@ export function pager(items: HTMLElement[], trackClass: string, opts: { startAt?
     track.style.zoom = '';
     const vb = view.getBoundingClientRect();
     const cs = getComputedStyle(track);
-    const cols = Math.max(1, cs.gridTemplateColumns.split(' ').filter(Boolean).length);
+    const colCount = () => Math.max(1, getComputedStyle(track).gridTemplateColumns.split(' ').filter(Boolean).length);
+    let cols = colCount();
     const gap = parseFloat(cs.rowGap) || 0;
     const ih = Math.max(...items.slice(0, cols).map((it) => it.getBoundingClientRect().height), 1);
     const rows = Math.max(1, Math.floor((vb.height + gap) / (ih + gap)));
-    // if not even one row fits, shrink the cards instead of cutting them
+    // if not even one row fits, shrink the cards instead of cutting them; smaller cards leave room
+    // for more columns, so count them again (or a whole column stays empty)
     const vpad = parseFloat(getComputedStyle(view).paddingTop) + parseFloat(getComputedStyle(view).paddingBottom);
-    if (ih > vb.height - vpad) track.style.zoom = String(Math.max(0.55, Math.floor(((vb.height - vpad) / ih) * 100) / 100));
+    if (ih > vb.height - vpad) {
+      track.style.zoom = String(Math.max(0.55, Math.floor(((vb.height - vpad) / ih) * 100) / 100));
+      cols = colCount();
+      // more, narrower columns make every card shorter: grow them back as far as the height allows
+      const nh = Math.max(...items.slice(0, cols).map((it) => it.getBoundingClientRect().height), 1);
+      const z = parseFloat(track.style.zoom);
+      const grow = Math.min(1 / z, (vb.height - vpad) / nh);
+      if (grow > 1.02) {
+        track.style.zoom = String(Math.floor(z * grow * 100) / 100);
+        // growing must not drop a column again
+        if (colCount() < cols) track.style.zoom = String(z);
+      }
+    }
     const firstVisible = page < 0 ? (opts.startAt ?? 0) : page * per;
     per = Math.max(1, cols * rows);
     pages = Math.max(1, Math.ceil(items.length / per));
