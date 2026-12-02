@@ -1,6 +1,7 @@
 package com.tallerdeyamil.app;
 
 import android.os.Bundle;
+import android.webkit.WebSettings;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -16,6 +17,11 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // honour the page's viewport meta: on small phones the game asks for a wider layout and the
+        // WebView scales it to the screen (src/ui/viewport.ts), like the browsers do
+        WebSettings settings = getBridge().getWebView().getSettings();
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(true);
         hideSystemBars();
     }
 

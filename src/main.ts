@@ -23,6 +23,7 @@ import { playIntro } from './ui/intro';
 import './ui/device';
 import { isNative } from './native';
 import { startWellbeing } from './ui/breaks';
+import { initViewport } from './ui/viewport';
 
 const s = load();
 // the device ran out of room (or blocks storage): say it once instead of silently losing progress
@@ -35,6 +36,7 @@ applyLook();
 // the app's height is the space really visible: on some phones 100dvh also counts the area under
 // the navigation bar, and the bottom of the board ended up hidden there
 const setAppHeight = () => document.documentElement.style.setProperty('--app-h', `${Math.round(window.visualViewport?.height ?? window.innerHeight)}px`);
+initViewport(); // before measuring: on small phones it changes the layout size
 setAppHeight();
 window.addEventListener('resize', setAppHeight);
 window.visualViewport?.addEventListener('resize', setAppHeight);

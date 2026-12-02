@@ -7,6 +7,9 @@ import { defineConfig } from '@playwright/test';
 // Locally a preinstalled Chromium can be used without downloading one: PW_CHROMIUM=/path/to/chrome
 const PORT = 5184;
 const LANDSCAPE: [number, number][] = [[740, 360], [915, 412], [844, 390], [1280, 800]];
+// small phones as the browser leaves them (address bar on): the game lays them out at 740×360 or
+// more and lets the browser scale it down (src/ui/viewport.ts), which needs a mobile viewport
+const SMALL: [number, number][] = [[640, 300], [568, 280]];
 const executablePath = process.env.PW_CHROMIUM || undefined;
 
 export default defineConfig({
@@ -34,6 +37,11 @@ export default defineConfig({
       name: `${width}x${height}`,
       testMatch: /fit\.spec\.ts/,
       use: { viewport: { width, height } },
+    })),
+    ...SMALL.map(([width, height]) => ({
+      name: `small-${width}x${height}`,
+      testMatch: /fit\.spec\.ts/,
+      use: { viewport: { width, height }, isMobile: true },
     })),
     { name: 'portrait', testMatch: /portrait\.spec\.ts/, use: { viewport: { width: 390, height: 844 } } },
     // the offline worker itself (allowed only here)

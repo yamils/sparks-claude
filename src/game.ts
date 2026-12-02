@@ -207,8 +207,10 @@ export class GameView {
         h('div', { class: 'gname' }, o.title ?? L(lv.title)),
         this.goalsEl),
       o.headerExtra ?? null,
-      o.brief ? h('button', { class: 'btn icon round briefbtn', title: T('keyIdea'), 'aria-label': T('keyIdea'), html: '📘', onclick: () => this.showBriefing() }) : null,
-      (this.hintBtn = o.mode !== 'editor' && lv.hint && L(lv.hint) ? h('button', { class: 'btn icon round hintbtn', title: T('askChispa'), 'aria-label': T('askChispa'), html: icon('bulb'), onclick: () => this.hint() }) : null),
+      // (wrapped so the compact phone layout can move them together; display: contents otherwise)
+      h('div', { class: 'gbtns' },
+        o.brief ? h('button', { class: 'btn icon round briefbtn', title: T('keyIdea'), 'aria-label': T('keyIdea'), html: '📘', onclick: () => this.showBriefing() }) : null,
+        (this.hintBtn = o.mode !== 'editor' && lv.hint && L(lv.hint) ? h('button', { class: 'btn icon round hintbtn', title: T('askChispa'), 'aria-label': T('askChispa'), html: icon('bulb'), onclick: () => this.hint() }) : null)),
     );
 
     const controls = h('div', { class: 'controls' });

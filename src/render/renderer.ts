@@ -105,9 +105,11 @@ export class Renderer {
     // plus its shadow (6px more to the right and below) plus breathing room (a bit less on short phones)
     const gap = r.width > 700 && r.height > 420 ? 12 : 8;
     const near = 6 + gap, far = 12 + gap;
-    const scale = Math.min((r.width - near - far) / BOARD_W, (r.height - near - far) / BOARD_H);
+    // the compact phone layout lays the goal over the top of the stage: keep the board below it
+    const top = near + (parseFloat(getComputedStyle(this.canvas).getPropertyValue('--board-top')) || 0);
+    const scale = Math.min((r.width - near - far) / BOARD_W, (r.height - top - far) / BOARD_H);
     const w = BOARD_W * scale, h = BOARD_H * scale;
-    this.fit = { scale, ox: near + (r.width - near - far - w) / 2, oy: near + (r.height - near - far - h) / 2, w, h };
+    this.fit = { scale, ox: near + (r.width - near - far - w) / 2, oy: top + (r.height - top - far - h) / 2, w, h };
     this.applyView();
     this.bgTheme = -1;
   }

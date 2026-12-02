@@ -925,6 +925,35 @@ body.a11y-cb .btn.danger { background: #d55e00; }
   .readout { font-size: 15px; padding: 5px 9px; }
   #toasts { bottom: 20px; }
 }
+.gbtns { display: contents; }
+
+/* ---------------------------------------------------------------- small landscape phones: no top bar
+   Short screens (most phones held sideways) lose the header row: the back button sits on top of
+   the parts column, 📘 and 💡 on top of the controls and the goal floats over the top of the
+   stage (the board is laid out below it, see --board-top in renderer.resize). Only while playing
+   a level: the sandbox and the editor keep their header, which holds more tools. */
+@media (max-height: 420px) and (orientation: landscape) {
+  .game.mode-puzzle { position: relative; grid-template-rows: minmax(0, 1fr); --lcol: calc(74px + env(safe-area-inset-left)); --rcol: calc(117px + max(6px, env(safe-area-inset-right))); }
+  .mode-puzzle .gamebar { display: contents; }
+  .mode-puzzle .stage { grid-row: 1; --board-top: 26px; }
+  .mode-puzzle .toolwrap { grid-row: 1; padding-top: 54px; position: relative; }
+  .mode-puzzle .controls { grid-row: 1; width: var(--rcol); padding-top: 54px; align-content: start; }
+  .mode-puzzle .gamebar > .btn.round:first-child { position: absolute; z-index: 6; top: 5px; left: calc(env(safe-area-inset-left) + 15px); }
+  .mode-puzzle .gbtns { position: absolute; z-index: 6; top: 5px; right: max(6px, env(safe-area-inset-right)); width: 105px; display: flex; justify-content: space-between; }
+  .mode-puzzle .gbtns .btn.icon { width: 50px; min-width: 50px; }
+  .mode-puzzle .gbtns:has(> :only-child) { justify-content: center; }
+  .mode-puzzle .gtitle {
+    position: absolute; z-index: 5; top: 4px; left: calc(var(--lcol) + 8px); right: calc(var(--rcol) + 8px);
+    justify-content: center; pointer-events: none;
+  }
+  .mode-puzzle .gtitle > * { pointer-events: auto; }
+  .mode-puzzle .gname { display: none; }
+  .mode-puzzle .goals { flex: 0 1 auto; justify-content: center; padding: 0; }
+  .mode-puzzle .goal { font-size: 12px; line-height: 18px; box-shadow: 0 2px 0 rgba(45, 35, 71, .35); }
+  .mode-puzzle .linkbar { top: 4px; bottom: auto; left: calc(var(--lcol) + 6px); right: calc(var(--rcol) + 6px); min-height: 40px; }
+  .mode-puzzle .skip-tut { position: absolute; z-index: 6; bottom: 8px; right: calc(var(--rcol) + 8px); }
+}
+
 .device-btns { display: contents; } .install-btn { color: var(--primary-d); }
 
 .sheet { min-width: min(340px, 86vw); }
