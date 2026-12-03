@@ -410,50 +410,6 @@ test.describe('settings and families', () => {
   });
 });
 
-// "El taller completo": only in the Android app; 'taller.paywall' turns it on in the browser,
-// where buying succeeds at once after the adult gate (src/purchase.ts)
-test.describe('full workshop (one-time purchase)', () => {
-  const FREE_DONE = Object.fromEntries([1, 2, 3].flatMap((w) => Array.from({ length: 8 }, (_, i) => [`w${w}-${i + 1}`, 2])));
-  // registered after seed() (which clears storage on the first load), so the flag survives it
-  const openPaid = async (page: Page) => {
-    await seed(page, SEED({ stars: FREE_DONE }));
-    await page.addInitScript(() => localStorage.setItem('taller.paywall', '1'));
-    await page.goto('/');
-    await page.waitForSelector('#app > *');
-    await settle(page);
-  };
-
-  test('paid worlds carry a ribbon and open the offer; buying opens them', async ({ page }) => {
-    await openPaid(page);
-    await (await titleItem(page, /Mundos|Worlds/i)).click();
-    await settle(page);
-    const paid = page.locator('.world.paid').first();
-    const next = page.locator('.pager-btn').last();
-    for (let i = 0; i < 20 && !(await paid.isVisible()) && (await next.isEnabled()); i++) await next.click();
-    await expect(paid.locator('.pw-ribbon')).toBeVisible();
-    await expectFits(page, 'worlds with the full-workshop ribbon');
-    await paid.click();
-    await expect(page.locator('.panel.paywall')).toBeVisible();
-    await settle(page, 400);
-    await expectFits(page, 'full workshop offer');
-    await page.locator('.pw-buy').click();
-    expect(await passAdultGate(page), 'buying asks a grown-up first').toBe(true);
-    await expect(page.locator('.panel.paywall')).toHaveCount(0);
-    await expect(page.locator('.world.paid')).toHaveCount(0);
-  });
-
-  test('when the free worlds are done, the home card offers the full workshop', async ({ page }) => {
-    await openPaid(page);
-    await expect(page.locator('.hero-full')).toBeVisible();
-    await expectFits(page, 'home with the full-workshop card');
-  });
-
-  test('the web version stays fully open', async ({ page }) => {
-    await toWorlds(page, { stars: FREE_DONE });
-    await expect(page.locator('.world.paid')).toHaveCount(0);
-  });
-});
-
 // a kid stuck on a level (6 runs) may play the next one and come back later; only one can wait
 test('levels: a stuck level opens the next one', async ({ page }) => {
   await toLevels(page, { stars: { 'w1-1': 3 }, tries: { 'w1-1': 1, 'w1-4': 6 } });
@@ -462,4 +418,39 @@ test('levels: a stuck level opens the next one', async ({ page }) => {
   await expect(cards.nth(1)).not.toHaveClass(/locked/);
   await expect(cards.nth(2), 'the level after the stuck one is open').not.toHaveClass(/locked/);
   await expect(cards.nth(3), 'but only one level can be skipped').toHaveClass(/locked/);
+});
+
+// special levels: a "relámpago" after levels 3 and 6, the grand finale at the end of each world
+test.describe('special levels', () => {
+  const W1 = ['w1-1', 'w1-4', 'w1-6', 'w1-5', 'w1-7', 'w1-2', 'w1-3', 'w1-8'];
+  const stars = (n: number) => Object.fromEntries(W1.slice(0, n).map((id) => [id, 2]));
+
+  test('the level list shows them and opens a lightning level', async ({ page }) => {
+    await toLevels(page, { stars: stars(3) });
+    await settle(page);
+    const flash = page.locator('.lvl.flash').first();
+    await expect(flash).toBeAttached();
+    const next = page.locator('.pager-btn').last();
+    for (let i = 0; i < 6 && !(await flash.isVisible()) && (await next.isEnabled()); i++) await next.click();
+    await expect(flash).not.toHaveClass(/locked/);
+    await expectFits(page, 'levels with a lightning level');
+    await flash.click();
+    await expect(page.locator('.game')).toBeVisible();
+    await settle(page, 500);
+    await expectFits(page, 'lightning level');
+  });
+
+  test('the grand finale opens once the world is done', async ({ page }) => {
+    await toLevels(page, { stars: stars(8) });
+    await settle(page);
+    const fin = page.locator('.lvl.finale');
+    const next = page.locator('.pager-btn').last();
+    for (let i = 0; i < 6 && !(await fin.isVisible()) && (await next.isEnabled()); i++) await next.click();
+    await expect(fin).not.toHaveClass(/locked/);
+    await expectFits(page, 'levels with the grand finale');
+    await fin.click();
+    await expect(page.locator('.game')).toBeVisible();
+    await settle(page, 500);
+    await expectFits(page, 'grand finale');
+  });
 });

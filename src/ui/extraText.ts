@@ -5,11 +5,14 @@ import type { LStr } from '../core/types';
 // Kept apart from src/i18n.ts so they ship already in the three languages.
 
 const X = {
+  flashOpened: { es: '¡Se abrió un nivel rápido!', en: 'A quick level opened!', pt: 'Abriu uma fase rápida!' },
+  finaleOpened: { es: '¡Se abrió el gran final del mundo!', en: 'The world’s grand finale opened!', pt: 'Abriu o grande final do mundo!' },
+  flashTag: { es: 'Relámpago', en: 'Lightning', pt: 'Relâmpago' },
+  finaleTag: { es: 'Gran final', en: 'Grand finale', pt: 'Grande final' },
+  flashLocked: { es: 'Se abre cuando ganes el nivel {n}.', en: 'Opens when you win level {n}.', pt: 'Abre quando você vencer a fase {n}.' },
+  finaleLocked: { es: 'El gran final se abre cuando termines todos los niveles de este mundo.', en: 'The grand finale opens when you finish every level of this world.', pt: 'O grande final abre quando você terminar todas as fases deste mundo.' },
   chainCheer: { es: '¡Reacción en cadena de {n} piezas!', en: 'A {n}-part chain reaction!', pt: 'Reação em cadeia de {n} peças!' },
   skipLine: { es: 'Si te trabaste, el nivel siguiente ya está abierto: podés volver a este después.', en: 'Stuck? The next level is open: you can come back to this one later.', pt: 'Travou? A próxima fase já está aberta: dá para voltar a esta depois.' },
-  hostFreeDone: { es: '¡Terminaste los mundos gratis{n,}! Lo que sigue está en el taller completo del Abuelo Yamil.', en: 'You finished the free worlds{n,}! What comes next is in Grandpa Yamil’s full workshop.', pt: 'Você terminou os mundos grátis{n,}! O que vem depois está na oficina completa do Vovô Yamil.' },
-  fullHeroTitle: { es: '¡Hay más taller!', en: 'There’s more workshop!', pt: 'Tem mais oficina!' },
-  fullHeroSub: { es: 'Siete mundos más esperan en la caja del Abuelo Yamil', en: 'Seven more worlds wait in Grandpa Yamil’s toolbox', pt: 'Mais sete mundos esperam na caixa do Vovô Yamil' },
   weeklyTitle: { es: 'Desafío de la semana', en: 'Challenge of the week', pt: 'Desafio da semana' },
   weeklyLocked: { es: 'Ganá tu primer invento para destrabarlo', en: 'Win your first invention to unlock it', pt: 'Vença sua primeira invenção para liberar' },
   weeklyBonus: { es: '+{n} ⭐ de premio', en: '+{n} ⭐ bonus', pt: '+{n} ⭐ de prêmio' },

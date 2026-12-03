@@ -1,12 +1,12 @@
 import './winextras.css';
-import { TALLER_URL, uic } from './uiIcons';
+import { uic } from './uiIcons';
 import type { UiIcon } from './uiIcons';
 import { audio } from '../audio';
 import type { CustomLevel, LevelData } from '../core/types';
 import type { GameView } from '../game';
 import { L, LANGS, NOUN, T, gendered, getLang, setLang } from '../i18n';
 import { WORLDS } from '../levels/worlds';
-import { LEVEL_META, metaOfWorld, type LevelMeta } from '../levels/meta';
+import { FLASH, LEVEL_META, metaOfWorld, type LevelMeta } from '../levels/meta';
 import { loadLevels, levelsNow } from '../levels/load';
 import { TUTORIAL, TUTORIAL_STEPS } from '../levels/tutorial';
 import { chispaSVG, type ChispaMood } from '../render/mascot';
@@ -21,7 +21,6 @@ import { CLOCK_PIECES, PIECES, STORY_ORDER } from '../storyMeta';
 import { WEEKLY_STARS, currentWeekly, weekKey, type WeeklyState } from '../weekly';
 import { tx } from './extraText';
 import { PUBLIC_URL } from '../share';
-import { FREE_WORLDS, fullOwned, paywallOn, worldPaid } from '../purchase';
 import { speak, stopSpeaking } from '../voice';
 import { checkAchievements, rank, track, unseenCount, type Achievement } from '../achievements';
 import { applyLook } from './look';
@@ -85,7 +84,6 @@ function worldUnlocked(w: number) {
   return prev.every(done);
 }
 function levelUnlocked(lv: { id: string; world: number }) {
-  if (worldPaid(lv.world)) return false;
   if (isExpert()) return true;
   // adults pick any level of an open world
   if (isAdult()) return worldUnlocked(lv.world);
@@ -100,11 +98,6 @@ function skippedTo(list: LevelMeta[], i: number) {
   return i >= 1 && !done(stuck) && (store().tries[stuck.id] ?? 0) >= SKIP_TRIES && (i === 1 || done(list[i - 2]));
 }
 export const levelLabel = (lv: { id: string; world: number }) => `${lv.world}-${metaOfWorld(lv.world).findIndex((m) => m.id === lv.id) + 1}`;
-/** "El taller completo" (src/ui/paywall.ts, loaded the first time it opens) */
-export const openPaywall = (onOwned?: () => void) => void import('./paywall').then((m) => m.paywallModal(onOwned));
-const FULL_BADGE = { es: 'Taller completo', en: 'Full workshop', pt: 'Oficina completa' };
-/** every free level is done and the rest needs the full workshop */
-const waitingForFull = () => paywallOn() && !fullOwned() && WORLDS.some((w) => w.n > FREE_WORLDS && metaOfWorld(w.n).some((l) => !done(l)));
 /** the first unfinished level, for the "Continue" button */
 function nextToPlay(): LevelMeta | typeof TUTORIAL | null {
   if (!store().tutorialDone) return TUTORIAL;
@@ -165,16 +158,16 @@ function challengeBadges(lv: LevelData) {
 }
 
 /** Tapping a level already won: replay it (keeping the saved machine or from scratch) or take on one of its extra challenges. */
-function openLevel(lv: LevelData) {
+function openLevel(lv: LevelData, special?: Special) {
   const hasDraft = ((store().drafts[lv.id] as unknown[] | undefined) ?? []).length > 0;
   const chs = done(lv) ? challengesOf(lv.id) : [];
-  if (!done(lv) || (!hasDraft && !chs.length)) return playLevel(lv);
+  if (!done(lv) || (!hasDraft && !chs.length)) return playLevel(lv, { special });
   let close = () => {};
   const go = (fn: () => void) => () => { close(); fn(); };
   const playRow = hasDraft
-    ? [h('button', { class: 'btn', onclick: go(() => playLevel(lv)) }, `🛠️ ${T('replayKeep')}`),
-      h('button', { class: `btn ${chs.length ? '' : 'primary'}`, onclick: go(() => { store().drafts[lv.id] = []; save(); playLevel(lv); }) }, `🔁 ${T('replayFresh')}`)]
-    : [h('button', { class: 'btn', onclick: go(() => playLevel(lv)) }, `▶ ${T('play')}`)];
+    ? [h('button', { class: 'btn', onclick: go(() => playLevel(lv, { special })) }, `🛠️ ${T('replayKeep')}`),
+      h('button', { class: `btn ${chs.length ? '' : 'primary'}`, onclick: go(() => { store().drafts[lv.id] = []; save(); playLevel(lv, { special }); }) }, `🔁 ${T('replayFresh')}`)]
+    : [h('button', { class: 'btn', onclick: go(() => playLevel(lv, { special })) }, `▶ ${T('play')}`)];
   const box = h('div', { class: `panel replay ${chs.length ? 'with-ch' : ''}` },
     h('h3', {}, `${levelLabel(lv)} · ${L(lv.title)}`),
     chs.length
@@ -490,7 +483,7 @@ function hostLines(next: { world: number } | null): string[] {
   if (!s.tutorialDone) return [chispa('hostTutorial'), chispa('hostTap')];
   const out: string[] = [];
   let later = '';
-  if (!next) out.push(waitingForFull() ? personalize(tx('hostFreeDone')) : chispa('hostAllDone'));
+  if (!next) out.push(chispa('hostAllDone'));
   else {
     const left = metaOfWorld(next.world).filter((l) => !done(l)).length;
     const pc = pieceOf(next.world);
@@ -527,14 +520,6 @@ function heroCard(next: LevelMeta | typeof TUTORIAL | null) {
         h('span', { class: 'hero-kicker' }, `🎓 ${T('tutorial')}`),
         h('span', { class: 'hero-title' }, T('play')),
         h('span', { class: 'hero-level' }, T('heroTutorial'))));
-  }
-  if (!next && waitingForFull()) {
-    return h('button', { class: 'hero hero-full', onclick: () => openPaywall(() => titleScreen()), 'aria-label': L(FULL_BADGE) },
-      h('span', { class: 'hero-art' }, h('img', { class: 'thumb', src: TALLER_URL, alt: '' })),
-      h('span', { class: 'hero-body' },
-        h('span', { class: 'hero-kicker' }, uic('toolbox'), ` ${L(FULL_BADGE)}`),
-        h('span', { class: 'hero-title' }, tx('fullHeroTitle')),
-        h('span', { class: 'hero-level' }, tx('fullHeroSub'))));
   }
   if (!next) {
     return h('button', { class: 'hero', onclick: () => worldsScreen(), 'aria-label': T('worlds') },
@@ -666,7 +651,6 @@ function optionsSheet() {
     item(uic('gear'), T('settings'), () => settingsModal()),
   ];
   if (canFullscreen()) items.push(isFullscreen() ? item(uic('fullscreen'), T('exitFullscreen'), () => toggleFullscreen()) : item(uic('fullscreen'), T('fullscreen'), () => toggleFullscreen()));
-  if (paywallOn() && !fullOwned()) items.push(item(uic('toolbox'), L(FULL_BADGE), () => openPaywall(() => titleScreen())));
   if (canInstall()) items.push(item(uic('install'), T('installApp'), async () => { if (await install()) toast(`📲 ${T('installed')}`); }, 'install-btn'));
   // backup can share files out of the app and overwrite progress: grown-ups only
   items.push(item(uic('backup'), T('backup'), async () => {
@@ -714,18 +698,15 @@ export function worldsScreen() {
       h('div', { class: 'wname' }, T('tutorialCard')),
       h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, store().tutorialDone ? '✅' : '▶')))));
   for (const w of WORLDS) {
-    const paid = worldPaid(w.n);
-    const open = !paid && worldUnlocked(w.n);
+    const open = worldUnlocked(w.n);
     const levels = metaOfWorld(w.n);
     const finished = levels.filter(done).length;
     const tap = () => {
       if (open) levelsScreen(w.n);
-      else if (paid && store().tutorialDone) openPaywall(() => worldsScreen());
       else toast(personalize(store().tutorialDone ? T('locked') : T('tutorialFirst')));
     };
-    const card = h('button', { class: `world ${open ? '' : 'locked'} ${paid ? 'paid' : ''} ${w.challenge ? 'challenge' : ''}`, style: { '--wc': w.color }, onclick: tap },
-      h('div', { class: 'wart' }, levelThumb(levels[levels.length - 1].id, 300), open ? null : h('div', { class: 'wlock' }, uic('lock')),
-        paid ? h('span', { class: 'pw-ribbon' }, uic('toolbox'), L(FULL_BADGE)) : null),
+    const card = h('button', { class: `world ${open ? '' : 'locked'} ${w.challenge ? 'challenge' : ''}`, style: { '--wc': w.color }, onclick: tap },
+      h('div', { class: 'wart' }, levelThumb(levels[levels.length - 1].id, 300), open ? null : h('div', { class: 'wlock' }, uic('lock'))),
       h('div', { class: 'wbody' },
         h('div', { class: 'wnum' }, w.challenge ? `${w.emoji} ${T('world')} ${w.n} · ${T('challenges')}` : `${w.emoji} ${T('world')} ${w.n}`),
         h('div', { class: 'wname' }, L(w.name)),
@@ -767,10 +748,21 @@ export function topbar(title: string, back: () => void, right?: HTMLElement) {
 export function levelsScreen(w: number) {
   const lm = levelsNow();
   if (!lm) { void loading(loadLevels()).then(() => levelsScreen(w)); return; }
-  const { BRIEFS, levelsOfWorld } = lm;
+  const { BRIEFS, levelsOfWorld, FLASH_LEVELS, FINALES } = lm;
   const world = WORLDS.find((x) => x.n === w)!;
   const grid = h('div', { class: 'levels' });
-  levelsOfWorld(w).forEach((lv, i) => {
+  const list = levelsOfWorld(w);
+  // a special level's card: "relámpago" between the long levels, the grand finale at the end
+  const specialCard = (lv: LevelData, kind: Special['kind'], open: boolean, next: LevelData | null, locked: string) => {
+    const won = done(lv);
+    grid.append(h('button', { class: `lvl special ${kind} ${open ? '' : 'locked'} ${open && !won ? 'next-special' : ''}`, style: { '--wc': world.color },
+      onclick: () => (open ? openLevel(lv, { kind, next }) : toast(locked)) },
+      h('div', { class: 'lthumb' }, levelThumb(lv, 220), h('div', { class: 'lnum' }, open ? (kind === 'flash' ? '⚡' : uic('trophy')) : uic('lock')),
+        h('span', { class: 'sp-tag' }, kind === 'flash' ? tx('flashTag') : tx('finaleTag'))),
+      h('div', { class: 'lname' }, (() => { const t = L(lv.title).replace(/^[^:]*:\s*/, ''); return t.charAt(0).toUpperCase() + t.slice(1); })()),
+      h('div', { class: 'lmeta' }, starsRow(store().stars[lv.id] ?? 0))));
+  };
+  list.forEach((lv, i) => {
     const open = levelUnlocked(lv);
     const isNext = open && !done(lv);
     grid.append(h('button', { class: `lvl ${open ? '' : 'locked'} ${isNext ? 'next' : ''}`, style: { '--wc': world.color }, onclick: () => (open ? openLevel(lv) : toast(T('locked'))) },
@@ -780,7 +772,11 @@ export function levelsScreen(w: number) {
         store().otherWay?.[lv.id] ? h('span', { class: 'medal', title: T('otherWayMedal'), 'aria-label': T('otherWayMedal') }, '💡') : null, challengeBadges(lv), BRIEFS[lv.id] ? gearsRow(BRIEFS[lv.id].diff) : null),
       // opt-in (Para familias): a short, friendly note about a sibling who solved it on this device
       (() => { const line = open ? siblingLineFor(lv.id, true) : null; return line ? h('span', { class: 'sib', title: siblingLineFor(lv.id) ?? line }, line) : null; })()));
+    for (const f of FLASH_LEVELS.filter((x) => x.world === w && flashAfter(x.id) === i + 1))
+      specialCard(f, 'flash', worldUnlocked(w) && (done(lv) || isAdult()), list[i + 1] ?? null, tx('flashLocked', { n: String(i + 1) }));
   });
+  const finale = FINALES.find((x) => x.world === w);
+  if (finale) specialCard(finale, 'finale', worldUnlocked(w) && list.every(done), null, tx('finaleLocked'));
   mount(h('main', { class: 'screen', style: { '--wc': world.color } },
     topbar(`${world.emoji} ${L(world.name)}`, () => worldsScreen()),
     h('p', { class: 'wsub' }, L(world.topic)),
@@ -788,7 +784,13 @@ export function levelsScreen(w: number) {
 }
 
 // ------------------------------------------------------------------ play
-export function playLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: () => void; testing?: boolean; tutorial?: boolean } = {}) {
+/** after which level of its world (1-based) a "relámpago" level shows */
+const flashAfter = (id: string) => FLASH.find((f) => f.id === id)?.after ?? 0;
+
+/** the special levels: a quick "relámpago" between long levels, and the grand finale of a world */
+export type Special = { kind: 'flash' | 'finale'; next: LevelData | null };
+
+export function playLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: () => void; testing?: boolean; tutorial?: boolean; special?: Special } = {}) {
   if (!opts.custom && !opts.tutorial) {
     const pending = [lv.world === 1 ? 'prologue' : '', `w${lv.world}-in`].filter((id) => id && hasScene(id) && !store().scenes[id]);
     if (pending.length) return showScenes(pending, () => void startLevel(lv, opts));
@@ -796,12 +798,13 @@ export function playLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
   void startLevel(lv, opts);
 }
 
-async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: () => void; testing?: boolean; tutorial?: boolean }) {
+async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: () => void; testing?: boolean; tutorial?: boolean; special?: Special }) {
   // the game itself (and the levels, for briefs and "next") load on first play
   const [{ GameView }, { BRIEFS, LEVELS, levelsOfWorld, playgroundFor }] = await loading(Promise.all([gameModule(), loadLevels()]));
   const draftKey = opts.custom ? `c:${opts.custom.id}` : lv.id;
   // "🧪 Probá la pieza nueva": offered (once) on the briefing of the level that brings in a new part
-  const pg = !opts.custom && !opts.tutorial && !opts.testing && !done(lv) ? playgroundFor(lv.id) : undefined;
+  const sp = opts.special;
+  const pg = !opts.custom && !opts.tutorial && !opts.testing && !sp && !done(lv) ? playgroundFor(lv.id) : undefined;
   const offerPg = !!pg && !store().seen[`pg:${lv.id}`];
   if (pg && offerPg) { store().seen[`pg:${lv.id}`] = true; save(); }
   const draft = opts.testing ? [] : (store().drafts[draftKey] as any[] | undefined);
@@ -809,10 +812,10 @@ async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
   let runs = 0;
   const g = new GameView({
     mode: 'puzzle', level: lv, theme: opts.custom ? 4 : WORLDS.find((w) => w.n === lv.world)?.theme ?? 0, draft,
-    title: opts.custom ? opts.custom.name : opts.tutorial ? `🎓 ${L(lv.title)}` : `${levelLabel(lv)} · ${L(lv.title)}`,
-    levelLabel: opts.custom || opts.tutorial ? '' : levelLabel(lv),
-    brief: opts.custom || opts.tutorial ? undefined : BRIEFS[lv.id],
-    skipLine: !opts.custom && !opts.tutorial && !opts.testing && !isAdult() && !done(lv) && levelsOfWorld(lv.world).findIndex((l) => l.id === lv.id) < levelsOfWorld(lv.world).length - 1 ? tx('skipLine') : undefined,
+    title: opts.custom ? opts.custom.name : opts.tutorial ? `🎓 ${L(lv.title)}` : sp ? `${sp.kind === 'flash' ? '⚡' : '🏆'} ${L(lv.title)}` : `${levelLabel(lv)} · ${L(lv.title)}`,
+    levelLabel: opts.custom || opts.tutorial || sp ? '' : levelLabel(lv),
+    brief: opts.custom || opts.tutorial || sp ? undefined : BRIEFS[lv.id],
+    skipLine: !opts.custom && !opts.tutorial && !opts.testing && !sp && !isAdult() && !done(lv) && levelsOfWorld(lv.world).findIndex((l) => l.id === lv.id) < levelsOfWorld(lv.world).length - 1 ? tx('skipLine') : undefined,
     briefExtra: pg && offerPg ? { label: `${pg.icon} ${T('pgOffer')}`, onClick: () => void playgroundScreen(pg, lv, () => void startLevel(lv, opts)) } : undefined,
     coach: opts.tutorial ? TUTORIAL_STEPS : undefined,
     // the tutorial can always be skipped (e.g. kids who already know how to play)
@@ -837,12 +840,13 @@ async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
         return;
       }
       const tries = opts.custom ? runs : store().tries[lv.id] ?? runs;
-      const worldWasDone = !opts.custom && levelsOfWorld(lv.world).every(done);
+      const worldWasDone = !opts.custom && !sp && levelsOfWorld(lv.world).every(done);
       const wasDone = done(lv);
       const rBefore = rank().i;
       const walletBefore = earned();
       if (!opts.custom) { setStars(lv.id, stars); notePartsUsed(lv.id, g.partsUsed); }
-      const worldNowDone = !opts.custom && !worldWasDone && levelsOfWorld(lv.world).every(done);
+      const worldNowDone = !opts.custom && !sp && !worldWasDone && levelsOfWorld(lv.world).every(done);
+      if (sp && !wasDone) track(sp.kind === 'flash' ? 'flashWins' : 'finaleWins', 1);
       const par = lv.solution?.length ?? 0;
       const elegant = !opts.custom && par > 0 && g.partsUsed <= par;
       if (elegant) { store().elegant[lv.id] = true; save(); }
@@ -850,17 +854,34 @@ async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
       const otherWay = !opts.custom && isOtherWay(g.mine, lv.solution);
       if (otherWay) { store().otherWay[lv.id] = true; save(); }
       if (opts.custom && !opts.testing) track('imported', 1);
-      const firstExperiment = !opts.custom && !wasDone;
+      const firstExperiment = !opts.custom && !sp && !wasDone;
       const badges = checkAchievements(true);
       const rAfter = rank();
       const gained = earned() - walletBefore;
-      winModal(lv, stars, g, opts.custom ? null : LEVELS[LEVELS.indexOf(lv) + 1] ?? null, back, !!opts.testing, tries, worldNowDone, elegant ? par : 0, par,
+      winModal(lv, stars, g, opts.custom ? null : sp ? sp.next : LEVELS[LEVELS.indexOf(lv) + 1] ?? null, back, !!opts.testing, tries, worldNowDone, elegant ? par : 0, par,
         { experiment: firstExperiment, badges, rankUp: rAfter.i > rBefore ? `${rAfter.icon} ${L(rAfter.name)}` : '', gained, otherWay },
         worldNowDone && hasScene(`w${lv.world}-out`) ? `w${lv.world}-out` : '');
     },
   });
   mount(g.el);
   setCurrent(g);
+}
+
+/** On the win screen: "a lightning level opened" after levels 3 and 6, "the grand finale opened" when the world is done. */
+function specialRewards(lv: LevelData, worldDone: boolean, after: (fn: () => void) => () => void): HTMLElement[] {
+  const lm = levelsNow();
+  if (!lm) return [];
+  const list = lm.levelsOfWorld(lv.world);
+  const i = list.findIndex((l) => l.id === lv.id);
+  if (i < 0) return [];
+  const out: HTMLElement[] = [];
+  const flash = lm.FLASH_LEVELS.find((f) => f.world === lv.world && flashAfter(f.id) === i + 1);
+  if (flash && !done(flash)) out.push(h('button', { class: 'reward flash-r', onclick: after(() => openLevel(flash, { kind: 'flash', next: list[i + 1] ?? null })) },
+    h('span', { class: 'r-icon' }, '⚡'), h('span', {}, h('small', {}, tx('flashOpened')), h('strong', {}, tx('flashTag')))));
+  const finale = lm.FINALES.find((f) => f.world === lv.world);
+  if (worldDone && finale && !done(finale)) out.push(h('button', { class: 'reward finale-r', onclick: after(() => openLevel(finale, { kind: 'finale', next: null })) },
+    h('span', { class: 'r-icon' }, uic('trophy')), h('span', {}, h('small', {}, tx('finaleOpened')), h('strong', {}, tx('finaleTag')))));
+  return out;
 }
 
 function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | null, back: () => void, testing: boolean, tries: number, worldDone: boolean, elegantPar = 0, par = 0, unlocks: { experiment: boolean; badges: Achievement[]; rankUp: string; gained?: number; otherWay?: boolean } = { experiment: false, badges: [], rankUp: '' }, outro = '') {
@@ -885,6 +906,7 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
       h('span', { class: 'r-icon' }, a.icon), h('span', {}, h('small', {}, T('badgeUnlocked')), h('strong', {}, L(a.name))))),
     unlocks.rankUp ? h('button', { class: 'reward rank-r', onclick: () => goNotebook('badges') },
       h('span', { class: 'r-icon' }, uic('trophy')), h('span', {}, h('small', {}, T('rankUp')), h('strong', {}, unlocks.rankUp))) : null,
+    ...specialRewards(lv, worldDone, after),
     unlocks.gained ? h('button', { class: 'reward stars-r', onclick: () => goNotebook('chispa') },
       h('span', { class: 'r-icon' }, uic('shop')), h('span', {}, h('small', {}, T('starsEarned', { n: String(unlocks.gained) })), h('strong', {}, `⭐ ${wallet()} · ${T('shop')}`))) : null);
   const box = h('div', { class: 'win' },

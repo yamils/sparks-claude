@@ -27,7 +27,7 @@ Capturas de las 58 pantallas a 844×390 (un celular común en horizontal). Se pu
 - **Íconos**: 12 íconos nuevos de Canva (jugadores, copia de seguridad, pantalla completa, instalar, candado, llave, estrella, caja de herramientas, tacho, sobre, restaurar, cohete) reemplazan los emoji de menús, candados, jugadores y premios.
 - **Victoria en dos tiempos**: primero Chispa, las estrellas y un «Siguiente» grande con cohete; los detalles entran uno por uno (sin animación con «Menos movimiento»).
 - **Onboarding**: «Soy inventor / Soy inventora» son botones grandes; Chispa se achica en pantallas bajas para que todo entre más grande.
-- **El taller completo (US$ 3,99)**: mundos 1 a 3 gratis; pantalla de compra con ilustración de Canva, pregunta para adultos y «Ya lo compré».
+- **Grandes finales y niveles relámpago**: ver `docs/JUGABILIDAD.md` (110 niveles en total).
 - **Ficha de Play** en es, en y pt-BR (`docs/store/FICHA.md`) y capturas e imagen destacada traducidas (`docs/store/play/<idioma>/`).
 
 ## Pendientes de diseño
@@ -37,17 +37,13 @@ Capturas de las 58 pantallas a 844×390 (un celular común en horizontal). Se pu
 
 ## Negocio: descargas e ingresos
 
-### Modelo elegido: gratis más un único pago "Taller completo" (US$ 3,99, ya implementado)
+### Modelo: gratis y completo (decisión de diciembre de 2026)
 
-- **Gratis**: tutorial, mundos 1 a 3, taller libre, creador de niveles y desafío semanal. Tiene que ser
-  un juego completo y generoso: es lo que genera reseñas y boca en boca.
-- **Pago único** (sugerido USD 3,99–4,99, con precios por país en Play): los mundos 4 a 10 y todo lo
-  que venga después.
-  - Sin suscripción, sin publicidad y sin monedas pagas. Es lo que más valoran los padres y lo que
-    mejor encaja con la política de Familias.
-  - La compra va con Play Billing, detrás de la cuenta para adultos, con una pantalla clara de qué
-    incluye y "Restaurar compra".
-- **Textos actualizados**: la app (Privacidad), la política de privacidad, la presentación y la ficha ya hablan de la compra opcional. En los formularios de Play hay que declararla (ver `docs/PUBLICAR.md` › 2.4).
+Se probó un modelo de pago único («El taller completo», US$ 3,99) y finalmente se decidió que el
+juego sea **gratis y completo**: sin anuncios, sin compras y sin cuentas. La compra se sacó del
+código y los textos (app, política de privacidad, presentación y ficha) volvieron a decir «gratis,
+sin compras». Es lo que más descargas y mejores reseñas trae en la categoría de familias.
+
 - **Ingreso extra opcional**: un "pack para escuelas" con los imprimibles (diplomas, cuaderno,
   colorear) vendido aparte, fuera de la app.
 
@@ -76,4 +72,3 @@ Capturas de las 58 pantallas a 844×390 (un celular común en horizontal). Se pu
 ### Pendiente
 
 - El **email de contacto** para la política de privacidad y la ficha de Play.
-- Crear el producto `taller_completo` en Play Console (pasos en `docs/PUBLICAR.md` › 3.1).

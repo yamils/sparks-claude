@@ -45,21 +45,45 @@ Después comparamos eso con lo que ya tiene el juego.
    - Solo puede quedar uno pendiente, y para abrir el mundo siguiente hay que terminar todos.
    - **Por qué importa:** un chico trabado es un chico que cierra el juego. Así sigue avanzando sin regalarle la respuesta.
 
-## Lo que proponemos para después (por impacto)
+## Segunda tanda (hecho)
 
-1. **Un gran final por mundo**:
-   - Una máquina enorme ya armada a la que le falta una sola pieza, como premio al terminar el mundo.
-   - Es el «momento video» que la gente comparte.
-   - Es contenido nuevo: 10 niveles, que se arman con el editor.
-2. **Niveles relámpago**:
-   - Entre los niveles largos, puzzles de un minuto con 1 o 2 piezas, para que el ritmo suba y baje como en Cut the Rope.
-   - Se pueden sacar de los desafíos extra que ya existen.
-3. **Grabación automática de la mejor cadena**:
-   - Guardar la corrida con más piezas encadenadas para mostrarla en la postal.
-   - La postal ya existe: sería sumarle el número de la cadena.
-4. **Probar con chicos**:
-   - Medir, con la guía de `docs/PRUEBA_CON_CHICOS.md`, en qué niveles se usa el «dejar para después».
-   - Esos niveles hay que hacerlos más fáciles o moverlos más adelante.
+1. **Un gran final por mundo** (`src/levels/finales.ts`):
+   - Una máquina enorme ya armada a la que le falta una sola pieza.
+   - Se abre al terminar los 8 niveles del mundo y la pantalla de victoria lo anuncia.
+   - Cada mundo usa sus piezas:
+
+     | Mundo | Qué hace la máquina | Pieza del jugador |
+     |---|---|---|
+     | Patio | pista con campana, dominós y canasta | tabla |
+     | Juguetería | salto hasta la campana y los bolos | trampolín |
+     | Viento | interruptor que prende el ventilador y empuja el globo | tabla |
+     | Fábrica | fila de dominós, bola de acero y botón con lámpara | dominó |
+     | Feria | péndulo, botón, cohete y canasta | tijera |
+     | Faro | luz, espejos, panel solar, motor y engranajes | engranaje |
+     | Laboratorio | la gran pista en Júpiter | tabla |
+     | Mina | la cadena más larga, con globo | cactus |
+     | Observatorio | laberinto de luz e imán | espejo |
+     | Torre del Reloj | todo junto, con 5 objetivos | tabla |
+
+   - Diseñados con `scripts/finale-lab.ts` y `scripts/finale-sweep.ts`.
+   - El barrido confirma que la pieza funciona en varias posiciones, no en un único punto exacto.
+2. **Niveles relámpago** (`src/levels/flash.ts`):
+   - Dos por mundo, después de los niveles 3 y 6.
+   - Cada uno es un nivel ya jugado de ese mundo, en espejo, con toda la máquina armada menos una pieza.
+   - Los genera y verifica `scripts/gen-flash.ts`: ganan con esa pieza y no ganan sin ella.
+3. **Logros nuevos**:
+   - «Rápido como el rayo» (5 relámpago)
+   - «Gran inventor» (primer gran final)
+   - «Maestro del taller» (los 10)
+
+`tests/specials.test.ts` controla los 30 niveles nuevos.
+
+## Para después
+
+1. **La cadena más larga en la postal**: sumar el número de piezas encadenadas a la postal que se comparte.
+2. **Probar con chicos**, con la guía de `docs/PRUEBA_CON_CHICOS.md`:
+   - en qué niveles usan «dejar para después»;
+   - si los grandes finales se entienden a la primera.
 
 Lo que **no** tomamos, a propósito, porque choca con la política de Familias o con la idea del juego:
 - rachas diarias;

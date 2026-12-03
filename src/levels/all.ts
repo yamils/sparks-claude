@@ -4,3 +4,5 @@ export { BRIEFS } from './briefs';
 export { CHALLENGES } from './challenges';
 export { CATALOG } from '../core/catalog';
 export { PLAYGROUNDS, playgroundFor } from './playgrounds';
+export { FLASH_LEVELS, flashById } from './flash';
+export { FINALES } from './finales';

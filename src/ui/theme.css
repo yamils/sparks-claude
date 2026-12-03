@@ -94,15 +94,6 @@
 .wstars .uic { width: 1.2em; height: 1.2em; vertical-align: -.2em; }
 .btn.icon.tiny .uic { width: 24px; height: 24px; margin: 0; }
 
-/* the paid worlds: a ribbon instead of the usual lock */
-.world.paid .wlock { background: rgba(45, 35, 71, .25); }
-.world .pw-ribbon { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 4px; border: 3px solid var(--ink); border-radius: 99px; background: linear-gradient(180deg, #ffe08f, #ffd166 55%, #f5b938); color: var(--ink); font: 800 14px/1.2 inherit; line-height: 1.4; }
-.world .pw-ribbon .uic { width: 24px; height: 24px; }
-.hero-full .hero-art .thumb { object-fit: cover; }
-.hero-kicker .uic { width: 1.3em; height: 1.3em; vertical-align: -.3em; }
-/* worlds of the full workshop keep their colours (they are not "locked" by progress) */
-.world.paid { filter: saturate(.75); }
-.world.paid .thumb { filter: none; }
 
 /* the win screen in two beats: the stars and "Next" first, then each detail slides in */
 .win > :not(.win-head):not(.win-actions) { animation: win-in .32s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(.75s + var(--i, 0) * .14s); }
@@ -129,3 +120,13 @@
   -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; animation: chain-pop .9s ease-out forwards; }
 .chain-pop.big { font-size: 28px; color: var(--gold, #ffd166); }
 @keyframes chain-pop { 0% { opacity: 0; transform: translate(-50%, -60%) scale(.5); } 20% { opacity: 1; transform: translate(-50%, -130%) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -220%) scale(1); } }
+
+/* special levels in the level list: "relámpago" and the grand finale */
+.lvl.special .lthumb { position: relative; }
+.lvl.special .sp-tag { position: absolute; right: 6px; bottom: 6px; padding: 1px 9px; border: 3px solid var(--ink); border-radius: 99px; font: 800 13px/1.3 'Baloo 2', system-ui, sans-serif; color: var(--ink); line-height: 1.3; }
+.lvl.flash .sp-tag { background: linear-gradient(180deg, #fff3b0, #ffd166); }
+.lvl.finale .sp-tag { background: linear-gradient(180deg, #ffd9a8, #ff9f45); }
+.lvl.flash { box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55), 0 5px 0 var(--ink), 0 0 0 3px #ffd166; }
+.lvl.finale { box-shadow: inset 0 3px 0 rgba(255, 255, 255, .55), 0 5px 0 var(--ink), 0 0 0 4px #ff9f45; }
+.lvl.special .lnum .uic { width: 30px; height: 30px; }
+.lvl.next-special { outline: 4px solid var(--gold, #ffd166); outline-offset: 2px; animation: nextglow 1.6s ease-in-out infinite; }

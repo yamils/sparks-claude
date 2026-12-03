@@ -64,12 +64,12 @@ Qué revisar en la tablet: que arranque acostado y sin barras arriba ni abajo (d
 
 ### 2.4. Formularios de Play Console para una app infantil
 
-- [ ] **Público objetivo y contenido**: marcar 6–8, 9–12, 13–15, 16–17 y 18+ (público mixto). Como incluye chicos, rige la política de **Familias** (*Diseñado para familias*): el juego ya la cumple: sin anuncios ni datos, y la única compra (el taller completo) está detrás de la pregunta para adultos, sin presión ni temporizadores. La pregunta «¿Quién va a jugar?» del primer ingreso es neutral (las dos opciones se ven iguales y ninguna viene marcada) y se toma tal cual la responde la persona (no hay verificación de edad: solo adapta la interfaz y los recordatorios de pausa). Confirmar igual los requisitos vigentes en la consola.
+- [ ] **Público objetivo y contenido**: marcar 6–8, 9–12, 13–15, 16–17 y 18+ (público mixto). Como incluye chicos, rige la política de **Familias** (*Diseñado para familias*): el juego ya la cumple: es gratis, sin anuncios, sin compras y sin datos. La pregunta «¿Quién va a jugar?» del primer ingreso es neutral (las dos opciones se ven iguales y ninguna viene marcada) y se toma tal cual la responde la persona (no hay verificación de edad: solo adapta la interfaz y los recordatorios de pausa). Confirmar igual los requisitos vigentes en la consola.
 - [ ] **Anuncios**: "No, mi app no tiene anuncios".
-- [ ] **Seguridad de los datos**: no recolecta ni comparte datos; todo queda en el dispositivo; no hace falta cuenta. (No hay SDKs de terceros: ni analíticas, ni anuncios, ni Firebase). La compra la procesa la Biblioteca de Facturación de Google Play: el juego no recibe datos de pago. Revisá en el formulario lo que pida Google sobre el «historial de compras».
-- [ ] **Clasificación de contenido** (cuestionario IARC): sin violencia, sin chat ni contenido de usuarios compartido. A «¿Ofrece compras digitales?» responder **Sí** (la ficha mostrará «Ofrece compras directas en la app»).
+- [ ] **Seguridad de los datos**: no recolecta ni comparte datos; todo queda en el dispositivo; no hace falta cuenta. (No hay SDKs de terceros: ni analíticas, ni anuncios, ni Firebase).
+- [ ] **Clasificación de contenido** (cuestionario IARC): sin violencia, sin compras, sin chat ni contenido de usuarios compartido.
 - [ ] **Política de privacidad**: la URL de `privacidad.html` (ver sección 3).
-- [ ] **Acceso a la app**: no hay login. Si Google pide probar el contenido pago, explicar que se abre con la compra «El taller completo» (pueden usar una cuenta de prueba de licencias).
+- [ ] **Acceso a la app**: "Toda la funcionalidad está disponible sin restricciones" (no hay login ni contenido pago).
 - [ ] **Permisos**: la app pide solo `INTERNET` (Capacitor la necesita para mostrar el juego dentro de la app; el juego no se conecta a nada y funciona en modo avión) y `VIBRATE` (vibración, que se puede apagar en Ajustes). Ningún permiso de almacenamiento, cámara, ubicación ni ID de publicidad.
 - [ ] **Ficha de la tienda**: textos de `docs/store/FICHA.md` y capturas de la sección 3, ícono de 512×512 (`public/icon-512.png`) y gráfico destacado de 1024×500.
 - [ ] Primero subir a **Prueba interna** (o cerrada) y probar la versión instalada desde la tienda antes de pasar a Producción. Las cuentas personales nuevas de Play Console piden una prueba cerrada antes de poder publicar (al momento de escribir esto: al menos 12 testers durante 14 días; revisá lo que pida Play Console).
@@ -103,25 +103,11 @@ y cargá cuatro *secrets* en GitHub › *Settings* › *Secrets and variables* �
 
 ## 3. Ficha de Google Play
 
-Los textos (nombre, descripción breve y completa, novedades y el producto integrado) en español, inglés y portugués de Brasil están en **`docs/store/FICHA.md`**, ya controlados contra los límites de Google Play. Para cambiarlos, editá `scripts/store-listing.py` y corré `python3 scripts/store-listing.py docs/store/FICHA.md`.
+Los textos (nombre, descripción breve y completa y novedades) en español, inglés y portugués de Brasil están en **`docs/store/FICHA.md`**, ya controlados contra los límites de Google Play. Para cambiarlos, editá `scripts/store-listing.py` y corré `python3 scripts/store-listing.py docs/store/FICHA.md`.
 
 **Categoría**: Educación. **Público**: mixto, chicos y adultos → programa *Diseñado para familias*.
 
-### 3.1. El taller completo (la compra de US$ 3,99)
-
-La app es gratis: el tutorial, los mundos 1 a 3, el taller libre, el creador de niveles y el desafío de la semana. Los mundos 4 a 10 se abren con una única compra no consumible (`src/purchase.ts`, `src/ui/paywall.ts`). En la versión web todo sigue abierto.
-
-1. En Play Console › *Configuración* › *Perfil de pagos*: crear el perfil de comerciante (datos fiscales y cuenta bancaria). Sin esto no se pueden crear productos.
-2. Subir una versión con la compra (cualquier AAB de esta rama) a **Prueba interna**: Google habilita los productos recién cuando hay una versión con el permiso de facturación.
-3. *Monetizar* › *Productos* › *Productos integrados en la aplicación* › **Crear producto**:
-   - ID: **`taller_completo`** (tiene que ser exactamente este; no se puede cambiar después).
-   - Nombre y descripción: los de `docs/store/FICHA.md` (cargar los tres idiomas).
-   - Precio: **US$ 3,99**, y tocar *Actualizar precios con el tipo de cambio* para que cada país tenga su precio local redondeado.
-   - Activar el producto.
-4. *Configuración* › *Prueba de licencias*: agregar tu cuenta de Google (y la de quien pruebe). Esas cuentas compran con una tarjeta de prueba y no se les cobra.
-5. En el teléfono, con la versión de la prueba interna instalada desde Play: mundo 4 › *Desbloquear* › pregunta para adultos › compra de prueba. Después desinstalar, reinstalar y tocar *Ya lo compré* para probar la restauración.
-
-Detalles: la compra se reconoce («acknowledge») sola; si queda pendiente (pago en efectivo en algunos países), el taller se abre solo cuando Google la confirma, al volver a abrir la app. La compra se guarda en el dispositivo para todos los jugadores, y en otro teléfono con la misma cuenta de Google se recupera con *Ya lo compré*.
+**Precio**: gratis, sin compras dentro de la app (decisión de diciembre de 2026).
 
 **Gráficos listos para subir** (en `docs/store/play/`):
 - Capturas con títulos (1920×1080), una carpeta por idioma: `es/`, `en/` y `pt/`, de `01-portada.png` a `07-cuaderno.png`. Cada idioma de la ficha lleva las suyas. Muestran el juego real; el título de arriba es un agregado. Sin el nombre de los chicos (se usó un jugador de ejemplo).

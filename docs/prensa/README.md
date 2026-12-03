@@ -9,10 +9,10 @@ Un juego de física para chicos desde los 7 años y para grandes: armás invento
 | Género | Puzles de física / inventos en cadena |
 | Edad | Se disfruta más desde los 7 años; los últimos mundos desafían también a los adultos |
 | Perfiles | De chico (guiado, pausas, pistas automáticas) o de grande (pantallas despejadas, pistas a pedido, fórmulas) |
-| Contenido | 80 niveles en 10 mundos, tutorial guiado, historia narrada, taller libre |
+| Contenido | 110 niveles: 80 en 10 mundos, 20 niveles relámpago y 10 grandes finales; tutorial guiado, historia narrada, taller libre |
 | Plataformas | Android (Google Play, próximamente) y navegador |
 | Idiomas | Español rioplatense e inglés |
-| Modelo | Gratis los primeros 3 mundos; «El taller completo» (mundos 4 a 10) con un único pago de US$ 3,99. Sin anuncios, sin suscripción, sin cuentas, sin recolección de datos |
+| Modelo | Gratis y completo. Sin anuncios, sin compras dentro del juego, sin cuentas, sin recolección de datos |
 | Funciona sin internet | Sí |
 
 ## Descripción corta
