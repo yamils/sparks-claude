@@ -150,6 +150,15 @@ class Audio {
     }
   }
 
+  /** the n-th part of a chain reaction: the next note of a pentatonic scale, climbing octaves */
+  chainNote(n: number) {
+    if (!this.soundOn) return;
+    const STEPS = [0, 2, 4, 7, 9];
+    const k = n - 2;
+    const semis = STEPS[k % 5] + 12 * Math.min(2, Math.floor(k / 5));
+    this.tone(392 * 2 ** (semis / 12), 0.16, { type: 'triangle', vol: 0.09 });
+  }
+
   fanfare() {
     if (!this.soundOn) return;
     const notes = [523, 659, 784, 1046, 784, 1046];

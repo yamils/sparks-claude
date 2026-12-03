@@ -247,6 +247,9 @@ export function setDeviceSetting<K extends keyof DeviceSettings>(k: K, v: Device
   try { localStorage.setItem(DEVICE_KEY, JSON.stringify(d)); } catch { /* ignore */ }
 }
 
+/** after this many runs without solving it, a kid may leave a level for later (src/ui/screens.ts) */
+export const SKIP_TRIES = 6;
+
 /** fast track is paused for now (kept in code for when it is calibrated) */
 export const isExpert = () => false;
 /** an adult plays this profile (see Profile.age) */

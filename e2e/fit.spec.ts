@@ -453,3 +453,13 @@ test.describe('full workshop (one-time purchase)', () => {
     await expect(page.locator('.world.paid')).toHaveCount(0);
   });
 });
+
+// a kid stuck on a level (6 runs) may play the next one and come back later; only one can wait
+test('levels: a stuck level opens the next one', async ({ page }) => {
+  await toLevels(page, { stars: { 'w1-1': 3 }, tries: { 'w1-1': 1, 'w1-4': 6 } });
+  await settle(page);
+  const cards = page.locator('.lvl');
+  await expect(cards.nth(1)).not.toHaveClass(/locked/);
+  await expect(cards.nth(2), 'the level after the stuck one is open').not.toHaveClass(/locked/);
+  await expect(cards.nth(3), 'but only one level can be skipped').toHaveClass(/locked/);
+});

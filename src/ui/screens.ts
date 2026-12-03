@@ -14,7 +14,7 @@ import { canFullscreen, canInstall, install, isFullscreen, toggleFullscreen } fr
 import { adultGate } from './gate';
 import type { TitleDemo } from './titleDemo';
 import { chispa, personalize } from '../chispa';
-import { createPlayer, deletePlayer, freshStart, isAdult, isExpert, keepProgress, listPlayers, needsFreshStartOffer, notePartsUsed, playerName, save, setStars, store, switchPlayer, type AgeGroup } from '../storage';
+import { SKIP_TRIES, createPlayer, deletePlayer, freshStart, isAdult, isExpert, keepProgress, listPlayers, needsFreshStartOffer, notePartsUsed, playerName, save, setStars, store, switchPlayer, type AgeGroup } from '../storage';
 import { siblingLineFor } from '../siblings';
 import type { Playground } from '../levels/playgrounds';
 import { CLOCK_PIECES, PIECES, STORY_ORDER } from '../storyMeta';
@@ -91,7 +91,13 @@ function levelUnlocked(lv: { id: string; world: number }) {
   if (isAdult()) return worldUnlocked(lv.world);
   const list = metaOfWorld(lv.world);
   const i = list.findIndex((m) => m.id === lv.id);
-  return worldUnlocked(lv.world) && (i === 0 || done(list[i - 1]));
+  return worldUnlocked(lv.world) && (i === 0 || done(list[i - 1]) || skippedTo(list, i));
+}
+/** A kid stuck on a level (SKIP_TRIES runs) may play the next one and come back later; only one
+ *  level can wait at a time, and the world still needs all of them to open the next one. */
+function skippedTo(list: LevelMeta[], i: number) {
+  const stuck = list[i - 1];
+  return i >= 1 && !done(stuck) && (store().tries[stuck.id] ?? 0) >= SKIP_TRIES && (i === 1 || done(list[i - 2]));
 }
 export const levelLabel = (lv: { id: string; world: number }) => `${lv.world}-${metaOfWorld(lv.world).findIndex((m) => m.id === lv.id) + 1}`;
 /** "El taller completo" (src/ui/paywall.ts, loaded the first time it opens) */
@@ -806,6 +812,7 @@ async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
     title: opts.custom ? opts.custom.name : opts.tutorial ? `🎓 ${L(lv.title)}` : `${levelLabel(lv)} · ${L(lv.title)}`,
     levelLabel: opts.custom || opts.tutorial ? '' : levelLabel(lv),
     brief: opts.custom || opts.tutorial ? undefined : BRIEFS[lv.id],
+    skipLine: !opts.custom && !opts.tutorial && !opts.testing && !isAdult() && !done(lv) && levelsOfWorld(lv.world).findIndex((l) => l.id === lv.id) < levelsOfWorld(lv.world).length - 1 ? tx('skipLine') : undefined,
     briefExtra: pg && offerPg ? { label: `${pg.icon} ${T('pgOffer')}`, onClick: () => void playgroundScreen(pg, lv, () => void startLevel(lv, opts)) } : undefined,
     coach: opts.tutorial ? TUTORIAL_STEPS : undefined,
     // the tutorial can always be skipped (e.g. kids who already know how to play)

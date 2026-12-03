@@ -17,14 +17,18 @@ import { track } from './achievements';
 import { speak } from './voice';
 import { CLUES } from './levels/clues';
 import { fitPanel } from './ui/fit';
-import { isAdult, save, store } from './storage';
+import { SKIP_TRIES, isAdult, save, store } from './storage';
 import { partsLimit, winTime, type Challenge } from './core/challenge';
 import type { TUTORIAL_STEPS } from './levels/tutorial';
 import { History, restore, snapshot } from './core/history';
+import { tx } from './ui/extraText';
 import { buzz, type Buzz } from './haptics';
 import { ApproachTracker, PathRecorder, probesOf, type Path, type Pt } from './core/learn';
 
 export type Mode = 'puzzle' | 'sandbox' | 'editor';
+
+/** effects that mean "this part just did its thing": they join the chain reaction too */
+const CHAIN_FX = new Set(['press', 'switch', 'pop', 'launch', 'ding', 'fill', 'bloom', 'confetti', 'splash', 'snip', 'flame']);
 
 export interface GameOptions {
   mode: Mode;
@@ -56,7 +60,10 @@ export interface GameOptions {
   pickers?: boolean;
   /** an extra, optional button on the briefing card (e.g. "Antes, probá la pieza nueva") */
   briefExtra?: { label: string; onClick: () => void };
+  /** said once after SKIP_TRIES failed runs: the next level is open, this one can wait */
+  skipLine?: string;
 }
+
 
 const SNAP = 10;
 const snap = (v: number) => Math.round(v / SNAP) * SNAP;
@@ -160,6 +167,11 @@ export class GameView {
   private readoutTimer = 0;
   /** press-and-hold card on a toolbox item */
   private infoCard: HTMLElement | null = null;
+  /** the chain reaction of this run: parts that have started moving, in order (index in sim.parts) */
+  private chain = new Set<number | string>();
+  private angle0: number[] = [];
+  private chainAt = 0;
+  private skipSaid = false;
   /** first-time "how to hook up a link" ghost hand */
   private linkTutEl: HTMLElement | null = null;
   /** when to look for a link to explain next (not before the board is laid out and the briefing is up) */
@@ -969,6 +981,7 @@ export class GameView {
     this.r.resetFx();
     this.rebuild();
     this.travel = []; this.lastPos = [];
+    this.chain.clear(); this.chainAt = 0; this.angle0 = [];
     this.approach = this.o.mode === 'puzzle' ? new ApproachTracker(this.o.level.goals) : null;
     this.recorder = new PathRecorder();
     this.running = true;
@@ -1040,6 +1053,7 @@ export class GameView {
       if (n) this.measureTravel();
       for (const e of this.sim.fx) {
         audio.fx(e); this.r.fx(e);
+        if (CHAIN_FX.has(e.kind)) { const k = `${e.kind}:${Math.round(e.x / 40)}:${Math.round(e.y / 40)}`; if (!this.chain.has(k)) this.joinChain(k, e.x, e.y); }
         if (e.kind === 'spark') this.flyStar(e.x, e.y);
         if (e.kind === 'pop' && ++this.runPops === 3) track('popsRun', 3, 'max');
         if (e.kind === 'boing' && ++this.runBoings === 5) track('boingsRun', 5, 'max');
@@ -1056,7 +1070,11 @@ export class GameView {
         this.renderGoals();
         this.approach = null;
         const guess = this.judgePrediction(true, false);
-        if (guess) this.say(guess, 2600);
+        // a long chain reaction gets its own cheer (and counts for the notebook)
+        const chainN = this.chain.size;
+        if (chainN >= 2) track('chainRun', chainN, 'max');
+        const cheer = chainN >= 6 ? tx('chainCheer', { n: chainN }) : '';
+        if (guess || cheer) this.say([guess, cheer].filter(Boolean).join(' '), 2600);
         const stars = 1 + Math.min(2, this.sim.sparksGot);
         const fire = () => !this.destroyed && this.o.onWin?.(stars, this.sim);
         // during the slow-motion replay the win dialog waits until the replay is over
@@ -1241,6 +1259,8 @@ export class GameView {
         this.haptic('pick');
       }
       if (guess) line = miss ? `${guess} ${line}` : guess;
+      // stuck for a while: the next level is open, this one can wait (said once)
+      if (this.o.skipLine && !this.skipSaid && this.tries >= SKIP_TRIES) { this.skipSaid = true; line = `${line} ${this.o.skipLine}`; }
       // Chispa doesn't suggest asking for clues before the 7th try
       const offer = !isAdult() && this.tries >= 7 && this.hintBtn && this.hintStep < 2;
       // Chispa's bubble moves to the top when the marker is in the bottom half, so it doesn't cover it
@@ -1377,7 +1397,16 @@ export class GameView {
       try { this.canvas.setPointerCapture(e.pointerId); } catch { /* synthetic events */ }
       if (this.pointers.size > 1 && extraFinger()) return;
       // watching the invention run: fingers only move the camera
-      if (this.running) { if (this.pointers.size === 1 && this.r.zoomed) startPan(e.pointerId, false); return; }
+      if (this.running) {
+        // a tap on one of the player's own parts stops the run and picks it up to fix it
+        // (no need to find the stop button first: try, look, fix, try again)
+        if (this.pointers.size === 1 && !this.won && this.o.mode === 'puzzle') {
+          const b = pos(e), p = this.pick(b.x, b.y);
+          if (p && this.canEdit(p)) { this.stop(); this.select(p); audio.ui('pick'); this.haptic('pick'); return; }
+        }
+        if (this.pointers.size === 1 && this.r.zoomed) startPan(e.pointerId, false);
+        return;
+      }
       if (this.linking) { if (this.pointers.size === 1) this.linkDown(pos(e)); return; }
       if (this.pointers.size > 1) return;
       const b = pos(e);
@@ -2016,7 +2045,33 @@ export class GameView {
       const q = inst.main.position, last = this.lastPos[i];
       if (last) this.travel[i] = (this.travel[i] ?? 0) + Math.hypot(q.x - last.x, q.y - last.y);
       this.lastPos[i] = { x: q.x, y: q.y };
+      // a part joins the chain reaction once it has really moved (not a settling wobble)
+      if (!this.chain.has(i)) {
+        const turned = Math.abs(inst.main.angle - (this.angle0[i] ??= inst.main.angle)) > 0.35;
+        if ((this.travel[i] ?? 0) > 18 || turned) this.joinChain(i, q.x, q.y);
+      }
     });
+  }
+
+  /** Each new part in the chain plays the next note of a rising scale and shows its number:
+   *  long chain reactions sound (and feel) like music. */
+  private joinChain(i: number | string, x: number, y: number) {
+    this.chain.add(i);
+    const n = this.chain.size;
+    if (n < 2) return;
+    audio.chainNote(n);
+    // numbers only when they don't pile up (one every ~0.18 s)
+    if (store().a11y.calm || this.now - this.chainAt < 0.18) return;
+    this.chainAt = this.now;
+    const cr = this.canvas.getBoundingClientRect();
+    const sp = this.r.toScreen(x, y);
+    const vr = this.r.viewRect();
+    if (sp.x < vr.x || sp.y < vr.y || sp.x > vr.x + vr.w || sp.y > vr.y + vr.h) return;
+    const tag = h('div', { class: `chain-pop${n >= 8 ? ' big' : ''}`, 'aria-hidden': 'true' }, `×${n}`);
+    tag.style.left = `${cr.left + sp.x}px`;
+    tag.style.top = `${cr.top + sp.y}px`;
+    document.body.append(tag);
+    setTimeout(() => tag.remove(), 900);
   }
 
   /** the part that travelled most in the last run (index in sim.parts), or -1 */

@@ -5,6 +5,8 @@ import type { LStr } from '../core/types';
 // Kept apart from src/i18n.ts so they ship already in the three languages.
 
 const X = {
+  chainCheer: { es: '¡Reacción en cadena de {n} piezas!', en: 'A {n}-part chain reaction!', pt: 'Reação em cadeia de {n} peças!' },
+  skipLine: { es: 'Si te trabaste, el nivel siguiente ya está abierto: podés volver a este después.', en: 'Stuck? The next level is open: you can come back to this one later.', pt: 'Travou? A próxima fase já está aberta: dá para voltar a esta depois.' },
   hostFreeDone: { es: '¡Terminaste los mundos gratis{n,}! Lo que sigue está en el taller completo del Abuelo Yamil.', en: 'You finished the free worlds{n,}! What comes next is in Grandpa Yamil’s full workshop.', pt: 'Você terminou os mundos grátis{n,}! O que vem depois está na oficina completa do Vovô Yamil.' },
   fullHeroTitle: { es: '¡Hay más taller!', en: 'There’s more workshop!', pt: 'Tem mais oficina!' },
   fullHeroSub: { es: 'Siete mundos más esperan en la caja del Abuelo Yamil', en: 'Seven more worlds wait in Grandpa Yamil’s toolbox', pt: 'Mais sete mundos esperam na caixa do Vovô Yamil' },

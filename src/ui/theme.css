@@ -123,3 +123,9 @@
 .onboard .privacy .uic { width: 1.3em; height: 1.3em; }
 .btn.big .uic { width: 30px; height: 30px; }
 .r-icon .uic { width: 34px; height: 34px; }
+
+/* chain reaction: each new part shows its number for a moment (src/game.ts joinChain) */
+.chain-pop { position: fixed; z-index: 40; pointer-events: none; transform: translate(-50%, -120%); font: 800 20px/1 'Baloo 2', system-ui, sans-serif; color: #fff;
+  -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; animation: chain-pop .9s ease-out forwards; }
+.chain-pop.big { font-size: 28px; color: var(--gold, #ffd166); }
+@keyframes chain-pop { 0% { opacity: 0; transform: translate(-50%, -60%) scale(.5); } 20% { opacity: 1; transform: translate(-50%, -130%) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -220%) scale(1); } }
