@@ -254,9 +254,8 @@ export class GameView {
     const stage = h('div', { class: 'stage' }, this.canvas, this.viewCtl, this.readout, this.actionBar, this.bubble, this.coachEl);
     header.append(this.linkBar);
     this.stageEl = stage;
-    const rotate = h('div', { class: 'rotate-hint', role: 'status' }, h('div', { class: 'mascot', html: chispaSVG(110) }), h('p', {}, `🔄 ${T('rotatePhone')}`),
-      h('button', { class: 'btn ghost', onclick: () => this.exit() }, `◀ ${T('back')}`));
-    this.el = h('div', { class: `game mode-${o.mode}` }, header, stage, h('footer', { class: 'gamefoot' }, this.toolWrap, controls), rotate);
+    // upright phones get the "turn your phone" card from src/ui/rotate.ts (on every screen)
+    this.el = h('div', { class: `game mode-${o.mode}` }, header, stage, h('footer', { class: 'gamefoot' }, this.toolWrap, controls));
 
     this.bindPointer(stage);
     this.ro = new ResizeObserver(() => { this.r.resize(); this.placeActionBar(); this.placeViewCtl(); this.updateMore(); if (this.o.coach) this.placeCoach(); });

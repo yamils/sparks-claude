@@ -522,14 +522,6 @@ ul.compact li { margin: 3px 0; }
   .wtopic { display: none; }
   .wname { font-size: 18px; }
 }
-.rotate-hint { display: none; }
-@media (orientation: portrait) and (max-width: 700px) {
-  .game > *:not(.rotate-hint) { display: none !important; }
-  .rotate-hint { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; text-align: center; background: var(--paper); }
-  .rotate-hint p { font-size: 22px; font-weight: 800; max-width: 320px; }
-  .rotate-hint .mascot svg { animation: tilt 2s ease-in-out infinite; }
-  @keyframes tilt { 50% { transform: rotate(-90deg); } }
-}
 .lmeta { flex-wrap: wrap; gap: 2px 6px; justify-content: center; }
 .lmeta .gears span { font-size: 14px; }
 @media (max-height: 560px) {

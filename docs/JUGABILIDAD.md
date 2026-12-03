@@ -58,11 +58,11 @@ Después comparamos eso con lo que ya tiene el juego.
      | Juguetería | salto hasta la campana y los bolos | trampolín |
      | Viento | interruptor que prende el ventilador y empuja el globo | tabla |
      | Fábrica | fila de dominós, bola de acero y botón con lámpara | dominó |
-     | Feria | péndulo, botón, cohete y canasta | tijera |
-     | Faro | luz, espejos, panel solar, motor y engranajes | engranaje |
+     | Feria | columpio gigante que se suelta en el momento justo: campana en el aire, bolos y cañón de confeti | tijera |
+     | Faro | linterna, panel solar, cinta, botón: se abren dos canillas (balde y planta) y se prende el faro | espejo |
      | Laboratorio | la gran pista en Júpiter | tabla |
      | Mina | la cadena más larga, con globo | cactus |
-     | Observatorio | laberinto de luz e imán | espejo |
+     | Observatorio | la lupa concentra la luz y revienta el globo; el panel solar prende ventilador y lámpara y la pluma vuela a la canasta | lupa |
      | Torre del Reloj | todo junto, con 5 objetivos | tabla |
 
    - Diseñados con `scripts/finale-lab.ts` y `scripts/finale-sweep.ts`.

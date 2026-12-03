@@ -5,6 +5,8 @@ import type { LStr } from '../core/types';
 // Kept apart from src/i18n.ts so they ship already in the three languages.
 
 const X = {
+  rotateOk: { es: '¡Listo!', en: 'Done!', pt: 'Pronto!' },
+  rotateOkHelp: { es: 'Si ya lo giraste y este cartel sigue, tocá «¡Listo!».', en: 'If you already turned it and this is still here, tap “Done!”.', pt: 'Se você já virou e este aviso continua, toque em «Pronto!».' },
   flashOpened: { es: '¡Se abrió un nivel rápido!', en: 'A quick level opened!', pt: 'Abriu uma fase rápida!' },
   finaleOpened: { es: '¡Se abrió el gran final del mundo!', en: 'The world’s grand finale opened!', pt: 'Abriu o grande final do mundo!' },
   flashTag: { es: 'Relámpago', en: 'Lightning', pt: 'Relâmpago' },

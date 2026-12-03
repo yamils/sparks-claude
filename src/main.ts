@@ -26,6 +26,7 @@ import { isNative } from './native';
 import { startWellbeing } from './ui/breaks';
 import { initViewport } from './ui/viewport';
 import { handleBack, initBackButton } from './ui/backButton';
+import { initRotate } from './ui/rotate';
 
 const s = load();
 // the device ran out of room (or blocks storage): say it once instead of silently losing progress
@@ -39,6 +40,7 @@ applyLook();
 // the navigation bar, and the bottom of the board ended up hidden there
 const setAppHeight = () => document.documentElement.style.setProperty('--app-h', `${Math.round(window.visualViewport?.height ?? window.innerHeight)}px`);
 initViewport(); // before measuring: on small phones it changes the layout size
+initRotate(); // upright phones and tablets: "turn your phone" card (mandatory in the app)
 setAppHeight();
 window.addEventListener('resize', setAppHeight);
 window.visualViewport?.addEventListener('resize', setAppHeight);
@@ -50,13 +52,19 @@ onUnlock(celebrate);
 // healthy breaks: play time per day (on this device only), break suggestions, optional daily limit
 startWellbeing();
 
-// Deep links (also used by automated screenshot checks): ?level=w1-1[&solution=1], ?level=w1-1&challenge=moon[&solution=1]
+// Deep links (also used by automated screenshot checks): ?level=w1-1[&solution=1], ?level=w1-1&challenge=moon[&solution=1], ?level=g1 / ?level=f1-1
 const params = new URLSearchParams(location.search);
 const id = params.get('level');
 // the opening animation plays once per launch (not for deep links used by tests)
 if (id) {
   // the level data is not part of the first download (see levels/load.ts)
-  void loadLevels().then(({ levelById, CHALLENGES }) => {
+  void loadLevels().then(({ levelById, CHALLENGES, FINALES, flashById }) => {
+    // the special levels too: ?level=g1 (grand finale), ?level=f1-1 (lightning)
+    const special = FINALES.find((f) => f.id === id) ?? flashById(id);
+    if (special) {
+      if (params.get('solution')) store().drafts[special.id] = special.solution ?? [];
+      return playLevel(special, { special: { kind: special.id.startsWith('g') ? 'finale' : 'flash', next: null } });
+    }
     const lv = levelById(id);
     if (!lv) return titleScreen();
     // an extra challenge of the level: ?level=w1-1&challenge=moon[&solution=1]
