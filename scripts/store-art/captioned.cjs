@@ -5,14 +5,33 @@ const shots = process.argv[2]; const out = process.argv[3];
 const font = (f) => 'data:font/woff2;base64,' + fs.readFileSync(path.join(root, 'node_modules/@fontsource', f)).toString('base64');
 const fonts = `@font-face{font-family:B;font-weight:800;src:url(${font('baloo-2/files/baloo-2-latin-800-normal.woff2')})}
 @font-face{font-family:N;font-weight:700;src:url(${font('nunito/files/nunito-latin-700-normal.woff2')})}`;
-const P = [
- ['01-portada', '#ff8c42', '¡Armá inventos locos!', 'Física de verdad, para chicos y grandes'],
- ['02-reaccion-en-cadena', '#2ec4b6', 'Reacciones en cadena', 'Rampas, dominós, trampolines… ¡y que todo arranque!'],
- ['03-luz-y-lupa', '#8e7dff', 'Luz, espejos e imanes', 'Física de verdad: gravedad, energía, fuerzas y luz'],
- ['04-correas-y-cables', '#ffd166', 'Correas y cables que conectás vos', 'Engranajes, generadores y electricidad'],
- ['05-pistas-de-chispa', '#4cc9f0', 'Pistas que te hacen pensar', 'Chispa te da ideas, nunca la respuesta'],
- ['06-mundos', '#ef476f', '80 niveles en 10 mundos', 'Sin anuncios · Funciona sin conexión'],
-];
+const lang = process.argv[4] || 'es';
+const COLORS = ['#ff8c42', '#2ec4b6', '#8e7dff', '#ffd166', '#4cc9f0', '#ef476f', '#06d6a0'];
+const FILES = ['01-portada', '02-reaccion-en-cadena', '03-luz-y-lupa', '04-correas-y-cables', '05-pistas-de-chispa', '06-mundos', '07-cuaderno'];
+const TEXT = {
+ es: [['¡Armá inventos locos!', 'Física de verdad, para chicos y grandes'],
+      ['Reacciones en cadena', 'Rampas, dominós, trampolines… ¡y que todo arranque!'],
+      ['Luz, espejos e imanes', 'Gravedad, energía, fuerzas y luz, jugando'],
+      ['Correas y cables que conectás vos', 'Engranajes, generadores y electricidad'],
+      ['Pistas que te hacen pensar', 'Chispa te da ideas, nunca la respuesta'],
+      ['80 niveles en 10 mundos', '3 mundos gratis · Sin anuncios · Sin internet'],
+      ['Experimentos para hacer en casa', 'Cada nivel ganado trae uno para probar juntos']],
+ en: [['Build crazy inventions!', 'Real physics, for kids and grown-ups'],
+      ['Chain reactions', 'Ramps, dominoes, trampolines… and off it goes!'],
+      ['Light, mirrors and magnets', 'Gravity, energy, forces and light, by playing'],
+      ['Belts and wires you connect', 'Gears, generators and electricity'],
+      ['Hints that make you think', 'Spark gives ideas, never the answer'],
+      ['80 levels in 10 worlds', '3 free worlds · No ads · Works offline'],
+      ['Experiments to try at home', 'Every level you win brings one to try together']],
+ pt: [['Monte invenções malucas!', 'Física de verdade, para crianças e adultos'],
+      ['Reações em cadeia', 'Rampas, dominós, trampolins… e tudo começa!'],
+      ['Luz, espelhos e ímãs', 'Gravidade, energia, forças e luz, brincando'],
+      ['Correias e cabos que você liga', 'Engrenagens, geradores e eletricidade'],
+      ['Dicas que fazem pensar', 'A Faísca dá ideias, nunca a resposta'],
+      ['80 fases em 10 mundos', '3 mundos grátis · Sem anúncios · Sem internet'],
+      ['Experimentos para fazer em casa', 'Cada fase vencida traz um para testar juntos']],
+};
+const P = FILES.map((f, i) => [f, COLORS[i], ...TEXT[lang][i]]);
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1920, height: 1080 } });
   for (const [f, bg, t, sub] of P) {
@@ -26,7 +45,7 @@ const P = [
     body:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 18% 30%,rgba(255,255,255,.28),transparent 55%)}
     .c{position:absolute;width:22px;height:10px;border-radius:5px;opacity:.35}.s{position:absolute;font-size:30px;opacity:.35}
     .txt{position:absolute;left:80px;top:0;bottom:0;width:560px;display:flex;flex-direction:column;justify-content:center;gap:28px}
-    h1{font-family:B;font-weight:800;font-size:92px;line-height:.98;color:#fff;-webkit-text-stroke:14px #2d2347;paint-order:stroke fill;text-shadow:0 8px 0 #2d2347}
+    h1{font-family:B;font-weight:800;font-size:80px;overflow-wrap:anywhere;line-height:.98;color:#fff;-webkit-text-stroke:14px #2d2347;paint-order:stroke fill;text-shadow:0 8px 0 #2d2347}
     p{font-size:40px;line-height:1.2;color:#2d2347;background:#fff7e8;border:5px solid #2d2347;border-radius:26px;padding:18px 26px;box-shadow:0 8px 0 #2d2347}
     .dev{position:absolute;right:70px;top:50%;transform:translateY(-50%) rotate(-1.5deg);width:1180px;padding:26px;background:#2d2347;border-radius:54px;box-shadow:0 18px 0 rgba(45,35,71,.45)}
     .dev img{display:block;width:100%;border-radius:30px}

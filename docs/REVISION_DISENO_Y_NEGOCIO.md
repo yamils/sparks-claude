@@ -22,24 +22,22 @@ Capturas de las 58 pantallas a 844×390 (un celular común en horizontal). Se pu
   "💌 Recomendar a otra familia". Este último usa la hoja de compartir del teléfono con el link de la
   página. Los dos pasan por la cuenta para adultos.
 
-## Pendientes de diseño (por impacto)
+## Segunda tanda (hecho)
 
-1. **Íconos mezclados.** En "Más opciones" y en las tarjetas siguen los emoji 👤 💾 ⛶ 📲 🔒 al lado de
-   los íconos ilustrados. Hacer 5–6 íconos más en Canva con la misma planilla los unifica.
-2. **Pantalla de victoria cargada.** Muestra estrellas, frase, "solución elegante", "aprendiste", logro,
-   rango, estrellas para la tienda, la línea del hermano y 4 botones, todo junto. Propuesta: en dos
-   tiempos. Primero estrellas más "Siguiente" grande; el resto entra con una animación corta o queda
-   en "Ver más".
-3. **Primer arranque.** Hoy son 4 pasos antes de jugar: nombre, quién juega, historia y tutorial. Se
-   puede achicar: pedir el nombre después del tutorial, y que la historia arranque sola con "Saltar"
-   visible (ya está).
-4. **Paneles de texto para adultos** (Para familias, Privacidad): la letra queda chica en celulares
-   chicos. Conviene pasar a tarjetas cortas con un ícono cada una.
-5. **Onboarding**: los botones "Soy inventor / Soy inventora" son chicos para un dedo de 6 años.
+- **Íconos**: 12 íconos nuevos de Canva (jugadores, copia de seguridad, pantalla completa, instalar, candado, llave, estrella, caja de herramientas, tacho, sobre, restaurar, cohete) reemplazan los emoji de menús, candados, jugadores y premios.
+- **Victoria en dos tiempos**: primero Chispa, las estrellas y un «Siguiente» grande con cohete; los detalles entran uno por uno (sin animación con «Menos movimiento»).
+- **Onboarding**: «Soy inventor / Soy inventora» son botones grandes; Chispa se achica en pantallas bajas para que todo entre más grande.
+- **El taller completo (US$ 3,99)**: mundos 1 a 3 gratis; pantalla de compra con ilustración de Canva, pregunta para adultos y «Ya lo compré».
+- **Ficha de Play** en es, en y pt-BR (`docs/store/FICHA.md`) y capturas e imagen destacada traducidas (`docs/store/play/<idioma>/`).
+
+## Pendientes de diseño
+
+1. **Paneles de texto para adultos** (Para familias, Privacidad): pasar a tarjetas cortas con un ícono cada una.
+2. **Primer arranque**: pedir el nombre después del tutorial para llegar antes al primer invento.
 
 ## Negocio: descargas e ingresos
 
-### Modelo recomendado: gratis más un único pago "Taller completo"
+### Modelo elegido: gratis más un único pago "Taller completo" (US$ 3,99, ya implementado)
 
 - **Gratis**: tutorial, mundos 1 a 3, taller libre, creador de niveles y desafío semanal. Tiene que ser
   un juego completo y generoso: es lo que genera reseñas y boca en boca.
@@ -49,11 +47,7 @@ Capturas de las 58 pantallas a 844×390 (un celular común en horizontal). Se pu
     mejor encaja con la política de Familias.
   - La compra va con Play Billing, detrás de la cuenta para adultos, con una pantalla clara de qué
     incluye y "Restaurar compra".
-- **Antes de lanzar hay que cambiar** "sin compras dentro del juego" en:
-  - la app (Privacidad);
-  - la ficha de Play;
-  - la landing;
-  - los formularios de Play.
+- **Textos actualizados**: la app (Privacidad), la política de privacidad, la presentación y la ficha ya hablan de la compra opcional. En los formularios de Play hay que declararla (ver `docs/PUBLICAR.md` › 2.4).
 - **Ingreso extra opcional**: un "pack para escuelas" con los imprimibles (diplomas, cuaderno,
   colorear) vendido aparte, fuera de la app.
 
@@ -79,8 +73,7 @@ Capturas de las 58 pantallas a 844×390 (un celular común en horizontal). Se pu
 5. **Escuelas y docentes**: los imprimibles con QR ya llevan a la app. Repartirlos en grupos de
    docentes y familias es marketing de costo cero.
 
-### Lo que necesito que decidas
+### Pendiente
 
-- Si vamos con **gratis + pago único** y qué mundos quedan gratis.
-- El **precio** (o te armo una tabla por país).
 - El **email de contacto** para la política de privacidad y la ficha de Play.
+- Crear el producto `taller_completo` en Play Console (pasos en `docs/PUBLICAR.md` › 3.1).

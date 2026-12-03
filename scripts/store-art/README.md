@@ -2,10 +2,10 @@
 
 Se regeneran desde el juego real (con las fuentes y la paleta del juego). Orden:
 
-1. `npx vite --port 5173` (en otra terminal) y `node scripts/store-art/storeshots.cjs <carpeta>`: capturas 1920×1080 del juego con un jugador de ejemplo y sin la dedicatoria (no aparecen los nombres de la familia).
+1. `npx vite --port 5173` (en otra terminal) y `node scripts/store-art/storeshots.cjs <carpeta> <es|en|pt>`: capturas 1920×1080 del juego con un jugador de ejemplo y sin la dedicatoria (no aparecen los nombres de la familia).
 2. Copiar esas capturas a `docs/prensa/capturas/` (en JPG).
-3. `node scripts/store-art/captioned.cjs <carpeta> docs/store/play`: capturas con títulos para Google Play.
-4. `node scripts/store-art/feature.cjs docs/store/art/feature-art.jpg docs/store/play/feature-graphic.png`: imagen destacada (dibujo de Canva + logo con la tipografía del juego).
+3. `node scripts/store-art/captioned.cjs <carpeta> docs/store/play/<idioma> <idioma>` (una vez por idioma): capturas con títulos para Google Play.
+4. `node scripts/store-art/feature.cjs docs/store/art/feature-art.jpg docs/store/play/<idioma>/feature-graphic.png <idioma>`: imagen destacada (dibujo de Canva + logo con la tipografía del juego).
 5. `node scripts/store-art/marketing.cjs`: póster y publicaciones en `docs/prensa/`. El póster y la publicación para familias llevan el QR.
 
 Los imprimibles (diplomas, cuaderno, colorear, stickers) se arman con `npx vite-node scripts/gen-printables.ts` y también llevan el QR.

@@ -124,8 +124,8 @@ La app es gratis: el tutorial, los mundos 1 a 3, el taller libre, el creador de 
 Detalles: la compra se reconoce («acknowledge») sola; si queda pendiente (pago en efectivo en algunos países), el taller se abre solo cuando Google la confirma, al volver a abrir la app. La compra se guarda en el dispositivo para todos los jugadores, y en otro teléfono con la misma cuenta de Google se recupera con *Ya lo compré*.
 
 **Gráficos listos para subir** (en `docs/store/play/`):
-- Capturas con títulos (1920×1080): `01-portada.png` … `06-mundos.png`. Muestran el juego real; el título de arriba es un agregado. Sin el nombre de los chicos (se usó un jugador de ejemplo).
-- Imagen destacada (1024×500): `feature-graphic.png`.
+- Capturas con títulos (1920×1080), una carpeta por idioma: `es/`, `en/` y `pt/`, de `01-portada.png` a `07-cuaderno.png`. Cada idioma de la ficha lleva las suyas. Muestran el juego real; el título de arriba es un agregado. Sin el nombre de los chicos (se usó un jugador de ejemplo).
+- Imagen destacada (1024×500): `<idioma>/feature-graphic.png`.
 - Ícono de la ficha (512×512): `icono-512.png`. El mismo dibujo es el ícono de la app web y de Android.
 - Portada del tráiler: `portada-video.png`.
 - Las capturas sin títulos están en `docs/prensa/capturas/`.

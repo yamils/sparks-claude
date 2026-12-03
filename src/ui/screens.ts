@@ -251,9 +251,9 @@ function challengeWinModal(lv: LevelData, ch: Challenge, g: GameView, first: boo
     ...unlocks.badges.map((a) => h('button', { class: `reward badge-r ${a.tier}`, onclick: goNotebook('badges') },
       h('span', { class: 'r-icon' }, a.icon), h('span', {}, h('small', {}, T('badgeUnlocked')), h('strong', {}, L(a.name))))),
     unlocks.rankUp ? h('button', { class: 'reward rank-r', onclick: goNotebook('badges') },
-      h('span', { class: 'r-icon' }, '⬆️'), h('span', {}, h('small', {}, T('rankUp')), h('strong', {}, unlocks.rankUp))) : null,
+      h('span', { class: 'r-icon' }, uic('trophy')), h('span', {}, h('small', {}, T('rankUp')), h('strong', {}, unlocks.rankUp))) : null,
     unlocks.gained ? h('button', { class: 'reward stars-r', onclick: goNotebook('chispa') },
-      h('span', { class: 'r-icon' }, '🛍️'), h('span', {}, h('small', {}, T('starsEarned', { n: String(unlocks.gained) })), h('strong', {}, `⭐ ${wallet()} · ${T('shop')}`))) : null);
+      h('span', { class: 'r-icon' }, uic('shop')), h('span', {}, h('small', {}, T('starsEarned', { n: String(unlocks.gained) })), h('strong', {}, `⭐ ${wallet()} · ${T('shop')}`))) : null);
   const box = h('div', { class: 'win ch-win' },
     h('div', { class: 'win-head' },
       h('div', { class: 'mascot', html: chispaSVG(90, 'wow') }),
@@ -315,11 +315,11 @@ export function onboardingScreen(step = 1) {
         h('div', { class: 'speech' }, h('p', {}, T('obHello')), h('p', { class: 'big' }, T('obAskName'))),
         input,
         gendered() ? h('div', { class: 'seg gender', role: 'radiogroup', 'aria-label': T('howCallYou') },
-          ...(['o', 'a'] as const).map((g) => h('button', { class: `btn small ${s.profile.g === g ? 'primary' : ''}`, role: 'radio', 'aria-checked': String(s.profile.g === g), onclick: () => { s.profile.name = input.value.trim().slice(0, 18); s.profile.g = g; save(); onboardingScreen(1); } }, g === 'o' ? `🔧 ${T('iAmO')}` : `🔧 ${T('iAmA')}`))) : null,
-        h('p', { class: 'privacy' }, `🔒 ${T('namePrivacy')}`),
+          ...(['o', 'a'] as const).map((g) => h('button', { class: `btn ob-g ${s.profile.g === g ? 'primary' : ''}`, role: 'radio', 'aria-checked': String(s.profile.g === g), onclick: () => { s.profile.name = input.value.trim().slice(0, 18); s.profile.g = g; save(); onboardingScreen(1); } }, uic('toolbox'), g === 'o' ? T('iAmO') : T('iAmA')))) : null,
+        h('p', { class: 'privacy with-uic' }, uic('lock'), T('namePrivacy')),
         h('div', { class: 'row center' },
           h('button', { class: 'btn ghost', onclick: () => { s.profile.name = ''; save(); onboardingScreen(2); } }, T('skipName')),
-          h('button', { class: 'btn big primary', onclick: go }, `${T('next')} ▶`))));
+          h('button', { class: 'btn big primary', onclick: go }, uic('rocket'), T('next')))));
     mount(el);
     fitPanel(el.querySelector('.ob-card') as HTMLElement);
     setTimeout(() => input.focus(), 100);
@@ -873,13 +873,13 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
   };
   const rewards = h('div', { class: 'rewards' },
     unlocks.experiment ? h('button', { class: 'reward exp', onclick: () => goNotebook('experiments') },
-      h('span', { class: 'r-icon' }, '🧪'), h('span', {}, h('small', {}, T('newExperiment')), h('strong', {}, L(lv.concept.title)))) : null,
+      h('span', { class: 'r-icon' }, uic('notebook')), h('span', {}, h('small', {}, T('newExperiment')), h('strong', {}, L(lv.concept.title)))) : null,
     ...unlocks.badges.map((a) => h('button', { class: `reward badge-r ${a.tier}`, onclick: () => goNotebook('badges') },
       h('span', { class: 'r-icon' }, a.icon), h('span', {}, h('small', {}, T('badgeUnlocked')), h('strong', {}, L(a.name))))),
     unlocks.rankUp ? h('button', { class: 'reward rank-r', onclick: () => goNotebook('badges') },
-      h('span', { class: 'r-icon' }, '⬆️'), h('span', {}, h('small', {}, T('rankUp')), h('strong', {}, unlocks.rankUp))) : null,
+      h('span', { class: 'r-icon' }, uic('trophy')), h('span', {}, h('small', {}, T('rankUp')), h('strong', {}, unlocks.rankUp))) : null,
     unlocks.gained ? h('button', { class: 'reward stars-r', onclick: () => goNotebook('chispa') },
-      h('span', { class: 'r-icon' }, '🛍️'), h('span', {}, h('small', {}, T('starsEarned', { n: String(unlocks.gained) })), h('strong', {}, `⭐ ${wallet()} · ${T('shop')}`))) : null);
+      h('span', { class: 'r-icon' }, uic('shop')), h('span', {}, h('small', {}, T('starsEarned', { n: String(unlocks.gained) })), h('strong', {}, `⭐ ${wallet()} · ${T('shop')}`))) : null);
   const box = h('div', { class: 'win' },
     h('div', { class: 'win-head' },
       h('div', { class: 'mascot', html: chispaSVG(90, 'wow') }),
@@ -901,8 +901,10 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
       // one button for the picture: the postcard preview has Guardar and Compartir (with the game's link)
       testing ? null : h('button', { class: 'btn postcard-btn', onclick: () => openPostcard(lv, stars, g, true) }, uic('share'), tx('shareWin')),
       h('button', { class: 'btn more-btn', 'aria-haspopup': 'dialog', onclick: () => moreSheet(lv, g, testing, close) }, uic('clapper'), T('moreActions')),
-      next && !testing ? h('button', { class: 'btn primary', onclick: after(() => levelUnlockedOrWorlds(next)) }, `${T('next')} ▶`) : null),
+      next && !testing ? h('button', { class: 'btn primary win-next', onclick: after(() => levelUnlockedOrWorlds(next)) }, uic('rocket'), T('next')) : null),
   );
+  // two beats: first Chispa, the stars and "Next"; the details follow one by one (src/ui/theme.css)
+  [...box.children].forEach((el, i) => { if (!el.classList.contains('win-head')) (el as HTMLElement).style.setProperty('--i', String(i)); });
   closeModal = modal(box, { dismissable: false });
   speak(praise);
   setTimeout(() => (box.querySelector('.btn.primary') as HTMLElement)?.focus(), 80);

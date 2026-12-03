@@ -103,3 +103,23 @@
 /* worlds of the full workshop keep their colours (they are not "locked" by progress) */
 .world.paid { filter: saturate(.75); }
 .world.paid .thumb { filter: none; }
+
+/* the win screen in two beats: the stars and "Next" first, then each detail slides in */
+.win > :not(.win-head):not(.win-actions) { animation: win-in .32s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(.75s + var(--i, 0) * .14s); }
+.win-actions > .btn:not(.win-next) { animation: win-in .3s ease-out both; animation-delay: 1.3s; }
+.win-next { animation: win-pop .45s cubic-bezier(.2, .9, .3, 1.4) both .35s; font-size: 1.12em; padding-inline: 20px; }
+.win-next .uic { width: 30px; height: 30px; margin: -6px 2px -6px -4px; }
+@keyframes win-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes win-pop { from { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.06); } }
+/* body.a11y-calm already turns every animation off (style.css) */
+@media (prefers-reduced-motion: reduce) { .win > *, .win-actions > .btn { animation: none !important; } }
+
+/* onboarding: "inventor / inventora" are real buttons for small fingers */
+.seg.gender { gap: 10px; }
+.btn.ob-g { min-height: 58px; padding: 6px 20px; font-size: 20px; gap: 8px; }
+.btn.ob-g .uic { width: 34px; height: 34px; }
+@media (max-height: 520px) { .onboard .ob-card .mascot.big svg { width: 92px; height: auto; } }
+.onboard .privacy.with-uic { justify-content: center; gap: 6px; }
+.onboard .privacy .uic { width: 1.3em; height: 1.3em; }
+.btn.big .uic { width: 30px; height: 30px; }
+.r-icon .uic { width: 34px; height: 34px; }

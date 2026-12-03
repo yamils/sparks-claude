@@ -1,13 +1,14 @@
 const { chromium } = require('playwright');
 (async () => {
   const out = process.argv[2];
+  const lang = process.argv[3] || 'es';
   const b = await chromium.launch();
   const sc = { prologue: true }; for (let w = 1; w <= 10; w++) sc[`w${w}-in`] = true;
   const stars = {}; for (const id of ['w1-1','w1-2','w1-3','w1-4','w1-5','w1-6','w1-7','w1-8','w2-1','w2-2','w2-3']) stars[id] = 3;
   const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 });
   const p = await ctx.newPage();
   await p.goto('http://localhost:5173/');
-  await p.evaluate(([sc, stars]) => { localStorage.setItem('chispa.players.v1', JSON.stringify({ current: 'p1', ids: ['p1'] })); localStorage.setItem('chispa.save.v1:p1', JSON.stringify({ lang: 'es', contentV: 2, tutorialDone: true, scenes: sc, seen: { 'pg:w4-8': true, 'pg:w9-1': true, 'pg:w1-4': true }, profile: { name: 'Sol', onboarded: true, g: 'a' }, stars, stats: { prevOff: 1 } })); sessionStorage.setItem('chispa.intro', '1'); }, [sc, stars]);
+  await p.evaluate(([sc, stars, lang]) => { localStorage.setItem('chispa.players.v1', JSON.stringify({ current: 'p1', ids: ['p1'] })); localStorage.setItem('chispa.save.v1:p1', JSON.stringify({ lang, contentV: 2, tutorialDone: true, scenes: sc, seen: { 'pg:w4-8': true, 'pg:w9-1': true, 'pg:w1-4': true }, profile: { name: 'Sol', onboarded: true, g: 'a' }, stars, stats: { prevOff: 1 } })); sessionStorage.setItem('chispa.intro', '1'); }, [sc, stars, lang]);
   const shot = async (name) => { await p.screenshot({ path: `${out}/${name}.png` }); console.log(name); };
   await p.goto('http://localhost:5173/'); await p.waitForTimeout(2500); await p.addStyleTag({ content: '.home-foot{visibility:hidden}' }); await shot('01-portada');
   const run = async (id, t, name) => {
@@ -22,6 +23,11 @@ const { chromium } = require('playwright');
   await p.evaluate(() => document.querySelector('.big-go')?.click()); await p.waitForTimeout(400);
   await p.click('.hintbtn'); await p.waitForTimeout(300); await p.click('.clue-card .btn.primary'); await p.waitForTimeout(700); await shot('05-pistas-de-chispa');
   await p.goto('http://localhost:5173/'); await p.waitForTimeout(800);
-  await p.locator('.tile').filter({ hasText: 'Mundos' }).click(); await p.waitForTimeout(1500); await shot('06-mundos');
+  await p.locator('.tile-map').click(); await p.waitForTimeout(1500); await shot('06-mundos');
+  // the notebook: an experiment to try at home (what grown-ups look for)
+  await p.goto('http://localhost:5173/'); await p.waitForTimeout(800);
+  await p.locator('.tile-notebook').click(); await p.waitForTimeout(900);
+  await p.locator('button.xcard').first().click().catch(() => {});
+  await p.waitForTimeout(900); await shot('07-cuaderno');
   await b.close();
 })();
