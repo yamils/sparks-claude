@@ -12,7 +12,7 @@ Un juego de física para chicos desde los 7 años y para grandes: armás invento
 | Contenido | 80 niveles en 10 mundos, tutorial guiado, historia narrada, taller libre |
 | Plataformas | Android (Google Play, próximamente) y navegador |
 | Idiomas | Español rioplatense e inglés |
-| Modelo | Pago único. Sin anuncios, sin compras dentro del juego, sin cuentas, sin recolección de datos |
+| Modelo | Gratis los primeros 3 mundos; «El taller completo» (mundos 4 a 10) con un único pago de US$ 3,99. Sin anuncios, sin suscripción, sin cuentas, sin recolección de datos |
 | Funciona sin internet | Sí |
 
 ## Descripción corta

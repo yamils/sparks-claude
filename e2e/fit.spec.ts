@@ -409,3 +409,47 @@ test.describe('settings and families', () => {
     });
   });
 });
+
+// "El taller completo": only in the Android app; 'taller.paywall' turns it on in the browser,
+// where buying succeeds at once after the adult gate (src/purchase.ts)
+test.describe('full workshop (one-time purchase)', () => {
+  const FREE_DONE = Object.fromEntries([1, 2, 3].flatMap((w) => Array.from({ length: 8 }, (_, i) => [`w${w}-${i + 1}`, 2])));
+  // registered after seed() (which clears storage on the first load), so the flag survives it
+  const openPaid = async (page: Page) => {
+    await seed(page, SEED({ stars: FREE_DONE }));
+    await page.addInitScript(() => localStorage.setItem('taller.paywall', '1'));
+    await page.goto('/');
+    await page.waitForSelector('#app > *');
+    await settle(page);
+  };
+
+  test('paid worlds carry a ribbon and open the offer; buying opens them', async ({ page }) => {
+    await openPaid(page);
+    await (await titleItem(page, /Mundos|Worlds/i)).click();
+    await settle(page);
+    const paid = page.locator('.world.paid').first();
+    const next = page.locator('.pager-btn').last();
+    for (let i = 0; i < 20 && !(await paid.isVisible()) && (await next.isEnabled()); i++) await next.click();
+    await expect(paid.locator('.pw-ribbon')).toBeVisible();
+    await expectFits(page, 'worlds with the full-workshop ribbon');
+    await paid.click();
+    await expect(page.locator('.panel.paywall')).toBeVisible();
+    await settle(page, 400);
+    await expectFits(page, 'full workshop offer');
+    await page.locator('.pw-buy').click();
+    expect(await passAdultGate(page), 'buying asks a grown-up first').toBe(true);
+    await expect(page.locator('.panel.paywall')).toHaveCount(0);
+    await expect(page.locator('.world.paid')).toHaveCount(0);
+  });
+
+  test('when the free worlds are done, the home card offers the full workshop', async ({ page }) => {
+    await openPaid(page);
+    await expect(page.locator('.hero-full')).toBeVisible();
+    await expectFits(page, 'home with the full-workshop card');
+  });
+
+  test('the web version stays fully open', async ({ page }) => {
+    await toWorlds(page, { stars: FREE_DONE });
+    await expect(page.locator('.world.paid')).toHaveCount(0);
+  });
+});

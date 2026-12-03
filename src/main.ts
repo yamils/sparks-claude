@@ -26,6 +26,7 @@ import { isNative } from './native';
 import { startWellbeing } from './ui/breaks';
 import { initViewport } from './ui/viewport';
 import { handleBack, initBackButton } from './ui/backButton';
+import { syncPurchases } from './purchase';
 
 const s = load();
 // the device ran out of room (or blocks storage): say it once instead of silently losing progress
@@ -79,7 +80,7 @@ if (id) {
 }
 
 // the Android app already has every file inside it: no service worker there
-if (isNative()) void initBackButton();
+if (isNative()) { void initBackButton(); syncPurchases(); }
 (window as any).__back = handleBack; // the e2e tests press Android's Back through this
 if ('serviceWorker' in navigator && import.meta.env.PROD && !isNative()) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));

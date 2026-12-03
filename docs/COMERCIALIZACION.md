@@ -23,7 +23,7 @@ El juego ya cumple lo más difícil: **no recolecta datos**, no tiene cuentas, p
 
 ## 4. Modelo de negocio recomendado
 
-**Pago único** (USD 4,99 a 7,99 en mobile y USD 9,99 a 14,99 en Steam), sin compras internas. Es lo que mejor ven padres y escuelas y lo que habilita las categorías infantiles de las tiendas. Para crecer después: expansiones con mundos nuevos (DLC de pago único) y licencias escolares.
+**Gratis + un único pago «El taller completo» (US$ 3,99 en Android)**: los mundos 1 a 3 son gratis y el resto se abre con una sola compra, sin suscripción ni monedas pagas. En Steam conviene un pago único de US$ 9,99 a 14,99. Es lo que mejor ven padres y escuelas y lo que habilita las categorías infantiles de las tiendas. Para crecer después: expansiones con mundos nuevos (DLC de pago único) y licencias escolares.
 
 ## 5. Qué falta para una versión 1.0 comercial
 

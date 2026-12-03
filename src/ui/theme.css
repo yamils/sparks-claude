@@ -87,3 +87,19 @@
 .gname { color: #fff; text-shadow: -1.5px -1.5px 0 var(--ink), 1.5px -1.5px 0 var(--ink), -1.5px 1.5px 0 var(--ink), 1.5px 1.5px 0 var(--ink), 0 2px 0 var(--ink); }
 .tool { background: var(--gloss), linear-gradient(180deg, #fffdf8, #f3e2c3); box-shadow: var(--lift), 0 4px 0 var(--ink); }
 .goal { box-shadow: 0 2px 0 var(--ink); }
+
+/* illustrated locks and the delete button */
+.wlock .uic { width: 56px; height: 56px; filter: drop-shadow(0 3px 0 rgba(45, 35, 71, .45)); }
+.lnum .uic { width: 30px; height: 30px; }
+.wstars .uic { width: 1.2em; height: 1.2em; vertical-align: -.2em; }
+.btn.icon.tiny .uic { width: 24px; height: 24px; margin: 0; }
+
+/* the paid worlds: a ribbon instead of the usual lock */
+.world.paid .wlock { background: rgba(45, 35, 71, .25); }
+.world .pw-ribbon { position: absolute; left: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px 2px 4px; border: 3px solid var(--ink); border-radius: 99px; background: linear-gradient(180deg, #ffe08f, #ffd166 55%, #f5b938); color: var(--ink); font: 800 14px/1.2 inherit; line-height: 1.4; }
+.world .pw-ribbon .uic { width: 24px; height: 24px; }
+.hero-full .hero-art .thumb { object-fit: cover; }
+.hero-kicker .uic { width: 1.3em; height: 1.3em; vertical-align: -.3em; }
+/* worlds of the full workshop keep their colours (they are not "locked" by progress) */
+.world.paid { filter: saturate(.75); }
+.world.paid .thumb { filter: none; }

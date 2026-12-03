@@ -1,0 +1,35 @@
+/* "El taller completo" (src/ui/paywall.ts): the art on the left, the offer on the right */
+.modal:has(> .paywall) { max-width: 860px; padding: 0; overflow: hidden; }
+.paywall { display: grid; grid-template-columns: 1.1fr 1fr; min-height: 0; padding: 0; }
+.pw-art { background: center / cover no-repeat; min-height: 260px; border-right: 4px solid var(--ink); }
+.pw-body { padding: 16px 20px 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.pw-body h3 { margin: 0; font-size: 26px; }
+.pw-body h3 .uic { width: 40px; height: 40px; }
+.pw-sub { margin: 0; font-weight: 700; opacity: .8; }
+.pw-list { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pw-list li { display: flex; align-items: center; gap: 10px; font-weight: 700; line-height: 1.2; }
+.pw-list .uic { width: 30px; height: 30px; }
+.pw-family { margin: 0; font-size: 14px; opacity: .75; }
+.pw-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+.pw-buy { font-size: 21px; justify-content: center; gap: 10px; min-height: 56px; }
+.pw-buy .uic { width: 34px; height: 34px; }
+.pw-price { background: rgba(255, 255, 255, .25); border-radius: 99px; padding: 0 10px; }
+.pw-restore { align-self: center; gap: 6px; }
+.pw-restore .uic { width: 22px; height: 22px; }
+.pw-kids { margin: 0; text-align: center; font-size: 14px; opacity: .8; }
+@media (max-height: 520px) {
+  .paywall { grid-template-columns: 0.9fr 1fr; }
+  .pw-art { min-height: 0; }
+  .pw-body { padding: 10px 14px 10px; gap: 4px; }
+  .pw-body h3 { font-size: 21px; }
+  .pw-body h3 .uic { width: 32px; height: 32px; }
+  .pw-sub, .pw-list li { font-size: 14px; }
+  .pw-list { gap: 3px; margin: 2px 0; }
+  .pw-list .uic { width: 24px; height: 24px; }
+  .pw-family, .pw-kids { font-size: 12px; }
+  .pw-buy { font-size: 18px; min-height: 46px; }
+}
+@media (max-width: 640px) and (orientation: portrait) {
+  .paywall { grid-template-columns: 1fr; }
+  .pw-art { min-height: 150px; border-right: 0; border-bottom: 4px solid var(--ink); }
+}

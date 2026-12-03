@@ -1,5 +1,5 @@
 import './winextras.css';
-import { uic } from './uiIcons';
+import { TALLER_URL, uic } from './uiIcons';
 import type { UiIcon } from './uiIcons';
 import { audio } from '../audio';
 import type { CustomLevel, LevelData } from '../core/types';
@@ -21,6 +21,7 @@ import { CLOCK_PIECES, PIECES, STORY_ORDER } from '../storyMeta';
 import { WEEKLY_STARS, currentWeekly, weekKey, type WeeklyState } from '../weekly';
 import { tx } from './extraText';
 import { PUBLIC_URL } from '../share';
+import { FREE_WORLDS, fullOwned, paywallOn, worldPaid } from '../purchase';
 import { speak, stopSpeaking } from '../voice';
 import { checkAchievements, rank, track, unseenCount, type Achievement } from '../achievements';
 import { applyLook } from './look';
@@ -84,6 +85,7 @@ function worldUnlocked(w: number) {
   return prev.every(done);
 }
 function levelUnlocked(lv: { id: string; world: number }) {
+  if (worldPaid(lv.world)) return false;
   if (isExpert()) return true;
   // adults pick any level of an open world
   if (isAdult()) return worldUnlocked(lv.world);
@@ -92,6 +94,11 @@ function levelUnlocked(lv: { id: string; world: number }) {
   return worldUnlocked(lv.world) && (i === 0 || done(list[i - 1]));
 }
 export const levelLabel = (lv: { id: string; world: number }) => `${lv.world}-${metaOfWorld(lv.world).findIndex((m) => m.id === lv.id) + 1}`;
+/** "El taller completo" (src/ui/paywall.ts, loaded the first time it opens) */
+export const openPaywall = (onOwned?: () => void) => void import('./paywall').then((m) => m.paywallModal(onOwned));
+const FULL_BADGE = { es: 'Taller completo', en: 'Full workshop', pt: 'Oficina completa' };
+/** every free level is done and the rest needs the full workshop */
+const waitingForFull = () => paywallOn() && !fullOwned() && WORLDS.some((w) => w.n > FREE_WORLDS && metaOfWorld(w.n).some((l) => !done(l)));
 /** the first unfinished level, for the "Continue" button */
 function nextToPlay(): LevelMeta | typeof TUTORIAL | null {
   if (!store().tutorialDone) return TUTORIAL;
@@ -383,12 +390,12 @@ function weeklyCard() {
     if (lv && c) void playChallenge(lv, c, { back: () => worldsScreen() });
   };
   const card = h('button', { class: `world weekly-card ${open ? (w!.done ? 'done' : 'next') : 'locked'}`, style: { '--wc': '#ef476f' }, onclick: () => void go() },
-    h('div', { class: 'wart' }, meta ? levelThumb(meta.id, 300) : h('div', { class: 'thumb sandbox-art', 'aria-hidden': 'true' }, h('span', {}, '🎯')), open ? null : h('div', { class: 'wlock' }, '🔒')),
+    h('div', { class: 'wart' }, meta ? levelThumb(meta.id, 300) : h('div', { class: 'thumb sandbox-art', 'aria-hidden': 'true' }, h('span', {}, '🎯')), open ? null : h('div', { class: 'wlock' }, uic('lock'))),
     h('div', { class: 'wbody' },
       h('div', { class: 'wnum' }, `🎯 ${tx('weeklyTitle')}`),
       h('div', { class: 'wname' }, meta ? (ch ? `${challengeIcon(ch)} ${challengeName(ch)}` : L(meta.title)) : tx('weeklyLocked')),
       h('div', { class: 'wtopic' }, meta ? `${levelLabel(meta)} · ${ch ? challengeDesc(ch) : ''}` : ''),
-      h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, !open ? '🔒' : w!.done ? `✅ ${tx('weeklyDone')}` : tx('weeklyBonus', { n: WEEKLY_STARS })))));
+      h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, !open ? uic('lock') : w!.done ? `✅ ${tx('weeklyDone')}` : tx('weeklyBonus', { n: WEEKLY_STARS })))));
   // the challenges come with the level data: once it is here, the card fills in
   // (in place: the carousel keeps track of this very element)
   if (!levelsNow()) void loadLevels().then(() => {
@@ -405,12 +412,12 @@ function creatorCard() {
   return h('button', { class: `world creator-card ${free ? '' : 'locked'}`, style: { '--wc': '#8e7dff' }, 'aria-label': tx('creatorTitle'),
     onclick: () => (free ? myLevelsScreen() : toast(personalize(T('tutorialFirst')))) },
     h('div', { class: 'wart' }, h('div', { class: 'thumb sandbox-art creator-art', 'aria-hidden': 'true' }, h('span', {}, '✏️'), h('i', {}, '📐'), h('i', {}, '🔗'), h('i', {}, '⭐')),
-      free ? null : h('div', { class: 'wlock' }, '🔒')),
+      free ? null : h('div', { class: 'wlock' }, uic('lock'))),
     h('div', { class: 'wbody' },
       h('div', { class: 'wnum' }, `✏️ ${tx('creatorTitle')}`),
       h('div', { class: 'wname' }, tx('creatorName')),
       h('div', { class: 'wtopic' }, tx('creatorTopic')),
-      h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, free ? (n ? `📁 ${n}` : '▶') : '🔒'))));
+      h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, free ? (n ? `📁 ${n}` : '▶') : uic('lock')))));
 }
 
 // ------------------------------------------------------------------ title
@@ -444,14 +451,14 @@ export function playersModal() {
         h('span', { class: 'pname' }, pl.name || T('noName')),
         h('span', { class: 'pstars' }, `⭐ ${pl.stars}`),
         pl.current ? h('span', { class: 'pnow' }, T('playingNow')) : null),
-      listPlayers().length > 1 ? h('button', { class: 'btn icon tiny danger', 'aria-label': T('delete'), title: T('delete'), html: icon('trash'), onclick: async () => {
+      listPlayers().length > 1 ? h('button', { class: 'btn icon tiny danger', 'aria-label': T('delete'), title: T('delete'), onclick: async () => {
         close();
         if (await confirmBox(T('confirmDeletePlayer', { n: pl.name || T('noName') }), T('delete'), T('back'))) { deletePlayer(pl.id); enterPlayer(); }
         else playersModal();
-      } }) : null));
+      } }, uic('trash')) : null));
   }
   const box = h('div', { class: 'panel' },
-    h('h3', {}, `👥 ${T('whoPlays')}`),
+    h('h3', { class: 'with-uic' }, uic('players'), T('whoPlays')),
     list,
     h('div', { class: 'row end' }, h('button', { class: 'btn primary', onclick: () => { close(); createPlayer(); onboardingScreen(1); } }, `➕ ${T('newPlayer')}`)));
   close = modal(box);
@@ -477,7 +484,7 @@ function hostLines(next: { world: number } | null): string[] {
   if (!s.tutorialDone) return [chispa('hostTutorial'), chispa('hostTap')];
   const out: string[] = [];
   let later = '';
-  if (!next) out.push(chispa('hostAllDone'));
+  if (!next) out.push(waitingForFull() ? personalize(tx('hostFreeDone')) : chispa('hostAllDone'));
   else {
     const left = metaOfWorld(next.world).filter((l) => !done(l)).length;
     const pc = pieceOf(next.world);
@@ -514,6 +521,14 @@ function heroCard(next: LevelMeta | typeof TUTORIAL | null) {
         h('span', { class: 'hero-kicker' }, `🎓 ${T('tutorial')}`),
         h('span', { class: 'hero-title' }, T('play')),
         h('span', { class: 'hero-level' }, T('heroTutorial'))));
+  }
+  if (!next && waitingForFull()) {
+    return h('button', { class: 'hero hero-full', onclick: () => openPaywall(() => titleScreen()), 'aria-label': L(FULL_BADGE) },
+      h('span', { class: 'hero-art' }, h('img', { class: 'thumb', src: TALLER_URL, alt: '' })),
+      h('span', { class: 'hero-body' },
+        h('span', { class: 'hero-kicker' }, uic('toolbox'), ` ${L(FULL_BADGE)}`),
+        h('span', { class: 'hero-title' }, tx('fullHeroTitle')),
+        h('span', { class: 'hero-level' }, tx('fullHeroSub'))));
   }
   if (!next) {
     return h('button', { class: 'hero', onclick: () => worldsScreen(), 'aria-label': T('worlds') },
@@ -641,13 +656,14 @@ function optionsSheet() {
   const item = (emoji: string | Node, label: string, fn: () => void, cls = '') =>
     h('button', { class: `btn sheet-item ${cls}`, onclick: () => { close(); fn(); } }, h('span', { class: 'sheet-ic', 'aria-hidden': 'true' }, emoji), h('span', {}, label));
   const items: HTMLElement[] = [
-    item('👤', `${T('whoPlays')} · ${playerName() || T('noName')}`, () => playersModal()),
+    item(uic('players'), `${T('whoPlays')} · ${playerName() || T('noName')}`, () => playersModal()),
     item(uic('gear'), T('settings'), () => settingsModal()),
   ];
-  if (canFullscreen()) items.push(isFullscreen() ? item('🗗', T('exitFullscreen'), () => toggleFullscreen()) : item('⛶', T('fullscreen'), () => toggleFullscreen()));
-  if (canInstall()) items.push(item('📲', T('installApp'), async () => { if (await install()) toast(`📲 ${T('installed')}`); }, 'install-btn'));
+  if (canFullscreen()) items.push(isFullscreen() ? item(uic('fullscreen'), T('exitFullscreen'), () => toggleFullscreen()) : item(uic('fullscreen'), T('fullscreen'), () => toggleFullscreen()));
+  if (paywallOn() && !fullOwned()) items.push(item(uic('toolbox'), L(FULL_BADGE), () => openPaywall(() => titleScreen())));
+  if (canInstall()) items.push(item(uic('install'), T('installApp'), async () => { if (await install()) toast(`📲 ${T('installed')}`); }, 'install-btn'));
   // backup can share files out of the app and overwrite progress: grown-ups only
-  items.push(item('💾', T('backup'), async () => {
+  items.push(item(uic('backup'), T('backup'), async () => {
     if (!(await adultGate())) return;
     try { (await import('./backup')).openBackup(); } catch { toast(T('backupSoon')); }
   }));
@@ -692,11 +708,18 @@ export function worldsScreen() {
       h('div', { class: 'wname' }, T('tutorialCard')),
       h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, store().tutorialDone ? '✅' : '▶')))));
   for (const w of WORLDS) {
-    const open = worldUnlocked(w.n);
+    const paid = worldPaid(w.n);
+    const open = !paid && worldUnlocked(w.n);
     const levels = metaOfWorld(w.n);
     const finished = levels.filter(done).length;
-    const card = h('button', { class: `world ${open ? '' : 'locked'} ${w.challenge ? 'challenge' : ''}`, style: { '--wc': w.color }, onclick: () => (open ? levelsScreen(w.n) : toast(personalize(store().tutorialDone ? T('locked') : T('tutorialFirst')))) },
-      h('div', { class: 'wart' }, levelThumb(levels[levels.length - 1].id, 300), open ? null : h('div', { class: 'wlock' }, '🔒')),
+    const tap = () => {
+      if (open) levelsScreen(w.n);
+      else if (paid && store().tutorialDone) openPaywall(() => worldsScreen());
+      else toast(personalize(store().tutorialDone ? T('locked') : T('tutorialFirst')));
+    };
+    const card = h('button', { class: `world ${open ? '' : 'locked'} ${paid ? 'paid' : ''} ${w.challenge ? 'challenge' : ''}`, style: { '--wc': w.color }, onclick: tap },
+      h('div', { class: 'wart' }, levelThumb(levels[levels.length - 1].id, 300), open ? null : h('div', { class: 'wlock' }, uic('lock')),
+        paid ? h('span', { class: 'pw-ribbon' }, uic('toolbox'), L(FULL_BADGE)) : null),
       h('div', { class: 'wbody' },
         h('div', { class: 'wnum' }, w.challenge ? `${w.emoji} ${T('world')} ${w.n} · ${T('challenges')}` : `${w.emoji} ${T('world')} ${w.n}`),
         h('div', { class: 'wname' }, L(w.name)),
@@ -710,12 +733,12 @@ export function worldsScreen() {
   grid.append(h('button', { class: `world sandbox-card ${free ? '' : 'locked'}`, style: { '--wc': '#3a86ff' }, 'aria-label': `${T('sandbox')}: ${L(FREE_CARD.name)}`,
     onclick: () => (free ? void sandboxScreen() : toast(personalize(T('tutorialFirst')))) },
     h('div', { class: 'wart' }, h('div', { class: 'thumb sandbox-art', 'aria-hidden': 'true' }, h('span', {}, '🛠️'), h('i', {}, '⚙️'), h('i', {}, '🎈'), h('i', {}, '🧲')),
-      free ? null : h('div', { class: 'wlock' }, '🔒')),
+      free ? null : h('div', { class: 'wlock' }, uic('lock'))),
     h('div', { class: 'wbody' },
       h('div', { class: 'wnum' }, `🛠️ ${T('sandbox')}`),
       h('div', { class: 'wname' }, L(FREE_CARD.name)),
       h('div', { class: 'wtopic' }, L(FREE_CARD.topic)),
-      h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, free ? '▶' : '🔒')))));
+      h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, free ? '▶' : uic('lock'))))));
   grid.append(weeklyCard(), creatorCard());
   const strip = h('div', { class: 'gi-strip', title: T('greatInvention') }, h('span', {}, `🔧 ${T('greatInvention')}:`),
     ...Object.entries(PIECES).map(([w, pc]) => h('span', { class: `gi ${metaOfWorld(+w).every(done) || store().scenes[`w${w}-out`] ? 'on' : ''}`, title: L(pc.name) }, pc.icon)),
@@ -745,7 +768,7 @@ export function levelsScreen(w: number) {
     const open = levelUnlocked(lv);
     const isNext = open && !done(lv);
     grid.append(h('button', { class: `lvl ${open ? '' : 'locked'} ${isNext ? 'next' : ''}`, style: { '--wc': world.color }, onclick: () => (open ? openLevel(lv) : toast(T('locked'))) },
-      h('div', { class: 'lthumb' }, levelThumb(lv, 220), h('div', { class: 'lnum' }, open ? String(i + 1) : '🔒')),
+      h('div', { class: 'lthumb' }, levelThumb(lv, 220), h('div', { class: 'lnum' }, open ? String(i + 1) : uic('lock'))),
       h('div', { class: 'lname' }, L(lv.title)),
       h('div', { class: 'lmeta' }, starsRow(store().stars[lv.id] ?? 0), store().elegant[lv.id] ? h('span', { class: 'medal', title: T('elegantMedal'), 'aria-label': T('elegantMedal') }, '🏅') : null,
         store().otherWay?.[lv.id] ? h('span', { class: 'medal', title: T('otherWayMedal'), 'aria-label': T('otherWayMedal') }, '💡') : null, challengeBadges(lv), BRIEFS[lv.id] ? gearsRow(BRIEFS[lv.id].diff) : null),

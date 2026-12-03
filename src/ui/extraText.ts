@@ -5,6 +5,9 @@ import type { LStr } from '../core/types';
 // Kept apart from src/i18n.ts so they ship already in the three languages.
 
 const X = {
+  hostFreeDone: { es: '¡Terminaste los mundos gratis{n,}! Lo que sigue está en el taller completo del Abuelo Yamil.', en: 'You finished the free worlds{n,}! What comes next is in Grandpa Yamil’s full workshop.', pt: 'Você terminou os mundos grátis{n,}! O que vem depois está na oficina completa do Vovô Yamil.' },
+  fullHeroTitle: { es: '¡Hay más taller!', en: 'There’s more workshop!', pt: 'Tem mais oficina!' },
+  fullHeroSub: { es: 'Siete mundos más esperan en la caja del Abuelo Yamil', en: 'Seven more worlds wait in Grandpa Yamil’s toolbox', pt: 'Mais sete mundos esperam na caixa do Vovô Yamil' },
   weeklyTitle: { es: 'Desafío de la semana', en: 'Challenge of the week', pt: 'Desafio da semana' },
   weeklyLocked: { es: 'Ganá tu primer invento para destrabarlo', en: 'Win your first invention to unlock it', pt: 'Vença sua primeira invenção para liberar' },
   weeklyBonus: { es: '+{n} ⭐ de premio', en: '+{n} ⭐ bonus', pt: '+{n} ⭐ de prêmio' },

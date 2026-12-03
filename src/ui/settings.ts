@@ -148,9 +148,9 @@ const F = {
   tip3: { es: 'Marquen en el Cuaderno los experimentos que prueben en casa: ¡suman puntos!', en: 'Mark the experiments you try at home in the notebook: they earn points!', pt: 'Marquem no Caderno os experimentos que testarem em casa: eles valem pontos!' },
   privacyTab: { es: 'Privacidad', en: 'Privacy', pt: 'Privacidade' },
   privacy1: {
-    es: 'Sin publicidad, sin compras dentro del juego, sin cuentas y sin recolección de datos. El nombre y todo el progreso se guardan solo en este dispositivo.',
-    en: 'No ads, no in-app purchases, no accounts and no data collection. The name and all progress are stored only on this device.',
-    pt: 'Sem publicidade, sem compras dentro do jogo, sem contas e sem coleta de dados. O nome e todo o progresso ficam salvos só neste aparelho.',
+    es: 'Sin publicidad, sin cuentas y sin recolección de datos. Los primeros mundos son gratis; el taller completo es una única compra opcional en Google Play, que solo puede hacer un adulto. El nombre y todo el progreso se guardan solo en este dispositivo.',
+    en: 'No ads, no accounts and no data collection. The first worlds are free; the full workshop is a single optional purchase on Google Play that only a grown-up can make. The name and all progress are stored only on this device.',
+    pt: 'Sem publicidade, sem contas e sem coleta de dados. Os primeiros mundos são grátis; a oficina completa é uma única compra opcional no Google Play, que só um adulto pode fazer. O nome e todo o progresso ficam salvos só neste aparelho.',
   },
   privacy2: {
     es: 'Tampoco hay rachas diarias, cuentas regresivas ni rankings: se juega al ritmo de cada chico. El tiempo de juego y el panel “Lo que aprendió” se calculan solo en este dispositivo; las pausas sugeridas y el límite diario opcional se ajustan en Ajustes › Pausas.',
