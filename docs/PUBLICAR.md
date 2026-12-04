@@ -113,6 +113,13 @@ Los textos (nombre, descripción breve y completa y novedades) en español, ingl
 - Capturas con títulos (1920×1080), una carpeta por idioma: `es/`, `en/` y `pt/`, de `01-portada.png` a `07-cuaderno.png`. Cada idioma de la ficha lleva las suyas. Muestran el juego real; el título de arriba es un agregado. Sin el nombre de los chicos (se usó un jugador de ejemplo).
 - Imagen destacada (1024×500): `<idioma>/feature-graphic.png`.
 - Ícono de la ficha (512×512): `icono-512.png`. El mismo dibujo es el ícono de la app web y de Android.
+  - El original está en `docs/store/arte/icono-fuente-1024.png`, y se eligió entre tres propuestas de Canva (diciembre de 2026). Cumple las pautas de Google Play:
+    - cuadrado completo, sin transparencia ni esquinas propias (Google aplica la máscara y la sombra);
+    - un solo personaje grande que llena el cuadro, con mirada a cámara y una expresión que contagia;
+    - colores muy saturados, que se distinguen del azul de la mayoría de los juegos infantiles;
+    - sin texto ni sellos como «gratis» o «nuevo» (las políticas de Play no los permiten en el ícono);
+    - se entiende a 48 px y entra en la máscara redonda.
+  - Para cambiarlo: reemplazar la fuente, regenerar `public/icon-*.png` y `docs/store/play/icono-512.png` desde ella, y correr `python3 scripts/android-icons.py` (si cambia el color del borde, actualizar `ICON_BG` ahí y en `android/app/src/main/res/values/ic_launcher_background.xml`).
 - Portada del tráiler: `portada-video.png`.
 - Las capturas sin títulos están en `docs/prensa/capturas/`.
 

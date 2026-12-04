@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / 'android/app/src/main/res'
 ICON = Image.open(ROOT / 'public/icon-512.png').convert('RGBA')
 MASKABLE = Image.open(ROOT / 'public/icon-maskable-512.png').convert('RGBA')
-ICON_BG = '#1C9BFA'   # the icon's own blue (edge colour)
+ICON_BG = '#10D2FB'   # the icon's own turquoise (edge colour)
 SPLASH_BG = '#FFF3DC'  # same as capacitor.config.json backgroundColor / --paper
 
 DENSITIES = {'mdpi': 1, 'hdpi': 1.5, 'xhdpi': 2, 'xxhdpi': 3, 'xxxhdpi': 4}
@@ -36,10 +36,10 @@ def masked(im: Image.Image, size: int, radius: float) -> Image.Image:
 
 
 def adaptive_foreground(size: int) -> Image.Image:
-    # 108dp layer; launchers show the middle 72dp and only guarantee a 66dp circle. The maskable
-    # icon is full-bleed with its art in the middle 66%, so at 88dp the art fits the 66dp circle
-    # and the 72dp window still falls inside the picture; the edges are stretched for parallax.
-    inner = round(size * 88 / 108)
+    # 108dp layer; launchers show the middle 72dp and only guarantee a 66dp circle. The icon is a
+    # full-bleed picture whose character fills the frame, so it goes in at 74dp: the 72dp window
+    # shows (almost) all of it, as on Google Play, and the edges are stretched for parallax.
+    inner = round(size * 74 / 108)
     off = (size - inner) // 2
     art = resized(MASKABLE, inner)
     canvas = art.resize((size, size), Image.LANCZOS)  # stretched copy fills the margin smoothly
