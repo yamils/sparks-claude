@@ -29,3 +29,7 @@ npm pack @fontsource/baloo-2 && tar xzf fontsource-baloo-2-*.tgz   # la tipograf
 python3 brand.py      # SVG (necesita: pip install fonttools brotli)
 node export.cjs       # PNG y hoja de uso
 ```
+
+## Ícono de la app
+
+Se mantiene Chispa asomándose (`docs/store/arte/icono-fuente-1024.png`), sin la llave. La prueba con la llave como antena (`icono-con-llave.png`, `icono-llave-A/B-1024.png`, armada con `icono-llave.py`) quedó como referencia y no se usa.
