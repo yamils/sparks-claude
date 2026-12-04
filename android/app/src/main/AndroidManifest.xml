@@ -15,6 +15,9 @@
         android:usesCleartextTraffic="false"
         android:theme="@style/AppTheme">
 
+        <!-- Google Play Games (optional cloud save): the project id comes from the build (empty = off). -->
+        <meta-data android:name="${gamesMetaName}" android:value="@string/game_services_project_id" />
+
         <!-- Landscape only (either side, following the sensor). -->
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"

@@ -37,10 +37,12 @@ function precacheManifest(): Plugin {
 // shown in Settings › About (and in feedback) so testers can say which version they played
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 const stamp = new Date().toISOString().slice(0, 10);
+// the build number on GitHub Actions (the Android workflow uses it as versionCode too)
+const build = process.env.ANDROID_VERSION_CODE ?? process.env.GITHUB_RUN_NUMBER ?? '';
 
 export default defineConfig({
   base: './',
-  define: { __APP_VERSION__: JSON.stringify(`${pkg.version} · ${stamp}`) },
+  define: { __APP_VERSION__: JSON.stringify(`${pkg.version}${build ? ` (${build})` : ''} · ${stamp}`) },
   plugins: [precacheManifest()],
   build: { target: 'es2020', chunkSizeWarningLimit: 900 },
   test: { environment: 'node', testTimeout: 60000, include: ['tests/**/*.test.ts'] },

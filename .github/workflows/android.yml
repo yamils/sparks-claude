@@ -25,6 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       ANDROID_VERSION_CODE: ${{ github.run_number }}
+      # Google Play Games project id (Settings › Variables), optional: empty keeps cloud save off
+      PLAY_GAMES_APP_ID: ${{ vars.PLAY_GAMES_APP_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

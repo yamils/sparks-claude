@@ -14,7 +14,7 @@ const SAVE_FAIL = { es: 'No se pudo guardar el progreso: el dispositivo se quedÃ
 import { chispaSVG } from './render/mascot';
 import { levelFromHash } from './share';
 import { editorModule } from './ui/lazy';
-import { load, saveFailure, store } from './storage';
+import { load, saveFailure, saveHooks, store } from './storage';
 import { loadLevels } from './levels/load';
 import { playChallenge, playLevel, titleScreen } from './ui/screens';
 import { challengeDraftKey } from './core/challenge';
@@ -87,7 +87,11 @@ if (id) {
 }
 
 // the Android app already has every file inside it: no service worker there
-if (isNative()) void initBackButton();
+if (isNative()) {
+  void initBackButton();
+  // optional Play Games cloud save (only if a grown-up turned it on, see src/cloud.ts)
+  void import('./cloud').then((c) => { saveHooks.after = c.cloudAfterSave; void c.initCloud(); });
+}
 (window as any).__back = handleBack; // the e2e tests press Android's Back through this
 if ('serviceWorker' in navigator && import.meta.env.PROD && !isNative()) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));

@@ -33,3 +33,9 @@
   .bk-code, .bk-paste { min-height: 64px; }
 }
 @media (max-width: 520px) { .bk-actions, .bk-pick { grid-template-columns: 1fr; } }
+/* Google Play Games (Android app, optional) */
+.bk-cloud { margin-top: 14px; padding: 10px 14px; border: 3px dashed rgba(45, 35, 71, .35); border-radius: 16px; display: flex; flex-direction: column; gap: 6px; }
+.bk-cloud h4 { margin: 0; }
+.bk-cloud p { margin: 0; font-weight: 600; }
+.bk-cloud .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.bk-cloud small { opacity: .7; }

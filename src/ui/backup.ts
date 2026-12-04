@@ -60,6 +60,18 @@ const S = {
   done: { es: 'Recuperamos {n}. Ya pueden seguir jugando donde lo dejaron.', en: 'We restored {n}. You can keep playing where you left off.', pt: 'Recuperamos {n}. Já dá para continuar jogando de onde pararam.' },
   go: { es: 'Seguir jugando', en: 'Keep playing', pt: 'Continuar jogando' },
   reading: { es: 'Leyendo…', en: 'Reading…', pt: 'Lendo…' },
+  gTitle: { es: 'Google Play Juegos', en: 'Google Play Games', pt: 'Google Play Games' },
+  gOff: { es: 'Opcional: guardá el avance de todos los jugadores en tu cuenta de Google Play Juegos, para no perderlo si cambiás de teléfono.', en: 'Optional: save every player’s progress to your Google Play Games account, so it isn’t lost if you change phones.', pt: 'Opcional: salve o progresso de todos os jogadores na sua conta do Google Play Games, para não perder se trocar de celular.' },
+  gOn: { es: 'El avance se guarda solo en tu cuenta de Google Play Juegos.', en: 'Progress saves itself to your Google Play Games account.', pt: 'O progresso é salvo sozinho na sua conta do Google Play Games.' },
+  gLast: { es: 'Última vez: {t}', en: 'Last time: {t}', pt: 'Última vez: {t}' },
+  gEnable: { es: 'Guardar en Google Play Juegos', en: 'Save to Google Play Games', pt: 'Salvar no Google Play Games' },
+  gNow: { es: 'Guardar ahora', en: 'Save now', pt: 'Salvar agora' },
+  gLoad: { es: 'Traer desde Google Play Juegos', en: 'Bring from Google Play Games', pt: 'Trazer do Google Play Games' },
+  gStop: { es: 'Dejar de guardar', en: 'Stop saving', pt: 'Parar de salvar' },
+  gSaved: { es: '¡Guardado en Google Play Juegos!', en: 'Saved to Google Play Games!', pt: 'Salvo no Google Play Games!' },
+  gFail: { es: 'No se pudo conectar con Google Play Juegos. Revisá la conexión y que tengas la app Play Juegos.', en: 'Couldn’t connect to Google Play Games. Check the connection and that the Play Games app is installed.', pt: 'Não deu para conectar ao Google Play Games. Confira a conexão e se o app Play Games está instalado.' },
+  gNone: { es: 'No encontramos un avance guardado en esa cuenta.', en: 'No saved progress was found on that account.', pt: 'Não encontramos progresso salvo nessa conta.' },
+  gPrivacy: { es: 'Solo se guarda el avance del juego (nombres, estrellas, logros). Se puede apagar cuando quieras.', en: 'Only game progress is saved (names, stars, badges). You can turn it off any time.', pt: 'Só o progresso do jogo é salvo (nomes, estrelas, conquistas). Dá para desligar quando quiser.' },
   err: {
     empty: { es: 'No hay nada para leer. Elegí un archivo o pegá un código.', en: 'There’s nothing to read. Pick a file or paste a code.', pt: 'Não há nada para ler. Escolha um arquivo ou cole um código.' },
     tooBig: { es: 'Eso es demasiado grande para ser una copia del Taller.', en: 'That’s too big to be a Yamil’s Workshop backup.', pt: 'Isso é grande demais para ser uma cópia da Oficina.' },
@@ -115,7 +127,33 @@ export function openBackup(): void {
         canShareFiles() ? h('button', { class: 'btn', onclick: () => sendFile() }, `📤 ${L(S.sendFile)}`) : null,
         h('button', { class: 'btn', onclick: () => codeView() }, `🔤 ${L(S.copyCode)}`),
         h('button', { class: 'btn bk-restore', onclick: () => restoreView() }, `📥 ${L(S.restore)}`)),
+      cloudBox(),
     );
+  };
+
+  // ---------------------------------------------------------------- Google Play Games (Android app, optional)
+  const cloudBox = () => {
+    const box = h('div', { class: 'bk-cloud hidden' });
+    void import('../cloud').then(async (c) => {
+      if (!(await c.cloudAvailable()) || !box.isConnected) return;
+      const busy = (b: boolean) => box.querySelectorAll<HTMLButtonElement>('button').forEach((x) => (x.disabled = b));
+      const last = c.lastCloudSave();
+      const when = last ? new Date(last).toLocaleString(LOCALE[getLang()], { dateStyle: 'short', timeStyle: 'short' }) : '';
+      const act = (label: string, fn: () => Promise<void>, cls = 'btn small') => h('button', { class: cls, onclick: async () => { busy(true); try { await fn(); } finally { busy(false); } } }, label);
+      box.replaceChildren(
+        h('h4', {}, `☁️ ${L(S.gTitle)}`),
+        h('p', {}, c.cloudOn() ? `${L(S.gOn)}${when ? ` ${t(S.gLast, { t: when })}` : ''}` : L(S.gOff)),
+        h('div', { class: 'row' },
+          c.cloudOn()
+            ? act(L(S.gNow), async () => { toast(L((await c.cloudSaveNow()) ? S.gSaved : S.gFail), 3500); main(); }, 'btn small primary')
+            : act(L(S.gEnable), async () => { toast(L((await c.enableCloud()) ? S.gSaved : S.gFail), 3500); main(); }, 'btn small primary'),
+          act(L(S.gLoad), async () => { const b = await c.cloudLoad(); if (b) preview(b); else toast(L(S.gNone), 3500); }),
+          c.cloudOn() ? act(L(S.gStop), async () => { c.disableCloud(); main(); }, 'btn small ghost') : null),
+        h('small', {}, L(S.gPrivacy)));
+      box.classList.remove('hidden');
+      refit();
+    });
+    return box;
   };
 
   const saveFile = () => {

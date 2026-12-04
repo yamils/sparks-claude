@@ -16,6 +16,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // optional cloud save with Google Play Games (off until a project id is configured)
+        registerPlugin(PlayGamesPlugin.class);
         super.onCreate(savedInstanceState);
         // honour the page's viewport meta: on small phones the game asks for a wider layout and the
         // WebView scales it to the screen (src/ui/viewport.ts), like the browsers do

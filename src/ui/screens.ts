@@ -607,7 +607,9 @@ export function titleScreen() {
       h('div', { class: 'host' }, h('div', { class: 'host-bubble' }, say, tail), host),
       panel),
     h('button', { class: 'btn icon round home-gear', 'aria-label': T('moreOptions'), title: T('moreOptions'), onclick: () => optionsSheet() }, uic('gear')),
-    h('footer', { class: 'home-foot' }, h('p', { class: 'dedication' }, T('dedication'))),
+    h('footer', { class: 'home-foot' }, h('p', { class: 'dedication' }, T('dedication')),
+      // which version this is, for testers and families who write in
+      h('p', { class: 'home-ver' }, `v${__APP_VERSION__}`)),
   );
   mount(el);
   audio.setTheme(-1); // back to the title tune after a level

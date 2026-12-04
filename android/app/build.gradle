@@ -12,6 +12,13 @@ android {
         versionCode((System.getenv('ANDROID_VERSION_CODE') ?: '1') as int)
         versionName "0.9.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // Google Play Games project id (optional cloud save, see docs/PUBLICAR.md): from the
+        // PLAY_GAMES_APP_ID environment variable (GitHub Actions) or android/gradle.properties.
+        // Empty = the feature stays off and the Play Games SDK is never started.
+        def gamesId = (System.getenv('PLAY_GAMES_APP_ID') ?: (project.findProperty('playGamesAppId') ?: '')).toString().trim()
+        resValue "string", "game_services_project_id", gamesId
+        // the Play Games meta-data only exists when there is an id (an empty one could stop the app)
+        manifestPlaceholders += [gamesMetaName: gamesId ? 'com.google.android.gms.games.APP_ID' : 'com.tallerdeyamil.app.PLAY_GAMES_OFF']
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
@@ -56,6 +63,7 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    implementation "com.google.android.gms:play-services-games-v2:20.1.2"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

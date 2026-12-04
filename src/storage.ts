@@ -165,8 +165,10 @@ export function load(): SaveData {
 
 /** called once if saving fails (storage full or blocked); set by main.ts to show a notice */
 export const saveFailure: { notify?: () => void; told?: boolean } = {};
+/** set by main.ts: runs after every successful save (the optional Play Games cloud save, src/cloud.ts) */
+export const saveHooks: { after?: () => void } = {};
 export function save() {
-  try { localStorage.setItem(keyOf(index.current), JSON.stringify(data)); } catch {
+  try { localStorage.setItem(keyOf(index.current), JSON.stringify(data)); saveHooks.after?.(); } catch {
     if (!saveFailure.told) { saveFailure.told = true; saveFailure.notify?.(); }
   }
 }

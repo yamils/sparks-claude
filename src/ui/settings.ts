@@ -148,9 +148,9 @@ const F = {
   tip3: { es: 'Marquen en el Cuaderno los experimentos que prueben en casa: ¡suman puntos!', en: 'Mark the experiments you try at home in the notebook: they earn points!', pt: 'Marquem no Caderno os experimentos que testarem em casa: eles valem pontos!' },
   privacyTab: { es: 'Privacidad', en: 'Privacy', pt: 'Privacidade' },
   privacy1: {
-    es: 'Gratis, sin publicidad, sin compras dentro del juego, sin cuentas y sin recolección de datos. El nombre y todo el progreso se guardan solo en este dispositivo.',
-    en: 'Free, with no ads, no in-app purchases, no accounts and no data collection. The name and all progress are stored only on this device.',
-    pt: 'Grátis, sem publicidade, sem compras dentro do jogo, sem contas e sem coleta de dados. O nome e todo o progresso ficam salvos só neste aparelho.',
+    es: 'Gratis, sin publicidad, sin compras dentro del juego y sin cuentas obligatorias. El nombre y todo el progreso se guardan en este dispositivo. En la app de Android, un adulto puede elegir además guardarlos en su cuenta de Google Play Juegos (Copia de seguridad).',
+    en: 'Free, with no ads, no in-app purchases and no required accounts. The name and all progress are stored on this device. In the Android app, a grown-up can also choose to save them to their Google Play Games account (Backup).',
+    pt: 'Grátis, sem publicidade, sem compras dentro do jogo e sem contas obrigatórias. O nome e todo o progresso ficam salvos neste aparelho. No app de Android, um adulto pode escolher também salvá-los na sua conta do Google Play Games (Cópia de segurança).',
   },
   privacy2: {
     es: 'Tampoco hay rachas diarias, cuentas regresivas ni rankings: se juega al ritmo de cada chico. El tiempo de juego y el panel “Lo que aprendió” se calculan solo en este dispositivo; las pausas sugeridas y el límite diario opcional se ajustan en Ajustes › Pausas.',

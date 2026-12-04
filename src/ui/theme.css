@@ -139,3 +139,9 @@
 .rotate-phone { font-size: 56px; line-height: 1; animation: tilt 2s ease-in-out infinite; }
 @keyframes tilt { 0%, 20% { transform: rotate(0); } 50%, 80% { transform: rotate(-90deg); } }
 .rotate-ok { min-width: 200px; }
+
+/* the version, small, in the home screen's bottom-right corner (the dedication keeps the middle) */
+.home-foot { padding-inline: 104px; }
+.home-ver { position: absolute; right: max(10px, env(safe-area-inset-right)); bottom: max(4px, env(safe-area-inset-bottom)); margin: 0; padding: 1px 8px;
+  font: 700 11px/1.4 var(--font-body, system-ui), sans-serif; color: var(--ink); background: rgba(255, 247, 232, .85); border-radius: 99px; opacity: .8;
+  pointer-events: auto; user-select: text; white-space: nowrap; }

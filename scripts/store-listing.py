@@ -33,7 +33,8 @@ T = {
 • Varios jugadores en el mismo dispositivo, cada uno con su progreso
 
 👪 PENSADO PARA FAMILIAS
-• Gratis de verdad: sin anuncios, sin compras, sin cuentas y sin recolección de datos
+• Gratis de verdad: sin anuncios, sin compras y sin cuentas obligatorias; el avance queda en el dispositivo
+• Opcional para los grandes: guardar el avance en Google Play Juegos
 • Funciona sin conexión
 • Pausas sugeridas y límite diario opcional
 • Panel «Lo que aprendió» para los grandes
@@ -69,7 +70,8 @@ Se disfruta más desde los 7 años, y con ayuda de un grande desde antes. Los ú
 • Several players on the same device, each with their own progress
 
 👪 MADE FOR FAMILIES
-• Truly free: no ads, no purchases, no accounts and no data collection
+• Truly free: no ads, no purchases and no required accounts; progress stays on the device
+• Optional for grown-ups: save progress to Google Play Games
 • Works offline
 • Suggested breaks and an optional daily limit
 • A “What they learned” panel for grown-ups
@@ -105,7 +107,8 @@ Best from age 7, and earlier with a grown-up’s help. The last worlds are a cha
 • Vários jogadores no mesmo aparelho, cada um com seu progresso
 
 👪 FEITO PARA FAMÍLIAS
-• Grátis de verdade: sem anúncios, sem compras, sem contas e sem coleta de dados
+• Grátis de verdade: sem anúncios, sem compras e sem contas obrigatórias; o progresso fica no aparelho
+• Opcional para os adultos: salvar o progresso no Google Play Games
 • Funciona sem internet
 • Pausas sugeridas e limite diário opcional
 • Painel «O que aprendeu» para os adultos

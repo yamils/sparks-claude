@@ -66,7 +66,7 @@ Qué revisar en la tablet: que arranque acostado y sin barras arriba ni abajo (d
 
 - [ ] **Público objetivo y contenido**: marcar 6–8, 9–12, 13–15, 16–17 y 18+ (público mixto). Como incluye chicos, rige la política de **Familias** (*Diseñado para familias*): el juego ya la cumple: es gratis, sin anuncios, sin compras y sin datos. La pregunta «¿Quién va a jugar?» del primer ingreso es neutral (las dos opciones se ven iguales y ninguna viene marcada) y se toma tal cual la responde la persona (no hay verificación de edad: solo adapta la interfaz y los recordatorios de pausa). Confirmar igual los requisitos vigentes en la consola.
 - [ ] **Anuncios**: "No, mi app no tiene anuncios".
-- [ ] **Seguridad de los datos**: no recolecta ni comparte datos; todo queda en el dispositivo; no hace falta cuenta. (No hay SDKs de terceros: ni analíticas, ni anuncios, ni Firebase).
+- [ ] **Seguridad de los datos**: no hace falta cuenta y, de base, todo queda en el dispositivo. Si se activa Google Play Juegos (sección 3.1), declarar el progreso del juego como dato opcional. (No hay SDKs de terceros: ni analíticas, ni anuncios, ni Firebase).
 - [ ] **Clasificación de contenido** (cuestionario IARC): sin violencia, sin compras, sin chat ni contenido de usuarios compartido.
 - [ ] **Política de privacidad**: la URL de `privacidad.html` (ver sección 3).
 - [ ] **Acceso a la app**: "Toda la funcionalidad está disponible sin restricciones" (no hay login ni contenido pago).
@@ -108,6 +108,23 @@ Los textos (nombre, descripción breve y completa y novedades) en español, ingl
 **Categoría**: Educación. **Público**: mixto, chicos y adultos → programa *Diseñado para familias*.
 
 **Precio**: gratis, sin compras dentro de la app (decisión de diciembre de 2026).
+
+### 3.1. Guardar en Google Play Juegos (opcional)
+
+En la app de Android, un adulto puede guardar el avance de todos los jugadores del dispositivo en su cuenta de Google Play Juegos. Está en «Copia de seguridad», protegido por la pregunta para adultos. El código está en `src/cloud.ts`, `src/ui/backup.ts` y `android/app/src/main/java/com/tallerdeyamil/app/PlayGamesPlugin.java`. Mientras no se cargue el identificador del proyecto, la opción no aparece y el SDK de Play Juegos ni arranca.
+
+**Por qué así:** el juego es para chicos y adultos. Las reglas de Google permiten ofrecer Google Play Juegos en esos casos solo como **opcional**, nunca obligatorio ni al alcance de un chico solo; las apps solo para chicos no lo pueden usar.
+
+**Para activarlo:**
+1. Play Console › *Crecer* › *Play Games Services* › *Configuración y administración* › **Crear proyecto de Play Games Services**, vinculado a la app.
+2. En *Credenciales*, crear una credencial de Android con el nombre del paquete `com.tallerdeyamil.app` y la huella SHA-1 de la **clave de firma de apps de Google Play** (Play Console › *Integridad de la app*). Si probás con una versión instalada fuera de Play, sumá también la SHA-1 de esa clave.
+3. En *Propiedades*, activar **Partidas guardadas** (*Saved games*).
+4. Copiar el **ID del proyecto** (un número largo) y cargarlo en GitHub › *Settings* › *Secrets and variables* › *Actions* › pestaña **Variables** con el nombre `PLAY_GAMES_APP_ID`. La siguiente compilación ya lo incluye.
+5. Publicar los cambios de Play Games Services (para probar antes, sumá tu cuenta como *tester* del proyecto).
+
+**Formularios:**
+- *Seguridad de los datos*: declarar **Actividad en la app › Otro contenido generado por el usuario (progreso del juego)**. Es recolectado, opcional, se usa para la funcionalidad de la app, no se comparte, va cifrado en tránsito y el usuario lo puede borrar (apagando la opción o desde Play Juegos).
+- *Público objetivo*: aclarar que el inicio de sesión es opcional y solo lo ve un adulto, detrás de la pregunta para adultos.
 
 **Gráficos listos para subir** (en `docs/store/play/`):
 - Capturas con títulos (1920×1080), una carpeta por idioma: `es/`, `en/` y `pt/`, de `01-portada.png` a `07-cuaderno.png`. Cada idioma de la ficha lleva las suyas. Muestran el juego real; el título de arriba es un agregado. Sin el nombre de los chicos (se usó un jugador de ejemplo).
