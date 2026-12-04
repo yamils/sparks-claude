@@ -6,6 +6,7 @@ import { chispaSVG } from '../render/mascot';
 import { save, store } from '../storage';
 import { decodeLevel, encodeLevel, levelLink } from '../share';
 import { tx } from './extraText';
+import { uic } from './uiIcons';
 import { shareOut } from './shareOut';
 import { track } from '../achievements';
 import { confirmBox, h, icon, modal, toast } from './dom';
@@ -26,14 +27,14 @@ export function myLevelsScreen() {
       h('div', { class: 'row' },
         h('button', { class: 'btn small primary', onclick: () => playLevel(customToLevel(c), { custom: c }) }, `▶ ${T('play')}`),
         h('button', { class: 'btn small', onclick: () => editorScreen(c) }, `✏️ ${T('edit')}`),
-        h('button', { class: 'btn small', onclick: () => shareLevel(c) }, `🔗 ${T('share')}`),
-        h('button', { class: 'btn small danger', onclick: async () => {
+        h('button', { class: 'btn small', onclick: () => shareLevel(c) }, uic('share'), T('share')),
+        h('button', { class: 'btn small danger', 'aria-label': T('delete'), title: T('delete'), onclick: async () => {
           if (await confirmBox(T('confirmDelete'), T('delete'), T('back'))) {
             store().custom = store().custom.filter((x) => x.id !== c.id);
             save();
             myLevelsScreen();
           }
-        } }, '🗑'))));
+        } }, uic('trash')))));
   }
   mount(h('main', { class: 'screen' },
     topbar(T('myLevels'), () => worldsScreen(), h('div', { class: 'row' },
@@ -70,7 +71,7 @@ function shareLevel(c: CustomLevel) {
     h('p', {}, `🔗 ${c.name}`),
     h('div', { class: 'row end' },
       h('button', { class: 'btn', onclick: copy }, `📋 ${tx('copyCode')}`),
-      h('button', { class: 'btn primary', onclick: () => void link() }, `📤 ${tx('shareLink')}`))));
+      h('button', { class: 'btn primary', onclick: () => void link() }, uic('share'), tx('shareLink')))));
 }
 
 /** A level that arrived in a link (see main.ts): save it and play it, or leave it. */
@@ -79,7 +80,7 @@ export function receiveSharedLevel(c: CustomLevel | null) {
   let close = () => {};
   close = modal(h('div', { class: 'confirm shared-level' },
     h('div', { class: 'mascot', html: chispaSVG(80, 'wow') }),
-    h('h3', {}, `📬 ${tx('sharedTitle')}`),
+    h('h3', {}, uic('letter'), tx('sharedTitle')),
     h('p', {}, tx('sharedAsk', { name: c.name })),
     h('div', { class: 'row end' },
       h('button', { class: 'btn ghost', onclick: () => close() }, T('back')),
@@ -176,7 +177,7 @@ export function editorScreen(existing?: CustomLevel) {
   }
 
   function inventoryPanel() {
-    const box = h('div', { class: 'panel' }, h('h3', {}, `🧰 ${T('inventory')}`));
+    const box = h('div', { class: 'panel' }, h('h3', {}, uic('toolbox'), T('inventory')));
     const grid = h('div', { class: 'invgrid' });
     for (const t of TOOLBOX_ORDER.filter((t) => t !== 'spark') as PartType[]) {
       const val = h('span', { class: 'inv-n' }, String(c.inventory[t] ?? 0));

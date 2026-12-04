@@ -35,8 +35,8 @@
 .win .win-ic { width: 54px; height: 54px; min-width: 54px; padding: 0; }
 .win .win-ic .uic { width: 30px; height: 30px; margin: 0; }
 .win .win-ic-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.win .win-next { margin-left: auto; min-height: 58px; font-size: 23px; padding-inline: 28px; gap: 10px; }
-.win .win-next .uic { width: 34px; height: 34px; }
+.win .win-next { margin-left: auto; min-height: 50px; font-size: 19px; padding: 6px 20px 6px 14px; gap: 8px; }
+.win .win-next .uic { width: 28px; height: 28px; margin: -4px 0; }
 
 @media (max-height: 420px) {
   .modal:has(> .win) { padding: 12px 18px 14px; }
@@ -46,5 +46,5 @@
   .win .win-title h2 { font-size: 23px; }
   .win .chip { min-height: 40px; }
   .win .win-ic { width: 48px; height: 48px; min-width: 48px; }
-  .win .win-next { min-height: 52px; font-size: 21px; }
+  .win .win-next { min-height: 46px; font-size: 18px; }
 }

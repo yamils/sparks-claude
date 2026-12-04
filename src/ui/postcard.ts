@@ -1,3 +1,4 @@
+import { uic } from './uiIcons';
 import './postcard.css';
 import type { GameView } from '../game';
 import type { Path } from '../core/learn';
@@ -232,17 +233,17 @@ export async function postcardModal(g: GameView, info: PostcardInfo, share?: { t
   // sharing leaves the game: shareOut asks for the adult gate, then opens the device's share sheet
   const shareBtn = h('button', { class: 'btn primary', onclick: () => {
     if (file) void shareOut({ title: T('appName'), text: share?.text ?? T('shareText'), url: share?.url, file });
-  } }, `📤 ${T('postcardShare')}`);
+  } }, uic('share'), T('postcardShare'));
   // in the Android app the share sheet is also how the picture gets saved (Gallery, Files…)
   const saveBtn = native
-    ? h('button', { class: 'btn', onclick: async () => { if (!(await adultGate())) return; if (!(await shareImageNative(name, blob))) toast(T('postcardFail')); } }, `💾 ${T('postcardSave')}`)
-    : h('a', { class: 'btn', href: url, download: name }, `💾 ${T('postcardSave')}`);
+    ? h('button', { class: 'btn', onclick: async () => { if (!(await adultGate())) return; if (!(await shareImageNative(name, blob))) toast(T('postcardFail')); } }, uic('backup'), T('postcardSave'))
+    : h('a', { class: 'btn', href: url, download: name }, uic('backup'), T('postcardSave'));
   const box = h('div', { class: 'panel postcard' },
-    h('h3', {}, `🖼️ ${T('postcardTitle')}`),
+    h('h3', { class: 'with-uic' }, uic('share'), T('postcardTitle')),
     h('div', { class: 'pc-body' },
       img,
       h('div', { class: 'pc-side' },
-        h('p', { class: 'privacy' }, `🔒 ${T('postcardPrivacy')}`),
+        h('p', { class: 'privacy with-uic' }, uic('lock'), T('postcardPrivacy')),
         h('div', { class: 'row end' },
           saveBtn,
           // without a share sheet shareOut saves the picture and copies the line and link

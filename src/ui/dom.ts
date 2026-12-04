@@ -103,3 +103,11 @@ export const ICONS: Record<string, string> = {
   chev: sv('<path d="M9 5l7 7-7 7"/>'),
   viewFit: sv('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><rect x="8.5" y="8.5" width="7" height="7" rx="1.5"/>'),
 };
+
+/** Moves the focus to a dialog's main button for keyboard users only: on touch screens an
+ *  automatic focus just draws a ring around the button for no reason. */
+export function focusForKeys(el: HTMLElement | null | undefined) {
+  if (!el) return;
+  try { if (matchMedia('(pointer: coarse)').matches) return; } catch { /* no matchMedia: focus anyway */ }
+  el.focus({ preventScroll: true });
+}

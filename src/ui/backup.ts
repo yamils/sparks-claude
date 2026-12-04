@@ -7,6 +7,7 @@ import {
   type BackupError, type ParsedBackup,
 } from '../storage';
 import { confirmBox, h, modal, toast } from './dom';
+import { uic } from './uiIcons';
 import { fitPanel } from './fit';
 import { isNative, shareBackupNative } from '../native';
 import './backup.css';
@@ -119,14 +120,14 @@ export function openBackup(): void {
             h('button', { class: `btn small tog ${pick === o.id ? 'on' : ''}`, 'aria-pressed': String(pick === o.id), onclick: () => { pick = o.id; main(); } }, o.name))))
       : null;
     show(
-      h('h3', {}, `💾 ${L(S.title)}`),
+      h('h3', {}, uic('backup'), L(S.title)),
       h('p', { class: 'bk-intro' }, L(S.intro)),
       seg,
       h('div', { class: 'bk-actions' },
-        h('button', { class: 'btn primary', onclick: () => saveFile() }, `💾 ${L(S.saveFile)}`),
-        canShareFiles() ? h('button', { class: 'btn', onclick: () => sendFile() }, `📤 ${L(S.sendFile)}`) : null,
+        h('button', { class: 'btn primary', onclick: () => saveFile() }, uic('backup'), L(S.saveFile)),
+        canShareFiles() ? h('button', { class: 'btn', onclick: () => sendFile() }, uic('share'), L(S.sendFile)) : null,
         h('button', { class: 'btn', onclick: () => codeView() }, `🔤 ${L(S.copyCode)}`),
-        h('button', { class: 'btn bk-restore', onclick: () => restoreView() }, `📥 ${L(S.restore)}`)),
+        h('button', { class: 'btn bk-restore', onclick: () => restoreView() }, uic('restore'), L(S.restore))),
       cloudBox(),
     );
   };
@@ -228,7 +229,7 @@ export function openBackup(): void {
       if (r.ok) preview(r.backup); else fail(r.error);
     };
     show(
-      h('h3', {}, `📥 ${L(S.restore)}`),
+      h('h3', {}, uic('restore'), L(S.restore)),
       h('p', { class: 'bk-intro' }, L(S.restoreHelp)),
       h('div', { class: 'bk-pick' },
         h('button', { class: 'btn primary bk-focus', onclick: () => input.click() }, `📂 ${L(S.pickFile)}`), input,

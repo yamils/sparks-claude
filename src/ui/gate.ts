@@ -1,3 +1,4 @@
+import { uic } from './uiIcons';
 import { L, T } from '../i18n';
 import { isAdult } from '../storage';
 import { h, modal, toast } from './dom';
@@ -43,7 +44,7 @@ export function adultGate(): Promise<boolean> {
     const q = gateQuestion();
     let close = () => {};
     const box = h('div', { class: 'gate', role: 'group', 'aria-label': T('gateTitle') },
-      h('div', { class: 'gate-head' }, h('span', { class: 'gate-lock', 'aria-hidden': 'true' }, '🔒'), h('h3', {}, T('gateTitle'))),
+      h('div', { class: 'gate-head' }, h('span', { class: 'gate-lock', 'aria-hidden': 'true' }, uic('lock')), h('h3', {}, T('gateTitle'))),
       h('p', { class: 'gate-why' }, T('gateWhy')),
       h('p', { class: 'gate-q' }, T('gateAsk', { a: String(q.a), b: String(q.b) })),
       h('div', { class: 'gate-opts' }, ...q.options.map((n) => h('button', { class: 'btn big gate-opt', onclick: () => {

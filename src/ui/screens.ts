@@ -26,7 +26,7 @@ import { speak, stopSpeaking } from '../voice';
 import { checkAchievements, rank, track, unseenCount, type Achievement } from '../achievements';
 import { applyLook } from './look';
 import { COLORS, SHOP, earned, isAvailable, isOwned, wallet } from '../shop';
-import { confirmBox, h, icon, modal, toast } from './dom';
+import { confirmBox, focusForKeys, h, icon, modal, toast } from './dom';
 import { fitPanel, pager } from './fit';
 import { isOtherWay } from '../core/creative';
 import { challengeCheck, challengeDraftKey, challengeKey, challengeLevel, winTime, type Challenge, type ChallengeFail } from '../core/challenge';
@@ -166,17 +166,17 @@ function openLevel(lv: LevelData, special?: Special) {
   let close = () => {};
   const go = (fn: () => void) => () => { close(); fn(); };
   const playRow = hasDraft
-    ? [h('button', { class: 'btn', onclick: go(() => playLevel(lv, { special })) }, `🛠️ ${T('replayKeep')}`),
-      h('button', { class: `btn ${chs.length ? '' : 'primary'}`, onclick: go(() => { store().drafts[lv.id] = []; save(); playLevel(lv, { special }); }) }, `🔁 ${T('replayFresh')}`)]
+    ? [h('button', { class: 'btn', onclick: go(() => playLevel(lv, { special })) }, uic('toolbox'), T('replayKeep')),
+      h('button', { class: `btn ${chs.length ? '' : 'primary'}`, onclick: go(() => { store().drafts[lv.id] = []; save(); playLevel(lv, { special }); }) }, uic('restore'), T('replayFresh'))]
     : [h('button', { class: 'btn', onclick: go(() => playLevel(lv, { special })) }, `▶ ${T('play')}`)];
   const box = h('div', { class: `panel replay ${chs.length ? 'with-ch' : ''}` },
     h('h3', {}, `${levelLabel(lv)} · ${L(lv.title)}`),
     chs.length
-      ? h('div', { class: 'replay-top' }, h('p', { class: 'replay-stars' }, `🏆 ${T('replayTitle')}`, ' ', starsRow(store().stars[lv.id] ?? 0)), h('div', { class: 'row end' }, ...playRow))
-      : h('p', { class: 'replay-stars' }, `🏆 ${T('replayTitle')}`, ' ', starsRow(store().stars[lv.id] ?? 0)),
+      ? h('div', { class: 'replay-top' }, h('p', { class: 'replay-stars with-uic' }, uic('trophy'), T('replayTitle'), ' ', starsRow(store().stars[lv.id] ?? 0)), h('div', { class: 'row end' }, ...playRow))
+      : h('p', { class: 'replay-stars with-uic' }, uic('trophy'), T('replayTitle'), ' ', starsRow(store().stars[lv.id] ?? 0)),
     chs.length ? null : h('div', { class: 'row end' }, ...playRow),
     chs.length ? h('div', { class: 'ch-box' },
-      h('h4', {}, `🎯 ${T('extraCh')}`, h('small', {}, ` · ${T('chChooserSub')}`)),
+      h('h4', { class: 'with-uic' }, uic('rocket'), T('extraCh'), h('small', {}, ` · ${T('chChooserSub')}`)),
       h('div', { class: 'ch-list' }, ...chs.map((c) => {
         const ok = challengeDone(lv.id, c);
         return h('button', { class: `btn ch-item ${ok ? 'done' : ''}`, 'data-ch': c.id, onclick: go(() => playChallenge(lv, c)) },
@@ -247,29 +247,32 @@ function challengeWinModal(lv: LevelData, ch: Challenge, g: GameView, first: boo
   const goNotebook = (tab: NotebookTab) => () => { close(); notebookScreen(() => levelsScreen(lv.world), tab); };
   const list = challengesOf(lv.id);
   const nDone = list.filter((c) => challengeDone(lv.id, c)).length;
-  const rewards = h('div', { class: 'rewards' },
-    ...unlocks.badges.map((a) => h('button', { class: `reward badge-r ${a.tier}`, onclick: goNotebook('badges') },
-      h('span', { class: 'r-icon' }, a.icon), h('span', {}, h('small', {}, T('badgeUnlocked')), h('strong', {}, L(a.name))))),
-    unlocks.rankUp ? h('button', { class: 'reward rank-r', onclick: goNotebook('badges') },
-      h('span', { class: 'r-icon' }, uic('trophy')), h('span', {}, h('small', {}, T('rankUp')), h('strong', {}, unlocks.rankUp))) : null,
-    unlocks.gained ? h('button', { class: 'reward stars-r', onclick: goNotebook('chispa') },
-      h('span', { class: 'r-icon' }, uic('shop')), h('span', {}, h('small', {}, T('starsEarned', { n: String(unlocks.gained) })), h('strong', {}, `⭐ ${wallet()} · ${T('shop')}`))) : null);
+  const chip = (ic: HTMLElement | string, title: string, cls: string, onclick?: () => void) =>
+    h(onclick ? 'button' : 'div', { class: `reward chip ${cls}`, ...(onclick ? { onclick } : {}) }, h('span', { class: 'r-icon' }, ic), h('span', { class: 'chip-t' }, h('strong', {}, title)));
+  const chips = ([
+    chip(challengeIcon(ch), challengeName(ch), 'ch-r'),
+    unlocks.rankUp ? chip(uic('trophy'), unlocks.rankUp.replace(/^\S+\s/, ''), 'rank-r', goNotebook('badges')) : null,
+    ...unlocks.badges.map((a) => chip(a.icon, L(a.name), `badge-r ${a.tier}`, goNotebook('badges'))),
+  ] as (HTMLElement | null)[]).filter((x): x is HTMLElement => !!x).slice(0, 3);
+  const iconBtn = (ic: UiIcon, label: string, onclick: () => void) =>
+    h('button', { class: 'btn icon round win-ic', 'aria-label': label, title: label, onclick }, uic(ic), h('span', { class: 'win-ic-l' }, label));
   const box = h('div', { class: 'win ch-win' },
     h('div', { class: 'win-head' },
-      h('div', { class: 'mascot', html: chispaSVG(90, 'wow') }),
-      h('div', {},
-        h('h2', {}, T('chWon')),
-        h('div', { class: 'ch-medal' }, h('span', { class: 'ch-ic' }, challengeIcon(ch)), h('strong', {}, challengeName(ch))),
-        h('p', { class: 'win-sub' }, `${levelLabel(lv)} · ${L(lv.title)} · 🎯 ${nDone}/${list.length}`))),
-    !first ? null : h('p', { class: 'learned' }, challengeDesc(ch)),
-    rewards.childElementCount ? rewards : null,
-    h('div', { class: 'row' },
-      h('button', { class: 'btn ghost', onclick: () => { close(); levelsScreen(lv.world); } }, T('levels')),
-      h('button', { class: 'btn', onclick: () => { close(); g.replay(); } }, `🔁 ${T('watchAgain')}`),
-      h('button', { class: 'btn primary', onclick: () => { close(); back(); } }, `🎯 ${T('chSeeAll')}`)));
+      h('div', { class: 'mascot', html: chispaSVG(110, 'wow') }),
+      h('div', { class: 'win-title' },
+        h('div', { class: 'win-stars' }, h('h2', {}, T('chWon')),
+          unlocks.gained ? h('button', { class: 'win-gain', title: T('shop'), 'aria-label': `${T('starsEarned', { n: String(unlocks.gained) })} · ${T('shop')}`, onclick: goNotebook('chispa') }, `+${unlocks.gained}`, h('span', { html: icon('star') })) : null),
+        h('p', { class: 'win-sub' }, `${levelLabel(lv)} · ${L(lv.title)} · ${nDone}/${list.length}`))),
+    h('div', { class: 'win-chips' }, ...chips),
+    first ? h('p', { class: 'win-hint' }, challengeDesc(ch)) : null,
+    h('div', { class: 'win-actions' },
+      h('div', { class: 'win-icons' },
+        iconBtn('levels', T('levels'), () => { close(); levelsScreen(lv.world); }),
+        iconBtn('clapper', T('watchAgain'), () => { close(); g.replay(); })),
+      h('button', { class: 'btn primary win-next', onclick: () => { close(); back(); } }, uic('trophy'), T('chSeeAll'))));
   close = modal(box, { dismissable: false });
   speak(`${T('chWon')} ${challengeName(ch)}`);
-  setTimeout(() => (box.querySelector('.btn.primary') as HTMLElement)?.focus(), 80);
+  setTimeout(() => focusForKeys(box.querySelector<HTMLElement>('.btn.primary')), 80);
 }
 
 // ------------------------------------------------------------------ thumbnails
@@ -526,7 +529,7 @@ function heroCard(next: LevelMeta | typeof TUTORIAL | null) {
     return h('button', { class: 'hero', onclick: () => worldsScreen(), 'aria-label': T('worlds') },
       art(LEVEL_META[LEVEL_META.length - 1].id),
       h('span', { class: 'hero-body' },
-        h('span', { class: 'hero-kicker' }, `🏆 ${T('allDone')}`),
+        h('span', { class: 'hero-kicker' }, uic('trophy'), ` ${T('allDone')}`),
         h('span', { class: 'hero-title' }, T('worlds')),
         h('span', { class: 'hero-level' }, T('allDoneSub'))));
   }
@@ -672,7 +675,7 @@ function freshStartOffer() {
     h('div', { class: 'exp-head' }, h('div', { class: 'mascot', html: chispaSVG(80, 'wow') }),
       h('div', {}, h('div', { class: 'tag' }, T('bigUpdate')), h('h2', {}, personalize(T('freshTitle'))))),
     h('p', {}, T('freshWhatsNew')),
-    h('p', { class: 'fresh-keep' }, `💾 ${T('freshKeeps')}`),
+    h('p', { class: 'fresh-keep' }, uic('backup'), T('freshKeeps')),
     h('div', { class: 'row' },
       h('button', { class: 'btn ghost', onclick: () => { keepProgress(); close(); } }, T('freshKeep')),
       h('button', { class: 'btn primary', onclick: () => { freshStart(); close(); titleScreen(); } }, `✨ ${T('freshGo')}`)));
@@ -945,7 +948,7 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
   [...box.children].forEach((el, i) => { if (!el.classList.contains('win-head')) (el as HTMLElement).style.setProperty('--i', String(i)); });
   closeModal = modal(box, { dismissable: false });
   speak(praise);
-  setTimeout(() => (box.querySelector('.btn.primary') as HTMLElement)?.focus(), 80);
+  setTimeout(() => focusForKeys(box.querySelector<HTMLElement>('.btn.primary')), 80);
 }
 
 /** The notebook shown over the current screen (used from the win screen so "back" returns to it). */
@@ -960,14 +963,14 @@ function notebookOverlay(tab: NotebookTab, onBack: () => void) {
 /** "Más ▾" on the win screen: the ways to watch the invention again (big buttons, never tiny). */
 function moreSheet(lv: LevelData, g: GameView, testing: boolean, closeWin: () => void) {
   let close = () => {};
-  const item = (ic: string, label: string, fn: () => void, cls = '') =>
+  const item = (ic: string | HTMLElement, label: string, fn: () => void, cls = '') =>
     h('button', { class: `btn ${cls}`, onclick: () => { close(); fn(); } }, h('span', { class: 'mi', 'aria-hidden': 'true' }, ic), h('span', {}, label));
   const box = h('div', { class: 'panel more-sheet' },
     h('h3', {}, T('moreTitle')),
     h('div', { class: 'more-grid' },
-      item('🔁', T('watchAgain'), () => { closeWin(); g.replay(); }),
+      item(uic('restore'), T('watchAgain'), () => { closeWin(); g.replay(); }),
       item('🐢', T('slowReplay'), () => slowSheet(lv, g, testing, closeWin)),
-      !testing && (window as any).MediaRecorder ? item('🎬', T('recordIt'), async () => { closeWin(); const blob = await g.record(); if (blob) videoModal(blob, L(lv.title)); }) : null));
+      !testing && (window as any).MediaRecorder ? item(uic('clapper'), T('recordIt'), async () => { closeWin(); const blob = await g.record(); if (blob) videoModal(blob, L(lv.title)); }) : null));
   close = modal(box);
 }
 
@@ -1037,7 +1040,7 @@ function slowSheet(lv: LevelData, g: GameView, testing: boolean, closeWin: () =>
     calm ? null : h('label', { class: 'check', for: 'slow-follow' }, follow, ` 🎥 ${T('slowFollow')}`),
     h('div', { class: 'row end' },
       h('button', { class: `btn ${canRecord ? '' : 'primary'}`, onclick: go(false) }, `👀 ${T('slowWatch')}`),
-      canRecord ? h('button', { class: 'btn primary', onclick: go(true) }, `🎬 ${T('slowRecord')}`) : null));
+      canRecord ? h('button', { class: 'btn primary', onclick: go(true) }, uic('clapper'), T('slowRecord')) : null));
   close = modal(box);
 }
 
@@ -1054,11 +1057,11 @@ function videoModal(blob: Blob, title: string) {
   const canShare = !!navigator.canShare?.({ files: [file] });
   const video = h('video', { src: url, controls: true, autoplay: true, loop: true, muted: true, playsinline: true, class: 'rec-video' }) as HTMLVideoElement;
   const box = h('div', { class: 'panel video' },
-    h('h3', {}, `🎬 ${T('yourInvention')}`),
+    h('h3', {}, uic('clapper'), T('yourInvention')),
     video,
-    h('p', { class: 'privacy' }, `🔒 ${T('videoPrivacy')}`),
+    h('p', { class: 'privacy with-uic' }, uic('lock'), T('videoPrivacy')),
     h('div', { class: 'row end' },
-      h('a', { class: 'btn', href: url, download: name }, `💾 ${T('saveVideo')}`),
+      h('a', { class: 'btn', href: url, download: name }, uic('backup'), T('saveVideo')),
       canShare ? h('button', { class: 'btn primary', onclick: () => file && navigator.share({ files: [file], title: T('appName'), text: T('shareText') }).catch(() => {}) }, `📤 ${T('shareVideo')}`) : null));
   modal(box, { onClose: () => {
     // free the video right away: it was never stored

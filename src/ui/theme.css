@@ -98,8 +98,7 @@
 /* the win screen in two beats: the stars and "Next" first, then each detail slides in */
 .win > :not(.win-head):not(.win-actions) { animation: win-in .32s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: calc(.75s + var(--i, 0) * .14s); }
 .win-actions > .btn:not(.win-next) { animation: win-in .3s ease-out both; animation-delay: 1.3s; }
-.win-next { animation: win-pop .45s cubic-bezier(.2, .9, .3, 1.4) both .35s; font-size: 1.12em; padding-inline: 20px; }
-.win-next .uic { width: 30px; height: 30px; margin: -6px 2px -6px -4px; }
+.win-next { animation: win-pop .45s cubic-bezier(.2, .9, .3, 1.4) both .35s; }
 @keyframes win-in { from { opacity: 0; transform: translateY(10px); } }
 @keyframes win-pop { from { opacity: 0; transform: scale(.6); } 70% { transform: scale(1.06); } }
 /* body.a11y-calm already turns every animation off (style.css) */
@@ -145,3 +144,43 @@
 .home-ver { position: absolute; right: max(10px, env(safe-area-inset-right)); bottom: max(4px, env(safe-area-inset-bottom)); margin: 0; padding: 1px 8px;
   font: 700 11px/1.4 var(--font-body, system-ui), sans-serif; color: var(--ink); background: rgba(255, 247, 232, .85); border-radius: 99px; opacity: .8;
   pointer-events: auto; user-select: text; white-space: nowrap; }
+
+/* ---------------------------------------------------------------- level briefing: the same calm card as the win screen */
+.briefing { width: min(540px, calc(100% - 24px)); padding: 14px 18px 16px; border-radius: 22px; }
+.briefing .brief-head { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+.briefing .brief-title { min-width: 0; }
+.briefing .brief-head h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 0; font-size: 26px; line-height: 1.1; }
+.briefing .gears { display: inline-flex; gap: 1px; font-size: 15px; }
+.briefing .brief-intro { margin: 3px 0 0; font-size: 15px; font-weight: 700; color: var(--muted); line-height: 1.3; }
+.briefing .brief-rows { display: flex; flex-direction: column; gap: 6px; }
+.briefing .brief-idea, .briefing .brief-ask { display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 12px; border: 0; border-radius: 14px; }
+.briefing .brief-idea { background: #fff4cf; } .briefing .brief-ask { background: #e5f4ff; }
+.briefing .brief-idea p, .briefing .brief-ask p { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3; }
+.briefing .brief-ic { flex: none; display: grid; place-items: center; width: 34px; height: 34px; }
+.briefing .brief-ic .uic { width: 32px; height: 32px; }
+.briefing .brief-ic.q { border-radius: 50%; background: #4cc9f0; color: #fff; font: 800 22px/1 var(--font-display, inherit); border: 2.5px solid var(--ink); width: 30px; height: 30px; }
+.briefing .brief-go-row { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 12px; }
+.briefing .big-go { width: auto; min-height: 50px; font-size: 19px; padding: 6px 22px 6px 14px; gap: 8px; }
+.briefing .big-go .uic { width: 28px; height: 28px; margin: -4px 0; }
+.briefing .brief-extra { min-height: 50px; font-size: 16px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-height: 560px) {
+  .briefing { display: block; padding: 10px 14px 12px; top: 50%; transform: translate(-50%, -50%); width: min(600px, calc(100% - 16px)); }
+  .briefing.out { transform: translate(-50%, -50%); }
+  .briefing .brief-head .mascot { display: block; }
+  .briefing .brief-head .mascot svg { width: 44px; height: 44px; }
+  .briefing .brief-head h2 { font-size: 21px; }
+  .briefing .brief-intro { display: none; }
+  .briefing .brief-idea p, .briefing .brief-ask p { font-size: 15px; }
+  .briefing .brief-go-row { margin-top: 8px; }
+  .briefing .big-go, .briefing .brief-extra { min-height: 46px; font-size: 17px; }
+}
+.gate-lock .uic { width: 46px; height: 46px; }
+.more-grid .mi .uic { width: 40px; height: 40px; }
+.hero-kicker .uic { width: 1.3em; height: 1.3em; vertical-align: -.3em; }
+.privacy.with-uic { display: flex; align-items: center; gap: 6px; }
+.privacy .uic { width: 1.3em; height: 1.3em; flex: none; }
+/* drawn icons in headings, notes and small buttons (instead of the phone's emoji) */
+h3 > .uic, h4 > .uic { width: 1.35em; height: 1.35em; vertical-align: -.3em; margin-right: 6px; }
+.fresh-keep .uic, .setting-help .uic { width: 1.3em; height: 1.3em; vertical-align: -.3em; margin-right: 4px; }
+.btn.small .uic { width: 1.3em; height: 1.3em; }

@@ -10,7 +10,7 @@ import { drawLinkIcon, drawPart, drawSeesaw, chispaSVG } from './render/art';
 import { Renderer, renderPrefs } from './render/renderer';
 import { noteFrame } from './render/prefs';
 import { ZOOM_MAX, ZOOM_MIN, ZOOM_STEP, homeView, isZoomed, lerpView, panBy, pinchView, wheelFactor, zoomAt, type View } from './render/view';
-import { h, icon, toast } from './ui/dom';
+import { focusForKeys, h, icon, toast } from './ui/dom';
 import type { Brief } from './levels/briefs';
 import { chispa, personalize } from './chispa';
 import { track } from './achievements';
@@ -693,28 +693,25 @@ export class GameView {
       this.highlightUntil = this.now + 3.5;
       audio.ui('pick');
     };
+    const go = h('button', { class: 'btn primary big-go', onclick: close }, uic('rocket'), chispa('briefGo'));
     const card = h('div', { class: 'briefing', role: 'dialog', 'aria-label': L(lv.title) },
-      h('div', { class: 'brief-top' },
-        h('span', { class: 'brief-lvl' }, `${T('level')} ${this.o.levelLabel ?? ''}`), gears),
       h('div', { class: 'brief-head' },
-        h('div', { class: 'mascot', html: chispaSVG(72) }),
-        h('div', {},
-          h('h2', {}, L(lv.title)),
+        h('div', { class: 'mascot', html: chispaSVG(60) }),
+        h('div', { class: 'brief-title' },
+          h('h2', {}, L(lv.title), gears),
           h('p', { class: 'brief-intro' }, personalize(L(lv.intro))))),
-      h('div', { class: 'brief-idea' }, h('span', { class: 'tag' }, `💡 ${T('keyIdea')}`), h('p', {}, L(b.idea))),
-      h('div', { class: 'brief-ask' }, h('span', { class: 'tag' }, `🤔 ${T('predict')}`), h('p', {}, L(b.ask))),
-      h('div', { class: 'brief-goal' }, ...lv.goals.map((g) => h('span', { class: 'goal' }, '🎯 ', goalText(g)))),
-      this.o.briefExtra
-        ? h('div', { class: 'brief-go-row' },
-          h('button', { class: 'btn brief-extra', onclick: () => { card.remove(); this.briefEl = null; this.o.briefExtra!.onClick(); } }, this.o.briefExtra.label),
-          h('button', { class: 'btn primary big-go', onclick: close }, chispa('briefGo')))
-        : h('button', { class: 'btn primary big-go', onclick: close }, chispa('briefGo')),
+      h('div', { class: 'brief-rows' },
+        h('div', { class: 'brief-idea' }, h('span', { class: 'brief-ic' }, uic('bulb')), h('p', {}, L(b.idea))),
+        h('div', { class: 'brief-ask' }, h('span', { class: 'brief-ic q', 'aria-hidden': 'true' }, '?'), h('p', {}, h('span', { class: 'sr-only' }, `${T('predict')}: `), L(b.ask)))),
+      h('div', { class: 'brief-go-row' },
+        this.o.briefExtra ? h('button', { class: 'btn brief-extra', onclick: () => { card.remove(); this.briefEl = null; this.o.briefExtra!.onClick(); } }, this.o.briefExtra.label) : null,
+        go),
     );
     this.briefEl = card;
     this.stageEl.append(card);
     speak(`${personalize(L(lv.intro))} ${L(b.idea)} ${L(b.ask)}`);
     fitPanel(card, { margin: 4 });
-    setTimeout(() => (card.querySelector('.big-go') as HTMLElement)?.focus(), 50);
+    setTimeout(() => focusForKeys(card.querySelector<HTMLElement>('.big-go')), 50);
   }
 
   /**
@@ -915,7 +912,7 @@ export class GameView {
     this.stageEl.append(this.predictEl);
     speak(T('predictQ'));
     fitPanel(this.predictEl, { min: 0.6, margin: 6 });
-    setTimeout(() => (this.predictEl?.querySelector('.predict-yes') as HTMLElement | null)?.focus(), 50);
+    setTimeout(() => focusForKeys(this.predictEl?.querySelector<HTMLElement>('.predict-yes')), 50);
   }
 
   private closePredict() { this.predictEl?.remove(); this.predictEl = null; }

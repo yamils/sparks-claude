@@ -190,7 +190,7 @@ export async function familiesModal(tab = 0, player = familyPlayer) {
         h('button', { class: 'btn small primary', onclick: async () => {
           const { shareOut } = await import('./shareOut');
           void shareOut({ title: T('families'), text: L(F.recommendText), url: PUBLIC_URL });
-        } }, `💌 ${L(F.recommend)}`)),
+        } }, uic('letter'), L(F.recommend))),
     ]],
     [L(F.privacyTab), () => [
       h('p', {}, L(F.privacy1)),
