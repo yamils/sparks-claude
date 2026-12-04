@@ -324,7 +324,7 @@ textarea, input { -webkit-user-select: text; user-select: text; }
 .nameinput:focus { outline: 4px solid var(--accent); outline-offset: 2px; }
 .nameinput.small { width: 200px; height: 42px; font-size: 18px; border-width: 3px; box-shadow: none; }
 .privacy { color: var(--muted); font-weight: 700; font-size: 15px; margin: 0; }
-.row.center { justify-content: center; }
+.row.center { justify-content: safe center; }
 .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
 .mode-card { border: 4px solid var(--ink); border-radius: 24px; background: #fff; box-shadow: 0 6px 0 var(--ink); padding: 18px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 6px; transition: transform .12s; }
 .mode-card:hover { transform: translateY(-4px) rotate(-.5deg); }
@@ -455,8 +455,8 @@ textarea, input { -webkit-user-select: text; user-select: text; }
 .screen > .topbar { flex: 0 0 auto; width: 100%; }
 .screen > .wsub, .screen > .tabs { flex: 0 0 auto; }
 .pager { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; max-width: 1100px; margin: 0 auto; }
-.pager-view { flex: 1; min-height: 0; overflow: hidden; padding: 10px 6px 8px; }
-.pager-track { align-content: start; }
+.pager-view { flex: 1; min-height: 0; overflow: hidden; padding: 10px 6px 8px; display: flex; flex-direction: column; justify-content: safe center; }
+.pager-track { align-content: start; width: 100%; min-width: 0; flex: 0 0 auto; }
 .pager-nav { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 12px; padding-top: 6px; }
 .pager-btn:disabled { opacity: .3; cursor: default; }
 .pager-dots { display: flex; gap: 6px; }
@@ -465,7 +465,7 @@ textarea, input { -webkit-user-select: text; user-select: text; }
 .album, .badges { flex: 1; min-height: 0; display: flex; flex-direction: column; width: 100%; }
 .album-pages { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .album-sec .album-world { margin: 0 0 8px; }
-.fit-host { flex: 1; min-height: 0; display: flex; align-items: flex-start; justify-content: center; }
+.fit-host { flex: 1; min-height: 0; display: flex; align-items: flex-start; justify-content: safe center; }
 .modal { overflow: hidden; max-height: none; }
 .tabs.small { margin-bottom: 10px; }
 .tabs.small .tab { padding: 5px 12px; font-size: 15px; }
@@ -522,7 +522,7 @@ ul.compact li { margin: 3px 0; }
   .wtopic { display: none; }
   .wname { font-size: 18px; }
 }
-.lmeta { flex-wrap: wrap; gap: 2px 6px; justify-content: center; }
+.lmeta { flex-wrap: wrap; gap: 2px 6px; justify-content: safe center; }
 .lmeta .gears span { font-size: 14px; }
 @media (max-height: 560px) {
   .lmeta .stars { font-size: 16px; }
@@ -572,7 +572,7 @@ ul.compact li { margin: 3px 0; }
 .story-piece strong { font-size: 20px; }
 .piece-icon { font-size: 40px; }
 .story-foot { display: flex; align-items: center; gap: 10px; }
-.story-dots { flex: 1; display: flex; gap: 6px; justify-content: center; }
+.story-dots { flex: 1; display: flex; gap: 6px; justify-content: safe center; }
 .story-dots span { width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid var(--ink); background: #fff; }
 .story-dots span.on { background: var(--primary); }
 .story-next { min-width: 120px; }
@@ -933,7 +933,7 @@ body.a11y-cb .btn.danger { background: #d55e00; }
   .mode-puzzle .gamebar > .btn.round:first-child { position: absolute; z-index: 6; top: 5px; left: calc(env(safe-area-inset-left) + 15px); }
   .mode-puzzle .gbtns { position: absolute; z-index: 6; top: 5px; right: max(6px, env(safe-area-inset-right)); width: 105px; display: flex; justify-content: space-between; }
   .mode-puzzle .gbtns .btn.icon { width: 50px; min-width: 50px; }
-  .mode-puzzle .gbtns:has(> :only-child) { justify-content: center; }
+  .mode-puzzle .gbtns:has(> :only-child) { justify-content: safe center; }
   .mode-puzzle .gtitle {
     position: absolute; z-index: 5; top: 4px; left: calc(var(--lcol) + 8px); right: calc(var(--rcol) + 8px);
     justify-content: center; pointer-events: none;
@@ -1239,8 +1239,8 @@ body.adult .story-mascot svg, body.adult .wb-chispa svg { animation: none; }
 .creator-art { background: linear-gradient(135deg, #e3ddff, #d4f3ef) !important; }
 .weekly-card.done .wstars { color: var(--teal, #2ec4b6); }
 .shared-level { text-align: center; }
-.shared-level .mascot { display: flex; justify-content: center; }
-.app-version { margin: 10px 0 0; text-align: center; font-size: 12px; opacity: .55; }
+.shared-level .mascot { display: flex; justify-content: safe center; }
+.app-version, .panel .app-version { margin: 10px 0 0; text-align: center; font-size: 12px; line-height: 1.3; opacity: .55; }
 /* every screen (not only the board) asks to turn a phone held upright */
 .rotate-all { display: none; }
 @media (orientation: portrait) and (max-width: 700px) {
@@ -1254,3 +1254,52 @@ body.adult .story-mascot svg, body.adult .wb-chispa svg { animation: none; }
 .btn.play.stopping.retry { background: var(--primary); animation: hintpulse 1.4s ease-in-out infinite; }
 /* the bolt's outline and glow reach above Chispa's drawing area: never cut them */
 svg.chispa { overflow: visible; }
+
+/* ---- notebook, badges tab: the rank in one row (name left, progress right) and badges read
+   as a row of icon + text, so they never shrink to unreadable size on a phone */
+.rank-body .bar.wide { display: block; margin: 2px 0 6px; }
+@media (max-height: 560px) {
+  .rankcard { flex-wrap: nowrap; }
+  .rank-body { display: grid; grid-template-rows: auto auto; grid-auto-flow: column; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; align-items: center; }
+  .rank-body .bar.wide { margin: 0; max-width: none; align-self: end; }
+  .rank-body small { font-size: 13px; }
+  .badge-grid { grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 10px; }
+  .badge { display: grid; grid-template-columns: 38px minmax(0, 1fr); column-gap: 8px; row-gap: 2px; text-align: left; align-items: start; align-content: center; justify-items: start; padding: 8px 10px; }
+  .badge .medal-big { grid-row: 1 / span 4; align-self: center; font-size: 30px; }
+  .badge > :not(.medal-big):not(.ribbon) { grid-column: 2; }
+  .badge .bname { font-size: 14px; line-height: 1.2; }
+  .badge .bdesc { font-size: 12px; line-height: 1.25; }
+  .badge .breward { font-size: 12px; }
+}
+/* story tab: a seen scene shows its illustration */
+.xcard.story-card-btn.has-art { padding: 0; overflow: hidden; gap: 0; justify-content: flex-start; }
+.xcard .xart { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 3px solid var(--ink); }
+.xcard.has-art .xnum { position: absolute; top: 6px; left: 6px; min-width: 24px; height: 24px; display: grid; place-items: center; border: 2.5px solid var(--ink); border-radius: 99px; background: #fff; color: var(--ink); opacity: 1; font-size: 12px; }
+.xcard.has-art .xtitle { padding: 6px 10px 8px; }
+
+/* onboarding, name step: the greeting and the form are two groups; side by side on a phone held sideways */
+.ob-intro, .ob-form { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+.mode-emoji .uic { width: 56px; height: 56px; }
+.mode-card h3 { margin: 4px 0 0; }
+@media (max-height: 560px) and (min-aspect-ratio: 4/3) {
+  .ob-card.ob-name { width: min(820px, 100%); flex-direction: row; align-items: center; gap: 36px; text-align: center; }
+  .ob-name .ob-intro { flex: 0 0 42%; gap: 10px; }
+  .ob-name .ob-form { flex: 1; gap: 12px; }
+  .ob-name .nameinput { width: 100%; height: 56px; font-size: 24px; }
+  .ob-name .seg.gender { display: flex; gap: 10px; width: 100%; }
+  .ob-name .seg.gender .btn { flex: 1; justify-content: center; }
+  .ob-name .row.center { width: 100%; justify-content: space-between; margin: 0; }
+  .ob-name .privacy { margin: 0; }
+  .onboard .lang-switch { top: 10px; right: 12px; }
+  .mode-emoji .uic { width: 44px; height: 44px; }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 4/3) {
+  .ob-name .ob-form { padding-top: 40px; }
+  .ob-name .row.center { flex-wrap: nowrap; gap: 12px; }
+  .ob-name .row.center .btn.big { flex: 1; justify-content: center; }
+  .ob-name .btn.ob-g { white-space: nowrap; font-size: 18px; padding: 6px 12px; min-height: 52px; }
+  .ob-name .btn.ob-g .uic { width: 28px; height: 28px; }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 4/3) {
+  .ob-name .row.center .btn.ghost { white-space: nowrap; flex: none; padding-inline: 8px; }
+}

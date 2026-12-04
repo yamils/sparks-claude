@@ -72,13 +72,18 @@ export function pager(items: HTMLElement[], trackClass: string, opts: { startAt?
   const dots = h('div', { class: 'pager-dots' });
   const nav = h('div', { class: 'pager-nav' }, prev, dots, next);
   const el = h('div', { class: 'pager' }, view, nav);
-  let page = -1, per = items.length, pages = 1;
+  let page = -1, per = items.length, pages = 1, cols = 1, colW = 0;
 
   const show = () => {
     items.forEach((it, i) => { it.style.display = i >= page * per && i < (page + 1) * per ? '' : 'none'; });
     prev.disabled = page <= 0;
     next.disabled = page >= pages - 1;
     nav.style.visibility = pages > 1 ? 'visible' : 'hidden';
+    // a page with fewer cards than columns (the last one, or a short world) sits centred, not in a corner
+    const shown = Math.min(per, items.length - page * per);
+    const short = shown < cols && colW > 0;
+    track.style.gridTemplateColumns = short ? `repeat(${shown}, ${colW}px)` : '';
+    track.style.justifyContent = short ? 'center' : '';
     dots.innerHTML = '';
     if (pages > 7) dots.append(h('span', { class: 'pcount' }, `${page + 1} / ${pages}`));
     else for (let i = 0; i < pages; i++) {
@@ -90,10 +95,12 @@ export function pager(items: HTMLElement[], trackClass: string, opts: { startAt?
     // measure with everything visible in one column-flow, then count how many fit
     items.forEach((it) => (it.style.display = ''));
     track.style.zoom = '';
+    track.style.gridTemplateColumns = '';
+    track.style.justifyContent = '';
     const vb = view.getBoundingClientRect();
     const cs = getComputedStyle(track);
     const colCount = () => Math.max(1, getComputedStyle(track).gridTemplateColumns.split(' ').filter(Boolean).length);
-    let cols = colCount();
+    cols = colCount();
     const gap = parseFloat(cs.rowGap) || 0;
     const ih = Math.max(...items.slice(0, cols).map((it) => it.getBoundingClientRect().height), 1);
     const rows = Math.max(1, Math.floor((vb.height + gap) / (ih + gap)));
@@ -113,6 +120,7 @@ export function pager(items: HTMLElement[], trackClass: string, opts: { startAt?
         if (colCount() < cols) track.style.zoom = String(z);
       }
     }
+    colW = items[0] ? items[0].getBoundingClientRect().width / (parseFloat(track.style.zoom) || 1) : 0;
     const firstVisible = page < 0 ? (opts.startAt ?? 0) : page * per;
     per = Math.max(1, cols * rows);
     pages = Math.max(1, Math.ceil(items.length / per));

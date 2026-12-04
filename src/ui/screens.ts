@@ -313,16 +313,18 @@ export function onboardingScreen(step = 1) {
     const el = h('main', { class: 'screen onboard' },
       h('div', { class: 'lang-switch' },
         ...LANGS.map(([l, name]) => h('button', { class: `btn small ${getLang() === l ? 'primary' : 'ghost'}`, onclick: () => { s.lang = l; setLang(l); save(); onboardingScreen(1); } }, name))),
-      h('div', { class: 'ob-card' },
-        h('div', { class: 'mascot big', html: chispaSVG(140) }),
-        h('div', { class: 'speech' }, h('p', {}, T('obHello')), h('p', { class: 'big' }, T('obAskName'))),
+      h('div', { class: 'ob-card ob-name' },
+        h('div', { class: 'ob-intro' },
+          h('div', { class: 'mascot big', html: chispaSVG(140) }),
+          h('div', { class: 'speech' }, h('p', {}, T('obHello')), h('p', { class: 'big' }, T('obAskName')))),
+        h('div', { class: 'ob-form' },
         input,
         gendered() ? h('div', { class: 'seg gender', role: 'radiogroup', 'aria-label': T('howCallYou') },
           ...(['o', 'a'] as const).map((g) => h('button', { class: `btn ob-g ${s.profile.g === g ? 'primary' : ''}`, role: 'radio', 'aria-checked': String(s.profile.g === g), onclick: () => { s.profile.name = input.value.trim().slice(0, 18); s.profile.g = g; save(); onboardingScreen(1); } }, uic('toolbox'), g === 'o' ? T('iAmO') : T('iAmA')))) : null,
         h('p', { class: 'privacy with-uic' }, uic('lock'), T('namePrivacy')),
         h('div', { class: 'row center' },
           h('button', { class: 'btn ghost', onclick: () => { s.profile.name = ''; save(); onboardingScreen(2); } }, T('skipName')),
-          h('button', { class: 'btn big primary', onclick: go }, uic('rocket'), T('next')))));
+          h('button', { class: 'btn big primary', onclick: go }, uic('rocket'), T('next'))))));
     mount(el);
     fitPanel(el.querySelector('.ob-card') as HTMLElement);
     setTimeout(() => input.focus(), 100);
@@ -344,11 +346,11 @@ export function onboardingScreen(step = 1) {
         h('div', { class: 'speech' }, h('p', { class: 'big' }, personalize(T('obNice'))), h('p', {}, T('obWhoPlays')))),
       h('div', { class: 'modes' },
         h('button', { class: 'mode-card', onclick: () => void pick('kid') },
-          h('div', { class: 'mode-emoji' }, '🧒'),
+          h('div', { class: 'mode-emoji' }, uic('players')),
           h('h3', {}, T('ageKid')),
           h('p', {}, T('ageKidDesc'))),
         h('button', { class: 'mode-card', onclick: () => void pick('adult') },
-          h('div', { class: 'mode-emoji' }, '🧑'),
+          h('div', { class: 'mode-emoji' }, uic('notebook')),
           h('h3', {}, T('ageAdult')),
           h('p', {}, T('ageAdultDesc')))),
       h('p', { class: 'privacy' }, T('modeChangeLater')),

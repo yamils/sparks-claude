@@ -176,7 +176,7 @@ export async function familiesModal(tab = 0, player = familyPlayer) {
     [L(LEARNED_TAB), () => [learnedPanel(levels, player, (id) => { close(); void familiesModal(0, id); })]],
     [L(F.gameTab), () => [
       h('p', {}, L(F.gameText)),
-      h('ul', { class: 'compact' }, ...WORLDS.map((w) => h('li', {}, h('strong', {}, `${w.emoji} ${L(w.name)}: `), L(w.topic)))),
+      h('ul', { class: 'compact fam-worlds' }, ...WORLDS.map((w) => h('li', {}, h('strong', {}, `${w.emoji} ${L(w.name)}: `), L(w.topic)))),
     ]],
     [L(F.learnTab), () => [
       h('p', {}, L(F.learnText)),
@@ -204,7 +204,7 @@ export async function familiesModal(tab = 0, player = familyPlayer) {
       h('p', {}, h('a', { href: './privacidad.html', target: '_blank', rel: 'noopener', onclick: (e: Event) => { e.preventDefault(); openExternal('./privacidad.html'); } }, L(F.privacyLink))),
     ]],
   ];
-  const box = h('div', { class: `panel families ${tab === 0 ? 'fam-wide' : ''}` },
+  const box = h('div', { class: `panel families fam-wide ${tab === 0 ? '' : 'fam-text'}` },
     h('div', { class: 'fam-top' },
       h('h3', { class: 'with-uic' }, uic('family'), T('families')),
       h('nav', { class: 'tabs small' }, ...pages.map(([label], i) => h('button', { class: `tab ${i === tab ? 'on' : ''}`, onclick: () => { close(); void familiesModal(i, player); } }, label)))),

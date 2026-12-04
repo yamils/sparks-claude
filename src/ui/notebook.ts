@@ -1,3 +1,4 @@
+import { sceneArt } from '../storyArt';
 import { ACHIEVEMENTS, RANKS, checkAchievements, rank, xp } from '../achievements';
 import { uic } from './uiIcons';
 import { COLORS, SHOP, TIER_REWARD, SKIN_PARTS, badgeStars, buy, equip, isAvailable, isEquipped, isOwned, levelStars, wallet, type ShopItem } from '../shop';
@@ -106,8 +107,12 @@ function storyTab() {
     const sc = SCENES[id];
     const seen = !!s.scenes[id];
     return seen
-      ? h('button', { class: 'xcard story-card-btn', style: { '--wc': '#f4a261' }, onclick: () => showScene(id, () => {}, { replay: true }) },
-          h('span', { class: 'xnum' }, `${i + 1}`), h('span', { class: 'xicon' }, sc.piece?.icon ?? '📖'), h('span', { class: 'xtitle' }, L(sc.title)))
+      ? (() => {
+          const art = sceneArt(id);
+          return h('button', { class: `xcard story-card-btn${art ? ' has-art' : ''}`, style: { '--wc': '#f4a261' }, onclick: () => showScene(id, () => {}, { replay: true }) },
+            art ? h('img', { class: 'xart', src: art, alt: '', decoding: 'async', draggable: 'false' }) : h('span', { class: 'xicon' }, sc.piece?.icon ?? '📖'),
+            h('span', { class: 'xnum' }, `${i + 1}`), h('span', { class: 'xtitle' }, L(sc.title)));
+        })()
       : h('div', { class: 'xcard locked' }, h('span', { class: 'xnum' }, `${i + 1}`), h('span', { class: 'xicon' }, '❓'), h('span', { class: 'xtitle' }, T('storyLocked')));
   });
   return h('div', { class: 'album' }, h('p', { class: 'album-count' }, T('storyIntro')), pager(items, 'album-row'));
