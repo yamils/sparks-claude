@@ -613,7 +613,9 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
 .chispa .ch-bolt { animation: boltflick 2.2s infinite; }
 @keyframes boltflick { 0%, 100% { stroke: #ffb703; filter: none; } 8% { stroke: #fff3b0; filter: drop-shadow(0 0 4px #ffd60a); } 14% { stroke: #ffb703; } 18% { stroke: #fff3b0; filter: drop-shadow(0 0 6px #ffd60a); } 24% { stroke: #ffb703; filter: none; } }
-.chispa .ch-arm { transform-box: fill-box; transform-origin: 30% 90%; }
+/* the resting arm: the same pose the wave starts from (the SVG transform attribute would pivot on
+   the CSS transform-origin and push the arm below the body wherever the arm does not animate) */
+.chispa .ch-arm { transform-box: fill-box; transform-origin: 30% 90%; transform: rotate(-25deg); }
 .intro .chispa .ch-arm, .story-mascot .chispa .ch-arm, .win .chispa .ch-arm { animation: wave 1.1s ease-in-out 2; }
 @keyframes wave { 0%, 100% { transform: rotate(-25deg); } 50% { transform: rotate(-60deg); } }
 
@@ -1120,8 +1122,6 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 .hp-sep { font-size: 16px; margin-left: 2px; }
 .hp-wallet { display: inline-flex; align-items: center; gap: 2px; padding: 1px 10px; border: 2px solid var(--ink); border-radius: 99px; background: #fff; color: #b37a00; font-size: 16px; white-space: nowrap; }
 .hp-wallet .ic { color: var(--gold); }
-.hp-rank { font-size: 19px; }
-.home-progress:has(.clock) .hp-rank { display: none; }
 
 /* Chispa, the host, with a comic bubble beside the head: the tail runs down-left to the face, well below the antenna's bolt */
 .host { position: relative; flex: 0 0 var(--hw); width: var(--hw); pointer-events: none; }

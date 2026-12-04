@@ -546,9 +546,9 @@ function heroCard(next: LevelMeta | typeof TUTORIAL | null) {
       starsRow(store().stars[next.id] ?? 0)));
 }
 
-/** Great Invention pieces (and the Great Clock's once the lab is done) plus the star wallet. */
+/** Great Invention pieces (and the Great Clock's once the lab is done) plus the star wallet. The
+ * inventor rank lives in the notebook: a lone icon here looked like a button that did nothing. */
 function progressStrip() {
-  const r = rank();
   const piece = (w: string, pc: { icon: string; name: { es: string; en: string } }) => {
     const on = worldComplete(+w);
     return h('span', { class: `gi ${on ? 'on' : ''}`, title: L(pc.name), role: 'img', 'aria-label': `${L(pc.name)}${on ? ' ✓' : ''}` }, pc.icon);
@@ -561,8 +561,7 @@ function progressStrip() {
       ? h('span', { class: 'hp-set', title: T('greatInvention') }, h('span', { class: 'gi on all', role: 'img', 'aria-label': `${T('greatInvention')} ✓` }, '🔧', h('b', { 'aria-hidden': 'true' }, '✓')))
       : h('span', { class: 'hp-set', title: T('greatInvention') }, ...Object.entries(PIECES).map(([w, pc]) => piece(w, pc))),
     clock ? h('span', { class: 'hp-set clock', title: T('greatClock') }, h('span', { class: 'hp-sep', 'aria-hidden': 'true' }, '🕰️'), ...Object.entries(CLOCK_PIECES).map(([w, pc]) => piece(w, pc))) : null,
-    h('span', { class: 'hp-wallet', title: T('starsToSpend'), 'aria-label': `${T('starsToSpend')}: ${wallet()}` }, h('span', { html: icon('star') }), ` ${wallet()}`),
-    h('span', { class: 'hp-rank', title: L(r.name), 'aria-label': L(r.name) }, r.icon));
+    h('span', { class: 'hp-wallet', title: T('starsToSpend'), 'aria-label': `${T('starsToSpend')}: ${wallet()}` }, h('span', { html: icon('star') }), ` ${wallet()}`));
 }
 
 export function titleScreen() {

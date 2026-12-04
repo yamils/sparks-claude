@@ -363,6 +363,16 @@ test.describe('notebook', () => {
     });
   });
 
+  // a Chispa that does not wave keeps its arm raised at the shoulder (it once hung below the body)
+  test('shop: Chispa\'s arm is at the shoulder', async ({ page }) => {
+    await toNotebook(page, 3);
+    const svg = page.locator('.shop-preview svg.chispa');
+    await expect(svg).toBeVisible();
+    const [s, a] = await Promise.all([svg.boundingBox(), svg.locator('.ch-arm').boundingBox()]);
+    expect(a!.x + a!.width / 2).toBeGreaterThan(s!.x + s!.width * 0.6);       // on Chispa's right
+    expect(a!.y + a!.height).toBeLessThan(s!.y + s!.height * 0.86);          // not hanging below the body
+  });
+
   test('experiment card', async ({ page }) => {
     await toNotebook(page);
     await page.locator('button.xcard').first().click();
