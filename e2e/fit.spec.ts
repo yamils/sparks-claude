@@ -185,7 +185,7 @@ test.describe('game', () => {
     await page.locator('.big-go').click();
     await page.locator('.gamefoot .btn.play').click();
     await expect(page.locator('.modal .win')).toBeVisible({ timeout: 15_000 });
-    await page.locator('.modal .win .reward').first().click();
+    await page.locator('.modal .win button.reward').first().click();
     await expect(page.locator('.screen-overlay .notebook')).toBeVisible({ timeout: 10_000 });
     await expectFits(page, 'notebook over the win screen');
     await page.locator('.screen-overlay .topbar .btn.icon').first().click();

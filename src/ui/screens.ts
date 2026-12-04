@@ -1,4 +1,5 @@
 import './winextras.css';
+import './winlayout.css';
 import { uic } from './uiIcons';
 import type { UiIcon } from './uiIcons';
 import { audio } from '../audio';
@@ -878,12 +879,22 @@ function specialRewards(lv: LevelData, worldDone: boolean, after: (fn: () => voi
   if (i < 0) return [];
   const out: HTMLElement[] = [];
   const flash = lm.FLASH_LEVELS.find((f) => f.world === lv.world && flashAfter(f.id) === i + 1);
-  if (flash && !done(flash)) out.push(h('button', { class: 'reward flash-r', onclick: after(() => openLevel(flash, { kind: 'flash', next: list[i + 1] ?? null })) },
-    h('span', { class: 'r-icon' }, '⚡'), h('span', {}, h('small', {}, tx('flashOpened')), h('strong', {}, tx('flashTag')))));
+  if (flash && !done(flash)) out.push(h('button', { class: 'reward chip flash-r', onclick: after(() => openLevel(flash, { kind: 'flash', next: list[i + 1] ?? null })) },
+    h('span', { class: 'r-icon' }, '⚡'), h('span', { class: 'chip-t' }, h('strong', {}, tx('flashTag')), h('small', {}, tx('chipNew')))));
   const finale = lm.FINALES.find((f) => f.world === lv.world);
-  if (worldDone && finale && !done(finale)) out.push(h('button', { class: 'reward finale-r', onclick: after(() => openLevel(finale, { kind: 'finale', next: null })) },
-    h('span', { class: 'r-icon' }, uic('trophy')), h('span', {}, h('small', {}, tx('finaleOpened')), h('strong', {}, tx('finaleTag')))));
+  if (worldDone && finale && !done(finale)) out.push(h('button', { class: 'reward chip finale-r', onclick: after(() => openLevel(finale, { kind: 'finale', next: null })) },
+    h('span', { class: 'r-icon' }, uic('trophy')), h('span', { class: 'chip-t' }, h('strong', {}, tx('finaleTag')), h('small', {}, tx('chipNew')))));
   return out;
+}
+
+/** The win screen's look while we pick one: ?win=a|b|c (remembered), default 'a'. */
+function winStyle(): 'a' | 'b' | 'c' {
+  try {
+    const q = new URLSearchParams(location.search).get('win');
+    if (q === 'a' || q === 'b' || q === 'c') localStorage.setItem('taller.winStyle', q);
+    const v = localStorage.getItem('taller.winStyle');
+    return v === 'b' || v === 'c' ? v : 'a';
+  } catch { return 'a'; }
 }
 
 function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | null, back: () => void, testing: boolean, tries: number, worldDone: boolean, elegantPar = 0, par = 0, unlocks: { experiment: boolean; badges: Achievement[]; rankUp: string; gained?: number; otherWay?: boolean } = { experiment: false, badges: [], rankUp: '' }, outro = '') {
@@ -901,37 +912,42 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
     back?.classList.add('hidden');
     notebookOverlay(tab, () => { back?.classList.remove('hidden'); });
   };
-  const rewards = h('div', { class: 'rewards' },
-    unlocks.experiment ? h('button', { class: 'reward exp', onclick: () => goNotebook('experiments') },
-      h('span', { class: 'r-icon' }, uic('notebook')), h('span', {}, h('small', {}, T('newExperiment')), h('strong', {}, L(lv.concept.title)))) : null,
-    ...unlocks.badges.map((a) => h('button', { class: `reward badge-r ${a.tier}`, onclick: () => goNotebook('badges') },
-      h('span', { class: 'r-icon' }, a.icon), h('span', {}, h('small', {}, T('badgeUnlocked')), h('strong', {}, L(a.name))))),
-    unlocks.rankUp ? h('button', { class: 'reward rank-r', onclick: () => goNotebook('badges') },
-      h('span', { class: 'r-icon' }, uic('trophy')), h('span', {}, h('small', {}, T('rankUp')), h('strong', {}, unlocks.rankUp))) : null,
+  // the medals: short chips (icon + one or two words), the ones that open something are buttons
+  const chip = (ic: HTMLElement | string, title: string, sub: string, cls: string, onclick?: () => void) =>
+    h(onclick ? 'button' : 'div', { class: `reward chip ${cls}`, ...(onclick ? { onclick } : {}) },
+      h('span', { class: 'r-icon' }, ic), h('span', { class: 'chip-t' }, h('strong', {}, title), sub ? h('small', {}, sub) : null));
+  const nCh = challengesOf(lv.id).length;
+  const chips = [
+    worldDone ? chip(uic('trophy'), tx('chipWorld'), '', 'world-r') : null,
+    elegantPar ? chip(uic('toolbox'), tx('chipElegant'), tx('chipElegantSub'), 'elegant-r') : null,
+    unlocks.otherWay ? chip(uic('bulb'), tx('chipOtherWay'), '', 'other-r') : null,
+    unlocks.experiment ? chip(uic('notebook'), tx('chipExperiment'), L(lv.concept.title), 'exp', () => goNotebook('experiments')) : null,
+    !testing && unlocks.experiment && nCh ? chip(uic('rocket'), nCh === 1 ? tx('chipChallenge1') : tx('chipChallengeN', { n: nCh }), '', 'ch-r') : null,
+    ...unlocks.badges.map((a) => chip(a.icon, L(a.name), tx('chipBadge'), `badge-r ${a.tier}`, () => goNotebook('badges'))),
+    unlocks.rankUp ? chip(uic('trophy'), T('rankUp'), unlocks.rankUp, 'rank-r', () => goNotebook('badges')) : null,
     ...specialRewards(lv, worldDone, after),
-    unlocks.gained ? h('button', { class: 'reward stars-r', onclick: () => goNotebook('chispa') },
-      h('span', { class: 'r-icon' }, uic('shop')), h('span', {}, h('small', {}, T('starsEarned', { n: String(unlocks.gained) })), h('strong', {}, `⭐ ${wallet()} · ${T('shop')}`))) : null);
-  const box = h('div', { class: 'win' },
+    unlocks.gained ? chip(uic('star'), `+${unlocks.gained}`, `${T('shop')} · ⭐ ${wallet()}`, 'stars-r', () => goNotebook('chispa')) : null,
+  ].filter((x): x is HTMLElement => !!x);
+  // one small line at most: the sibling note, or how to get the missing stars
+  const hint = sibling ?? (!testing && stars < 3 ? `⭐ ${T('moreStars')}` : (!testing && par && !elegantPar && !store().elegant[lv.id] ? (par === 1 ? T('elegantGoal1') : T('elegantGoal', { n: String(par) })) : ''));
+  const iconBtn = (ic: UiIcon, label: string, cls: string, onclick: () => void, extra: Record<string, string> = {}) =>
+    h('button', { class: `btn icon round win-ic ${cls}`, 'aria-label': label, title: label, onclick, ...extra }, uic(ic), h('span', { class: 'win-ic-l' }, label));
+  const style = winStyle();
+  const box = h('div', { class: `win win-${style}` },
     h('div', { class: 'win-head' },
-      h('div', { class: 'mascot', html: chispaSVG(90, 'wow') }),
-      h('div', {},
-        h('h2', {}, praise),
+      h('div', { class: 'mascot', html: chispaSVG(style === 'c' ? 84 : 110, 'wow') }),
+      h('div', { class: 'win-title' },
         starsRow(stars),
+        h('h2', {}, praise),
         sub ? h('p', { class: 'win-sub' }, sub) : null)),
-    worldDone ? h('div', { class: 'world-done' }, `🎉 ${chispa('worldDone')}`) : null,
-    elegantPar ? h('div', { class: 'elegant' }, T('elegant', { n: String(elegantPar) })) : null,
-    unlocks.otherWay ? h('div', { class: 'elegant other-way' }, T('otherWay')) : null,
-    !testing && unlocks.experiment && challengesOf(lv.id).length ? h('div', { class: 'elegant ch-unlocked' }, (challengesOf(lv.id).length === 1 ? T('chUnlocked1') : T('chUnlocked', { n: String(challengesOf(lv.id).length) }))) : null,
-    !testing && L(lv.concept.title) ? h('p', { class: 'learned' }, `💡 ${T('youLearned')}: `, h('strong', {}, L(lv.concept.title))) : null,
-    rewards.childElementCount ? rewards : null,
-    !testing && stars < 3 ? h('p', { class: 'more-stars' }, `⭐ ${T('moreStars')}`) : (!testing && par && !elegantPar && !store().elegant[lv.id] ? h('p', { class: 'more-stars' }, (par === 1 ? T('elegantGoal1') : T('elegantGoal', { n: String(par) }))) : null),
-    sibling ? h('p', { class: 'sib-line' }, sibling) : null,
-    // the main choices stay big; watching again, slow motion and recording live under "Más ▾"
-    h('div', { class: 'row win-actions' },
-      h('button', { class: 'btn', onclick: after(back) }, testing ? null : uic('levels'), testing ? T('back') : T('levels')),
-      // one button for the picture: the postcard preview has Guardar and Compartir (with the game's link)
-      testing ? null : h('button', { class: 'btn postcard-btn', onclick: () => openPostcard(lv, stars, g, true) }, uic('share'), tx('shareWin')),
-      h('button', { class: 'btn more-btn', 'aria-haspopup': 'dialog', onclick: () => moreSheet(lv, g, testing, close) }, uic('clapper'), T('moreActions')),
+    chips.length ? h('div', { class: 'win-chips' }, ...chips) : null,
+    hint ? h('p', { class: `win-hint ${sibling ? 'sib-line' : 'more-stars'}` }, hint) : null,
+    h('div', { class: 'win-actions' },
+      h('div', { class: 'win-icons' },
+        iconBtn('levels', testing ? T('back') : T('levels'), 'levels-btn', after(back)),
+        // one button for the picture: the postcard preview has Guardar and Compartir (with the game's link)
+        testing ? null : iconBtn('share', tx('shareWin'), 'postcard-btn', () => openPostcard(lv, stars, g, true)),
+        iconBtn('clapper', T('moreActions'), 'more-btn', () => moreSheet(lv, g, testing, close), { 'aria-haspopup': 'dialog' })),
       next && !testing ? h('button', { class: 'btn primary win-next', onclick: after(() => levelUnlockedOrWorlds(next)) }, uic('rocket'), T('next')) : null),
   );
   // two beats: first Chispa, the stars and "Next"; the details follow one by one (src/ui/theme.css)

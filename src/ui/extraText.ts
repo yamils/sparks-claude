@@ -5,6 +5,15 @@ import type { LStr } from '../core/types';
 // Kept apart from src/i18n.ts so they ship already in the three languages.
 
 const X = {
+  chipNew: { es: '¡nuevo!', en: 'new!', pt: 'novo!' },
+  chipBadge: { es: 'logro nuevo', en: 'new badge', pt: 'conquista nova' },
+  chipWorld: { es: '¡Mundo completo!', en: 'World complete!', pt: 'Mundo completo!' },
+  chipElegant: { es: 'Elegante', en: 'Elegant', pt: 'Elegante' },
+  chipElegantSub: { es: 'con lo justo', en: 'just what it needs', pt: 'só com o necessário' },
+  chipOtherWay: { es: 'A tu manera', en: 'Your own way', pt: 'Do seu jeito' },
+  chipExperiment: { es: 'Experimento nuevo', en: 'New experiment', pt: 'Experimento novo' },
+  chipChallenge1: { es: 'Desafío nuevo', en: 'New challenge', pt: 'Desafio novo' },
+  chipChallengeN: { es: '{n} desafíos nuevos', en: '{n} new challenges', pt: '{n} desafios novos' },
   rotateOk: { es: '¡Listo!', en: 'Done!', pt: 'Pronto!' },
   rotateOkHelp: { es: 'Si ya lo giraste y este cartel sigue, tocá «¡Listo!».', en: 'If you already turned it and this is still here, tap “Done!”.', pt: 'Se você já virou e este aviso continua, toque em «Pronto!».' },
   flashOpened: { es: '¡Se abrió un nivel rápido!', en: 'A quick level opened!', pt: 'Abriu uma fase rápida!' },

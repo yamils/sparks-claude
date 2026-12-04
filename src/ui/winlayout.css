@@ -1,0 +1,99 @@
+/* ------------------------------------------------------------------ the win screen, three looks
+   Same content in all of them, in three groups: the cheer (Chispa, stars, one line), the medals
+   (short chips) and the way on (one big "Siguiente" plus three round buttons). Pick with ?win=a|b|c.
+   a · Tarjeta: a compact card in the middle.
+   b · Panel: a tall panel on the right, the invention stays visible on the left.
+   c · Cinta: a wide band at the bottom, the invention stays visible above. */
+
+/* shared */
+.win .win-head { display: flex; align-items: center; gap: 14px; }
+.win .win-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.win .win-title h2 { margin: 0; font-size: 30px; line-height: 1.1; color: var(--ink); }
+.win .win-title .stars { font-size: 52px; line-height: 1; letter-spacing: 2px; }
+.win .win-sub { margin: 2px 0 0; font-size: 16px; color: var(--muted); font-weight: 700; }
+.win .win-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.win .chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px; border: 3px solid var(--ink); border-radius: 99px; background: #fff7e8;
+  box-shadow: 0 3px 0 var(--ink); text-align: left; font: inherit; color: var(--ink); min-height: 48px; }
+.win button.chip { cursor: pointer; }
+.win button.chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.win .chip .r-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #fff; border: 2px solid rgba(45, 35, 71, .15); font-size: 22px; flex: none; }
+.win .chip .r-icon .uic { width: 28px; height: 28px; }
+.win .chip .chip-t { display: flex; flex-direction: column; line-height: 1.1; }
+.win .chip strong { font-size: 15px; }
+.win .chip small { font-size: 12px; color: var(--muted); font-weight: 700; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.win .chip.elegant-r { background: #e7f8ef; } .win .chip.exp { background: #e6f4ff; } .win .chip.ch-r { background: #efeaff; }
+.win .chip.stars-r { background: #fff1b8; } .win .chip.world-r { background: #ffe1c7; } .win .chip.rank-r { background: #e8f7ee; }
+.win .win-hint { margin: 0; font-size: 14px; font-weight: 700; color: var(--muted); }
+.win .win-actions { display: flex; align-items: center; gap: 10px; }
+.win .win-icons { display: flex; gap: 8px; }
+.win .win-ic { width: 56px; height: 56px; min-width: 56px; padding: 0; }
+.win .win-ic .uic { width: 32px; height: 32px; margin: 0; }
+.win .win-ic-l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.win .win-next { margin-left: auto; min-height: 60px; font-size: 24px; padding-inline: 26px; gap: 10px; }
+.win .win-next .uic { width: 36px; height: 36px; }
+
+/* a · Tarjeta: compact and centred */
+.modal:has(> .win-a) { max-width: 600px; padding: 18px 22px; }
+.win-a { display: flex; flex-direction: column; gap: 12px; }
+.win-a .win-head { justify-content: center; }
+.win-a .win-chips, .win-a .win-hint { justify-content: center; text-align: center; }
+
+/* b · Panel on the right: the invention keeps showing on the left */
+.modal-back:has(.win-b) { place-items: stretch end; background: linear-gradient(90deg, rgba(45, 35, 71, 0) 30%, rgba(45, 35, 71, .45)); padding: 12px; }
+.modal:has(> .win-b) { max-width: 420px; width: min(420px, 44vw); max-height: none; height: 100%; padding: 16px 18px; display: flex; animation: slide-in .35s ease-out; }
+@keyframes slide-in { from { transform: translateX(60px); opacity: 0; } }
+.win-b { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.win-b .win-head { flex-direction: column; text-align: center; gap: 4px; }
+.win-b .win-head .mascot svg { width: 86px; height: 86px; }
+.win-b .win-title { align-items: center; }
+.win-b .win-chips { display: grid; grid-template-columns: 1fr 1fr; }
+.win-b .chip { border-radius: 16px; }
+.win-b .win-hint { text-align: center; }
+.win-b .win-actions { margin-top: auto; flex-direction: column-reverse; align-items: stretch; }
+.win-b .win-next { margin: 0; width: 100%; justify-content: center; }
+.win-b .win-icons { justify-content: center; }
+
+/* c · Cinta at the bottom: the invention keeps showing above */
+.modal-back:has(.win-c) { place-items: end stretch; background: linear-gradient(180deg, rgba(45, 35, 71, 0) 35%, rgba(45, 35, 71, .5)); padding: 10px 12px; }
+.modal:has(> .win-c) { max-width: none; width: 100%; padding: 12px 16px; border-radius: 24px; animation: rise .35s ease-out; }
+@keyframes rise { from { transform: translateY(60px); opacity: 0; } }
+.win-c { display: grid; grid-template-columns: 1fr auto; grid-template-areas: 'head act' 'chips chips' 'hint hint'; align-items: center; gap: 8px 16px; }
+.win-c .win-head { grid-area: head; }
+.win-c .win-head .mascot svg { width: 72px; height: 72px; }
+.win-c .win-title .stars { font-size: 40px; }
+.win-c .win-title h2 { font-size: 24px; }
+.win-c .win-sub { display: none; }
+.win-c .win-chips { grid-area: chips; }
+.win-c .win-hint { grid-area: hint; }
+.win-c .win-actions { grid-area: act; gap: 10px; }
+.win-c .win-next { margin: 0; justify-content: center; }
+.win-c .win-icons { justify-content: center; }
+
+/* short screens: everything a notch smaller */
+@media (max-height: 420px) {
+  .win .win-title .stars { font-size: 40px; }
+  .win .win-title h2 { font-size: 24px; }
+  .win .chip { min-height: 42px; padding: 4px 10px 4px 4px; }
+  .win .chip .r-icon { width: 30px; height: 30px; }
+  .win .win-ic { width: 48px; height: 48px; min-width: 48px; }
+  .win .win-next { min-height: 52px; font-size: 21px; }
+  .win-a .win-head .mascot svg, .win-b .win-head .mascot svg { width: 72px; height: 72px; }
+  .win-c .win-head .mascot svg { width: 56px; height: 56px; }
+  .win-c .win-title .stars { font-size: 32px; }
+}
+
+/* special chips and compact variants */
+.win .chip.flash-r { background: #fff3b0; } .win .chip.finale-r { background: #ffd9a8; }
+.win .chip.flash-r .r-icon { font-size: 22px; }
+.win-c .win-chips { align-content: center; justify-content: flex-start; }
+.win-c .chip small { display: none; }
+.win-c .chip { min-height: 44px; }
+@media (max-height: 520px) {
+  .win-b .win-head .mascot { display: none; }
+  .win-b .chip small { display: none; }
+  .win-b .chip { min-height: 40px; border-radius: 99px; }
+  .win-b .win-actions { flex-direction: row; align-items: center; }
+  .win-b .win-next { flex: 1; width: auto; min-height: 52px; }
+  .win-b .win-icons { gap: 6px; }
+  .win-b .win-ic { width: 46px; height: 46px; min-width: 46px; }
+}
