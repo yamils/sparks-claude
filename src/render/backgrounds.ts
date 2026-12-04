@@ -163,6 +163,51 @@ export function paintBackground(c: C, deco: string, rnd: Rnd) {
   }
 }
 
+// ---------------------------------------------------------------- Buenos Aires, far away
+// Small, faint silhouettes of the city the workshop lives in (the game is made in Buenos Aires):
+// they sit on the horizon, never where parts go, and read as scenery, not as landmarks to spot.
+function obelisco(c: C, x: number, base: number, h: number, fill: string) {
+  const w = h * 0.085;
+  c.fillStyle = fill;
+  c.beginPath(); c.moveTo(x - w, base); c.lineTo(x - w * 0.62, base - h * 0.93); c.lineTo(x, base - h); c.lineTo(x + w * 0.62, base - h * 0.93); c.lineTo(x + w, base); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(30,40,60,.18)'; c.fillRect(x - w * 0.12, base - h * 0.8, w * 0.24, h * 0.06); // its little window
+}
+/** the giant steel flower in Plaza de las Naciones Unidas (Floralis Genérica) */
+function floralis(c: C, x: number, base: number, s: number, fill: string, shade: string) {
+  c.save(); c.translate(x, base); c.scale(s, s);
+  c.strokeStyle = shade; c.lineWidth = 5; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(4, -40, 0, -78); c.stroke();
+  c.fillStyle = fill;
+  for (let k = 0; k < 6; k++) {
+    const a = -Math.PI / 2 + (k - 2.5) * 0.42;
+    c.save(); c.translate(0, -80); c.rotate(a + Math.PI / 2);
+    c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(16, -26, 0, -58); c.quadraticCurveTo(-16, -26, 0, 0); c.fill();
+    c.restore();
+  }
+  c.fillStyle = shade; c.beginPath(); c.arc(0, -80, 7, 0, TAU); c.fill();
+  c.restore();
+}
+/** Puente de la Mujer: one leaning mast and its fan of cables over the water */
+function puenteMujer(c: C, x: number, base: number, s: number, col: string) {
+  c.save(); c.translate(x, base); c.scale(s, s);
+  c.strokeStyle = col; c.fillStyle = col; c.lineCap = 'round';
+  c.lineWidth = 6; c.beginPath(); c.moveTo(-90, 0); c.lineTo(110, 0); c.stroke();
+  c.lineWidth = 7; c.beginPath(); c.moveTo(-20, 0); c.lineTo(40, -92); c.stroke();
+  c.lineWidth = 1.6;
+  for (let k = 1; k <= 6; k++) { const t = k / 6; c.beginPath(); c.moveTo(-20 + 60 * t, -92 * t); c.lineTo(-20 - k * 11, 0); c.stroke(); }
+  c.restore();
+}
+/** Planetario Galileo Galilei: a round dome resting on slanted legs */
+function planetario(c: C, x: number, base: number, s: number, fill: string, shade: string) {
+  c.save(); c.translate(x, base); c.scale(s, s);
+  c.strokeStyle = shade; c.lineWidth = 7; c.lineCap = 'round';
+  for (const [x0, x1] of [[-44, -26], [44, 26], [-10, -4], [10, 4]]) { c.beginPath(); c.moveTo(x0, 0); c.lineTo(x1, -46); c.stroke(); }
+  c.fillStyle = shade; c.beginPath(); c.ellipse(0, -48, 62, 12, 0, 0, TAU); c.fill();
+  c.fillStyle = fill; c.beginPath(); c.arc(0, -54, 54, Math.PI, 0); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.arc(-14, -70, 18, 0, TAU); c.fill();
+  c.restore();
+}
+
 // ---------------------------------------------------------------- 1 · El Patio (play)
 function garden(c: C, rnd: Rnd) {
   c.fillStyle = vfill(c, 0, FY, [[0, '#8fd3fb'], [0.55, '#cdeefc'], [1, '#effaf5']]);
@@ -180,6 +225,9 @@ function garden(c: C, rnd: Rnd) {
   // clouds: far ones small and faint, near ones with a soft outline
   for (const [x, y, s] of [[420, 120, 0.7], [760, 80, 0.55], [1010, 150, 0.8]] as const) cloud(c, x, y, s, '#f3fbff', '#d8edf8', null, 0.9);
   for (const [x, y, s] of [[600, 210, 1.05], [1180, 92, 0.95], [300, 280, 0.8]] as const) cloud(c, x + rnd() * 20, y, s, '#ffffff', '#d5ebf7', '#9fc4dd');
+  // far away, past the hills: the city's Obelisco and the steel flower of Recoleta
+  obelisco(c, 700, 540, 150, 'rgba(184,214,226,.9)');
+  floralis(c, 540, 512, 0.72, 'rgba(190,218,230,.95)', 'rgba(164,198,213,.95)');
   // far blue-green hills, then the nearer green ones
   hills(c, 560, 90, rnd, 260, '#bfe3d2', '#acd6c3', '#d6efe2', null);
   // far tree tufts on the far hills
@@ -593,6 +641,8 @@ function sea(c: C, rnd: Rnd) {
   // far islands on the horizon
   c.fillStyle = '#b9dcea';
   c.beginPath(); c.ellipse(150, HZ, 170, 40, 0, Math.PI, 0); c.ellipse(330, HZ, 110, 24, 0, Math.PI, 0); c.fill();
+  // across the river, the Puente de la Mujer
+  puenteMujer(c, 820, HZ - 2, 0.62, '#a9d2e4');
   // the sea: deeper at the horizon, lighter and quieter toward the shore
   c.fillStyle = vfill(c, HZ, FY, [[0, '#56bde3'], [0.45, '#8fd6ee'], [1, '#d3f0f7']]);
   c.fillRect(0, HZ, W, FY - HZ);
@@ -709,12 +759,23 @@ function blueprint(c: C, rnd: Rnd) {
   // a protractor arc
   c.beginPath(); c.arc(1040, 520, 90, Math.PI, 0); c.closePath(); c.stroke();
   for (let k = 1; k < 18; k++) { const a = Math.PI + (k / 18) * Math.PI, r0 = k % 3 ? 80 : 70; c.beginPath(); c.moveTo(1040 + Math.cos(a) * r0, 520 + Math.sin(a) * r0); c.lineTo(1040 + Math.cos(a) * 90, 520 + Math.sin(a) * 90); c.stroke(); }
+  // concentric circles and a grid of dots, the drawing style of the city's innovation park
+  for (let r = 22; r <= 110; r += 22) { c.beginPath(); c.arc(420, 640, r, 0, TAU); c.stroke(); }
+  for (let gx = 0; gx < 7; gx++) for (let gy = 0; gy < 4; gy++) { c.beginPath(); c.arc(620 + gx * 22, 560 + gy * 22, 3, 0, TAU); c.fill(); }
   // drafting corner marks
   for (const [x, y, sx, sy] of [[24, 24, 1, 1], [W - 24, 24, -1, 1]]) { c.beginPath(); c.moveTo(x, y + 40 * sy); c.lineTo(x, y); c.lineTo(x + 40 * sx, y); c.stroke(); }
   c.restore();
   // a few plus marks, like pins on the board
   c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 2;
   for (let i = 0; i < 10; i++) { const x = Math.round(rnd() * 12) * 100, y = Math.round(1 + rnd() * 5) * 100; c.beginPath(); c.moveTo(x - 6, y); c.lineTo(x + 6, y); c.moveTo(x, y - 6); c.lineTo(x, y + 6); c.stroke(); }
+  // a light-blue sphere with a deep blue core glowing in the corner (the park's colours)
+  const sph = c.createRadialGradient(1188, 92, 4, 1188, 92, 54);
+  sph.addColorStop(0, '#1300d8'); sph.addColorStop(0.3, '#4a6fe0'); sph.addColorStop(1, '#75a9db');
+  glow(c, 1188, 92, 120, '#75a9db', 0.45);
+  c.save(); c.globalAlpha = 0.7;
+  c.fillStyle = sph; c.beginPath(); c.arc(1188, 92, 46, 0, TAU); c.fill();
+  c.restore();
+  c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(1172, 74, 13, 8, -0.6, 0, TAU); c.fill();
   // a gentle vignette keeps the middle brightest
   const v = c.createRadialGradient(W / 2, H * 0.45, H * 0.45, W / 2, H * 0.45, W * 0.72);
   v.addColorStop(0, 'rgba(16,30,60,0)'); v.addColorStop(1, 'rgba(16,30,60,.35)');
@@ -849,6 +910,8 @@ function space(c: C, rnd: Rnd) {
   glow(c, 1110, 120, 110, '#fff6d6', 0.25);
   moon(c, 1110, 120, 42);
   // far hills with the observatory
+  // the city's planetarium resting on the far hills
+  planetario(c, 430, 600, 0.75, '#3a5488', '#2a4070');
   hills(c, 640, 70, rnd, 260, '#22386a', '#1d305c', '#2c4a80', null);
   observatory(c, 980, 600);
   hills(c, 720, 40, rnd, 300, '#2a4476', '#243b69', '#355690', null);
@@ -937,11 +1000,14 @@ function clock(c: C, rnd: Rnd) {
     c.fillStyle = '#f6d2ae'; for (let wy = top + 18; wy < 660; wy += 34) c.fillRect(x + w / 2 - 6, wy, 12, 16);
     x += w + 10 + rnd() * 30;
   }
+  // the Obelisco among the far roofs
+  obelisco(c, 620, 660, 300, '#f0c4a6');
   tower(c, 1080);
   calm(c, '#fbe3c6', 0.4);
 }
 function tower(c: C, x: number) {
-  const brick = '#dba47a', sh = '#c98e66', line = mix(INK, brick, 0.58), roof = '#b26a50';
+  // brick with a copper-green roof, like the old clock tower by the Retiro station
+  const brick = '#dba47a', sh = '#c98e66', line = mix(INK, brick, 0.58), roof = '#6f9e8c';
   const top = 170;
   c.fillStyle = sh; c.fillRect(x - 100 + 10, top + 6, 200, FY - top);
   c.fillStyle = brick; c.fillRect(x - 100, top, 200, FY - top);
