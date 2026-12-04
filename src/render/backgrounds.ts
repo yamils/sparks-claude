@@ -208,6 +208,56 @@ function planetario(c: C, x: number, base: number, s: number, fill: string, shad
   c.restore();
 }
 
+/** Arbórea Magna (Nicola Costantino, Parque de la Innovación): a tall bundle of steel trunks with
+ *  tiers of branches full of leaves and a few coloured lights */
+function arborea(c: C, x: number, base: number, h: number, steel: string, leaf: string, rnd: Rnd) {
+  c.save(); c.lineCap = 'round';
+  c.strokeStyle = steel;
+  for (const dx of [-5, 0, 5]) { c.lineWidth = 4; c.beginPath(); c.moveTo(x + dx, base); c.lineTo(x + dx * 0.5, base - h); c.stroke(); }
+  // tiers of branches, wider below, narrower toward the top
+  const tiers = 5;
+  for (let t = 0; t < tiers; t++) {
+    const y = base - h * (0.42 + t * 0.13), span = h * (0.34 - t * 0.05);
+    for (const side of [-1, 1]) {
+      c.lineWidth = 3; c.beginPath(); c.moveTo(x, y + 8); c.quadraticCurveTo(x + side * span * 0.5, y - 4, x + side * span, y - 14); c.stroke();
+      for (let k = 0; k < 7; k++) {
+        const u = 0.35 + k * 0.1, lx = x + side * span * u, ly = y - 4 - u * 12 + (rnd() - 0.5) * 10;
+        c.fillStyle = leaf; c.beginPath(); c.ellipse(lx, ly, 6, 3.4, side * 0.5, 0, TAU); c.fill();
+      }
+    }
+  }
+  c.fillStyle = leaf; c.beginPath(); c.ellipse(x, base - h - 4, 7, 4, 0, 0, TAU); c.fill();
+  // a few of its LED leaves lit up
+  for (let i = 0; i < 9; i++) {
+    const t = rnd(), yy = base - h * (0.42 + t * 0.55), xx = x + (rnd() - 0.5) * h * 0.5 * (1 - t * 0.6);
+    c.fillStyle = ['rgba(239,71,180,.55)', 'rgba(117,169,219,.65)', 'rgba(255,209,102,.6)'][i % 3];
+    c.beginPath(); c.arc(xx, yy, 2.6, 0, TAU); c.fill();
+  }
+  c.restore();
+}
+/** The Parque de la Innovación's PI monogram as a big standing sign (corpóreo), with some depth.
+ *  Geometry traced from the park's logo (a P whose bowl meets a slanted I). */
+function piSign(c: C, x: number, base: number, h: number, front: string, side: string) {
+  const k = h / 1315, ox = x - 936 * k, oy = base - 1405 * k;
+  const P = (px: number, py: number): [number, number] => [ox + px * k, oy + py * k];
+  const shape = () => {
+    c.beginPath();
+    // stem + top of the bowl + outer bowl down to its foot, then back along the counter
+    c.moveTo(...P(250, 90)); c.lineTo(...P(740, 90));
+    c.arc(...P(740, 585), 495 * k, -Math.PI / 2, Math.PI / 2);
+    c.lineTo(...P(678, 1080)); c.lineTo(...P(678, 752)); c.lineTo(...P(740, 752));
+    c.arc(...P(740, 585), 167 * k, Math.PI / 2, -Math.PI / 2, true);
+    c.lineTo(...P(580, 418)); c.lineTo(...P(580, 1405)); c.lineTo(...P(250, 1405)); c.closePath();
+    // the slanted I
+    c.moveTo(...P(1295, 270)); c.lineTo(...P(1622, 270)); c.lineTo(...P(1370, 1405)); c.lineTo(...P(1040, 1405)); c.closePath();
+  };
+  // depth: the same letters a little to the side, darker
+  c.save(); c.translate(h * 0.05, -h * 0.03); c.fillStyle = side; shape(); c.fill('nonzero'); c.restore();
+  c.fillStyle = front; shape(); c.fill('nonzero');
+  // a low plinth
+  c.fillStyle = side; c.fillRect(ox + 230 * k, base, 1420 * k, h * 0.06);
+}
+
 // ---------------------------------------------------------------- 1 · El Patio (play)
 function garden(c: C, rnd: Rnd) {
   c.fillStyle = vfill(c, 0, FY, [[0, '#8fd3fb'], [0.55, '#cdeefc'], [1, '#effaf5']]);
@@ -225,14 +275,16 @@ function garden(c: C, rnd: Rnd) {
   // clouds: far ones small and faint, near ones with a soft outline
   for (const [x, y, s] of [[420, 120, 0.7], [760, 80, 0.55], [1010, 150, 0.8]] as const) cloud(c, x, y, s, '#f3fbff', '#d8edf8', null, 0.9);
   for (const [x, y, s] of [[600, 210, 1.05], [1180, 92, 0.95], [300, 280, 0.8]] as const) cloud(c, x + rnd() * 20, y, s, '#ffffff', '#d5ebf7', '#9fc4dd');
-  // far away, past the hills: the city's Obelisco and the steel flower of Recoleta
-  obelisco(c, 700, 540, 150, 'rgba(184,214,226,.9)');
-  floralis(c, 540, 512, 0.72, 'rgba(190,218,230,.95)', 'rgba(164,198,213,.95)');
+  // far away, past the hills: the city's Obelisco, and the Parque de la Innovación's Arbórea Magna
+  obelisco(c, 760, 540, 150, 'rgba(184,214,226,.9)');
+  arborea(c, 420, 548, 200, 'rgba(176,196,206,.95)', 'rgba(196,214,222,.95)', rnd);
   // far blue-green hills, then the nearer green ones
   hills(c, 560, 90, rnd, 260, '#bfe3d2', '#acd6c3', '#d6efe2', null);
   // far tree tufts on the far hills
   for (const [x, y, s] of [[230, 520, 0.6], [270, 530, 0.45], [820, 515, 0.55], [870, 528, 0.4]] as const) tree(c, x, y, s, '#9fd3b3', '#8cc3a2', null);
   hills(c, 640, 70, rnd, 220, '#a6dc94', '#8fcb7f', '#c4eab3', '#6fae66');
+  // on the near hill, the Parque de la Innovación's PI sign, like the one at the park's entrance
+  piSign(c, 150, 628, 64, 'rgba(39,60,140,.85)', 'rgba(26,40,98,.85)');
   // the big friendly tree on the right
   tree(c, 1160, 520, 1.25, '#8fd083', '#78bf6d', edge('#8fd083', 0.62));
   // picket fence
@@ -641,8 +693,9 @@ function sea(c: C, rnd: Rnd) {
   // far islands on the horizon
   c.fillStyle = '#b9dcea';
   c.beginPath(); c.ellipse(150, HZ, 170, 40, 0, Math.PI, 0); c.ellipse(330, HZ, 110, 24, 0, Math.PI, 0); c.fill();
-  // across the river, the Puente de la Mujer
+  // across the river, the Puente de la Mujer, and the steel flower by the water
   puenteMujer(c, 820, HZ - 2, 0.62, '#a9d2e4');
+  floralis(c, 640, HZ - 2, 0.5, '#b4d8e8', '#a2cadc');
   // the sea: deeper at the horizon, lighter and quieter toward the shore
   c.fillStyle = vfill(c, HZ, FY, [[0, '#56bde3'], [0.45, '#8fd6ee'], [1, '#d3f0f7']]);
   c.fillRect(0, HZ, W, FY - HZ);
