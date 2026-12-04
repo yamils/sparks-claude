@@ -1,6 +1,7 @@
 import './winextras.css';
 import './winlayout.css';
 import { uic } from './uiIcons';
+import { logoLetters } from './brand';
 import type { UiIcon } from './uiIcons';
 import { audio } from '../audio';
 import type { CustomLevel, LevelData } from '../core/types';
@@ -642,8 +643,8 @@ export function titleScreen() {
 function homeLogo() {
   const words = T('appName').split(' ');
   const last = words.pop()!;
-  let i = 0;
-  const letters = (txt: string) => [...txt].map((ch) => h('span', { class: ch === ' ' ? 'il sp' : 'il', style: { animationDelay: `${0.05 + i++ * 0.035}s` } }, ch === ' ' ? ' ' : ch));
+  let n = 0;
+  const letters = (txt: string) => { const base = n; n += txt.length; return logoLetters(txt, (k) => 0.05 + (base + k) * 0.035); };
   return h('h1', { class: 'home-logo', 'aria-label': T('appName') },
     h('span', { class: 'lg-top', 'aria-hidden': 'true' }, ...letters(words.join(' '))),
     h('span', { class: 'lg-main', 'aria-hidden': 'true' }, ...letters(last)));
