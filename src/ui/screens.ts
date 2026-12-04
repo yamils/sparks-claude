@@ -880,24 +880,14 @@ function specialRewards(lv: LevelData, worldDone: boolean, after: (fn: () => voi
   const out: HTMLElement[] = [];
   const flash = lm.FLASH_LEVELS.find((f) => f.world === lv.world && flashAfter(f.id) === i + 1);
   if (flash && !done(flash)) out.push(h('button', { class: 'reward chip flash-r', onclick: after(() => openLevel(flash, { kind: 'flash', next: list[i + 1] ?? null })) },
-    h('span', { class: 'r-icon' }, '⚡'), h('span', { class: 'chip-t' }, h('strong', {}, tx('flashTag')), h('small', {}, tx('chipNew')))));
+    h('span', { class: 'r-icon' }, '⚡'), h('span', { class: 'chip-t' }, h('strong', {}, tx('flashTag')))));
   const finale = lm.FINALES.find((f) => f.world === lv.world);
   if (worldDone && finale && !done(finale)) out.push(h('button', { class: 'reward chip finale-r', onclick: after(() => openLevel(finale, { kind: 'finale', next: null })) },
-    h('span', { class: 'r-icon' }, uic('trophy')), h('span', { class: 'chip-t' }, h('strong', {}, tx('finaleTag')), h('small', {}, tx('chipNew')))));
+    h('span', { class: 'r-icon' }, uic('trophy')), h('span', { class: 'chip-t' }, h('strong', {}, tx('finaleTag')))));
   return out;
 }
 
-/** The win screen's look while we pick one: ?win=a|b|c (remembered), default 'a'. */
-function winStyle(): 'a' | 'b' | 'c' {
-  try {
-    const q = new URLSearchParams(location.search).get('win');
-    if (q === 'a' || q === 'b' || q === 'c') localStorage.setItem('taller.winStyle', q);
-    const v = localStorage.getItem('taller.winStyle');
-    return v === 'b' || v === 'c' ? v : 'a';
-  } catch { return 'a'; }
-}
-
-function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | null, back: () => void, testing: boolean, tries: number, worldDone: boolean, elegantPar = 0, par = 0, unlocks: { experiment: boolean; badges: Achievement[]; rankUp: string; gained?: number; otherWay?: boolean } = { experiment: false, badges: [], rankUp: '' }, outro = '') {
+function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | null, back: () => void, testing: boolean, tries: number, worldDone: boolean, elegantPar = 0, _par = 0, unlocks: { experiment: boolean; badges: Achievement[]; rankUp: string; gained?: number; otherWay?: boolean } = { experiment: false, badges: [], rankUp: '' }, outro = '') {
   let closeModal = () => {};
   // when a world is completed, its story scene plays before leaving the win screen
   const close = () => { closeModal(); };
@@ -913,31 +903,32 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
     notebookOverlay(tab, () => { back?.classList.remove('hidden'); });
   };
   // the medals: short chips (icon + one or two words), the ones that open something are buttons
-  const chip = (ic: HTMLElement | string, title: string, sub: string, cls: string, onclick?: () => void) =>
+  const chip = (ic: HTMLElement | string, title: string, cls: string, onclick?: () => void) =>
     h(onclick ? 'button' : 'div', { class: `reward chip ${cls}`, ...(onclick ? { onclick } : {}) },
-      h('span', { class: 'r-icon' }, ic), h('span', { class: 'chip-t' }, h('strong', {}, title), sub ? h('small', {}, sub) : null));
+      h('span', { class: 'r-icon' }, ic), h('span', { class: 'chip-t' }, h('strong', {}, title)));
   const nCh = challengesOf(lv.id).length;
+  // at most three, the most exciting first (the rest is in the notebook anyway)
   const chips = [
-    worldDone ? chip(uic('trophy'), tx('chipWorld'), '', 'world-r') : null,
-    elegantPar ? chip(uic('toolbox'), tx('chipElegant'), tx('chipElegantSub'), 'elegant-r') : null,
-    unlocks.otherWay ? chip(uic('bulb'), tx('chipOtherWay'), '', 'other-r') : null,
-    unlocks.experiment ? chip(uic('notebook'), tx('chipExperiment'), L(lv.concept.title), 'exp', () => goNotebook('experiments')) : null,
-    !testing && unlocks.experiment && nCh ? chip(uic('rocket'), nCh === 1 ? tx('chipChallenge1') : tx('chipChallengeN', { n: nCh }), '', 'ch-r') : null,
-    ...unlocks.badges.map((a) => chip(a.icon, L(a.name), tx('chipBadge'), `badge-r ${a.tier}`, () => goNotebook('badges'))),
-    unlocks.rankUp ? chip(uic('trophy'), T('rankUp'), unlocks.rankUp, 'rank-r', () => goNotebook('badges')) : null,
     ...specialRewards(lv, worldDone, after),
-    unlocks.gained ? chip(uic('star'), `+${unlocks.gained}`, `${T('shop')} · ⭐ ${wallet()}`, 'stars-r', () => goNotebook('chispa')) : null,
-  ].filter((x): x is HTMLElement => !!x);
+    worldDone ? chip(uic('trophy'), tx('chipWorld'), 'world-r') : null,
+    unlocks.experiment ? chip(uic('notebook'), tx('chipExperiment'), 'exp', () => goNotebook('experiments')) : null,
+    unlocks.rankUp ? chip(uic('trophy'), unlocks.rankUp.replace(/^\S+\s/, ''), 'rank-r', () => goNotebook('badges')) : null,
+    ...unlocks.badges.map((a) => chip(a.icon, L(a.name), `badge-r ${a.tier}`, () => goNotebook('badges'))),
+    elegantPar ? chip(uic('toolbox'), tx('chipElegant'), 'elegant-r') : null,
+    unlocks.otherWay ? chip(uic('bulb'), tx('chipOtherWay'), 'other-r') : null,
+    !testing && unlocks.experiment && nCh ? chip(uic('rocket'), nCh === 1 ? tx('chipChallenge1') : tx('chipChallengeN', { n: nCh }), 'ch-r') : null,
+  ].filter((x): x is HTMLElement => !!x).slice(0, 3);
   // one small line at most: the sibling note, or how to get the missing stars
-  const hint = sibling ?? (!testing && stars < 3 ? `⭐ ${T('moreStars')}` : (!testing && par && !elegantPar && !store().elegant[lv.id] ? (par === 1 ? T('elegantGoal1') : T('elegantGoal', { n: String(par) })) : ''));
+  const hint = sibling ?? (!testing && stars < 3 ? `⭐ ${T('moreStars')}` : '');
   const iconBtn = (ic: UiIcon, label: string, cls: string, onclick: () => void, extra: Record<string, string> = {}) =>
     h('button', { class: `btn icon round win-ic ${cls}`, 'aria-label': label, title: label, onclick, ...extra }, uic(ic), h('span', { class: 'win-ic-l' }, label));
-  const style = winStyle();
-  const box = h('div', { class: `win win-${style}` },
+  const box = h('div', { class: 'win' },
     h('div', { class: 'win-head' },
-      h('div', { class: 'mascot', html: chispaSVG(style === 'c' ? 84 : 110, 'wow') }),
+      h('div', { class: 'mascot', html: chispaSVG(110, 'wow') }),
       h('div', { class: 'win-title' },
-        starsRow(stars),
+        h('div', { class: 'win-stars' }, starsRow(stars),
+          // the stars that go to the shop: a small "+N" next to the level's stars
+          unlocks.gained ? h('button', { class: 'win-gain', title: T('shop'), 'aria-label': `${T('starsEarned', { n: String(unlocks.gained) })} · ${T('shop')}`, onclick: () => goNotebook('chispa') }, `+${unlocks.gained}`, h('span', { html: icon('star') })) : null),
         h('h2', {}, praise),
         sub ? h('p', { class: 'win-sub' }, sub) : null)),
     chips.length ? h('div', { class: 'win-chips' }, ...chips) : null,
