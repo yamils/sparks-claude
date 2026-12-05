@@ -31,6 +31,8 @@ export interface SaveData {
   parts: Record<string, number>;
   /** levels solved in a way clearly different from the reference solution ("¡Otra forma!") */
   otherWay: Record<string, boolean>;
+  /** longest chain reaction of a winning run, per level (a personal record, never compared with anyone) */
+  chains: Record<string, number>;
   /** "Desafíos extra" won, keyed `${level}/${challenge}` (see core/challenge.ts) */
   challenges: Record<string, boolean>;
   /** achievement id -> unlock time */
@@ -97,7 +99,7 @@ const keyOf = (id: string) => `chispa.save.v1:${id}`;
 
 function defaults(): SaveData {
   const nav = typeof navigator !== 'undefined' ? navigator.language : 'es';
-  return { v: 1, lang: nav.startsWith('en') ? 'en' : nav.startsWith('pt') ? 'pt' : 'es', sound: true, music: true, prefsV: 3, contentV: CONTENT_VERSION, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, parts: {}, otherWay: {}, challenges: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, vibrate: true, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, battery: 'auto', play: {}, playAll: 0, wellbeing: { breakMin: 30, dailyMin: 0, unlockedDay: '' }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
+  return { v: 1, lang: nav.startsWith('en') ? 'en' : nav.startsWith('pt') ? 'pt' : 'es', sound: true, music: true, prefsV: 3, contentV: CONTENT_VERSION, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, parts: {}, otherWay: {}, chains: {}, challenges: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, vibrate: true, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, battery: 'auto', play: {}, playAll: 0, wellbeing: { breakMin: 30, dailyMin: 0, unlockedDay: '' }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
 }
 
 let data: SaveData = defaults();
@@ -122,6 +124,8 @@ function parse(raw: string | null): SaveData {
   // battery saver came later: automatic unless the player chose
   if (out.battery !== 'on' && out.battery !== 'off') out.battery = 'auto';
   if (!out.otherWay || typeof out.otherWay !== 'object') out.otherWay = {};
+  // chain records came later (whole, sensible counts only)
+  out.chains = isObj(loaded.chains) ? Object.fromEntries(Object.entries(loaded.chains).filter(([, v]) => validCount(v))) as Record<string, number> : {};
   // parts per winning run came later (and only whole, sensible counts are kept)
   out.parts = isObj(loaded.parts) ? Object.fromEntries(Object.entries(loaded.parts).filter(([, v]) => validCount(v))) as Record<string, number> : {};
   // the extra challenges came later
@@ -282,6 +286,7 @@ export function resetProgress() {
   data.elegant = {};
   data.parts = {};
   data.otherWay = {};
+  data.chains = {};
   data.challenges = {};
   data.achievements = {};
   data.seen = {};
@@ -344,12 +349,13 @@ export const backupFileName = (d = new Date()) =>
   `taller-de-yamil-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
 
 /** Fields that must be plain objects: anything else (a hand-edited file) falls back to the default. */
-const RECORDS = ['stars', 'drafts', 'tries', 'elegant', 'parts', 'otherWay', 'challenges', 'achievements', 'seen', 'tried', 'stats', 'owned', 'skins', 'scenes', 'play'] as const;
+const RECORDS = ['stars', 'drafts', 'tries', 'elegant', 'parts', 'otherWay', 'chains', 'challenges', 'achievements', 'seen', 'tried', 'stats', 'owned', 'skins', 'scenes', 'play'] as const;
 function sanitize(raw: Record<string, any>): Record<string, any> {
   const out: Record<string, any> = { ...raw };
   for (const k of RECORDS) if (k in out && !isObj(out[k])) delete out[k];
   if (isObj(out.stars)) out.stars = Object.fromEntries(Object.entries(out.stars).filter(([, v]) => typeof v === 'number' && v >= 0 && v <= 3));
   if (isObj(out.parts)) out.parts = Object.fromEntries(Object.entries(out.parts).filter(([, v]) => validCount(v)));
+  if (isObj(out.chains)) out.chains = Object.fromEntries(Object.entries(out.chains).filter(([, v]) => validCount(v)));
   for (const k of ['profile', 'look', 'a11y', 'wellbeing']) if (k in out && !isObj(out[k])) delete out[k];
   if (isObj(out.profile) && typeof out.profile.name !== 'string') out.profile = { ...out.profile, name: '' };
   if (isObj(out.profile) && out.profile.age !== undefined && out.profile.age !== 'kid' && out.profile.age !== 'adult') { const { age: _drop, ...rest } = out.profile; out.profile = rest; }

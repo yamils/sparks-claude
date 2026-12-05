@@ -78,12 +78,27 @@ Después comparamos eso con lo que ya tiene el juego.
 
 `tests/specials.test.ts` controla los 30 niveles nuevos.
 
+## Tercera tanda (hecho)
+
+1. **El momento de ganar** (Peggle, Angry Birds):
+   - Cada objetivo cumplido explota en el tablero, sobre su canasta, campana o lámpara: un anillo que se abre, estrellas y un ✔.
+   - Cada objetivo suena una nota más alta que el anterior (do, mi, sol, do…), y el celular vibra.
+   - Al cumplir el último, la máquina entra un instante en cámara lenta (de ×0,25 a ×1 en 0,9 s) y aparece un «¡Funcionó!» grande sobre el tablero. Recién después se abre la victoria.
+   - Con «menos movimiento» no hay cámara lenta y hay menos partículas.
+2. **«¿Va a funcionar?» sin tapar la máquina**: ahora es una barra baja sobre el tablero, de una sola fila. Se ve lo que se está prediciendo, y ▶ o ⏭️ la saltan.
+3. **Récords personales** (Angry Birds, sin rankings):
+   - Se guarda la cadena más larga de cada nivel ganado.
+   - Si al volver a jugarlo se supera, la victoria lo festeja («¡Récord! Cadena de 9»).
+   - El récord aparece al reabrir el nivel (⛓️ 9) y en la postal («Reacción en cadena de 9 piezas»).
+   - Es un récord con uno mismo: no se compara con nadie.
+4. **Textos de la victoria**: el nombre aparece una sola vez, y en una revancha «al primer intento» cuenta desde esa vez.
+
 ## Para después
 
-1. **La cadena más larga en la postal**: sumar el número de piezas encadenadas a la postal que se comparte.
-2. **Probar con chicos**, con la guía de `docs/PRUEBA_CON_CHICOS.md`:
+1. **Probar con chicos**, con la guía de `docs/PRUEBA_CON_CHICOS.md`:
    - en qué niveles usan «dejar para después»;
-   - si los grandes finales se entienden a la primera.
+   - si los grandes finales se entienden a la primera;
+   - si buscan superar su récord de cadena.
 
 Lo que **no** tomamos, a propósito, porque choca con la política de Familias o con la idea del juego:
 - rachas diarias;

@@ -22,3 +22,19 @@ describe('vibration setting in the save data', () => {
     expect(load().vibrate).toBe(true);
   });
 });
+
+describe('chain reaction records in the save data', () => {
+  afterEach(() => { delete (globalThis as any).localStorage; });
+  it('is empty for saves from before it existed', () => {
+    (globalThis as any).localStorage = saveWith({});
+    expect(load().chains).toEqual({});
+  });
+  it('keeps whole, sensible counts and drops the rest', () => {
+    (globalThis as any).localStorage = saveWith({ chains: { 'w1-1': 7, 'w1-2': -3, 'w1-3': 2.5, 'w1-4': 'x', 'w1-5': 12 } });
+    expect(load().chains).toEqual({ 'w1-1': 7, 'w1-5': 12 });
+  });
+  it('repairs a broken value', () => {
+    (globalThis as any).localStorage = saveWith({ chains: 'lots' });
+    expect(load().chains).toEqual({});
+  });
+});

@@ -52,14 +52,14 @@ export const LINES = {
     pt: ['Você conseguiu, {n}!', 'Genial, {n}!', 'Que invenção, {n}!', 'Funcionou, {n}!'],
   },
   winFast: {
-    es: ['¡Al primer intento! ¡Qué {inv}{n,}!', '¡De una! Eso es pensar como {inv}{n,}.'],
-    en: ['First try! You’re a genius{n,}.', 'Nailed it! That’s inventor thinking{n,}.'],
-    pt: ['Na primeira tentativa! Que {inv}{n,}!', 'De primeira! Isso é pensar como {inv}{n,}.'],
+    es: ['¡Al primer intento! ¡Qué {inv}!', '¡De una! Eso es pensar como {inv}.'],
+    en: ['First try! You’re a genius.', 'Nailed it! That’s inventor thinking.'],
+    pt: ['Na primeira tentativa! Que {inv}!', 'De primeira! Isso é pensar como {inv}.'],
   },
   winPersist: {
-    es: ['¡No te rendiste y salió! Eso hacen los buenos inventores{n,}.', '¡Tantos intentos y lo lograste! La paciencia es un superpoder{n,}.'],
-    en: ['You didn’t give up and it worked! That’s what scientists do{n,}.', 'So many tries and you made it! Patience is a superpower{n,}.'],
-    pt: ['Você não desistiu e deu certo! É isso que os bons inventores fazem{n,}.', 'Tantas tentativas e você conseguiu! A paciência é um superpoder{n,}.'],
+    es: ['¡No te rendiste y salió! Eso hacen los buenos inventores.', '¡Tantos intentos y lo lograste! La paciencia es un superpoder.'],
+    en: ['You didn’t give up and it worked! That’s what scientists do.', 'So many tries and you made it! Patience is a superpower.'],
+    pt: ['Você não desistiu e deu certo! É isso que os bons inventores fazem.', 'Tantas tentativas e você conseguiu! A paciência é um superpoder.'],
   },
   offerHint: {
     es: ['¿Querés que te dé una pista{n,}? Tocá la lamparita 💡', 'Si te trabaste{n,}, pedime una pista con la lamparita 💡. No te digo la respuesta, ¡pero te ayudo a pensar!'],

@@ -7,6 +7,9 @@ import type { LStr } from '../core/types';
 const X = {
   chipWorld: { es: '¡Mundo completo!', en: 'World complete!', pt: 'Mundo completo!' },
   chipElegant: { es: 'Elegante', en: 'Elegant', pt: 'Elegante' },
+  chainBestTitle: { es: 'Tu cadena más larga en este nivel', en: 'Your longest chain on this level', pt: 'Sua maior cadeia nesta fase' },
+  chipRecord: { es: '¡Récord! Cadena de {n}', en: 'Record! Chain of {n}', pt: 'Recorde! Cadeia de {n}' },
+  postcardChain: { es: 'Reacción en cadena de {n} piezas', en: 'Chain reaction of {n} parts', pt: 'Reação em cadeia de {n} peças' },
   chipOtherWay: { es: 'A tu manera', en: 'Your own way', pt: 'Do seu jeito' },
   chipExperiment: { es: 'Experimento nuevo', en: 'New experiment', pt: 'Experimento novo' },
   chipChallenge1: { es: 'Desafío nuevo', en: 'New challenge', pt: 'Desafio novo' },

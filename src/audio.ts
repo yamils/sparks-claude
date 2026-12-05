@@ -123,6 +123,9 @@ class Audio {
       case 'flame': break;
       case 'splash': this.noise(0.35, 0.4, 900, 0.6); this.tone(220, 0.15, { vol: 0.08, slide: 0.5 }); break;
       case 'win': this.fanfare(); break;
+      // each goal met rings one step higher: C, E, G, C...
+      case 'goal': { const n = Math.max(0, (e.power ?? 1) - 1); const f0 = [523, 659, 784, 1046, 1318][n % 5]; this.tone(f0, 0.22, { type: 'triangle', vol: 0.2 }); this.tone(f0 * 1.5, 0.3, { type: 'sine', vol: 0.12, delay: 0.07 }); this.tone(f0 * 2, 0.35, { type: 'sine', vol: 0.08, delay: 0.14 }); break; }
+      case 'goalAll': this.noise(0.5, 0.25, 2500, 0.4); this.tone(196, 0.5, { type: 'triangle', vol: 0.22, slide: 2 }); break;
       // animal friends: short and cute
       case 'woof': this.tone(420, 0.09, { type: 'square', vol: 0.09, slide: 0.55 }); this.tone(380, 0.11, { type: 'square', vol: 0.09, slide: 0.5, delay: 0.14 }); this.noise(0.06, 0.12, 900, 2); break;
       case 'squeak': this.tone(1700, 0.08, { type: 'sine', vol: 0.12, slide: 1.5 }); this.tone(2100, 0.1, { type: 'sine', vol: 0.1, slide: 1.3, delay: 0.09 }); break;

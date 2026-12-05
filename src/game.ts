@@ -65,6 +65,8 @@ export interface GameOptions {
 }
 
 
+/** seconds of slow motion right after the machine does it */
+const HIT_STOP = 0.9;
 const SNAP = 10;
 const snap = (v: number) => Math.round(v / SNAP) * SNAP;
 
@@ -118,6 +120,9 @@ export class GameView {
   private trails = false;
   private refreshSpeed = () => {};
   private holdWin = false;
+  /** goals already cheered in this run, and the short slow-motion when the machine does it */
+  private goalSeen: boolean[] = [];
+  private hitStopUntil = 0;
   private heldWin: (() => void) | null = null;
   /** how far each part travelled in the current run (board px, by index in sim.parts): the slow-motion camera follows the one that moved most */
   private travel: number[] = [];
@@ -790,6 +795,8 @@ export class GameView {
 
   /** number of parts the player placed (for the "elegant solution" medal) */
   get partsUsed() { return this.mine.length; }
+  /** pieces that joined the chain reaction in the last run */
+  get chainLength() { return this.chain.size; }
 
   private inventoryLeft(t: PartType) {
     if (this.o.mode !== 'puzzle') return Infinity;
@@ -908,10 +915,10 @@ export class GameView {
       h('div', { class: 'predict-head' }, h('div', { class: 'mascot', html: chispaSVG(44) }),
         h('div', {}, h('strong', {}, T('predictQ')), h('span', {}, T('predictSub')))),
       h('div', { class: 'predict-choices' }, choice('yes', '✅', T('predictYes')), choice('no', '❌', T('predictNo')), choice('maybe', '🤔', T('predictMaybe'))),
-      h('button', { class: 'btn ghost small predict-skip', onclick: () => go(null) }, `${T('predictSkip')} ⏭️`));
+      h('button', { class: 'btn ghost small predict-skip', 'aria-label': T('predictSkip'), title: T('predictSkip'), onclick: () => go(null) }, '⏭️'));
     this.stageEl.append(this.predictEl);
     speak(T('predictQ'));
-    fitPanel(this.predictEl, { min: 0.6, margin: 6 });
+    fitPanel(this.predictEl, { min: 0.7, margin: 4 });
     setTimeout(() => focusForKeys(this.predictEl?.querySelector<HTMLElement>('.predict-yes')), 50);
   }
 
@@ -978,6 +985,7 @@ export class GameView {
     this.rebuild();
     this.travel = []; this.lastPos = [];
     this.chain.clear(); this.chainAt = 0; this.angle0 = [];
+    this.goalSeen = this.o.level.goals.map(() => false); this.hitStopUntil = 0;
     this.approach = this.o.mode === 'puzzle' ? new ApproachTracker(this.o.level.goals) : null;
     this.recorder = new PathRecorder();
     this.running = true;
@@ -1042,7 +1050,7 @@ export class GameView {
     this.now = now / 1000;
     this.last = now;
     if (this.running) {
-      this.acc += dt * STEPS_PER_SEC * this.speed;
+      this.acc += dt * STEPS_PER_SEC * this.speed * this.hitStop();
       let n = 0;
       while (this.acc >= 1 && n < 20) { this.sim.step(); this.observe(); this.acc -= 1; n++; }
       if (this.acc > 20) this.acc = 0;
@@ -1060,6 +1068,7 @@ export class GameView {
       }
       this.sim.fx.length = 0;
       if (this.sim.steps % 12 === 0) this.renderGoals();
+      if (n) this.cheerGoals();
       if (this.sim.won && !this.won) {
         this.won = true;
         this.haptic('win');
@@ -1072,9 +1081,16 @@ export class GameView {
         const cheer = chainN >= 6 ? tx('chainCheer', { n: chainN }) : '';
         if (guess || cheer) this.say([guess, cheer].filter(Boolean).join(' '), 2600);
         const stars = 1 + Math.min(2, this.sim.sparksGot);
+        // the big moment: a word over the board and a short slow motion (not in calm mode or a replay)
+        const big = this.o.mode === 'puzzle' && !this.holdWin;
+        if (big) {
+          const e = { kind: 'goalAll' as const, x: BOARD_W / 2, y: BOARD_H / 2, power: this.tries };
+          audio.fx(e); this.r.fx(e);
+          if (!this.calm) this.hitStopUntil = this.now + HIT_STOP;
+        }
         const fire = () => !this.destroyed && this.o.onWin?.(stars, this.sim);
         // during the slow-motion replay the win dialog waits until the replay is over
-        if (this.holdWin) this.heldWin = fire; else setTimeout(fire, 1300);
+        if (this.holdWin) this.heldWin = fire; else setTimeout(fire, big && !this.calm ? 1750 : 1300);
       }
       this.checkStuck();
     }
@@ -1196,9 +1212,39 @@ export class GameView {
   }
 
   /** what the player should look at: the thing to move and where it must go */
-  private goalTargets(): Placement[] {
+  /** speed factor of the slow motion right after the machine does it: from ×0.25 back to ×1 */
+  private hitStop() {
+    const left = this.hitStopUntil - this.now;
+    return left > 0 ? 1 - 0.75 * Math.min(1, left / HIT_STOP) : 1;
+  }
+
+  /** A goal met for the first time in this run: a burst over it and a note that climbs with each one. */
+  private cheerGoals() {
+    if (this.o.mode !== 'puzzle' || !this.goalSeen.length || this.won) return;
+    const status = this.sim.goalStatus();
+    status.forEach((ok, i) => {
+      if (!ok || this.goalSeen[i]) return;
+      this.goalSeen[i] = true;
+      const at = this.goalSpot(i);
+      const e = { kind: 'goal' as const, x: at.x, y: at.y, power: this.goalSeen.filter(Boolean).length };
+      audio.fx(e); this.r.fx(e);
+      if (!status.every(Boolean)) this.haptic('link');
+    });
+  }
+
+  /** Where goal i happens on the board: its basket, bell, lamp, zone... where it is right now */
+  private goalSpot(i: number): { x: number; y: number } {
+    const RECEIVERS = new Set(['basket', 'bell', 'lamp', 'bucket', 'plant', 'cannon', 'zone', 'balloon', 'pin', 'domino', 'puppy', 'hamster', 'bird', 'cat']);
+    const t = this.goalTargets([this.o.level.goals[i]]);
+    const pl = t.find((p) => RECEIVERS.has(p.t)) ?? t[0];
+    if (!pl) return { x: BOARD_W / 2, y: BOARD_H / 3 };
+    const live = this.sim.parts.find((sp) => sp.p === pl);
+    return live?.main ? { x: live.main.position.x, y: live.main.position.y } : { x: pl.x, y: pl.y };
+  }
+
+  private goalTargets(goals = this.o.level.goals): Placement[] {
     const out: Placement[] = [];
-    for (const g of this.o.level.goals) {
+    for (const g of goals) {
       if (g.type === 'inBasket') {
         out.push(...this.fixed.filter((p) => p.t === 'basket'));
         out.push(...this.fixed.filter((p) => (g.target ? p.t === g.target : CATALOG[p.t].dynamic)));

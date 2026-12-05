@@ -23,7 +23,9 @@ export interface FxEvent {
     // animal friends: a bark, a squeak, a chirp, a little fright, hearts, a drop of sweat, "I see it!"
     | 'woof' | 'squeak' | 'chirp' | 'yelp' | 'heart' | 'sweat' | 'spot'
     // party & garden: a bell, a confetti cannon, drops landing, a full bucket, a plant in bloom, focused light warming up
-    | 'ding' | 'confetti' | 'drip' | 'fill' | 'bloom' | 'sizzle';
+    | 'ding' | 'confetti' | 'drip' | 'fill' | 'bloom' | 'sizzle'
+    // the game's own (not the physics'): a goal just met (power = how many are done), the last one
+    | 'goal' | 'goalAll';
   x: number;
   y: number;
   power?: number;

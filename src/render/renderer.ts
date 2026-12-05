@@ -11,7 +11,7 @@ import { clampView, homeView, isZoomed, viewXform, type Fit, type View } from '.
 
 type C = CanvasRenderingContext2D;
 
-interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; size: number; kind: 'dot' | 'star' | 'conf' | 'heart' | 'drop' | 'text' | 'note'; rot: number; txt?: string }
+interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; size: number; kind: 'dot' | 'star' | 'conf' | 'heart' | 'drop' | 'text' | 'note' | 'ring'; rot: number; txt?: string }
 
 export interface Overlay {
   selected?: Placement | null;
@@ -912,6 +912,23 @@ export class Renderer {
         break;
       case 'sizzle': for (let i = 0; i < 2; i++) this.particles.push({ x: e.x + (Math.random() - 0.5) * 10, y: e.y, vx: (Math.random() - 0.5) * 0.5, vy: -1.2, life: 0, max: 30, color: 'rgba(255,255,255,.8)', size: 7, kind: 'dot', rot: 0 }); break;
       case 'spot': this.particles.push({ x: e.x, y: e.y, vx: 0, vy: -0.5, life: 0, max: 45, color: '#ffd166', size: 26, kind: 'text', rot: 0, txt: '!' }); break;
+      case 'goal': {
+        // a goal just met: a ring that opens, stars and a check that pops over the spot
+        const ring = (size: number, max: number, color: string) => this.particles.push({ x: e.x, y: e.y, vx: 0, vy: 0, life: 0, max, color, size, kind: 'ring', rot: 0 });
+        ring(70, 34, '#ffd166'); if (!renderPrefs.calm) ring(110, 46, '#ffffff');
+        add(14, ['#ffd166', '#06d6a0', '#fff'], 'star', 5, 9);
+        this.particles.push({ x: e.x, y: e.y - 46, vx: 0, vy: -0.5, life: 0, max: 70, color: '#06d6a0', size: 40, kind: 'text', rot: 0, txt: '✔' });
+        this.shake = Math.max(this.shake, 4);
+        break;
+      }
+      case 'goalAll': {
+        // the machine did it: a big word over the board and a burst from the last goal
+        const words = { es: ['¡Funcionó!', '¡Lo lograste!', '¡Genial!'], en: ['It works!', 'You did it!', 'Brilliant!'], pt: ['Funcionou!', 'Conseguiu!', 'Genial!'] }[getLang()];
+        this.particles.push({ x: BOARD_W / 2, y: BOARD_H * 0.36, vx: 0, vy: -0.15, life: 0, max: 110, color: '#ffd166', size: 74, kind: 'text', rot: 0, txt: words[(e.power ?? 0) % words.length] });
+        add(renderPrefs.calm ? 8 : 34, ['#ff6fae', '#ffd166', '#06d6a0', '#3fa9f5', '#8e7dff'], 'conf', 9, 10);
+        this.shake = Math.max(this.shake, renderPrefs.calm ? 0 : 7);
+        break;
+      }
       case 'win':
         for (let i = 0; i < 90; i++) {
           this.particles.push({ x: Math.random() * BOARD_W, y: -20 - Math.random() * 200, vx: (Math.random() - 0.5) * 3, vy: 2 + Math.random() * 3, life: 0, max: 200, color: ['#ff6fae', '#ffd166', '#06d6a0', '#3fa9f5', '#8e7dff'][i % 5], size: 9, kind: 'conf', rot: Math.random() * 6 });
@@ -929,7 +946,7 @@ export class Renderer {
       p.life++;
       p.x += p.vx;
       p.y += p.vy;
-      p.vy += p.kind === 'conf' ? 0.08 : p.kind === 'heart' || p.kind === 'text' || p.kind === 'note' ? -0.004 : 0.15;
+      p.vy += p.kind === 'conf' ? 0.08 : p.kind === 'ring' ? 0 : p.kind === 'heart' || p.kind === 'text' || p.kind === 'note' ? -0.004 : 0.15;
       p.vx *= 0.98;
       p.rot += 0.15;
       c.save();
@@ -937,6 +954,12 @@ export class Renderer {
       c.fillStyle = p.color;
       c.translate(p.x, p.y);
       if (p.kind === 'heart') { heart(c, 0, 0, p.size * (p.life < 8 ? p.life / 8 : 1)); c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke(); c.restore(); continue; }
+      if (p.kind === 'ring') {
+        const k = p.life / p.max, r = p.size * (0.25 + 0.95 * (1 - (1 - k) * (1 - k)));
+        c.globalAlpha = Math.max(0, 1 - k);
+        c.beginPath(); c.arc(0, 0, r, 0, 7); c.lineWidth = 10 * (1 - k) + 2; c.strokeStyle = p.color; c.stroke();
+        c.restore(); continue;
+      }
       if (p.kind === 'drop') { c.beginPath(); c.moveTo(0, -p.size); c.quadraticCurveTo(p.size * 0.8, 0, 0, p.size * 0.6); c.quadraticCurveTo(-p.size * 0.8, 0, 0, -p.size); c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke(); c.restore(); continue; }
       if (p.kind === 'text' || p.kind === 'note') {
         const pop = p.life < 8 ? 0.6 + (p.life / 8) * 0.5 : 1.1 - Math.min(0.1, (p.life - 8) / 80);

@@ -25,7 +25,7 @@
 .win .chip .r-icon .uic { width: 30px; height: 30px; }
 .win .chip strong { font-size: 15px; white-space: nowrap; }
 .win .chip.exp { background: #e6f4ff; } .win .chip.elegant-r { background: #e7f8ef; } .win .chip.ch-r { background: #efeaff; }
-.win .chip.world-r, .win .chip.finale-r { background: #ffe1c7; } .win .chip.flash-r { background: #fff3b0; } .win .chip.rank-r { background: #e8f7ee; }
+.win .chip.world-r, .win .chip.finale-r { background: #ffe1c7; } .win .chip.record-r { background: #e3f1ff; } .win .chip.flash-r { background: #fff3b0; } .win .chip.rank-r { background: #e8f7ee; }
 
 .win .win-hint { margin: -2px 0 0; text-align: center; font-size: 14px; font-weight: 700; color: var(--muted); }
 

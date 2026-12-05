@@ -173,8 +173,8 @@ function openLevel(lv: LevelData, special?: Special) {
   const box = h('div', { class: `panel replay ${chs.length ? 'with-ch' : ''}` },
     h('h3', {}, `${levelLabel(lv)} · ${L(lv.title)}`),
     chs.length
-      ? h('div', { class: 'replay-top' }, h('p', { class: 'replay-stars with-uic' }, uic('trophy'), T('replayTitle'), ' ', starsRow(store().stars[lv.id] ?? 0)), h('div', { class: 'row end' }, ...playRow))
-      : h('p', { class: 'replay-stars with-uic' }, uic('trophy'), T('replayTitle'), ' ', starsRow(store().stars[lv.id] ?? 0)),
+      ? h('div', { class: 'replay-top' }, h('p', { class: 'replay-stars with-uic' }, uic('trophy'), T('replayTitle'), ' ', starsRow(store().stars[lv.id] ?? 0), chainBest(lv.id)), h('div', { class: 'row end' }, ...playRow))
+      : h('p', { class: 'replay-stars with-uic' }, uic('trophy'), T('replayTitle'), ' ', starsRow(store().stars[lv.id] ?? 0), chainBest(lv.id)),
     chs.length ? null : h('div', { class: 'row end' }, ...playRow),
     chs.length ? h('div', { class: 'ch-box' },
       h('h4', { class: 'with-uic' }, uic('rocket'), T('extraCh'), h('small', {}, ` · ${T('chChooserSub')}`)),
@@ -792,6 +792,12 @@ export function levelsScreen(w: number) {
 }
 
 // ------------------------------------------------------------------ play
+/** "⛓ 9": the longest chain reaction on a level, a record to beat when playing it again */
+const chainBest = (id: string) => {
+  const n = store().chains?.[id] ?? 0;
+  return n >= 3 ? h('span', { class: 'chain-best', title: tx('chainBestTitle'), 'aria-label': `${tx('chainBestTitle')}: ${n}` }, `⛓️ ${n}`) : null;
+};
+
 /** after which level of its world (1-based) a "relámpago" level shows */
 const flashAfter = (id: string) => FLASH.find((f) => f.id === id)?.after ?? 0;
 
@@ -847,9 +853,10 @@ async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
         winModal(lv, stars, g, first ? LEVELS[0] : null, () => worldsScreen(), false, runs, false);
         return;
       }
-      const tries = opts.custom ? runs : store().tries[lv.id] ?? runs;
-      const worldWasDone = !opts.custom && !sp && levelsOfWorld(lv.world).every(done);
       const wasDone = done(lv);
+      // on a replay, "first try" means first try this time
+      const tries = opts.custom || wasDone ? runs : store().tries[lv.id] ?? runs;
+      const worldWasDone = !opts.custom && !sp && levelsOfWorld(lv.world).every(done);
       const rBefore = rank().i;
       const walletBefore = earned();
       if (!opts.custom) { setStars(lv.id, stars); notePartsUsed(lv.id, g.partsUsed); }
@@ -861,13 +868,17 @@ async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
       // solved in a way clearly different from the reference: real inventors do that
       const otherWay = !opts.custom && isOtherWay(g.mine, lv.solution);
       if (otherWay) { store().otherWay[lv.id] = true; save(); }
+      // a longer chain reaction than ever on this level: a personal record (only worth a cheer on a replay)
+      const chainN = g.chainLength, chainBefore = store().chains[lv.id] ?? 0;
+      if (!opts.custom && chainN > chainBefore) { store().chains[lv.id] = chainN; save(); }
+      const record = !opts.custom && wasDone && chainN > chainBefore && chainN >= 3 ? chainN : 0;
       if (opts.custom && !opts.testing) track('imported', 1);
       const firstExperiment = !opts.custom && !sp && !wasDone;
       const badges = checkAchievements(true);
       const rAfter = rank();
       const gained = earned() - walletBefore;
       winModal(lv, stars, g, opts.custom ? null : sp ? sp.next : LEVELS[LEVELS.indexOf(lv) + 1] ?? null, back, !!opts.testing, tries, worldNowDone, elegant ? par : 0, par,
-        { experiment: firstExperiment, badges, rankUp: rAfter.i > rBefore ? `${rAfter.icon} ${L(rAfter.name)}` : '', gained, otherWay },
+        { experiment: firstExperiment, badges, rankUp: rAfter.i > rBefore ? `${rAfter.icon} ${L(rAfter.name)}` : '', gained, otherWay, record },
         worldNowDone && hasScene(`w${lv.world}-out`) ? `w${lv.world}-out` : '');
     },
   });
@@ -892,7 +903,7 @@ function specialRewards(lv: LevelData, worldDone: boolean, after: (fn: () => voi
   return out;
 }
 
-function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | null, back: () => void, testing: boolean, tries: number, worldDone: boolean, elegantPar = 0, _par = 0, unlocks: { experiment: boolean; badges: Achievement[]; rankUp: string; gained?: number; otherWay?: boolean } = { experiment: false, badges: [], rankUp: '' }, outro = '') {
+function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | null, back: () => void, testing: boolean, tries: number, worldDone: boolean, elegantPar = 0, _par = 0, unlocks: { experiment: boolean; badges: Achievement[]; rankUp: string; gained?: number; otherWay?: boolean; record?: number } = { experiment: false, badges: [], rankUp: '' }, outro = '') {
   let closeModal = () => {};
   // when a world is completed, its story scene plays before leaving the win screen
   const close = () => { closeModal(); };
@@ -917,6 +928,7 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
     ...specialRewards(lv, worldDone, after),
     worldDone ? chip(uic('trophy'), tx('chipWorld'), 'world-r') : null,
     unlocks.experiment ? chip(uic('notebook'), tx('chipExperiment'), 'exp', () => goNotebook('experiments')) : null,
+    unlocks.record ? chip('⛓️', tx('chipRecord', { n: unlocks.record }), 'record-r') : null,
     unlocks.rankUp ? chip(uic('trophy'), unlocks.rankUp.replace(/^\S+\s/, ''), 'rank-r', () => goNotebook('badges')) : null,
     ...unlocks.badges.map((a) => chip(a.icon, L(a.name), `badge-r ${a.tier}`, () => goNotebook('badges'))),
     elegantPar ? chip(uic('toolbox'), tx('chipElegant'), 'elegant-r') : null,
@@ -986,6 +998,7 @@ function postcardInfo(lv: LevelData, stars: number, g: GameView) {
     s.otherWay?.[lv.id] ? { icon: '💡', text: T('postcardOtherWay') } : null,
     nCh ? { icon: '🎯', text: T('postcardChallenges', { a: String(nCh), b: String(chs.length) }) } : null,
     { icon: '🧩', text: g.partsUsed === 1 ? T('postcardPart1') : T('postcardParts', { n: String(g.partsUsed) }) },
+    (s.chains?.[lv.id] ?? 0) >= 4 ? { icon: '⛓️', text: tx('postcardChain', { n: s.chains[lv.id] }) } : null,
   ].filter((m): m is { icon: string; text: string } => !!m);
   const tutorial = lv.id === TUTORIAL.id;
   return {
