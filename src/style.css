@@ -92,7 +92,7 @@ textarea, input { -webkit-user-select: text; user-select: text; }
   box-shadow: 0 6px 0 var(--ink); cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px;
   transition: transform .12s;
 }
-.world:hover { transform: translateY(-4px) rotate(-1deg); }
+@media (hover: hover) and (pointer: fine) { .world:hover { transform: translateY(-4px) rotate(-1deg); } }
 .world:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
 .world.locked { filter: grayscale(.85) brightness(.95); }
 .wemoji { font-size: 58px; filter: drop-shadow(0 3px 0 rgba(0,0,0,.2)); }
@@ -109,7 +109,7 @@ textarea, input { -webkit-user-select: text; user-select: text; }
   background: var(--card); border: 4px solid var(--ink); border-radius: 22px; box-shadow: 0 5px 0 var(--ink);
   padding: 14px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer;
 }
-.lvl:hover { transform: translateY(-3px); }
+@media (hover: hover) and (pointer: fine) { .lvl:hover { transform: translateY(-3px); } }
 .lvl.locked { opacity: .55; }
 .lnum { width: 58px; height: 58px; border-radius: 50%; background: var(--wc); color: #fff; font-size: 30px; font-weight: 800; display: grid; place-items: center; border: 3px solid var(--ink); }
 .lname { font-weight: 800; font-size: 18px; text-align: center; min-height: 44px; display: grid; place-items: center; }
@@ -333,7 +333,7 @@ textarea, input { -webkit-user-select: text; user-select: text; }
 .row.center { justify-content: safe center; }
 .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
 .mode-card { border: 4px solid var(--ink); border-radius: 24px; background: #fff; box-shadow: 0 6px 0 var(--ink); padding: 18px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 6px; transition: transform .12s; }
-.mode-card:hover { transform: translateY(-4px) rotate(-.5deg); }
+@media (hover: hover) and (pointer: fine) { .mode-card:hover { transform: translateY(-4px) rotate(-.5deg); } }
 .mode-card:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
 .mode-card.expert { background: #eaf2ff; }
 .mode-card h3 { margin: 0; font-size: 26px; }
@@ -399,9 +399,9 @@ textarea, input { -webkit-user-select: text; user-select: text; }
 .album-world { margin: 18px 0 8px; font-size: 20px; }
 .album-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
 .xcard { --wc: #7bc96f; position: relative; border: 3px solid var(--ink); border-radius: 18px; background: var(--wc); color: #fff; padding: 12px; min-height: 120px; display: flex; flex-direction: column; gap: 4px; text-align: left; cursor: pointer; box-shadow: 0 4px 0 var(--ink); font: inherit; transition: transform .12s; }
-.xcard:hover { transform: translateY(-3px) rotate(-.5deg); }
+@media (hover: hover) and (pointer: fine) { .xcard:hover { transform: translateY(-3px) rotate(-.5deg); } }
 .xcard.locked { background: repeating-linear-gradient(45deg, #e9e2d3, #e9e2d3 10px, #f1ebde 10px, #f1ebde 20px); color: var(--muted); cursor: default; box-shadow: 0 4px 0 rgba(45,35,71,.4); }
-.xcard.locked:hover { transform: none; }
+@media (hover: hover) and (pointer: fine) { .xcard.locked:hover { transform: none; } }
 .xcard.tried { outline: 4px solid #06d6a0; outline-offset: 2px; }
 .xnum { font-size: 13px; font-weight: 800; opacity: .85; }
 .xicon { display: block; font-size: 34px; line-height: 1; height: 1em; } /* a fixed box: emoji fonts differ between devices */
@@ -796,7 +796,7 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 /* ---------------------------------------------------------------- board zoom: + / − / reset (bottom-left of the stage) */
 .viewctl { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 8px; z-index: 4; pointer-events: none; }
 .viewctl .btn { pointer-events: auto; width: 50px; min-width: 50px; min-height: 50px; height: 50px; font-size: 24px; touch-action: manipulation; background: #fff; opacity: .92; }
-.viewctl .btn:disabled { opacity: .45; cursor: default; box-shadow: 0 2px 0 var(--ink); transform: translateY(2px); }
+.viewctl .btn:disabled { opacity: .45; cursor: default; }
 .viewctl .btn:disabled:hover { background: #fff; }
 /* not at 1×: the way back is easy to spot */
 .viewctl.zoomed .vz-reset { background: var(--gold); opacity: 1; animation: pop .25s ease-out; }
@@ -833,7 +833,7 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 @keyframes nudge-y-back { 50% { transform: translateY(-4px); } }
 
 /* ---------------------------------------------------------------- undo / redo */
-.controls .btn:disabled { opacity: .38; cursor: default; box-shadow: 0 2px 0 var(--ink); transform: translateY(2px); }
+.controls .btn:disabled { opacity: .38; cursor: default; }
 .controls .btn:disabled:hover { background: var(--card); }
 .controls .btn.redo { margin-right: 6px; }
 
@@ -905,7 +905,7 @@ body.a11y-cb .btn.danger { background: #d55e00; }
   .toolbox.drop-remove::after { right: 50%; transform: translate(50%, -50%); }
   .controls {
     grid-column: 3; grid-row: 2; min-height: 0; overflow-y: auto; scrollbar-width: none;
-    display: grid; grid-template-columns: 48px 48px; gap: 8px; align-content: center;
+    display: grid; grid-template-columns: 48px 48px; gap: 8px; align-content: center; justify-content: center;
     padding: 4px max(6px, env(safe-area-inset-right)) 4px 6px; background: var(--paper); border-left: 3px solid var(--ink);
   }
   .controls .btn.icon, .controls .btn.speed { width: 48px; min-width: 48px; min-height: 44px; height: 44px; font-size: 20px; }
@@ -937,11 +937,13 @@ body.a11y-cb .btn.danger { background: #d55e00; }
   .mode-puzzle .gamebar { display: contents; }
   .mode-puzzle .stage { grid-row: 1; --board-top: 26px; }
   .mode-puzzle .toolwrap { grid-row: 1; padding-top: 54px; position: relative; }
-  .mode-puzzle .controls { grid-row: 1; width: var(--rcol); padding-top: 54px; align-content: start; }
+  /* first row: below 📘 💡 (top 5 px + 48 px) with the same 8 px gap as between the rows */
+  .mode-puzzle .controls { grid-row: 1; width: var(--rcol); padding-top: 61px; align-content: start; }
   .mode-puzzle .gamebar > .btn.round:first-child { position: absolute; z-index: 6; top: 5px; left: calc(env(safe-area-inset-left) + 15px); }
-  .mode-puzzle .gbtns { position: absolute; z-index: 6; top: 5px; right: max(6px, env(safe-area-inset-right)); width: 105px; display: flex; justify-content: space-between; }
+  /* the same two 48 px columns as the controls below (their box: --rcol minus the 3 px border and the side paddings) */
+  .mode-puzzle .gbtns { position: absolute; z-index: 6; top: 5px; right: max(6px, env(safe-area-inset-right)); width: calc(var(--rcol) - 9px - max(6px, env(safe-area-inset-right))); display: grid; grid-template-columns: 48px 48px; gap: 8px; justify-content: center; }
   .mode-puzzle .gbtns .btn.icon { width: 48px; min-width: 48px; }
-  .mode-puzzle .gbtns:has(> :only-child) { justify-content: safe center; }
+  .mode-puzzle .gbtns:has(> :only-child) { display: flex; justify-content: center; }
   .mode-puzzle .gtitle {
     position: absolute; z-index: 5; top: 4px; left: calc(var(--lcol) + 8px); right: calc(var(--rcol) + 8px);
     justify-content: safe center; pointer-events: none; min-width: 0; overflow: hidden;

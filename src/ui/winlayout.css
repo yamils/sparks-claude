@@ -16,7 +16,9 @@
 .win .win-gain svg { width: 16px; height: 16px; }
 
 /* the medals: flat when they only tell something, raised when they open something */
+/* the medals fill the width, so their row lines up with the buttons below (first icon on the left, Siguiente on the right) */
 .win .win-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.win .win-chips > .chip { flex: 1 1 auto; justify-content: center; }
 .win .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px 4px 6px; min-height: 44px; border: 2.5px solid rgba(45, 35, 71, .35); border-radius: 99px;
   background: #fff7e8; font: inherit; color: var(--ink); text-align: left; }
 .win button.chip { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); cursor: pointer; }

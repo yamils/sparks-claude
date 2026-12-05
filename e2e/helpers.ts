@@ -214,11 +214,72 @@ export async function spacingProblems(page: Page): Promise<string[]> {
   }, GAP);
 }
 
+/**
+ * Alignment: buttons next to each other line up. Two neighbouring controls of a similar size (one
+ * above the other, or side by side, less than ALIGN_NEAR px apart) that share neither their left edge, their middle
+ * nor their right edge (or top / middle / bottom), but miss one of them by only a few px, look
+ * crooked: that is what this reports.
+ */
+export const ALIGN_NEAR = 16;
+export async function alignmentProblems(page: Page): Promise<string[]> {
+  // the mouse out of the way: a card lifted under the pointer is not crooked
+  await page.mouse.move(1, 1);
+  await page.waitForTimeout(150);
+  return page.evaluate((NEAR) => {
+    const out: string[] = [];
+    const vis = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2 || el.closest('.hidden,[hidden],[aria-hidden="true"]')) return null;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || Number(cs.opacity) < 0.05) return null;
+      for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+        const ac = getComputedStyle(a);
+        if (ac.overflowX === 'visible' && ac.overflowY === 'visible') continue;
+        const b = a.getBoundingClientRect();
+        // partly scrolled out of sight (a sliding row): its edges are not what you see
+        if (r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1) return null;
+      }
+      const top = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)));
+      if (!top || !(el === top || el.contains(top) || top.contains(el))) return null;
+      return r;
+    };
+    const name = (el: Element) => {
+      const t = (el.textContent || el.getAttribute('aria-label') || el.getAttribute('title') || '').replace(/\s+/g, ' ').trim().slice(0, 22);
+      return `<${el.tagName.toLowerCase()}.${String((el as HTMLElement).className || '').split(' ')[0]}> "${t}"`;
+    };
+    const ctrls = [...document.querySelectorAll('button:not(.tmore), a.btn, select, [role="button"], .tool, .goal, .chip')]
+      .map((el) => ({ el, r: vis(el) })).filter((x): x is { el: Element; r: DOMRect } => !!x.r)
+      .filter((x, _i, all) => !all.some((o) => o.el !== x.el && o.el.contains(x.el)));
+    const crooked = (a: number[], b: number[]) => { const d = a.map((v, i) => Math.abs(v - b[i])); const m = Math.min(...d); return m > 1.5 && m <= 8 ? m : 0; };
+    for (let i = 0; i < ctrls.length; i++) for (let j = i + 1; j < ctrls.length; j++) {
+      const a = ctrls[i].r, b = ctrls[j].r;
+      // only buttons of the same kind (similar size): a set that should line up, not two neighbours by chance
+      const like = (u: number, v: number) => Math.min(u, v) / Math.max(u, v) >= 0.7;
+      if (!like(a.width, b.width) || !like(a.height, b.height)) continue;
+      const ix = Math.min(a.right, b.right) - Math.max(a.left, b.left), iy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      const gx = Math.max(0, b.left - a.right, a.left - b.right), gy = Math.max(0, b.top - a.bottom, a.top - b.bottom);
+      // one above the other: a column
+      if (ix > 0.5 * Math.min(a.width, b.width) && gy < NEAR) {
+        const m = crooked([a.left, a.left + a.width / 2, a.right], [b.left, b.left + b.width / 2, b.right]);
+        if (m) out.push(`column off by ${m.toFixed(1)}px: ${name(ctrls[i].el)} and ${name(ctrls[j].el)}`);
+      }
+      // side by side: a row
+      if (iy > 0.5 * Math.min(a.height, b.height) && gx < NEAR) {
+        const m = crooked([a.top, a.top + a.height / 2, a.bottom], [b.top, b.top + b.height / 2, b.bottom]);
+        if (m) out.push(`row off by ${m.toFixed(1)}px: ${name(ctrls[i].el)} and ${name(ctrls[j].el)}`);
+      }
+    }
+    return [...new Set(out)];
+  }, ALIGN_NEAR);
+}
+
 export async function expectFits(page: Page, what: string) {
   await settle(page);
   // fits without scrolling, and every control has room around it (spacingProblems)
   const sp = await spacingProblems(page);
-  const problems = [...await fitProblems(page), ...sp];
+  const al = await alignmentProblems(page);
+  if (process.env.ALIGN && al.length) appendFileSync(process.env.ALIGN, `## ${test.info().project.name} · ${what}\n${al.map((x) => '  ' + x).join('\n')}\n`);
+  const problems = [...await fitProblems(page), ...sp, ...al];
   if (process.env.GAPS) {
     if (sp.length) appendFileSync(process.env.GAPS, `## ${page.viewportSize()!.width}x${page.viewportSize()!.height} ${test.info().project.name} · ${what}\n${sp.map((x) => '  ' + x).join('\n')}\n`);
   }
