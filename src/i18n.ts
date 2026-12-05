@@ -176,7 +176,7 @@ const S = {
   modeExpertFor: { es: 'Para grandes y expertos', en: 'For grown-ups and experts', pt: 'Para adultos e experts' },
   modeChangeLater: { es: 'Lo podés cambiar cuando quieras en Ajustes.', en: 'You can change this anytime in Settings.', pt: 'Você pode mudar quando quiser em Configurações.' },
   playMode: { es: 'Modo de juego', en: 'Play mode', pt: 'Modo de jogo' },
-  dedication: { es: 'Versión de prueba · Armado por Yamil Santoro, con amor, para Clara y Benicio 💛', en: 'Test version · Made with love by Yamil Santoro for Clara and Benicio 💛', pt: 'Versão de teste · Feito com amor por Yamil Santoro para Clara e Benicio 💛' },
+  dedication: { es: 'Armado por Yamil Santoro, con amor, para Clara y Benicio 💛', en: 'Made with love by Yamil Santoro for Clara and Benicio 💛', pt: 'Feito com amor por Yamil Santoro para Clara e Benicio 💛' },
   air: { es: 'Aire', en: 'Air', pt: 'Ar' },
   airNormal: { es: 'Aire normal', en: 'Normal air', pt: 'Ar normal' },
   airVacuum: { es: 'Sin aire (vacío)', en: 'No air (vacuum)', pt: 'Sem ar (vácuo)' },

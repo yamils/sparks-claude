@@ -36,7 +36,7 @@ const W = {
 /** the version line at the bottom of Settings (testers quote it in their feedback) */
 /** short lists per tab: a long one would shrink the whole panel on landscape phones */
 const SOUND_TAB = { es: 'Sonido', en: 'Sound', pt: 'Som' };
-const VERSION_LABEL = { es: 'Versión de prueba', en: 'Test version', pt: 'Versão de teste' };
+const VERSION_LABEL = { es: 'Versión', en: 'Version', pt: 'Versão' };
 const w = (k: keyof typeof W, vars: Record<string, string> = {}) => L(W[k]).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
 
 export function settingsModal(tab = 0) {

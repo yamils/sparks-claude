@@ -1,5 +1,20 @@
 # Camino a la tienda (Android primero)
 
+## 0. Publicar la versión 1.0, en orden
+
+El juego, la app de Android, la ficha (es, en, pt-BR), los gráficos y la política de privacidad ya están listos (versión **1.0.0**). Lo que falta lo tiene que hacer una persona, porque usa tus cuentas:
+
+1. **Cuenta de desarrollador de Google Play** (play.google.com/console): pago único de USD 25 y verificación de identidad.
+   - Si es una cuenta **personal**, Google pide una **prueba cerrada** antes de poder publicar: al momento de escribir esto, al menos 12 testers durante 14 días seguidos. Una cuenta de **organización** (necesita número D-U-N-S) no lo pide. Revisá lo que diga la consola.
+2. **Clave de firma**: crearla y cargar los 4 *secrets* en GitHub (sección 2.6). Desde la siguiente corrida de *App de Android*, el AAB firmado queda en el artifact `taller-aab-play`.
+3. **Crear la app** en Play Console: nombre *El Taller de Yamil: Física*, idioma predeterminado español (Latinoamérica, es-419), gratis. El identificador `com.tallerdeyamil.app` queda fijo para siempre con la primera subida.
+4. **Formularios** de la sección 2.4 y **ficha** con los textos de `docs/store/FICHA.md` y los gráficos de `docs/store/play/` (sumá las traducciones en inglés y portugués de Brasil).
+5. **Prueba cerrada**: subí el AAB, sumá los testers (familias amigas, con su cuenta de Google) y mandales el enlace de la prueba. Pediles que lo jueguen varios días.
+6. **Producción**: con la prueba cumplida, pasá la versión a Producción. La revisión de las apps del programa Familias puede tardar varios días.
+7. Opcional, cuando quieras: **Google Play Juegos** para guardar en la nube (sección 3.1).
+
+Para cada actualización: subí `versionName` en `package.json` y `android/app/build.gradle`, hacé push a `main` y subí el nuevo AAB (el `versionCode` sube solo).
+
 ## 1. Nombre definitivo
 
 El nombre es **El Taller de Yamil** (inglés: *Yamil’s Workshop*; portugués: *A Oficina do Yamil*): el taller es del Abuelo Yamil, el inventor que construyó a Chispa. Antes era "El Taller de Chispa", que queda como alternativa. Antes de gastar en diseño o marketing hay que elegir un nombre y confirmar que esté libre. Algunas alternativas originales:
@@ -140,7 +155,7 @@ En la app de Android, un adulto puede guardar el avance de todos los jugadores d
 - Portada del tráiler: `portada-video.png`.
 - Las capturas sin títulos están en `docs/prensa/capturas/`.
 
-**Política de privacidad**: publicar `privacidad.html`, que ya está en el sitio: `https://yamils.github.io/sparks-claude/privacidad.html`. Antes de publicar hay que completar el correo de contacto.
+**Política de privacidad**: `https://yamils.github.io/sparks-claude/privacidad.html` (ya publicada, con el correo de contacto).
 
 **Cuestionarios de la tienda**: clasificación de contenido (sin violencia ni compras), seguridad de los datos ("no se recolectan datos") y público objetivo.
 
