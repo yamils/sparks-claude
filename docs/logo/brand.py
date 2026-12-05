@@ -52,8 +52,9 @@ def layered(d, fill, sw, shadow, outline=INK, evenodd=False):
     return s
 
 
-def mark(style='color', small=True, line='EL TALLER DE', after='', below=False, label='El Taller de Yamil'):
-    """the logo. style: color | dark | ink | white. small: with the "EL TALLER DE" line"""
+def mark(style='color', small=True, line='EL TALLER DE', after='', below=False, label='El Taller de Yamil', inline=None):
+    """the logo. style: color | dark | ink | white. small: with the "EL TALLER DE" line.
+    inline: 'left' / 'right' puts that line on the same baseline as the name (one-line logo, for headers)"""
     flat = style in ('ink', 'white')
     one = INK if style == 'ink' else WHITE
     sw = 0 if flat else SIZE * 0.12
@@ -61,15 +62,23 @@ def mark(style='color', small=True, line='EL TALLER DE', after='', below=False, 
     h = lh + 6
     left = 24 + (0 if flat else sw / 2)
     R = h * 0.35
-    cx = left + R
+    FS_IN, GAP_IN = 60, 30
+    lw_in = glyph_w(line, FS_IN, 800, TRACK) if small and inline else 0
+    cx = left + (lw_in + GAP_IN if inline == 'left' else 0) + R
     wd, R = wrench_d(cx, BASE - h, h)
     word_x = cx + R + 8
     word, w = text_path('amil' + after, word_x, BASE, SIZE, 800)
     right = word_x + w
     total = right - left
+    end = right + GAP_IN + lw_in if inline == 'right' else right
     body = ''
     top = BASE - h
-    if small:
+    if small and inline:
+        fs = FS_IN
+        sd, _ = text_path(line, left if inline == 'left' else right + GAP_IN, BASE, fs, 800, TRACK)
+        body += f'<path d="{sd}" fill="{one if flat else (PAPER if style == "dark" else INK)}"/>'
+        top = BASE - h - h * 0.12
+    elif small:
         fs = min(total / glyph_w(line, 1, 800, TRACK), 58)
         lw = glyph_w(line, fs, 800, TRACK)
         if below:  # under the name, right-aligned with it
@@ -91,7 +100,7 @@ def mark(style='color', small=True, line='EL TALLER DE', after='', below=False, 
         body += layered(word, GOLD, sw, ORANGE)
     pad = 24
     x0, y0 = left - pad - sw / 2, top - pad - sw / 2
-    x1, y1 = right + pad + SIZE * 0.1, BASE + pad + SIZE * 0.12 + ((18 + fs * 0.72) if small and below else 0)
+    x1, y1 = end + pad + SIZE * 0.1, BASE + pad + SIZE * 0.12 + ((18 + fs * 0.72) if small and below and not inline else 0)
     bg = f'<rect x="{x0:.0f}" y="{y0:.0f}" width="{x1 - x0:.0f}" height="{y1 - y0:.0f}" fill="{INK}"/>' if style == 'dark' else ''
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.0f} {y0:.0f} {x1 - x0:.0f} {y1 - y0:.0f}" '
             f'width="{x1 - x0:.0f}" height="{y1 - y0:.0f}" role="img" aria-label="{label}">{bg}{body}</svg>')
@@ -123,6 +132,9 @@ if __name__ == '__main__':
         'logo-compacto-una-tinta.svg': mark('ink', small=False),
         'logo-color-pt.svg': mark('color', line='A OFICINA DO', label='A Oficina do Yamil'),
         'logo-color-en.svg': mark('color', line='WORKSHOP', after='’s', below=True, label='Yamil’s Workshop'),
+        'logo-linea-color.svg': mark('color', inline='left'),
+        'logo-linea-color-pt.svg': mark('color', line='A OFICINA DO', inline='left', label='A Oficina do Yamil'),
+        'logo-linea-color-en.svg': mark('color', line='WORKSHOP', after='’s', inline='right', label='Yamil’s Workshop'),
         'emblema-color.svg': emblem('color'),
         'emblema-una-tinta.svg': emblem('ink'),
         'emblema-blanco.svg': emblem('white'),

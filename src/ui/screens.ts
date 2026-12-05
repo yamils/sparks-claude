@@ -1,7 +1,7 @@
 import './winextras.css';
 import './winlayout.css';
 import { uic } from './uiIcons';
-import { logoLetters } from './brand';
+import { logoImg } from './brand';
 import type { UiIcon } from './uiIcons';
 import { audio } from '../audio';
 import type { CustomLevel, LevelData } from '../core/types';
@@ -638,18 +638,9 @@ export function titleScreen() {
   if (needsFreshStartOffer()) setTimeout(freshStartOffer, 400);
 }
 
-/**
- * The game's logo, drawn like the intro animation's title (white letters, ink outline, orange
- * shadow): one line, the last word big ("El Taller de" + CHISPA). Letters drop in one by one.
- */
+/** The game's logo on the cover: one line over the menu, popping in. */
 function homeLogo() {
-  const words = T('appName').split(' ');
-  const last = words.pop()!;
-  let n = 0;
-  const letters = (txt: string) => { const base = n; n += txt.length; return logoLetters(txt, (k) => 0.05 + (base + k) * 0.035); };
-  return h('h1', { class: 'home-logo', 'aria-label': T('appName') },
-    h('span', { class: 'lg-top', 'aria-hidden': 'true' }, ...letters(words.join(' '))),
-    h('span', { class: 'lg-main', 'aria-hidden': 'true' }, ...letters(last)));
+  return h('h1', { class: 'home-logo' }, logoImg('line', 'il'));
 }
 
 /** The ⚙️ corner menu: settings, fullscreen, install, backup and (behind the parental gate) the families section. */

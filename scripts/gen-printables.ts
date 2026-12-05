@@ -16,6 +16,10 @@ const font = (f: string) => b64(`node_modules/@fontsource/${f}`, 'font/woff2');
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 const QR = await qrDataUri();
+// the game's logo (docs/logo): wherever the name is a title or a signature, it is the logo
+const LOGO = b64('docs/logo/final/logo-color.svg', 'image/svg+xml');
+const LOGO_LINE = b64('docs/logo/final/logo-linea-color.svg', 'image/svg+xml');
+const sign = (text: string) => `<div class="foot"><img class="foot-logo" src="${LOGO_LINE}" alt="El Taller de Yamil"><span>${text}</span></div>`;
 const CSS = `${QR_CSS}
 
 @font-face{font-family:B;font-weight:800;src:url(${font('baloo-2/files/baloo-2-latin-800-normal.woff2')})}
@@ -26,7 +30,10 @@ body{font-family:N;font-weight:700;color:#2d2347;-webkit-print-color-adjust:exac
 .page{width:100%;height:100vh;page-break-after:always;position:relative;overflow:hidden}
 .page:last-child{page-break-after:auto}
 h1,h2,h3,.b{font-family:B;font-weight:800}
-.foot{position:absolute;bottom:6mm;left:0;right:0;text-align:center;font-size:9pt;opacity:.6}
+.foot{position:absolute;bottom:5mm;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:3mm;font-size:9pt}
+.foot span{opacity:.6}
+.foot-logo{height:7mm;width:auto}
+.dip-logo{height:16mm;width:auto;margin-bottom:2mm}
 `;
 
 async function pdf(name: string, html: string, landscape = false) {
@@ -53,7 +60,8 @@ const diplomas = WORLDS.map((w) => `
   <div class="frame">
     <img class="art" src="${art(w.n)}">
     <div class="txt">
-      <div class="kicker">Diploma del Taller de Yamil · Mundo ${w.n}</div>
+      <img class="dip-logo" src="${LOGO}" alt="El Taller de Yamil">
+      <div class="kicker">Diploma · Mundo ${w.n}</div>
       <h1>${esc(w.name.es)}</h1>
       <p class="for">Este diploma es para</p>
       <div class="name"></div>
@@ -89,8 +97,8 @@ const cards = LEVELS.map((lv, i) => {
   </article>`;
 });
 const pages: string[] = [];
-for (let i = 0; i < cards.length; i += 2) pages.push(`<section class="page nb">${cards.slice(i, i + 2).join('')}<div class="foot">El Taller de Yamil · Cuaderno de experimentos</div><img class="mini-qr" src="${QR}" alt=""></section>`);
-const cover = `<section class="page cover"><img src="${b64('src/assets/story/prologue.webp', 'image/webp')}"><h1>Mi cuaderno de experimentos</h1><p>${cards.length} experimentos del Taller de Yamil para probar en casa.<br>Cada vez que ganás un invento, buscá su ficha, probala con alguien grande y anotá qué pasó.</p><div class="who">Este cuaderno es de: <span></span></div><div class="cover-qr">${qrBlock(QR, 'Escaneá y jugá', '26mm')}</div></section>`;
+for (let i = 0; i < cards.length; i += 2) pages.push(`<section class="page nb">${cards.slice(i, i + 2).join('')}${sign('Cuaderno de experimentos')}<img class="mini-qr" src="${QR}" alt=""></section>`);
+const cover = `<section class="page cover"><img src="${b64('src/assets/story/prologue.webp', 'image/webp')}"><img class="cover-logo" src="${LOGO}" alt="El Taller de Yamil"><h1>Mi cuaderno de experimentos</h1><p>${cards.length} experimentos del Taller de Yamil para probar en casa.<br>Cada vez que ganás un invento, buscá su ficha, probala con alguien grande y anotá qué pasó.</p><div class="who">Este cuaderno es de: <span></span></div><div class="cover-qr">${qrBlock(QR, 'Escaneá y jugá', '26mm')}</div></section>`;
 const NB_CSS = `<style>
 .cover{position:relative;background:#ffd166;padding:16mm;display:flex;flex-direction:column;gap:8mm;text-align:center}
 .cover > img{width:100%;border:1.5mm solid #2d2347;border-radius:8mm}
@@ -98,6 +106,7 @@ const NB_CSS = `<style>
 .cover p{font-size:15pt;line-height:1.45}
 .cover .who{font-size:16pt;display:flex;gap:4mm;align-items:end}.cover .who span{flex:1;border-bottom:.8mm dashed #2d2347;height:12mm}
 .cover .cover-qr{display:flex;justify-content:center}
+.cover .cover-logo{display:block;height:30mm;width:auto;margin:4mm auto 0;border:0;border-radius:0}
 .mini-qr{position:absolute;right:5mm;bottom:1.5mm;width:13mm;height:13mm;padding:1.6mm;background:#fff;box-sizing:content-box}
 .nb{position:relative;padding:10mm 12mm 14mm;display:grid;grid-template-rows:1fr 1fr;gap:8mm;background:#fff}
 .card{border:1mm solid #2d2347;border-radius:6mm;padding:6mm 7mm;display:flex;flex-direction:column;gap:3.5mm;background:#fff7e8;border-top:6mm solid var(--c)}
@@ -113,9 +122,9 @@ const NB_CSS = `<style>
 
 // ---------------------------------------------------------------- colouring + stickers
 const COLOR = [['chispa', 'Chispa arma un invento'], ['tornillo', 'Tornillo y la pelota'], ['rulo', 'Rulo prende la luz'], ['pipa', 'Pipa y el ventilador']];
-const coloring = COLOR.map(([id, t]) => `<section class="page col"><h2>${t}</h2><img src="${b64(`docs/imprimibles/arte/colorear-${id}.png`, 'image/png')}"><div class="foot">El Taller de Yamil · ¡Pintalo como quieras!</div><div class="col-qr">${qrBlock(QR, 'Escaneá y jugá', '18mm')}</div></section>`).join('');
+const coloring = COLOR.map(([id, t]) => `<section class="page col"><h2>${t}</h2><img src="${b64(`docs/imprimibles/arte/colorear-${id}.png`, 'image/png')}">${sign('¡Pintalo como quieras!')}<div class="col-qr">${qrBlock(QR, 'Escaneá y jugá', '18mm')}</div></section>`).join('');
 const COL_CSS = `<style>.col{padding:12mm;display:flex;flex-direction:column;align-items:center;gap:6mm}.col h2{font-size:26pt}.col img{flex:1;min-height:0;max-width:100%;object-fit:contain}.col .qr img{flex:none}.col .col-qr{position:absolute;right:8mm;bottom:8mm}</style>`;
-const stickers = `<section class="page col"><h2>Mis stickers del Taller</h2><img src="${b64('docs/imprimibles/arte/stickers.jpg', 'image/jpeg')}"><div class="foot">Imprimí en papel autoadhesivo y recortá por el borde blanco</div><div class="col-qr">${qrBlock(QR, 'Escaneá y jugá', '18mm')}</div></section>`;
+const stickers = `<section class="page col"><h2>Mis stickers del Taller</h2><img src="${b64('docs/imprimibles/arte/stickers.jpg', 'image/jpeg')}">${sign('Imprimí en papel autoadhesivo y recortá por el borde blanco')}<div class="col-qr">${qrBlock(QR, 'Escaneá y jugá', '18mm')}</div></section>`;
 
 await pdf('diplomas.pdf', DIP_CSS + diplomas, true);
 await pdf('cuaderno-de-experimentos.pdf', NB_CSS + cover + pages.join(''));

@@ -6,6 +6,7 @@ La **Y** de Yamil es una llave inglesa y de sus mordazas salta la chispa. Tipogr
 - `final/*.svg`: vectores (para imprenta, web y Canva).
   - `logo-color`, `logo-fondo-oscuro`, `logo-una-tinta`, `logo-blanco`: logo principal.
   - `logo-compacto-*`: solo «Yamil», para espacios angostos.
+  - `logo-linea-color*`: en una sola línea («EL TALLER DE» al lado de «Yamil»), para encabezados.
   - `logo-color-pt`, `logo-color-en`: «A Oficina do Yamil» y «Yamil’s Workshop».
   - `emblema-*`: la llave sola (avatar, favicon, sellos).
 - `final/png/`: PNG con fondo transparente en varios tamaños y `avatar-redes-400.png`.
@@ -19,7 +20,7 @@ La **Y** de Yamil es una llave inglesa y de sus mordazas salta la chispa. Tipogr
 | Oro chispa | `#FFD166` |
 | Papel | `#FFF7E8` |
 
-En el juego, el título de la portada y de la animación de entrada usan la misma llave (`src/assets/brand/y-llave.svg`, `src/ui/brand.ts`). La imagen destacada de Google Play la arma `scripts/store-art/feature.cjs` con estos SVG.
+**Regla: donde el nombre del juego aparece como título o firma, va el logo, no el texto.** En el juego: la portada (en una línea), la animación de entrada (apilado), la postal y el cierre de los videos (`src/ui/brand.ts`, `src/assets/brand/`). En la web: presentación, guía docente, privacidad y la página de los QR (`public/logo.svg`). En las piezas: imagen destacada, capturas de la ficha, póster y publicaciones (`scripts/store-art/`), y los imprimibles (`scripts/gen-printables.ts`). En las frases (por ejemplo «El Taller de Yamil es un juego para chicos…») el nombre queda escrito.
 
 Para regenerar todo:
 

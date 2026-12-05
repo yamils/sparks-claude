@@ -1,19 +1,33 @@
-// The logo's letters (docs/logo): the Y of "Yamil" is an open-end wrench with a spark leaping out
-// of its jaws, and the name is in the brand gold. Used by the home title and the intro title.
+// The game's logo (docs/logo): the Y of "Yamil" is an open-end wrench with a spark leaping out of
+// its jaws. Wherever the game's name shows as a title or a signature, it is this picture, never
+// plain text. Two shapes: one line (headers) and stacked (big moments), in Spanish, English and
+// Portuguese.
+import { T, getLang } from '../i18n';
 import { h } from './dom';
-import wrenchY from '../assets/brand/y-llave.svg?raw';
+import lineEs from '../assets/brand/logo-linea-es.svg?url';
+import lineEn from '../assets/brand/logo-linea-en.svg?url';
+import linePt from '../assets/brand/logo-linea-pt.svg?url';
+import stackEs from '../assets/brand/logo-es.svg?url';
+import stackEn from '../assets/brand/logo-en.svg?url';
+import stackPt from '../assets/brand/logo-pt.svg?url';
 
-/**
- * The letters of `txt` as drop-in spans (class "il"), with the brand treatment of "Yamil".
- * `delay(i)` gives each letter its animation delay in seconds.
- */
-export function logoLetters(txt: string, delay: (i: number) => number) {
-  const at = txt.indexOf('Yamil');
-  return [...txt].map((ch, i) => {
-    const inName = at >= 0 && i >= at && i < at + 5;
-    const style = { animationDelay: `${delay(i)}s` };
-    if (inName && i === at) return h('span', { class: 'il yam wrench-y', style, html: wrenchY });
-    if (ch === ' ') return h('span', { class: 'il sp', style }, '\u00a0');
-    return h('span', { class: `il${inName ? ' yam' : ''}`, style }, ch);
-  });
+export type LogoShape = 'line' | 'stack';
+
+/** the logo's file for the current language */
+export function logoUrl(shape: LogoShape = 'line') {
+  const lang = getLang();
+  if (shape === 'stack') return lang === 'en' ? stackEn : lang === 'pt' ? stackPt : stackEs;
+  return lang === 'en' ? lineEn : lang === 'pt' ? linePt : lineEs;
 }
+
+/** the logo as an image; its alt text is the game's name */
+export const logoImg = (shape: LogoShape = 'line', cls = '') =>
+  h('img', { class: `logo-img ${cls}`.trim(), src: logoUrl(shape), alt: T('appName'), draggable: 'false', decoding: 'async' }) as HTMLImageElement;
+
+/** the logo for drawing on a canvas (postcard): null if it can't load */
+export const logoPicture = (shape: LogoShape = 'line') => new Promise<HTMLImageElement | null>((res) => {
+  const i = new Image();
+  i.onload = () => res(i);
+  i.onerror = () => res(null);
+  i.src = logoUrl(shape);
+});

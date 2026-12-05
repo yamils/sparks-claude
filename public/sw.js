@@ -7,7 +7,7 @@
 // one cache per build: the build writes its own id here (see precacheManifest() in vite.config.ts),
 // so every deploy changes this file, the browser installs the new worker and precaches the new files
 const CACHE = 'chispa-__BUILD__';
-const SHELL = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './privacidad.html'];
+const SHELL = ['./', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './privacidad.html', './logo.svg'];
 const PAGE = new URL('./', self.location).href;
 
 async function currentAssets() {

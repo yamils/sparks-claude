@@ -5,6 +5,7 @@ import type { Path } from '../core/learn';
 import { LOCALE, T, getLang } from '../i18n';
 import { THEMES } from '../render/renderer';
 import { chispaSVG } from '../render/mascot';
+import { logoPicture } from './brand';
 import { star } from '../render/art';
 import { isNative, shareImageNative } from '../native';
 import { adultGate } from './gate';
@@ -142,7 +143,7 @@ export async function drawPostcard(cv: HTMLCanvasElement, board: HTMLCanvasEleme
   cv.width = w; cv.height = hh;
   const c = cv.getContext('2d')!;
   try { await Promise.all([document.fonts.load(`800 40px 'Baloo 2'`), document.fonts.load(`700 20px 'Nunito'`)]); } catch { /* system fonts */ }
-  const chispa = await chispaImage();
+  const [chispa, logo] = await Promise.all([chispaImage(), logoPicture('line')]);
   drawFrame(c, info.theme);
 
   // header: level chip + name
@@ -203,11 +204,15 @@ export async function drawPostcard(cv: HTMLCanvasElement, board: HTMLCanvasEleme
   c.font = `700 24px ${TEXT}`;
   c.fillStyle = '#6b6385';
   c.fillText(info.date.toLocaleDateString(LOCALE[getLang()], { day: 'numeric', month: 'long', year: 'numeric' }), 80, by3);
-  c.textAlign = 'right';
-  c.font = `800 26px ${DISPLAY}`;
-  c.fillStyle = PRIMARY;
-  c.fillText(`⚡ ${T('appName')}`, w - 80, by3);
-  c.textAlign = 'left';
+  // the game's signature: its logo (one line), bottom right
+  if (logo) {
+    const lh = 52, lw = (logo.width / logo.height) * lh;
+    c.drawImage(logo, w - 80 - lw, by3 - lh * 0.72, lw, lh);
+  } else {
+    c.textAlign = 'right'; c.font = `800 26px ${DISPLAY}`; c.fillStyle = PRIMARY;
+    c.fillText(T('appName'), w - 80, by3);
+    c.textAlign = 'left';
+  }
 }
 
 export async function makePostcard(g: GameView, info: PostcardInfo): Promise<Blob | null> {

@@ -2,7 +2,7 @@ import { T } from '../i18n';
 import { chispaSVG } from '../render/mascot';
 import { store } from '../storage';
 import { h } from './dom';
-import { logoLetters } from './brand';
+import { logoImg } from './brand';
 
 /**
  * Opening animation (≈3 s, tap to skip): a bolt of lightning strikes, a gear spins up,
@@ -15,7 +15,6 @@ export function playIntro(done: () => void) {
   try { seen = sessionStorage.getItem('chispa.intro') === '1'; sessionStorage.setItem('chispa.intro', '1'); } catch { /* ignore */ }
   if (calm || seen) return done();
   const title = T('appName');
-  const letters = logoLetters(title, (i) => 1.75 + i * 0.045);
   const sparks = Array.from({ length: 22 }, (_, i) => {
     const a = (i / 22) * Math.PI * 2;
     const d = 140 + (i % 3) * 50;
@@ -30,7 +29,7 @@ export function playIntro(done: () => void) {
       h('div', { class: 'intro-gear', html: gearSVG() }),
       h('div', { class: 'intro-chispa', html: chispaSVG(180, 'happy') }),
       ...sparks),
-    h('h1', { class: 'intro-title' }, ...letters),
+    h('h1', { class: 'intro-title' }, logoImg('stack', 'il')),
     h('p', { class: 'intro-tag' }, T('tagline')),
     h('button', { class: 'intro-skip', 'aria-label': T('skip') }, T('skip')));
   let finished = false;

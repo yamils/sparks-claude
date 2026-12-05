@@ -642,14 +642,14 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 @keyframes popout { 0% { transform: translateY(40px) scale(0); } 60% { transform: translateY(-30px) scale(1.12, .92); } 80% { transform: translateY(0) scale(.94, 1.06); } 100% { transform: translateY(-6px) scale(1); } }
 .ispark { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; background: #ffd60a; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); opacity: 0; animation: burst .8s ease-out forwards; }
 @keyframes burst { 0% { opacity: 1; transform: translate(0, 0) scale(.4); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.4) rotate(160deg); } }
-.intro-title { position: absolute; top: 62%; margin: 0; font-size: clamp(34px, 7vw, 72px); white-space: nowrap; }
-.intro-title .il { white-space: pre; }
+.intro-title { position: absolute; top: 52%; margin: 0; line-height: 0; }
+.intro-title .logo-img { display: block; height: clamp(84px, 21vh, 200px); width: auto; filter: drop-shadow(0 0 18px rgba(255, 247, 232, .85)); }
 .il { display: inline-block; opacity: 0; transform: translateY(-60px); animation: drop .5s cubic-bezier(.3,1.7,.5,1) forwards; }
 @keyframes drop { to { opacity: 1; transform: none; } }
-.intro-tag { position: absolute; top: calc(62% + clamp(48px, 9vw, 90px)); margin: 0; color: #2d2347; font-weight: 800; font-size: clamp(16px, 2.4vw, 24px); opacity: 0; animation: tagin .5s 2.6s forwards; }
+.intro-tag { position: absolute; top: calc(52% + clamp(84px, 21vh, 200px) + 10px); margin: 0; color: #2d2347; font-weight: 800; font-size: clamp(16px, 2.4vw, 24px); opacity: 0; animation: tagin .5s 2.6s forwards; }
 @keyframes tagin { to { opacity: 1; } }
 .intro-skip { position: absolute; right: 16px; bottom: calc(14px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.18); color: #fff; border: 2px solid rgba(255,255,255,.6); border-radius: 99px; padding: 6px 16px; font: inherit; font-weight: 800; }
-@media (max-height: 560px) { .intro-stage { transform: scale(.7); margin-top: -90px; } .intro-title { top: 58%; } }
+@media (max-height: 560px) { .intro-stage { transform: scale(.7); margin-top: -90px; } .intro-title { top: 54%; } .intro-title .logo-img { height: clamp(60px, 21vh, 120px); } .intro-tag { top: calc(54% + clamp(60px, 21vh, 120px) + 8px); } }
 
 /* ---------------------------------------------------------------- v7: visual polish */
 #app > .screen, #app > .game { animation: screenin .35s ease-out; }
@@ -1075,14 +1075,8 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 .home-foot { position: absolute; left: 0; right: 0; bottom: 0; height: var(--foot); align-items: flex-start; padding: 0 12px; }
 
 /* the logo: the intro's title (white letters, ink outline, orange + ink drop) on one line, the last word big */
-.home-logo, .intro-title { color: #fff; letter-spacing: .03em; text-shadow: .045em .06em 0 #ff8c42, .08em .11em 0 var(--ink); }
-.home-logo .il, .intro-title .il { -webkit-text-stroke: .15em var(--ink); paint-order: stroke fill; }
 .home-logo { margin: 0; display: flex; align-items: baseline; gap: .3em; font-family: var(--font-display); font-weight: 800; line-height: 1; white-space: nowrap; pointer-events: none; }
-.home-logo .lg-top { font-size: 27px; letter-spacing: .07em; }
-.home-logo .lg-main { font-size: 50px; letter-spacing: .04em; }
-.home-logo .lg-top .il { -webkit-text-stroke-width: .17em; }
 .home-logo .il { animation-duration: .55s; }
-.home-logo .il.sp { width: .28em; }
 .a11y-calm .home-logo .il { animation: none; opacity: 1; transform: none; }
 
 /* the menu panel */
@@ -1164,9 +1158,7 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 @media (max-height: 430px) {
   .screen.home { --cw: 108px; --hw: calc(var(--cw) + 160px); --pw: 540px; --foot: 22px; }
   .home-top { padding-top: calc(4px + env(safe-area-inset-top)); }
-  .home-logo .lg-top { font-size: 23px; }
-  .home-logo .lg-main { font-size: 42px; }
-  .home-main { padding-top: 4px; padding-bottom: 4px; }
+      .home-main { padding-top: 4px; padding-bottom: 4px; }
   .home-panel { gap: 8px; padding: 9px; border-radius: 22px; }
   .hero { padding: 6px; gap: 10px; border-radius: 17px; }
   .hero-title { font-size: 30px; }
@@ -1185,9 +1177,7 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 /* small phones (≈ 360 px tall) */
 @media (max-height: 380px) {
   .screen.home { --cw: 92px; --hw: calc(var(--cw) + 148px); }
-  .home-logo .lg-top { font-size: 20px; }
-  .home-logo .lg-main { font-size: 36px; }
-  .home-panel { gap: 7px; padding: 8px; }
+      .home-panel { gap: 7px; padding: 8px; }
   .hero-title { font-size: 27px; }
   .host-say { font-size: 13px; }
   .host-bubble { padding: 5px 10px; }
@@ -1197,9 +1187,7 @@ body.a11y-cb .btn.danger { background: #d55e00; }
   .screen.home { --cw: 200px; --hw: calc(var(--cw) + 260px); --pw: 760px; --foot: 44px; }
   .home-top { padding-top: calc(10px + env(safe-area-inset-top)); }
   .home-main { padding-top: 14px; }
-  .home-logo .lg-top { font-size: 44px; }
-  .home-logo .lg-main { font-size: 92px; }
-  .home-panel { gap: 14px; padding: 16px; }
+      .home-panel { gap: 14px; padding: 16px; }
   .hero { padding: 10px; gap: 16px; }
   .hero-title { font-size: 44px; }
   .hero-kicker { font-size: 17px; }
@@ -1311,11 +1299,6 @@ svg.chispa { overflow: visible; }
   .ob-name .row.center .btn.ghost { white-space: nowrap; flex: none; padding-inline: 8px; }
 }
 
-/* the logo's "Yamil" (src/ui/brand.ts, docs/logo): gold letters and a wrench for the Y */
-.home-logo .il.yam, .intro-title .il.yam { color: var(--gold); }
-.il.wrench-y { width: .6em; height: .93em; vertical-align: -.06em; margin-right: -.03em; -webkit-text-stroke: 0;
-  filter: drop-shadow(.045em .06em 0 #ff8c42) drop-shadow(.035em .05em 0 var(--ink)); }
-.il.wrench-y svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .chain-best { display: inline-flex; align-items: center; margin-left: 10px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 99px; background: #e3f1ff; font: 800 14px/1.6 var(--font-display); vertical-align: middle; }
 /* record sheet: two formats, drawn as their shapes */
 .rec-formats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
@@ -1325,3 +1308,10 @@ svg.chispa { overflow: visible; }
 .rf-shape { flex: none; border: 3px solid currentColor; border-radius: 6px; }
 .rf-shape.wide { width: 44px; height: 26px; }
 .rf-shape.tall { width: 24px; height: 40px; }
+
+/* the game's logo (src/ui/brand.ts): a picture wherever the name is a title */
+.logo-img { display: block; width: auto; max-width: 100%; user-select: none; -webkit-user-drag: none; }
+.home-logo .logo-img { height: 76px; filter: drop-shadow(0 0 10px rgba(255, 255, 255, .7)); animation-duration: .55s; }
+@media (max-height: 430px) { .home-logo .logo-img { height: 66px; } }
+@media (max-height: 380px) { .home-logo .logo-img { height: 54px; } }
+@media (min-height: 600px) and (min-width: 1000px) { .home-logo .logo-img { height: 124px; } }

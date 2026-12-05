@@ -11,19 +11,22 @@ const CSS = `@font-face{font-family:B;font-weight:800;src:url(${font('baloo-2/fi
 .pill{display:inline-block;background:#fff7e8;border:5px solid #2d2347;border-radius:999px;padding:12px 28px;box-shadow:0 7px 0 #2d2347}
 .art{display:block;width:100%;border:6px solid #2d2347;border-radius:28px;object-fit:cover}`;
 const art = (n) => b64(`src/assets/story/${n}.webp`, 'image/webp');
+// the game's logo (docs/logo), on a paper card so it reads over any colour
+const LOGO = fs.readFileSync(R + 'docs/logo/final/logo-color.svg', 'utf8').replace(/width="\d+" height="\d+"/, 'style="width:100%;height:auto;display:block"');
+const logoCard = (w) => `<div style="width:${w}px;background:#fff7e8;border:6px solid #2d2347;border-radius:44px;padding:22px 40px 26px;box-shadow:0 10px 0 #2d2347;transform:rotate(-3deg)">${LOGO}</div>`;
 const shot = (n) => b64(`docs/prensa/capturas/${n}.jpg`, 'image/jpeg');
 const out = R + 'docs/prensa/';
 // printed pieces carry the QR of the stable page in public/app.html (same as QR_URL in src/share.ts)
 const QR_URL = 'https://yamils.github.io/sparks-claude/app.html';
 const jobs = [
   ['poster.png', 1240, 1754, `<body style="background:#ff8c42;padding:60px;display:flex;flex-direction:column;justify-content:space-between;gap:30px;align-items:center;height:1754px;text-align:center">
-   <div class="logo" style="--st:16px;--sh:10px;transform:rotate(-3deg)"><span class="s" style="font-size:96px">El Taller de</span><span class="b" style="font-size:200px">Yamil</span></div>
+   ${logoCard(720)}
    <img class="art" src="${art('w4')}" style="aspect-ratio:2/1;width:88%">
    <div style="font-size:58px;line-height:1.15;color:#fff;-webkit-text-stroke:10px #2d2347;paint-order:stroke fill;font-family:B">Armá inventos locos<br>y aprendé física de verdad</div>
-   <div style="display:flex;gap:22px;flex-wrap:wrap;justify-content:center;font-size:34px"><span class="pill">80 niveles</span><span class="pill">Sin anuncios</span><span class="pill">Funciona sin internet</span><span class="pill">Para chicos y grandes</span></div>
+   <div style="display:flex;gap:22px;flex-wrap:wrap;justify-content:center;font-size:34px"><span class="pill">110 niveles</span><span class="pill">Sin anuncios</span><span class="pill">Funciona sin internet</span><span class="pill">Para chicos y grandes</span></div>
    <div style="display:flex;gap:34px;align-items:center;width:88%"><img class="art" src="${art('w10-out')}" style="aspect-ratio:2/1;flex:1;min-width:0">{{QR_BIG}}</div></body>`],
   ['post-1-presentacion.png', 1080, 1350, `<body style="background:#2ec4b6;padding:60px;height:1350px;display:flex;flex-direction:column;justify-content:space-evenly;gap:30px;align-items:center;text-align:center">
-   <div class="logo" style="transform:rotate(-3deg)"><span class="s" style="font-size:70px">El Taller de</span><span class="b" style="font-size:170px">Yamil</span></div>
+   ${logoCard(600)}
    <img class="art" src="${art('prologue')}" style="aspect-ratio:2/1">
    <div style="font-size:50px;line-height:1.2">¿Te animás a terminar<br>el Gran Invento?</div>
    <span class="pill" style="font-size:34px">Un juego de física para chicos curiosos</span></body>`],

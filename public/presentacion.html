@@ -44,6 +44,9 @@
   .band.v { background: #e9e4ff; }
   footer { padding: 30px 0 40px; text-align: center; font-size: 15px; }
   footer a { color: var(--ink); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .lead { margin-top: 24px; }
+  footer .flogo { display: block; height: 54px; width: auto; margin: 0 auto 10px; }
   @media (max-width: 720px) { .row { grid-template-columns: 1fr; } .row.rev img { order: -1; } }
 </style>
 </head>
@@ -51,10 +54,10 @@
 <header>
   <div class="wrap">
     <img src="presentacion/portada.webp" width="1024" height="500" alt="Chispa, un robot naranja, junto a un invento con rampa, engranajes y una campana">
-    <h1>El Taller de Yamil</h1>
+    <h1 class="sr">El Taller de Yamil</h1>
     <p class="lead">Armá inventos locos y aprendé física de verdad.</p>
     <a class="btn" href="./">▶ Jugar ahora</a>
-    <span class="soon">Versión de prueba en el navegador · Muy pronto en Google Play</span>
+    <span class="soon">Se juega en el navegador · Muy pronto en Google Play</span>
   </div>
 </header>
 
@@ -107,7 +110,8 @@
 
 <footer>
   <img src="presentacion/fiesta.webp" width="1200" height="600" alt="" loading="lazy" style="width:min(420px,100%);margin:0 auto 18px;border:3px solid var(--ink);border-radius:16px">
-  <p>El Taller de Yamil · Un juego original · <a href="docentes.html">Para docentes</a> · <a href="privacidad.html">Privacidad</a></p>
+  <img class="flogo" src="logo.svg" alt="El Taller de Yamil" width="98" height="54">
+  <p>Un juego original · <a href="docentes.html">Para docentes</a> · <a href="privacidad.html">Privacidad</a></p>
 </footer>
 </body>
 </html>
