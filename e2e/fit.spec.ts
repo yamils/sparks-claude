@@ -592,3 +592,33 @@ test.describe('for families and classrooms', () => {
     await expect(page.locator('.panel.nudge')).toHaveCount(0); // not again for two weeks
   });
 });
+
+test.describe('opening animation', () => {
+  /** a launch where the intro plays (the helpers skip it everywhere else) */
+  const launch = async (page: Page, fullSeen: boolean) => {
+    await page.addInitScript((seen) => {
+      localStorage.setItem('chispa.device.v1', JSON.stringify({ backupAskAt: Date.now() }));
+      if (seen) localStorage.setItem('chispa.introFull', '1');
+    }, fullSeen);
+    await page.goto('/');
+  };
+
+  test('first time: the little machine, then Chispa and the logo; a tap goes to the game', async ({ page }) => {
+    await launch(page, false);
+    await expect(page.locator('.intro.full .intro-machine svg')).toBeVisible();
+    // the burst with the logo comes after the bulb lights
+    await expect(page.locator('.intro-machine svg.lit')).toHaveCount(1, { timeout: 4000 });
+    await expect(page.locator('.intro-title .logo-img')).toBeVisible();
+    await page.mouse.click(20, 20);
+    await expect(page.locator('.intro')).toHaveCount(0, { timeout: 2000 });
+    await expect(page.locator('.screen.onboard')).toBeVisible();
+  });
+
+  test('later launches: only the short ending, and it ends by itself', async ({ page }) => {
+    await launch(page, true);
+    await expect(page.locator('.intro.short')).toBeVisible();
+    await expect(page.locator('.intro-machine')).toHaveCount(0);
+    await expect(page.locator('.intro')).toHaveCount(0, { timeout: 4000 });
+    await expect(page.locator('.screen.onboard')).toBeVisible();
+  });
+});
