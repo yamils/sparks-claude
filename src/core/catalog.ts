@@ -560,9 +560,9 @@ export const BALL_LAB = {
   parts: new Set<PartType>(['ball', 'steelball', 'balloon']),
   /** density multiplier per weight step */
   weight: [
-    { v: -1, k: 0.3, icon: '🪶', label: { es: 'Liviana', en: 'Light', pt: 'Leve' } },
+    { v: -1, k: 0.3, icon: '🍃', label: { es: 'Liviana', en: 'Light', pt: 'Leve' } },
     { v: 0, k: 1, icon: '⚖️', label: { es: 'Normal', en: 'Normal', pt: 'Normal' } },
-    { v: 1, k: 3, icon: '🪨', label: { es: 'Pesada', en: 'Heavy', pt: 'Pesada' } },
+    { v: 1, k: 3, icon: '🧱', label: { es: 'Pesada', en: 'Heavy', pt: 'Pesada' } },
     { v: 2, k: 7, icon: '⚓', label: { es: 'Muy pesada', en: 'Very heavy', pt: 'Muito pesada' } },
   ],
   /** restitution per bounce step (normal = the part's own) */

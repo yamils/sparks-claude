@@ -9,7 +9,7 @@ Needs Python 3 with Pillow (pip install pillow). The generated PNGs are committe
 the app does NOT need Python.
 """
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 RES = ROOT / 'android/app/src/main/res'
@@ -42,7 +42,16 @@ def adaptive_foreground(size: int) -> Image.Image:
     inner = round(size * 74 / 108)
     off = (size - inner) // 2
     art = resized(MASKABLE, inner)
-    canvas = art.resize((size, size), Image.LANCZOS)  # stretched copy fills the margin smoothly
+    # the margin (seen only while a launcher animates the icon) gets a blurred copy: soft colour,
+    # not a second, bigger Chispa peeking out around the first one
+    canvas = art.resize((size, size), Image.LANCZOS).filter(ImageFilter.GaussianBlur(size * 0.05))
+    # the sharp art fades into it over a thin band, so no seam shows either
+    big = inner * 4
+    fade = Image.new('L', (big, big), 0)
+    band = round(big * 0.006)  # inside the 1dp between the 74dp art and the 72dp window
+    ImageDraw.Draw(fade).rectangle((band, band, big - 1 - band, big - 1 - band), fill=255)
+    fade = fade.filter(ImageFilter.GaussianBlur(band * 0.6)).resize((inner, inner), Image.LANCZOS)
+    art.putalpha(fade)
     canvas.alpha_composite(art, (off, off))
     return canvas
 

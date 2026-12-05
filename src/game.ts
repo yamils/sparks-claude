@@ -7,7 +7,7 @@ import { BOARD_H, BOARD_W, DEG, FLOOR_Y, STEPS_PER_SEC, Simulation, toLocal, toW
 import { isLink, linkEligible, linkKind, linkPoints, linkProblem, linkValid, resolveLink, snapEnd, type LinkKind, type LinkProblem } from './core/links';
 import type { Goal, LevelData, PartType, Placement } from './core/types';
 import { L, NOUN, T } from './i18n';
-import { drawLinkIcon, drawPart, drawSeesaw, chispaSVG } from './render/art';
+import { drawLinkIcon, drawPart, drawSeesaw, drawTie, chispaSVG } from './render/art';
 import { chispaScene } from './render/mascot';
 import { Renderer, gravityTheme, renderPrefs } from './render/renderer';
 import { noteFrame } from './render/prefs';
@@ -2352,6 +2352,9 @@ function shiftLink(p: Placement, orig: Placement, dx: number, dy: number) {
   if (orig.py !== undefined) p.py = orig.py + dy;
 }
 
+/** toolbox icons: closer for parts that only fill part of their board box (measured by eye on the icon sheet) */
+const ICON_ZOOM: Partial<Record<PartType, number>> = { windmill: 1.75, seesaw: 1.3, solar: 1.15, button: 1.35, pipe: 1.15 };
+
 /** Small canvas icon of a part for toolboxes and cards. */
 export function partIcon(t: PartType, size = 56): HTMLCanvasElement {
   const cv = document.createElement('canvas');
@@ -2367,6 +2370,25 @@ export function partIcon(t: PartType, size = 56): HTMLCanvasElement {
     drawLinkIcon(c, m.link);
     return cv;
   }
+  // parts that look like a line on the board get an icon that says what they are
+  if (t === 'rope' || t === 'pulley') {
+    // the rope hangs from its nail; the pulley from its bracket, with both ends of its rope
+    const L = t === 'rope' ? 62 : 46;
+    const top = t === 'rope' ? 8 : 42, bottom = L + 9, ext = Math.max(top + bottom, t === 'rope' ? 0 : 64);
+    const k = (size * 0.82) / ext;
+    c.scale(dpr, dpr); c.translate(size / 2, size / 2 + ((top - bottom) / 2) * k); c.scale(k, k);
+    const p: Placement = { t, x: 0, y: 0, w: L };
+    if (t === 'rope') drawTie(c, p, [{ x: Math.sin(0.35) * L, y: Math.cos(0.35) * L }], 0);
+    else drawTie(c, p, [{ x: -26, y: L }, { x: 26, y: L }], 0);
+    return cv;
+  }
+  if (t === 'lens') {
+    // the board shows the lens side-on (thin); the icon shows the magnifying glass from the front
+    const k = (size * 0.82) / 100;
+    c.scale(dpr, dpr); c.translate(size / 2, size / 2); c.scale(k, k);
+    drawMagnifier(c);
+    return cv;
+  }
   const p: Placement = { t, x: 0, y: 0, w: m.resizable ? Math.min(m.resizable.def, 140) : undefined };
   const s = m.size(p);
   const ext = Math.max(s.w, s.h + Math.abs(s.oy ?? 0) * 2, t === 'fan' ? 90 : 0, t === 'basket' ? 150 : 0, t === 'puppy' ? 92 : 0, t === 'bird' ? 62 : 0, t === 'cannon' ? 104 : 0, t === 'bucket' ? 86 : 0, t === 'plant' ? 104 : 0);
@@ -2374,6 +2396,9 @@ export function partIcon(t: PartType, size = 56): HTMLCanvasElement {
   c.scale(dpr, dpr);
   c.translate(size / 2, size / 2 - (s.oy ?? 0) * k);
   c.scale(k, k);
+  // parts whose drawing is much smaller than their board box get closer, so the icon fills its tile
+  const zoom = ICON_ZOOM[t];
+  if (zoom) { c.translate(0, (s.oy ?? 0) * (1 - 1 / zoom)); c.scale(zoom, zoom); }
   if (t === 'seesaw') drawSeesaw(c, p, -0.2);
   else if (t === 'basket') { c.translate(-10, 14); drawPart(c, p, { x: 0, y: 0, angle: 0 }, 0); }
   else if (t === 'puppy') { c.translate(-4, 4); drawPart(c, p, { x: 0, y: 0, angle: 0 }, 0); }
@@ -2381,6 +2406,31 @@ export function partIcon(t: PartType, size = 56): HTMLCanvasElement {
   else if (t === 'cannon') { c.translate(0, -8); drawPart(c, p, { x: 0, y: 0, angle: 0 }, 0); }
   else if (t === 'bucket') { c.translate(0, 6); drawPart(c, p, { x: 0, y: 0, angle: 0 }, 0); }
   else if (t === 'fan') { c.translate(-10, 0); drawPart(c, { ...p, off: true }, { x: 0, y: 0, angle: 0 }, 0); }
-  else drawPart(c, p, { x: 0, y: 0, angle: t === 'plank' ? -0.35 : 0 }, 0);
+  // the mirror tilted, as it's used to send light around (flat it's just a line)
+  else if (t === 'mirror') { c.scale(1.35, 1.35); drawPart(c, p, { x: 0, y: 0, angle: -Math.PI / 4 }, 0); }
+  else drawPart(c, p, { x: 0, y: 0, angle: t === 'plank' ? -0.35 : t === 'solar' ? -0.4 : 0 }, 0);
   return cv;
+}
+
+/** a magnifying glass seen from the front, in the game's style (the lens part's icon) */
+function drawMagnifier(c: CanvasRenderingContext2D) {
+  const INK = '#2d2347';
+  c.save();
+  c.lineCap = 'round';
+  // handle, down to the right
+  c.beginPath(); c.moveTo(18, 18); c.lineTo(42, 42);
+  c.strokeStyle = INK; c.lineWidth = 17; c.stroke();
+  c.strokeStyle = '#a0522d'; c.lineWidth = 10; c.stroke();
+  c.beginPath(); c.moveTo(24, 21); c.lineTo(39, 36); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; c.stroke();
+  // frame and glass
+  c.beginPath(); c.arc(-8, -8, 34, 0, Math.PI * 2);
+  c.fillStyle = '#5b5f97'; c.fill(); c.strokeStyle = INK; c.lineWidth = 4; c.stroke();
+  const g = c.createRadialGradient(-16, -16, 4, -8, -8, 28);
+  g.addColorStop(0, 'rgba(255,255,255,.98)'); g.addColorStop(1, 'rgba(144,224,239,.95)');
+  c.beginPath(); c.arc(-8, -8, 26, 0, Math.PI * 2); c.fillStyle = g; c.fill();
+  c.strokeStyle = 'rgba(45,35,71,.55)'; c.lineWidth = 2.5; c.stroke();
+  // glints
+  c.beginPath(); c.arc(-8, -8, 18, Math.PI * 1.05, Math.PI * 1.45); c.strokeStyle = '#fff'; c.lineWidth = 4; c.stroke();
+  c.beginPath(); c.arc(4, 4, 2.6, 0, Math.PI * 2); c.fillStyle = '#fff'; c.fill();
+  c.restore();
 }

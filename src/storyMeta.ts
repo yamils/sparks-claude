@@ -4,11 +4,11 @@ import type { LStr } from './core/types';
 
 export interface Piece { icon: string; name: LStr }
 export const PIECES: Record<number, Piece> = {
-  1: { icon: '🛞', name: { es: 'la Rueda que Rueda', en: 'the Rolling Wheel', pt: 'a Roda que Rola' } },
+  1: { icon: '🚲', name: { es: 'la Rueda que Rueda', en: 'the Rolling Wheel', pt: 'a Roda que Rola' } },
   2: { icon: '🌀', name: { es: 'el Resorte Saltarín', en: 'the Bouncy Spring', pt: 'a Mola Saltitante' } },
   3: { icon: '🪁', name: { es: 'la Hélice del Viento', en: 'the Wind Propeller', pt: 'a Hélice do Vento' } },
   4: { icon: '⚙️', name: { es: 'el Engranaje Maestro', en: 'the Master Gear', pt: 'a Engrenagem Mestra' } },
-  5: { icon: '🪢', name: { es: 'la Cuerda Dorada', en: 'the Golden Rope', pt: 'a Corda Dourada' } },
+  5: { icon: '🧶', name: { es: 'la Cuerda Dorada', en: 'the Golden Rope', pt: 'a Corda Dourada' } },
   6: { icon: '💡', name: { es: 'el Corazón de Luz', en: 'the Heart of Light', pt: 'o Coração de Luz' } },
 };
 

@@ -95,7 +95,7 @@ export const PLAYGROUNDS: Playground[] = [
     setup: [{ t: 'rope', x: 500, y: 120, a: 60, w: 260 }, { t: 'ball', x: 275, y: 250 }, { t: 'scissors', x: 500, y: 260, a: 225 }],
   },
   {
-    level: 'w5-2', part: 'pulley', icon: '🪢',
+    level: 'w5-2', part: 'pulley', icon: '🧶',
     say: { es: 'En la polea, el lado más pesado baja y levanta al otro. Probá cambiar la caja por una pelota o una pluma.', en: 'On a pulley the heavier side goes down and lifts the other one. Try swapping the crate for a ball or a feather.', pt: 'Na polia, o lado mais pesado desce e levanta o outro. Experimente trocar a caixa por uma bola ou por uma pena.' },
     tools: ['pulley', 'crate', 'steelball', 'ball', 'feather'],
     setup: [{ t: 'pulley', x: 600, y: 200, w: 200 }, { t: 'crate', x: 574, y: 400 }, { t: 'steelball', x: 626, y: 400 }],

@@ -167,7 +167,7 @@ function partThumb(t: PartType, skinId: string, size = 64) {
   cv.width = cv.height = size * dpr;
   cv.style.width = cv.style.height = `${size}px`;
   const c = cv.getContext('2d')!;
-  const span: Partial<Record<PartType, number>> = { plank: 150, trampoline: 110, domino: 80, balloon: 100, crate: 70 };
+  const span: Partial<Record<PartType, number>> = { plank: 140, trampoline: 110, domino: 80, balloon: 100, crate: 70 };
   const k = (size / (span[t] ?? 56)) * dpr;
   c.setTransform(k, 0, 0, k, (size * dpr) / 2, (size * dpr) / 2);
   const prev = partSkins[t];
@@ -176,7 +176,7 @@ function partThumb(t: PartType, skinId: string, size = 64) {
   if (t === 'domino') {
     // a little row of three
     for (const dx of [-20, 0, 20]) drawPart(c, { ...pl, x: dx }, { x: dx, y: 0, angle: 0 }, 0);
-  } else drawPart(c, pl, { x: pl.x, y: pl.y, angle: 0 }, 0);
+  } else drawPart(c, pl, { x: pl.x, y: pl.y, angle: t === 'plank' ? -0.35 : 0 }, 0);
   if (prev) partSkins[t] = prev; else delete partSkins[t];
   return cv;
 }
