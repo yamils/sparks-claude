@@ -8,7 +8,8 @@ import { isLink, linkEligible, linkKind, linkPoints, linkProblem, linkValid, res
 import type { Goal, LevelData, PartType, Placement } from './core/types';
 import { L, NOUN, T } from './i18n';
 import { drawLinkIcon, drawPart, drawSeesaw, chispaSVG } from './render/art';
-import { Renderer, renderPrefs } from './render/renderer';
+import { chispaScene } from './render/mascot';
+import { Renderer, gravityTheme, renderPrefs } from './render/renderer';
 import { noteFrame } from './render/prefs';
 import { ZOOM_MAX, ZOOM_MIN, ZOOM_STEP, homeView, isZoomed, lerpView, panBy, pinchView, wheelFactor, zoomAt, type View } from './render/view';
 import { focusForKeys, h, icon, toast } from './ui/dom';
@@ -63,6 +64,8 @@ export interface GameOptions {
   briefExtra?: { label: string; onClick: () => void };
   /** said once after SKIP_TRIES failed runs: the next level is open, this one can wait */
   skipLine?: string;
+  /** "Modo ingeniero" offered on the briefing (grown-ups): the same level with more of the machine to build */
+  engineer?: { name: string; desc: string; done: boolean; onClick: () => void };
 }
 
 
@@ -211,7 +214,9 @@ export class GameView {
     this.hist = new History(snapshot(this.mine), 50);
 
     this.canvas = h('canvas', { class: 'board', 'aria-label': o.title ?? L(lv.title) });
-    this.r = new Renderer(this.canvas, o.theme);
+    // off Earth (another gravity) the board shows where: the Moon, Mars, Jupiter or in orbit, and Chispa wears the space suit
+    this.r = new Renderer(this.canvas, this.boardTheme);
+    this.offEarth();
     // each world has its own tune (the sandbox uses the lab's)
     audio.setTheme(o.theme ?? 4);
     this.actionBar = h('div', { class: 'actionbar hidden' });
@@ -725,11 +730,16 @@ export class GameView {
       fitPanel(card, { margin: 4 });
     } }, uic('bulb'), h('span', {}, tx('briefMore')));
     const go = h('button', { class: 'btn primary big-go', onclick: close }, uic('rocket'), chispa('briefGo'));
-    const card = h('div', { class: 'briefing', role: 'dialog', 'aria-label': L(lv.title) },
+    const eng = this.o.engineer;
+    const engBtn = eng ? h('button', { class: `btn brief-eng ${eng.done ? 'done' : ''}`, onclick: () => { card.remove(); this.briefEl = null; eng.onClick(); } },
+      h('span', { class: 'be-ic', 'aria-hidden': 'true' }, '🛠️'),
+      h('span', { class: 'be-txt' }, h('strong', {}, eng.name, eng.done ? ' ✅' : ''), h('small', {}, eng.desc))) : null;
+    const card = h('div', { class: `briefing ${eng ? 'with-eng' : ''}`, role: 'dialog', 'aria-label': L(lv.title) },
       h('div', { class: 'brief-head' },
         h('div', { class: 'mascot', html: chispaSVG(52) }),
         h('h2', {}, L(lv.title), gears)),
       mission,
+      engBtn,
       more,
       h('div', { class: 'brief-go-row' },
         think,
@@ -805,7 +815,7 @@ export class GameView {
     const opts: [number, string][] = [[1, T('gravEarth')], [0.17, T('gravMoon')], [2.5, T('gravJupiter')], [0, T('gravZero')]];
     const sel = h('select', { class: 'grav', 'aria-label': T('gravity'), title: T('gravity') }) as HTMLSelectElement;
     for (const [v, n] of opts) sel.append(h('option', { value: String(v), selected: Math.abs(v - this.gravity) < 0.01 }, `🌍 ${n}`));
-    sel.addEventListener('change', () => { this.gravity = Number(sel.value); this.stop(); this.o.onChange?.(this.mine); });
+    sel.addEventListener('change', () => { this.gravity = Number(sel.value); this.r.theme = this.boardTheme; this.offEarth(); this.stop(); this.o.onChange?.(this.mine); });
     return sel;
   }
 
@@ -892,6 +902,7 @@ export class GameView {
         const dec = (v: number) => v.toFixed(1).replace('.', T('decimal'));
         return chip(`⏱️ ${dec(t)} / ${r.sec} s`, t > r.sec ? 'over' : this.sim.won && this.running ? 'done' : '', T('chFastChip', { n: String(r.sec) }));
       }
+      case 'build': return chip(`🛠️ ${T('chBuildChip')}`, 'build', r.take.length === 1 ? T('chDescBuild1') : T('chDescBuildN', { n: String(r.take.length) }));
     }
   }
 
@@ -2066,6 +2077,7 @@ export class GameView {
 
   destroy() {
     this.destroyed = true;
+    if (chispaScene.owner === this) { chispaScene.astro = false; chispaScene.owner = null; }
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
     window.removeEventListener('keydown', this.keyHandler);
@@ -2079,8 +2091,11 @@ export class GameView {
   /** replay the run (used by the win dialog) */
   replay() { this.stop(); this.start(); }
 
-  /** the world theme of this board (backgrounds, frame colours) */
-  get theme() { return this.o.theme; }
+  /** the theme of this board (backgrounds, frame colours): the world's, or the place off Earth its gravity says */
+  get theme() { return this.boardTheme; }
+  private get boardTheme() { return gravityTheme(this.gravity) ?? this.o.theme; }
+  /** Chispa wears the space suit while this board is off Earth */
+  private offEarth() { chispaScene.astro = gravityTheme(this.gravity) !== null; chispaScene.owner = this; }
 
   /**
    * Paths of the moving parts in the winning run (or the last run) for the postcard. Read-only:
@@ -2099,7 +2114,7 @@ export class GameView {
     const cv = document.createElement('canvas');
     cv.width = Math.round(w * dpr);
     cv.height = Math.round((w / 1.6) * dpr);
-    const r = new Renderer(cv, this.o.theme);
+    const r = new Renderer(cv, this.boardTheme);
     r.dpr = dpr; r.scale = w / BOARD_W; r.ox = 0; r.oy = 0;
     r.draw(this.sim, this.now, { thumb: true }, false);
     return cv;

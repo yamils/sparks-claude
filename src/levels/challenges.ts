@@ -1,11 +1,12 @@
 import type { Challenge } from '../core/challenge';
+import { BUILD_CHALLENGES } from './build.gen';
 
 /**
  * "Desafíos extra" of every level (they open once the level is won): rule + a reference
  * solution that proves it can be done (tests/challenges.test.ts runs every one of them).
  * Found with scripts/challenge-search.ts. Gravity: 0.17 = Moon, 2.5 = Jupiter, 1 = Earth.
  */
-export const CHALLENGES: Record<string, Challenge[]> = {
+const EXTRA: Record<string, Challenge[]> = {
   'w1-1': [
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'plank', x: 390, y: 340, a: 30, w: 320}] },
     { id: 'jupiter', rule: {kind: 'gravity', g: 2.5}, solution: [{t: 'plank', x: 290, y: 270, a: 30, w: 280}] },
@@ -43,6 +44,7 @@ export const CHALLENGES: Record<string, Challenge[]> = {
   ],
   'w2-4': [
     { id: 'jupiter', rule: {kind: 'gravity', g: 2.5}, solution: [{t: 'trampoline', x: 180, y: 510, a: 15}] },
+    { id: 'budget', rule: {kind: 'budget', max: 1}, solution: [{t: 'trampoline', x: 170, y: 680, a: 15}] },
   ],
   'w2-3': [
     { id: 'jupiter', rule: {kind: 'gravity', g: 2.5}, solution: [{t: 'plank', x: 230, y: 510, a: 45, w: 400},{t: 'plank', x: 780, y: 700, a: 345, w: 400}] },
@@ -57,6 +59,7 @@ export const CHALLENGES: Record<string, Challenge[]> = {
   'w3-3': [
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'conveyor', x: 340, y: 460, w: 360}] },
     { id: 'jupiter', rule: {kind: 'gravity', g: 2.5}, solution: [{t: 'conveyor', x: 440, y: 360, w: 480}] },
+    { id: 'fast', rule: {kind: 'fast', sec: 4}, solution: [{t: 'conveyor', x: 370, y: 170, w: 400}] },
   ],
   'w3-4': [
     { id: 'no-magnet', rule: {kind: 'without', part: 'magnet'}, solution: [{t: 'plank', x: 390, y: 380, a: 30, w: 120}] },
@@ -80,6 +83,7 @@ export const CHALLENGES: Record<string, Challenge[]> = {
   'w4-1': [
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'plank', x: 360, y: 290, a: 15, w: 440}] },
     { id: 'sparks', rule: {kind: 'sparks'}, solution: [{t: 'plank', x: 240, y: 520, a: 75, w: 440}] },
+    { id: 'fast', rule: {kind: 'fast', sec: 5}, solution: [{t: 'plank', x: 320, y: 350, a: 30, w: 320}] },
   ],
   'w4-6': [
     { id: 'no-motor', rule: {kind: 'without', part: 'motor'}, solution: [{t: 'gear', x: 800, y: 700, w: 50}] },
@@ -233,6 +237,7 @@ export const CHALLENGES: Record<string, Challenge[]> = {
   ],
   'w9-7': [
     { id: 'earth', rule: {kind: 'gravity', g: 1}, solution: [{t: 'mirror', x: 420, y: 710, a: 15},{t: 'cable', x: 640, y: 768, x2: 99, y2: 321},{t: 'fan', x: 380, y: 130, a: 45, f: true},{t: 'mirror', x: 660, y: 440, a: 165},{t: 'plank', x: 90, y: 570, a: 270, w: 200}] },
+    { id: 'budget', rule: {kind: 'budget', max: 2}, solution: [{t: 'mirror', x: 430, y: 710, a: 15},{t: 'cable', x: 640, y: 768, x2: 99, y2: 321}] },
   ],
   'w10-4': [
     { id: 'no-plank', rule: {kind: 'without', part: 'plank'}, solution: [{t: 'steelball', x: 40, y: 200},{t: 'ball', x: 480, y: 170},{t: 'balloon', x: 490, y: 600}] },
@@ -265,3 +270,8 @@ export const CHALLENGES: Record<string, Challenge[]> = {
     { id: 'fast', rule: {kind: 'fast', sec: 6}, solution: [{t: 'plank', x: 530, y: 360, w: 200, a: 30},{t: 'belt', x: 960, y: 703, x2: 1180, y2: 720},{t: 'wheel', x: 1050, y: 660, w: 60}] },
   ],
 };
+
+/** every level's challenges: the "Modo ingeniero" version first (see scripts/gen-build.ts), then the extras */
+export const CHALLENGES: Record<string, Challenge[]> = Object.fromEntries(
+  [...new Set([...Object.keys(BUILD_CHALLENGES), ...Object.keys(EXTRA)])].map((id) => [id, [...(BUILD_CHALLENGES[id] ? [BUILD_CHALLENGES[id]] : []), ...(EXTRA[id] ?? [])]]),
+);

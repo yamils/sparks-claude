@@ -168,11 +168,40 @@ test.describe('worlds and levels', () => {
     await expect(page.locator('.briefing .brief-ask')).toBeVisible();
     await expectFits(page, 'briefing, thinking first');
   });
+
+  // grown-ups get "Modo ingeniero" on the briefing: the same level with more of the machine to build
+  const ADULT = { profile: { name: 'Ana', mode: 'explorer', onboarded: true, age: 'adult' } };
+  test('briefing, adult: engineer mode', async ({ page }) => {
+    await open(page, SEED(ADULT), '/?level=w9-5');
+    await expect(page.locator('.briefing .brief-eng')).toBeVisible();
+    await page.locator('.briefing .brief-think').click();
+    await expectFits(page, 'briefing, adult, engineer mode');
+    await page.locator('.briefing .brief-eng').click();
+    await expect(page.locator('.goal.ch-rule.build')).toBeAttached();
+    await expectFits(page, 'engineer mode run');
+  });
+
+  test('briefing, kid: no engineer mode before winning', async ({ page }) => {
+    await open(page, SEED(), '/?level=w9-5');
+    await expect(page.locator('.briefing')).toBeVisible();
+    await expect(page.locator('.briefing .brief-eng')).toHaveCount(0);
+  });
+
+  test('engineer mode win solves the level and goes on to the next one', async ({ page }) => {
+    await open(page, SEED(ADULT), '/?level=w1-6&challenge=build&solution=1');
+    await page.locator('.gamefoot .btn.play').click();
+    await expect(page.locator('.modal .ch-win')).toBeVisible({ timeout: 25_000 });
+    await expect(page.locator('.modal .ch-win .win-next')).toContainText(/Siguiente/);
+    await settle(page, 900);
+    await expectFits(page, 'engineer mode win modal');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('chispa.save.v1:p1')!).stars['w1-6'])).toBeGreaterThan(0);
+  });
 });
 
 test.describe('game', () => {
   // w10-8 has 5 goals: the longest goal list in the header
-  for (const id of ['w1-1', 'w5-7', 'w8-8', 'w10-8']) {
+  // w7-4 and w9-4 happen off Earth (Jupiter, orbit): their own boards
+  for (const id of ['w1-1', 'w5-7', 'w8-8', 'w10-8', 'w7-4', 'w9-4']) {
     test(`game ${id}`, async ({ page }) => {
       await open(page, SEED(), `/?level=${id}`);
       await page.locator('.big-go').click();

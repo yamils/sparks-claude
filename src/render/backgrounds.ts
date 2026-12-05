@@ -159,6 +159,10 @@ export function paintBackground(c: C, deco: string, rnd: Rnd) {
     case 'mine': return mine(c, rnd);
     case 'space': return space(c, rnd);
     case 'clock': return clock(c, rnd);
+    case 'moon': return onMoon(c, rnd);
+    case 'jupiter': return onJupiter(c, rnd);
+    case 'mars': return onMars(c, rnd);
+    case 'orbit': return inOrbit(c, rnd);
     default: return garden(c, rnd);
   }
 }
@@ -1127,7 +1131,7 @@ export function paintGround(c: C, th: GroundTheme, rnd: Rnd) {
       for (let x = 40 + rnd() * 40; x < W; x += 110 + rnd() * 40) { c.beginPath(); c.moveTo(x, FY + 8); c.lineTo(x, H); c.stroke(); }
       c.beginPath(); c.moveTo(0, FY + 17); c.lineTo(W, FY + 17); c.stroke();
       break;
-    case 'factory': case 'space':
+    case 'factory': case 'space': case 'jupiter': case 'orbit':
       // riveted plates
       c.strokeStyle = seam; c.lineWidth = 2.5;
       for (let x = 160; x < W; x += 160) { c.beginPath(); c.moveTo(x, FY + 6); c.lineTo(x, H); c.stroke(); }
@@ -1138,6 +1142,12 @@ export function paintGround(c: C, th: GroundTheme, rnd: Rnd) {
       // a ruler along the floor
       c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 1.5;
       c.beginPath(); for (let x = 0; x <= W; x += 20) { const l = x % 100 === 0 ? 14 : 7; c.moveTo(x + 0.5, FY + 6); c.lineTo(x + 0.5, FY + 6 + l); } c.stroke();
+      break;
+    case 'moon': case 'mars':
+      for (let i = 0; i < 40; i++) {
+        c.fillStyle = mix(th.ground, i % 2 ? INK : '#ffffff', 0.2);
+        c.beginPath(); c.ellipse(rnd() * W, FY + 9 + rnd() * 14, 2 + rnd() * 4, 1.2 + rnd() * 2, 0, 0, TAU); c.fill();
+      }
       break;
     case 'mine': case 'sea': {
       // pebbles / sand speckles
@@ -1169,6 +1179,162 @@ export function paintGround(c: C, th: GroundTheme, rnd: Rnd) {
   }
 }
 
+
+// =================================================================== other gravities
+// Levels (and "Desafíos extra") with another gravity happen off Earth: the board says where.
+
+/** a field of stars over the top of the board */
+function starfield(c: C, rnd: Rnd, n: number, maxY: number) {
+  for (let i = 0; i < n; i++) {
+    const x = rnd() * W, y = rnd() * maxY, r = rnd() < 0.1 ? 2.2 : 1 + rnd() * 0.6;
+    c.fillStyle = `rgba(255,255,255,${0.3 + rnd() * 0.6})`; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
+  }
+  for (let i = 0; i < 8; i++) twinkle(c, rnd() * W, 20 + rnd() * maxY * 0.8, 4 + rnd() * 4, i % 3 ? 'rgba(255,255,255,.85)' : 'rgba(255,214,102,.8)');
+}
+/** our planet, seen from far away: oceans, two continents, clouds and the lit side */
+function earth(c: C, x: number, y: number, r: number) {
+  glow(c, x, y, r * 1.7, '#7ec8ff', 0.22);
+  c.fillStyle = '#1d5fa8'; c.beginPath(); c.arc(x + r * 0.08, y + r * 0.08, r, 0, TAU); c.fill();
+  c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
+  c.fillStyle = '#3a8fe0'; c.fillRect(x - r, y - r, r * 2, r * 2);
+  c.fillStyle = '#6cc26a';
+  c.beginPath(); c.ellipse(x - r * 0.35, y - r * 0.15, r * 0.32, r * 0.5, 0.4, 0, TAU); c.fill();
+  c.beginPath(); c.ellipse(x + r * 0.4, y + r * 0.25, r * 0.28, r * 0.22, -0.3, 0, TAU); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.8)';
+  c.beginPath(); c.ellipse(x - r * 0.1, y - r * 0.55, r * 0.5, r * 0.09, -0.2, 0, TAU); c.fill();
+  c.beginPath(); c.ellipse(x + r * 0.15, y + r * 0.6, r * 0.45, r * 0.08, 0.15, 0, TAU); c.fill();
+  // night side
+  c.fillStyle = 'rgba(8,16,40,.45)'; c.beginPath(); c.arc(x + r * 0.55, y + r * 0.45, r * 1.05, 0, TAU); c.fill();
+  c.restore();
+  c.lineWidth = 3; c.strokeStyle = 'rgba(45,35,71,.6)'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(x - r * 0.45, y - r * 0.5, r * 0.2, r * 0.1, -0.6, 0, TAU); c.fill();
+}
+function crater(c: C, x: number, y: number, rx: number, base: string) {
+  const ry = rx * 0.32;
+  c.fillStyle = mix(base, INK, 0.22); c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fill();
+  c.fillStyle = mix(base, '#000000', 0.08); c.beginPath(); c.ellipse(x + rx * 0.08, y + ry * 0.18, rx * 0.86, ry * 0.7, 0, 0, TAU); c.fill();
+  c.strokeStyle = mix(base, '#ffffff', 0.35); c.lineWidth = 2.5; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0.1 * Math.PI, 0.9 * Math.PI); c.stroke();
+}
+
+// ---------------------------------------------------------------- the Moon
+function onMoon(c: C, rnd: Rnd) {
+  c.fillStyle = vfill(c, 0, FY, [[0, '#070b1e'], [0.6, '#141c3c'], [1, '#232c52']]);
+  c.fillRect(0, 0, W, H);
+  starfield(c, rnd, 170, 560);
+  earth(c, 1050, 150, 64);
+  // a far lunar lander on the hills
+  hills(c, 600, 80, rnd, 320, '#7d7b86', '#6a6874', '#9a98a3', null);
+  const lx = 300, ly = 560;
+  c.save(); c.globalAlpha = 0.85;
+  c.strokeStyle = '#5a5866'; c.lineWidth = 4; c.beginPath(); c.moveTo(lx - 30, ly); c.lineTo(lx - 16, ly - 26); c.moveTo(lx + 30, ly); c.lineTo(lx + 16, ly - 26); c.stroke();
+  c.fillStyle = '#d9b44a'; c.fillRect(lx - 22, ly - 40, 44, 18);
+  c.fillStyle = '#b9b7c2'; c.beginPath(); c.moveTo(lx - 14, ly - 40); c.lineTo(lx - 10, ly - 62); c.lineTo(lx + 12, ly - 62); c.lineTo(lx + 16, ly - 40); c.closePath(); c.fill();
+  c.fillStyle = '#3b4a7a'; c.fillRect(lx - 4, ly - 56, 9, 7);
+  c.restore();
+  // a little flag
+  c.strokeStyle = '#d8d6de'; c.lineWidth = 3; c.beginPath(); c.moveTo(860, 640); c.lineTo(860, 580); c.stroke();
+  c.fillStyle = '#ff8c42'; c.fillRect(861, 580, 34, 20); c.fillStyle = '#ffd166'; c.fillRect(872, 585, 10, 10);
+  hills(c, 700, 50, rnd, 380, '#a9a7b1', '#918f9a', '#c8c6cf', null);
+  for (let i = 0; i < 7; i++) crater(c, 60 + rnd() * (W - 120), 655 + rnd() * 70, 26 + rnd() * 36, '#a9a7b1');
+  calm(c, '#232c52', 0.12);
+}
+
+// ---------------------------------------------------------------- Jupiter (a lab floating near the giant)
+function onJupiter(c: C, rnd: Rnd) {
+  c.fillStyle = vfill(c, 0, FY, [[0, '#0e0a22'], [0.6, '#22183c'], [1, '#3a2a4e']]);
+  c.fillRect(0, 0, W, H);
+  starfield(c, rnd, 150, 620);
+  // the giant itself, huge in the sky: cream and brown bands and the Great Red Spot
+  const x = 1010, y = 210, r = 250;
+  glow(c, x, y, r * 1.35, '#f3c98b', 0.2);
+  c.fillStyle = '#a8673f'; c.beginPath(); c.arc(x + 8, y + 8, r, 0, TAU); c.fill();
+  c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
+  const bands = ['#f4e3c3', '#e2b07a', '#f7ead2', '#c98552', '#f0d8b0', '#d99b63', '#f6e5c8', '#b9774a', '#efd3a8', '#d28f5a'];
+  const bh = (r * 2) / bands.length;
+  bands.forEach((col, i) => {
+    c.fillStyle = col;
+    const y0 = y - r + i * bh;
+    c.beginPath(); c.moveTo(x - r, y0);
+    for (let k = 0; k <= 8; k++) c.lineTo(x - r + (k * r) / 4, y0 + Math.sin(k * 1.3 + i) * 5);
+    c.lineTo(x + r, y0 + bh + 6); c.lineTo(x - r, y0 + bh + 6); c.closePath(); c.fill();
+  });
+  // the Great Red Spot
+  c.save(); c.translate(x - 70, y + 85); c.scale(1, 0.55);
+  c.fillStyle = '#c2553a'; c.beginPath(); c.arc(0, 0, 44, 0, TAU); c.fill();
+  c.strokeStyle = '#e88a62'; c.lineWidth = 7; c.beginPath(); c.arc(0, 0, 30, 0.4, 5.2); c.stroke();
+  c.restore();
+  // the night side
+  c.fillStyle = 'rgba(14,10,34,.5)'; c.beginPath(); c.arc(x + r * 0.5, y + r * 0.35, r * 1.02, 0, TAU); c.fill();
+  c.restore();
+  c.lineWidth = 3.5; c.strokeStyle = 'rgba(45,35,71,.65)'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(x - r * 0.5, y - r * 0.55, r * 0.18, r * 0.07, -0.7, 0, TAU); c.fill();
+  // three of its moons
+  const moonDot = (mx: number, my: number, mr: number, col: string) => { c.fillStyle = col; c.beginPath(); c.arc(mx, my, mr, 0, TAU); c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(45,35,71,.55)'; c.stroke(); };
+  moonDot(640, 120, 14, '#e6d38a'); moonDot(720, 330, 9, '#d6dbe6'); moonDot(470, 230, 7, '#b9a48a');
+  // the lab's far deck and antennas on the horizon
+  c.fillStyle = '#2e2846'; c.fillRect(0, 660, W, FY - 660);
+  for (const ax of [140, 420, 1180]) { c.fillStyle = '#3d3658'; c.fillRect(ax - 4, 600, 8, 60); c.beginPath(); c.arc(ax, 598, 9, 0, TAU); c.fill(); c.fillStyle = '#ff8c42'; c.beginPath(); c.arc(ax, 598, 3.5, 0, TAU); c.fill(); }
+  c.strokeStyle = '#4a4268'; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 660); c.lineTo(W, 660); c.stroke();
+  calm(c, '#3a2a4e', 0.15);
+}
+
+// ---------------------------------------------------------------- Mars
+function onMars(c: C, rnd: Rnd) {
+  c.fillStyle = vfill(c, 0, FY, [[0, '#c97b5a'], [0.55, '#e7a77d'], [1, '#f3c8a2']]);
+  c.fillRect(0, 0, W, H);
+  // a small, pale sun and the tiny blue dot of the Earth
+  glow(c, 260, 130, 120, '#fff4dc', 0.45);
+  c.fillStyle = '#fff6e4'; c.beginPath(); c.arc(260, 130, 26, 0, TAU); c.fill();
+  c.fillStyle = '#7ec8ff'; c.beginPath(); c.arc(1030, 110, 4, 0, TAU); c.fill(); glow(c, 1030, 110, 16, '#7ec8ff', 0.5);
+  // two tiny moons
+  c.fillStyle = 'rgba(120,90,80,.8)'; c.beginPath(); c.ellipse(760, 90, 9, 6, 0.4, 0, TAU); c.fill(); c.beginPath(); c.ellipse(900, 180, 5, 4, 0, 0, TAU); c.fill();
+  // mesas far away
+  c.fillStyle = '#c4785a';
+  for (const [x, w, h] of [[120, 220, 90], [520, 160, 60], [980, 260, 110]] as const) {
+    c.beginPath(); c.moveTo(x, 560); c.lineTo(x + 30, 560 - h); c.lineTo(x + w - 30, 560 - h); c.lineTo(x + w, 560); c.closePath(); c.fill();
+  }
+  hills(c, 600, 70, rnd, 300, '#cf7a52', '#b86644', '#e8996d', null);
+  // a rover on the dunes
+  const rx = 760, ry = 612;
+  c.save(); c.globalAlpha = 0.9;
+  c.fillStyle = '#e9e4dc'; c.fillRect(rx - 34, ry - 26, 68, 18);
+  c.fillStyle = '#3b4a7a'; c.fillRect(rx - 30, ry - 34, 40, 8);
+  c.strokeStyle = '#6b5d58'; c.lineWidth = 3; c.beginPath(); c.moveTo(rx + 20, ry - 26); c.lineTo(rx + 28, ry - 48); c.stroke();
+  c.fillStyle = '#e9e4dc'; c.beginPath(); c.arc(rx + 28, ry - 50, 5, 0, TAU); c.fill();
+  c.fillStyle = '#4a3f3c'; for (const dx of [-26, 0, 26]) { c.beginPath(); c.arc(rx + dx, ry - 4, 8, 0, TAU); c.fill(); }
+  c.restore();
+  hills(c, 700, 45, rnd, 360, '#d98a5f', '#c0754d', '#efa77a', null);
+  for (let i = 0; i < 26; i++) { c.fillStyle = 'rgba(120,60,40,.35)'; c.beginPath(); c.ellipse(rnd() * W, 670 + rnd() * 90, 3 + rnd() * 6, 2 + rnd() * 3, 0, 0, TAU); c.fill(); }
+  calm(c, '#f3c8a2', 0.16);
+}
+
+// ---------------------------------------------------------------- in orbit (no gravity)
+function inOrbit(c: C, rnd: Rnd) {
+  c.fillStyle = vfill(c, 0, FY, [[0, '#03061a'], [1, '#0c1638']]);
+  c.fillRect(0, 0, W, H);
+  starfield(c, rnd, 220, 520);
+  // the sun's glare at the edge
+  glow(c, 1240, 60, 260, '#fff2c2', 0.35);
+  // the Earth's curve filling the bottom, with its thin blue air
+  const R = 1400, cx = W * 0.45, cy = FY + R - 170;
+  glow(c, cx, cy - R + 40, 420, '#5fb6ff', 0.25);
+  c.fillStyle = '#2f7fd0'; c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.fill();
+  c.save(); c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.clip();
+  c.fillStyle = '#5fb35d';
+  for (const [x, y, rx, ry] of [[300, 680, 160, 45], [760, 710, 220, 55], [1120, 670, 120, 35]] as const) { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fill(); }
+  c.fillStyle = 'rgba(255,255,255,.45)';
+  for (let i = 0; i < 10; i++) { c.beginPath(); c.ellipse(rnd() * W, 630 + rnd() * 140, 50 + rnd() * 90, 6 + rnd() * 8, 0, 0, TAU); c.fill(); }
+  c.fillStyle = 'rgba(6,12,40,.35)'; c.fillRect(0, 0, W, H);
+  c.restore();
+  c.lineWidth = 8; c.strokeStyle = 'rgba(140,210,255,.55)'; c.beginPath(); c.arc(cx, cy, R + 4, 0, TAU); c.stroke();
+  // a solar panel of the station, far away
+  c.save(); c.translate(230, 170); c.rotate(-0.12);
+  c.fillStyle = '#c9cfe6'; c.fillRect(-6, -40, 12, 80);
+  for (const sgn of [-1, 1]) { c.fillStyle = '#2b4b8f'; c.fillRect(sgn > 0 ? 8 : -98, -22, 90, 44); c.strokeStyle = '#8fb0ff'; c.lineWidth = 1.5; for (let k = 1; k < 5; k++) { const x = (sgn > 0 ? 8 : -98) + k * 18; c.beginPath(); c.moveTo(x, -22); c.lineTo(x, 22); c.stroke(); } }
+  c.restore();
+  calm(c, '#0c1638', 0.12);
+}
+
 // =================================================================== the wall around the board
 /** a small repeating motif tile for the space around the board */
 export function frameTile(deco: string, base: string, dpr: number): HTMLCanvasElement {
@@ -1189,7 +1355,7 @@ export function frameTile(deco: string, base: string, dpr: number): HTMLCanvasEl
     case 'sea': c.beginPath(); c.moveTo(4, 16); c.quadraticCurveTo(10, 10, 16, 16); c.quadraticCurveTo(22, 22, 28, 16); c.moveTo(30, 44); c.quadraticCurveTo(36, 38, 42, 44); c.quadraticCurveTo(48, 50, 54, 44); c.stroke(); break;
     case 'blueprint': c.lineWidth = 2; c.beginPath(); c.moveTo(m - 5, m); c.lineTo(m + 5, m); c.moveTo(m, m - 5); c.lineTo(m, m + 5); c.stroke(); break;
     case 'mine': c.beginPath(); c.moveTo(14, 6); c.lineTo(19, 14); c.lineTo(14, 22); c.lineTo(9, 14); c.closePath(); c.fill(); c.beginPath(); c.moveTo(42, 34); c.lineTo(47, 42); c.lineTo(42, 50); c.lineTo(37, 42); c.closePath(); c.fill(); break;
-    case 'space': star(c, 14, 14, 5, 1.8, 4); c.fill(); c.beginPath(); c.arc(42, 40, 1.8, 0, TAU); c.fill(); break;
+    case 'space': case 'moon': case 'jupiter': case 'mars': case 'orbit': star(c, 14, 14, 5, 1.8, 4); c.fill(); c.beginPath(); c.arc(42, 40, 1.8, 0, TAU); c.fill(); break;
   }
   void dark;
   return cv;

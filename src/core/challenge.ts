@@ -25,7 +25,9 @@ export type ChallengeRule =
   /** the same level with another gravity (0.17 = Moon, 2.5 = Jupiter, 1 = Earth) */
   | { kind: 'gravity'; g: number }
   /** the machine has to win before this many seconds */
-  | { kind: 'fast'; sec: number };
+  | { kind: 'fast'; sec: number }
+  /** "Modo ingeniero": these fixed parts of the machine come apart and go to the toolbox; the player builds them too */
+  | { kind: 'build'; take: Placement[] };
 
 export interface Challenge {
   /** stable id inside its level (progress is stored as `${level}/${id}`) */
@@ -46,8 +48,24 @@ export function challengeLevel(lv: LevelData, ch: Challenge): LevelData {
   const out: LevelData = { ...lv, inventory: { ...lv.inventory }, solution: ch.solution.map((p) => ({ ...p })) };
   if (ch.rule.kind === 'without') delete out.inventory[ch.rule.part];
   if (ch.rule.kind === 'gravity') out.gravity = ch.rule.g;
+  if (ch.rule.kind === 'build') {
+    const take = [...ch.rule.take];
+    out.parts = lv.parts.filter((p) => {
+      const i = take.findIndex((q) => sameSpot(p, q));
+      if (i < 0) return true;
+      take.splice(i, 1);
+      out.inventory[p.t] = (out.inventory[p.t] ?? 0) + 1;
+      return false;
+    });
+  }
   return out;
 }
+
+/** the same part in the same place (how a "build" rule finds the parts it takes apart) */
+export const sameSpot = (p: Placement, q: Placement) => p.t === q.t && p.x === q.x && p.y === q.y;
+
+/** the "Modo ingeniero" version of a level, if it has one */
+export const buildChallenge = (list: Challenge[] | undefined) => list?.find((c) => c.rule.kind === 'build');
 
 /** the parts limit of a challenge run (Infinity: no limit) */
 export const partsLimit = (ch: Challenge | null | undefined) => (ch?.rule.kind === 'budget' ? ch.rule.max : Infinity);
@@ -67,6 +85,7 @@ export function challengeCheck(ch: Challenge, mine: Placement[], sim: Pick<Simul
     case 'sparks': return sim.sparksGot < sim.sparksTotal ? 'missedSparks' : null;
     case 'gravity': return Math.abs(sim.gravity - r.g) > 1e-6 ? 'notWon' : null;
     case 'fast': return winTime(sim) > r.sec ? 'tooSlow' : null;
+    case 'build': return null;
   }
 }
 

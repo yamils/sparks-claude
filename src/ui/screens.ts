@@ -33,7 +33,7 @@ import { COLORS, SHOP, earned, isAvailable, isOwned, wallet } from '../shop';
 import { confirmBox, focusForKeys, h, icon, modal, toast } from './dom';
 import { fitPanel, pager } from './fit';
 import { isOtherWay } from '../core/creative';
-import { challengeCheck, challengeDraftKey, challengeKey, challengeLevel, winTime, type Challenge, type ChallengeFail } from '../core/challenge';
+import { buildChallenge, challengeCheck, challengeDraftKey, challengeKey, challengeLevel, winTime, type Challenge, type ChallengeFail } from '../core/challenge';
 import { editorModule, gameModule, loading, notebookModule, settingsModule, storyModule } from './lazy';
 import type { NotebookTab } from './notebook';
 
@@ -130,7 +130,7 @@ const challengeDone = (id: string, ch: Challenge) => !!store().challenges?.[chal
 const partShort = (t: Challenge['rule'] & { kind: 'without' }) => L(levelsNow()?.CATALOG[t.part].short).toLowerCase();
 export function challengeIcon(ch: Challenge) {
   const r = ch.rule;
-  return r.kind === 'without' ? '🚫' : r.kind === 'budget' ? '🧩' : r.kind === 'sparks' ? '⭐' : r.kind === 'fast' ? '⏱️' : r.g < 0.5 ? '🌙' : r.g > 1.5 ? '🪐' : '🌍';
+  return r.kind === 'without' ? '🚫' : r.kind === 'budget' ? '🧩' : r.kind === 'sparks' ? '⭐' : r.kind === 'fast' ? '⏱️' : r.kind === 'build' ? '🛠️' : r.g < 0.5 ? '🌙' : r.g > 1.5 ? '🪐' : '🌍';
 }
 export function challengeName(ch: Challenge) {
   const r = ch.rule;
@@ -140,6 +140,7 @@ export function challengeName(ch: Challenge) {
     case 'sparks': return T('chNameSparks');
     case 'gravity': return r.g < 0.5 ? T('chNameMoon') : r.g > 1.5 ? T('chNameJupiter') : T('chNameEarth');
     case 'fast': return T('chNameFast', { n: String(r.sec) });
+    case 'build': return T('chNameBuild');
   }
 }
 export function challengeDesc(ch: Challenge) {
@@ -150,6 +151,7 @@ export function challengeDesc(ch: Challenge) {
     case 'sparks': return T('chDescSparks');
     case 'gravity': return r.g < 0.5 ? T('chDescMoon') : r.g > 1.5 ? T('chDescJupiter') : T('chDescEarth');
     case 'fast': return T('chDescFast', { n: String(r.sec) });
+    case 'build': return r.take.length === 1 ? T('chDescBuild1') : T('chDescBuildN', { n: String(r.take.length) });
   }
 }
 /** the badges on a solved level's card: one 🎯 per challenge, lit when beaten */
@@ -219,9 +221,14 @@ export async function playChallenge(lv: LevelData, ch: Challenge, opts: { back?:
       const rBefore = rank().i;
       store().challenges[challengeKey(lv.id, ch)] = true; save();
       weeklyWon(lv.id, ch.id);
+      // the engineer version is the same level with more to build: beating it also solves the level
+      const solvedNow = ch.rule.kind === 'build' && !done(lv);
+      if (ch.rule.kind === 'build') { setStars(lv.id, _stars); store().elegant[lv.id] ||= g.partsUsed <= ch.solution.length; save(); }
       const badges = checkAchievements(true);
       const rAfter = rank();
-      challengeWinModal(lv, ch, g, first, { badges, gained: earned() - walletBefore, rankUp: rAfter.i > rBefore ? `${rAfter.icon} ${L(rAfter.name)}` : '' }, back);
+      const lm = levelsNow();
+      const next = solvedNow && lm ? lm.LEVELS[lm.LEVELS.indexOf(lv) + 1] ?? null : null;
+      challengeWinModal(lv, ch, g, first, { badges, gained: earned() - walletBefore, rankUp: rAfter.i > rBefore ? `${rAfter.icon} ${L(rAfter.name)}` : '' }, back, next);
     },
   });
   mount(g.el);
@@ -246,7 +253,7 @@ function challengeFailModal(ch: Challenge, fail: ChallengeFail, g: GameView, sim
   speak(`${T('chFailTitle')} ${why}`);
 }
 
-function challengeWinModal(lv: LevelData, ch: Challenge, g: GameView, first: boolean, unlocks: { badges: Achievement[]; gained: number; rankUp: string }, back: () => void) {
+function challengeWinModal(lv: LevelData, ch: Challenge, g: GameView, first: boolean, unlocks: { badges: Achievement[]; gained: number; rankUp: string }, back: () => void, next: LevelData | null = null) {
   let close = () => {};
   const goNotebook = (tab: NotebookTab) => () => { close(); notebookScreen(() => levelsScreen(lv.world), tab); };
   const list = challengesOf(lv.id);
@@ -273,7 +280,9 @@ function challengeWinModal(lv: LevelData, ch: Challenge, g: GameView, first: boo
       h('div', { class: 'win-icons' },
         iconBtn('levels', T('levels'), () => { close(); levelsScreen(lv.world); }),
         iconBtn('clapper', T('watchAgain'), () => { close(); g.replay(); })),
-      h('button', { class: 'btn primary win-next', onclick: () => { close(); back(); } }, uic('trophy'), T('chSeeAll'))));
+      next
+        ? h('button', { class: 'btn primary win-next', onclick: () => { close(); levelUnlockedOrWorlds(next); } }, uic('rocket'), T('next'))
+        : h('button', { class: 'btn primary win-next', onclick: () => { close(); back(); } }, uic('trophy'), T('chSeeAll'))));
   close = modal(box, { dismissable: false });
   speak(`${T('chWon')} ${challengeName(ch)}`);
   setTimeout(() => focusForKeys(box.querySelector<HTMLElement>('.btn.primary')), 80);
@@ -289,13 +298,13 @@ export function levelThumb(level: LevelData | string, w = 240): HTMLImageElement
   const cached = thumbCache.get(key);
   if (cached) { img.src = cached; return img; }
   // the board renderer and (for an id) the level data load on demand: the picture fills in when ready
-  void Promise.all([import('../render/renderer'), import('../core/simulation'), typeof level === 'string' ? loadLevels() : null]).then(([{ Renderer }, { Simulation }, lm]) => requestAnimationFrame(() => {
+  void Promise.all([import('../render/renderer'), import('../core/simulation'), typeof level === 'string' ? loadLevels() : null]).then(([{ Renderer, gravityTheme }, { Simulation }, lm]) => requestAnimationFrame(() => {
     const lv = typeof level === 'string' ? lm!.levelById(level) : level;
     if (!lv) return;
     const cv = document.createElement('canvas');
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = w * dpr; cv.height = Math.round((w / 1.6) * dpr);
-    const r = new Renderer(cv, WORLDS.find((x) => x.n === lv.world)?.theme ?? 0);
+    const r = new Renderer(cv, gravityTheme(lv.gravity) ?? WORLDS.find((x) => x.n === lv.world)?.theme ?? 0);
     r.dpr = dpr; r.scale = w / 1280; r.ox = 0; r.oy = 0;
     const sim = new Simulation({ parts: lv.parts, goals: lv.goals, gravity: lv.gravity, air: lv.air });
     r.draw(sim, 0, { thumb: true }, false);
@@ -818,6 +827,7 @@ async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
   if (pg && offerPg) { store().seen[`pg:${lv.id}`] = true; save(); }
   const draft = opts.testing ? [] : (store().drafts[draftKey] as any[] | undefined);
   const back = opts.onBack ?? (() => (opts.tutorial ? titleScreen() : opts.custom ? myLevelsScreen() : levelsScreen(lv.world)));
+  const engineer = !opts.custom && !opts.tutorial && !opts.testing && !sp && isAdult() ? buildChallenge(challengesOf(lv.id)) : undefined;
   let runs = 0;
   const g = new GameView({
     mode: 'puzzle', level: lv, theme: opts.custom ? 4 : WORLDS.find((w) => w.n === lv.world)?.theme ?? 0, draft,
@@ -826,6 +836,8 @@ async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
     brief: opts.custom || opts.tutorial || sp ? undefined : BRIEFS[lv.id],
     skipLine: !opts.custom && !opts.tutorial && !opts.testing && !sp && !isAdult() && !done(lv) && levelsOfWorld(lv.world).findIndex((l) => l.id === lv.id) < levelsOfWorld(lv.world).length - 1 ? tx('skipLine') : undefined,
     briefExtra: pg && offerPg ? { label: `${pg.icon} ${T('pgOffer')}`, onClick: () => void playgroundScreen(pg, lv, () => void startLevel(lv, opts)) } : undefined,
+    // grown-ups can go straight to the harder version: the same machine with more of it to build
+    engineer: engineer ? { name: challengeName(engineer), desc: challengeDesc(engineer), done: challengeDone(lv.id, engineer), onClick: () => void playChallenge(lv, engineer, { back }) } : undefined,
     coach: opts.tutorial ? TUTORIAL_STEPS : undefined,
     // the tutorial can always be skipped (e.g. kids who already know how to play)
     headerExtra: opts.tutorial ? h('button', { class: 'btn small ghost skip-tut', onclick: async () => {

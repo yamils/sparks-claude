@@ -46,7 +46,7 @@ export const BASE_W2_LEVELS: LevelData[] = [
     title: { es: 'Sube y baja', en: 'Up and down', pt: 'Sobe e desce' },
     intro: { es: 'La pelota tiene que bajar… ¡y después subir hasta el estante y quedarse quieta en la zona ⭐!', en: 'The ball has to go down… and then climb up to the shelf and stop in the ⭐ zone!', pt: 'A bola tem que descer… e depois subir até a prateleira e ficar parada na zona ⭐!' },
     goals: [{ type: 'reachZone', target: 'ball' }],
-    parts: [{ t: 'ball', x: 100, y: 120 }, { t: 'wall', x: 1080, y: 742, w: 280, lock: true }, { t: 'zone', x: 1070, y: 680, w: 200, lock: true }, { t: 'wall', x: 1190, y: 600, w: 200, a: 90, lock: true }, S(420, 655), S(900, 640)],
+    parts: [{ t: 'ball', x: 100, y: 120 }, { t: 'wall', x: 1080, y: 742, w: 280, lock: true }, { t: 'zone', x: 1065, y: 680, w: 230, lock: true }, { t: 'wall', x: 1190, y: 600, w: 200, a: 90, lock: true }, S(420, 655), S(900, 640)],
     inventory: { plank: 2 },
     hint: { es: 'Hacé una bajada larga y empinada y después una subida suave que termine justo arriba del estante, como un skatepark. La subida no puede ser más alta que el punto de partida.', en: 'Make a long, steep slope down and then a gentle one up that ends right above the shelf, like a skatepark. The climb can’t be higher than where it started.', pt: 'Faça uma descida longa e inclinada e depois uma subida suave que termine bem em cima da prateleira, como numa pista de skate. A subida não pode ser mais alta que o ponto de partida.' },
     concept: {

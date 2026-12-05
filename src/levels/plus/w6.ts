@@ -78,7 +78,7 @@ export const PLUS_W6_LEVELS: LevelData[] = [
         pt: 'Num quarto escuro, ilumine uma parede com uma lanterna e coloque uma lupa no meio. Aproxime e afaste a lupa até a luz formar um pontinho pequeno e brilhante. (Nunca use a lupa no sol sem um adulto.)',
       },
     },
-    solution: [{ t: 'mirror', x: 120, y: 250, a: 315 }, { t: 'lens', x: 740, y: 250 }],
+    solution: [{ t: 'mirror', x: 110, y: 270, a: 315 }, { t: 'lens', x: 760, y: 260 }],
   },
   {
     id: 'w6-8', world: 6,

@@ -101,6 +101,36 @@ Después comparamos eso con lo que ya tiene el juego.
    - La pregunta «¿Va a funcionar?» aparece solo para quien abrió «Pensar antes». Los demás juegan directo.
 2. **Tamaño de la letra** (Ajustes › Accesibilidad): normal, grande o muy grande. Todas las pantallas se reacomodan y se prueban con la letra más grande.
 
+## Quinta tanda: la curva para todas las edades (hecho)
+
+Medimos los 80 niveles sin pantalla (`scripts/curve.test.ts`, datos en `docs/curva/medidas.json`):
+- piezas a poner, objetivos, piezas de sobra y conexiones;
+- cuánto perdona correr una pieza 10, 20 o 30 px o girarla 15°;
+- qué parte del tablero sirve para cada pieza.
+
+Para chicos la curva sube bien. Para un adulto el techo era bajo: del mundo 1 al 6 se ponen 1 o 2 piezas por nivel.
+
+1. **Modo ingeniero** (`scripts/gen-build.ts` → `src/levels/build.gen.ts`):
+   - El mismo nivel, pero 1 a 4 piezas fijas de la máquina vienen desarmadas y hay que armarlas también. Así se pone difícil el género: menos piezas fijas, más para construir.
+   - 46 de los 80 niveles lo tienen. El generador solo saca piezas que hacen falta, que el jugador puede poner tal cual y que no cuelgan de una correa o un cable fijo.
+   - Cada versión se prueba con la física: tiene solución, la solución del nivel normal no alcanza y perdona errores de ±10 px (`tests/challenges.test.ts`).
+   - **Adultos:** aparece en la ficha del nivel, debajo de la misión, desde la primera vez. Ganarlo cuenta como resolver el nivel y lleva al siguiente.
+   - **Chicos:** es un desafío extra más (🛠️) cuando ya ganaron el nivel.
+   - Logros nuevos: 🛠️ Ingeniería (5) y 🏗️ Gran ingeniería (25).
+2. **Más desafíos extra difíciles**: «con N piezas o menos» y «más rápido» en 2-4, 3-3, 4-1 y 9-7, buscados con `scripts/challenge-search.ts` y verificados.
+3. **Curva de chicos:**
+   - 2-3 «Sube y baja»: la zona ⭐ es un poco más ancha (de 200 a 230). Una pieza corrida 20 px ahora gana 7 de cada 10 veces (antes 4).
+   - 4-5 y 6-7: la solución de referencia (la que muestra la pieza fantasma) pasó al centro de la zona que gana. En 4-5 sigue sin ganar en la Luna, así su desafío lunar no se volvió trivial.
+   - Los engranajes de dificultad de 7-7, 8-8, 10-6 y 10-7 parecían altos, pero son niveles de conectar correas, cuerdas y cables: lo difícil es saber qué conectar. Quedan como estaban, y la herramienta ahora cuenta las conexiones aparte.
+4. **Fuera de la Tierra** (`gravityTheme` en `src/render/renderer.ts`):
+   - Los niveles y desafíos con otra gravedad tienen su propio fondo:
+     - **Luna:** la Tierra en el cielo, un módulo lunar y cráteres.
+     - **Marte:** cielo color caramelo, mesetas y un rover.
+     - **Júpiter:** el planeta enorme con sus bandas y la Gran Mancha Roja, visto desde un laboratorio.
+     - **Gravedad cero:** la estación espacial con la Tierra abajo.
+   - Lo mismo en las miniaturas de los niveles y en el Taller libre al cambiar la gravedad.
+   - **Chispa astronauta:** traje blanco, mochila de oxígeno, parche de misión y casco de vidrio, en la ficha, los globos, las pistas, la victoria y el video. Al volver a la Tierra vuelve a su ropa de siempre.
+
 ## Para después
 
 1. **Probar con chicos**, con la guía de `docs/PRUEBA_CON_CHICOS.md`:

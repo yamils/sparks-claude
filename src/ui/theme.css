@@ -205,3 +205,17 @@ h3 > .uic, h4 > .uic { width: 1.35em; height: 1.35em; vertical-align: -.3em; mar
   .briefing .mission-stars { font-size: 13px; margin-top: 4px; }
   .briefing .brief-more { margin-top: 8px; }
 }
+
+/* "Modo ingeniero" on the briefing (grown-ups): the same level with more of the machine to build */
+.briefing .brief-eng { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; min-height: 52px; padding: 6px 14px; justify-content: flex-start; text-align: left; background: #2d2347; color: #fff; }
+.briefing .brief-eng .be-ic { font-size: 26px; line-height: 1; flex: none; }
+.briefing .brief-eng .be-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.briefing .brief-eng strong { font-size: 17px; }
+.briefing .brief-eng small { font-family: var(--font); font-size: 13px; font-weight: 700; color: #ffd166; }
+.briefing .brief-eng.done { background: #3d6b4f; }
+.goal.ch-rule.build { background: #2d2347; color: #fff; }
+@media (max-height: 460px) {
+  .briefing .brief-eng { min-height: 46px; margin-top: 8px; padding: 3px 12px; }
+  .briefing .brief-eng strong { font-size: 15px; }
+  .briefing .brief-eng small { font-size: 12px; }
+}

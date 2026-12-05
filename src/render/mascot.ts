@@ -8,6 +8,13 @@
 /** Chispa's current look (body color + accessory), set from the player's saved choice. */
 export const chispaLook = { color: '#ff8c42', hat: 'none' };
 
+/**
+ * Where Chispa is right now. Off Earth (a level or challenge with another gravity) Chispa wears the
+ * space suit: white suit, oxygen pack and the glass helmet. `owner` is the board that set it, so a
+ * board being closed never undoes what the next one set.
+ */
+export const chispaScene: { astro: boolean; owner: unknown } = { astro: false, owner: null };
+
 /** Chispa's face. 'happy' and 'wow' are the classics; the others add a bit of acting. */
 export type ChispaMood = 'happy' | 'wow' | 'wink' | 'think' | 'oops';
 
@@ -154,24 +161,32 @@ let chUid = 0;
  */
 export function chispaSVG(size = 120, mood: ChispaMood = 'happy', look = chispaLook) {
   const col = look.color;
-  const dark = tone(col, 0.78), boot = tone(col, 0.62);
+  const astro = chispaScene.astro && look === chispaLook;
+  const dark = tone(col, 0.78);
+  // the space suit: body, arms and hands in white, grey boots (the head keeps Chispa's colour)
+  const suit = astro ? '#eef1f8' : col, suitDark = astro ? '#c3c9dc' : dark, boot = astro ? '#8d99ae' : tone(col, 0.62);
   const u = ++chUid;
   const f = face(mood);
   const hand = (x: number, y: number) =>
-    `<circle cx="${x}" cy="${y}" r="9" fill="${dark}"/><circle cx="${x - 1.6}" cy="${y - 1.6}" r="7.4" fill="${col}"/><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${S}" stroke-width="3.5"/>`;
-  const arm = (d: string) => `<path d="${d}" stroke="${S}" stroke-width="11.5" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${col}" stroke-width="5.5" fill="none" stroke-linecap="round"/>`;
+    `<circle cx="${x}" cy="${y}" r="9" fill="${suitDark}"/><circle cx="${x - 1.6}" cy="${y - 1.6}" r="7.4" fill="${suit}"/><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${S}" stroke-width="3.5"/>`;
+  const arm = (d: string) => `<path d="${d}" stroke="${S}" stroke-width="11.5" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${suit}" stroke-width="5.5" fill="none" stroke-linecap="round"/>`;
+  // oxygen pack behind the body, peeking out at the sides
+  const pack = astro ? `<rect x="25" y="81" width="70" height="30" rx="9" fill="#c3c9dc" stroke="${S}" stroke-width="3.5"/><rect x="29" y="85" width="9" height="20" rx="4" fill="#ff8c42" stroke="${S}" stroke-width="2.2"/><rect x="82" y="85" width="9" height="20" rx="4" fill="#ff8c42" stroke="${S}" stroke-width="2.2"/>` : '';
+  // a mission patch on the chest
+  const patch = astro ? `<circle cx="74" cy="111" r="5" fill="#ff8c42" stroke="${S}" stroke-width="2"/><path d="M75 107.8 L72.3 111.4 H75 L73.6 114.6" stroke="#ffd166" stroke-width="1.7" fill="none" stroke-linejoin="round"/>` : '';
   return `<svg class="chispa" width="${size}" height="${size}" viewBox="${CHISPA_VIEWBOX}" aria-hidden="true">
 <defs><clipPath id="chb${u}"><path d="${BODY}"/></clipPath><clipPath id="chh${u}"><rect ${HEAD}/></clipPath></defs>
 <ellipse cx="60" cy="123.5" rx="31" ry="5" fill="${S}" opacity=".16"/>
 <g class="ch-arm" transform="rotate(-25 90.5 94)">${arm('M82 95 L106 87')}${hand(107, 86)}</g>
 ${arm('M38 96 L25 107')}${hand(23, 108)}
 <ellipse cx="47" cy="119" rx="10" ry="6" fill="${boot}" stroke="${S}" stroke-width="3.5"/><ellipse cx="73" cy="119" rx="10" ry="6" fill="${boot}" stroke="${S}" stroke-width="3.5"/>
-<path d="${BODY}" fill="${dark}"/>
-<g clip-path="url(#chb${u})"><path d="${BODY}" fill="${col}" transform="translate(-4.5 -4)"/>
+${pack}<path d="${BODY}" fill="${suitDark}"/>
+<g clip-path="url(#chb${u})"><path d="${BODY}" fill="${suit}" transform="translate(-4.5 -4)"/>
 <rect x="20" y="96" width="80" height="9.5" fill="#2ec4b6"/><rect x="20" y="102.5" width="80" height="3" fill="#1f9e92"/>
 <path d="M20 96 H100 M20 105.5 H100" stroke="${S}" stroke-width="2.6"/></g>
 <path d="${BODY}" fill="none" stroke="${S}" stroke-width="4.5"/>
 <rect x="54" y="94.5" width="12" height="12.5" rx="3.6" fill="#ffd166" stroke="${S}" stroke-width="2.6"/><rect x="57.5" y="98" width="5" height="5.5" rx="1.6" fill="#f0a92e"/>
+${patch}
 ${glint(43, 88, 4, 2, -35, 0.55)}
 <rect x="56.5" y="14" width="7" height="17" rx="3.5" fill="#c9cfe6" stroke="${S}" stroke-width="3"/>
 <path d="${BOLT}" fill="${S}" stroke="${S}" stroke-width="5.5" stroke-linejoin="round"/>
@@ -187,6 +202,6 @@ ${glint(36.5, 34.5, 6.5, 2.8, -38, 0.7)}
 <g class="ch-eyes">${f.eyes}</g>${f.brows}
 <ellipse cx="38.5" cy="67.5" rx="4.6" ry="2.8" fill="#ff7ab8" opacity=".55"/><ellipse cx="81.5" cy="67.5" rx="4.6" ry="2.8" fill="#ff7ab8" opacity=".55"/>
 ${f.mouth}
-${HATS[look.hat] ?? ''}
+${astro ? HATS.helmet : HATS[look.hat] ?? ''}
 </svg>`;
 }

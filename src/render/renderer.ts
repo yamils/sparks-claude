@@ -59,7 +59,21 @@ export const THEMES = [
   { sky: ['#3d3050', '#655070'], ground: '#7a6450', ground2: '#5e4c3c', frame: '#2a2133', deco: 'mine' },
   { sky: ['#0b1d3a', '#2a4a7a'], ground: '#3f4566', ground2: '#2e3350', frame: '#0b132b', deco: 'space' },
   { sky: ['#f4a261', '#fbe3c4'], ground: '#9c6644', ground2: '#7f5539', frame: '#583101', deco: 'clock' },
+  // off Earth: levels and challenges with another gravity (see gravityTheme)
+  { sky: ['#070b1e', '#232c52'], ground: '#b3b1ba', ground2: '#94929d', frame: '#141a33', deco: 'moon' },
+  { sky: ['#120b26', '#5a3550'], ground: '#6d6f86', ground2: '#55576b', frame: '#2a1a3a', deco: 'jupiter' },
+  { sky: ['#c97b5a', '#f3c8a2'], ground: '#c4683f', ground2: '#a55531', frame: '#5a2216', deco: 'mars' },
+  { sky: ['#03061a', '#0c1638'], ground: '#5b6380', ground2: '#454c66', frame: '#0a0f22', deco: 'orbit' },
 ];
+
+/** where a level with another gravity happens: the Moon, Mars, Jupiter or in orbit (null: on Earth) */
+export function gravityTheme(g: number | undefined): number | null {
+  if (g === undefined || Math.abs(g - 1) < 0.05) return null;
+  if (g < 0.05) return 13;
+  if (g < 0.27) return 10;
+  if (g < 0.7) return 12;
+  return 11;
+}
 
 export class Renderer {
   c: C;

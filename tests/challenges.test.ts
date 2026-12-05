@@ -11,11 +11,12 @@ const level = (id: string) => LEVELS.find((l) => l.id === id)!;
 const entries = Object.entries(CHALLENGES).flatMap(([id, list]) => list.map((ch) => [`${id}/${ch.id}`, id, ch] as const));
 
 describe('extra challenges catalogue', () => {
-  it('belong to real levels, with unique ids inside each level and 1–3 per level', () => {
+  it('belong to real levels, with unique ids inside each level and 1–4 per level (engineer mode + up to 3 extras)', () => {
     for (const [id, list] of Object.entries(CHALLENGES)) {
       expect(level(id), id).toBeDefined();
       expect(list.length, id).toBeGreaterThanOrEqual(1);
-      expect(list.length, id).toBeLessThanOrEqual(3);
+      expect(list.length, id).toBeLessThanOrEqual(4);
+      expect(list.filter((c) => c.rule.kind !== 'build').length, id).toBeLessThanOrEqual(3);
       expect(new Set(list.map((c) => c.id)).size, id).toBe(list.length);
     }
   });
@@ -29,7 +30,7 @@ describe('extra challenges catalogue', () => {
 
   it('mix the rule types', () => {
     const kinds = new Set(entries.map(([, , ch]) => ch.rule.kind));
-    for (const k of ['without', 'budget', 'sparks', 'gravity', 'fast']) expect(kinds.has(k as Challenge['rule']['kind']), k).toBe(true);
+    for (const k of ['without', 'budget', 'sparks', 'gravity', 'fast', 'build']) expect(kinds.has(k as Challenge['rule']['kind']), k).toBe(true);
   });
 });
 
@@ -102,5 +103,32 @@ describe.each(entries)('challenge %s', (_k, id, ch) => {
     const { sim, fail } = runChallenge(lv, ch, ref);
     if (ch.rule.kind === 'gravity' && CHALLENGES[id].length === 1 && !fail) return;
     expect(fail, `won=${sim.won}`).not.toBeNull();
+  });
+});
+
+describe('engineer mode ("Modo ingeniero")', () => {
+  const builds = entries.filter(([, , ch]) => ch.rule.kind === 'build');
+  it('exists for most of the game, in every world', () => {
+    expect(builds.length).toBeGreaterThanOrEqual(40);
+    for (const w of WORLDS) expect(builds.filter(([, id]) => level(id).world === w.n).length, `world ${w.n}`).toBeGreaterThanOrEqual(2);
+  });
+  it.each(builds.map(([k, id, ch]) => [k, id, ch] as const))('%s takes apart fixed parts of the machine, leaves more to build and still forgives ±10 px', (_k, id, ch) => {
+    const lv = level(id), r = ch.rule as Extract<Challenge['rule'], { kind: 'build' }>;
+    const v = challengeLevel(lv, ch);
+    // every part it takes apart was a fixed part of the level and now is in the toolbox
+    expect(v.parts.length).toBe(lv.parts.length - r.take.length);
+    for (const q of r.take) expect(lv.parts.some((p) => p.lock && p.t === q.t && p.x === q.x && p.y === q.y), `${q.t}@${q.x},${q.y}`).toBe(true);
+    expect(ch.solution.length).toBeGreaterThan(lv.solution!.length);
+    let ok = 0, n = 0;
+    ch.solution.forEach((p, i) => {
+      if (CATALOG[p.t].link) return;
+      for (const [dx, dy] of [[10, 0], [-10, 0], [0, 10], [0, -10]]) {
+        const s = ch.solution.map((q, j) => (j === i ? { ...q, x: q.x + dx, y: q.y + dy } : q));
+        const all = [...v.parts, ...s];
+        if (!all.every((q) => placementValid(q, all))) continue;
+        n++; if (!runChallenge(lv, ch, s).fail) ok++;
+      }
+    });
+    expect(ok / Math.max(1, n)).toBeGreaterThanOrEqual(0.5);
   });
 });

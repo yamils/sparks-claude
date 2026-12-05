@@ -84,7 +84,7 @@ export const BASE_W4_LEVELS: LevelData[] = [
       text: { es: 'Usaste gravedad, rampas, energía, reacciones en cadena, electricidad y fuerza del viento, todo en un solo invento. Así trabajan los ingenieros: juntan ideas simples para resolver problemas grandes.', en: 'You used gravity, ramps, energy, chain reactions, electricity and wind force, all in one invention. That’s how engineers work: they combine simple ideas to solve big problems.', pt: 'Você usou gravidade, rampas, energia, reações em cadeia, eletricidade e força do vento, tudo numa invenção só. É assim que os engenheiros trabalham: juntam ideias simples para resolver problemas grandes.' },
       home: { es: 'Ahora andá al Taller libre y creá tu propio invento loco. ¡Después compartila con un código!', en: 'Now go to the Free workshop and build your own wacky invention. Then share it with a code!', pt: 'Agora vá para a Oficina livre e crie a sua própria invenção maluca. Depois compartilhe com um código!' },
     },
-    solution: [{ t: 'plank', x: 300, y: 340, a: 15, w: 480 }],
+    solution: [{ t: 'plank', x: 280, y: 300, a: 15, w: 480 }],
   },
 
 ];
