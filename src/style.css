@@ -402,7 +402,7 @@ textarea, input { -webkit-user-select: text; user-select: text; }
 .xcard.locked:hover { transform: none; }
 .xcard.tried { outline: 4px solid #06d6a0; outline-offset: 2px; }
 .xnum { font-size: 13px; font-weight: 800; opacity: .85; }
-.xicon { font-size: 34px; line-height: 1; }
+.xicon { display: block; font-size: 34px; line-height: 1; height: 1em; } /* a fixed box: emoji fonts differ between devices */
 .xtitle { font-weight: 800; font-size: 16px; line-height: 1.2; text-shadow: 0 1px 0 rgba(0,0,0,.15); }
 .xcard.locked .xtitle { font-size: 13px; text-shadow: none; }
 .ribbon { position: absolute; top: -10px; right: -8px; background: var(--danger); color: #fff; border: 2.5px solid var(--ink); border-radius: 10px; padding: 1px 8px; font-size: 12px; font-weight: 800; transform: rotate(6deg); animation: hintpulse 1.4s ease-in-out infinite; }
@@ -491,8 +491,8 @@ ul.compact li { margin: 3px 0; }
   .levels { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .lname { font-size: 15px; }
   .album-row { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-  .xcard { min-height: 92px; padding: 8px; }
-  .xicon { font-size: 26px; }
+  .xcard { min-height: 84px; padding: 6px 8px; gap: 2px; }
+  .xicon { font-size: 22px; }
   .xtitle { font-size: 13px; }
   .badge-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .badge { padding: 8px; }
