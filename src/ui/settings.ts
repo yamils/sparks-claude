@@ -116,7 +116,7 @@ export function settingsModal(tab = 0) {
       h('div', { class: 'setting' }, h('span', {}, L(TEXT_LABEL)),
         h('div', { class: 'seg text-size', role: 'radiogroup', 'aria-label': L(TEXT_LABEL) }, ...TEXT_SIZES.map((v, i) =>
           h('button', { class: `btn small ${s.a11y.text === v ? 'primary' : ''}`, role: 'radio', 'aria-checked': String(s.a11y.text === v), 'aria-label': L(TEXT_NAMES[i]), title: L(TEXT_NAMES[i]),
-            onclick: () => { s.a11y.text = v; save(); applyLook(); window.dispatchEvent(new Event('resize')); close(); settingsModal(tab); } }, h('span', { style: { fontSize: `${15 + i * 4}px` } }, 'A'))))),
+            onclick: () => { s.a11y.text = v; save(); applyLook(); window.dispatchEvent(new Event('resize')); close(); settingsModal(tab); } }, h('span', { style: { fontSize: `${14 + i * 6}px`, lineHeight: '1' } }, 'A'))))),
       h('p', { class: 'setting-help' }, L(TEXT_HELP)),
       onOff(T('a11yBig'), s.a11y.big, (v) => { s.a11y.big = v; save(); applyLook(); }),
       onOff(T('a11yCalm'), s.a11y.calm, (v) => { s.a11y.calm = v; save(); applyLook(); }),

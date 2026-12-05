@@ -93,6 +93,14 @@ Después comparamos eso con lo que ya tiene el juego.
    - Es un récord con uno mismo: no se compara con nadie.
 4. **Textos de la victoria**: el nombre aparece una sola vez, y en una revancha «al primer intento» cuenta desde esa vez.
 
+## Cuarta tanda (hecho)
+
+1. **La misión primero** (TIM: el objetivo del nivel, claro, antes de empezar):
+   - La ficha antes de cada nivel muestra arriba y en grande **«Tu misión»**: lo que tiene que pasar («Meté la pelota en la canasta», «Encendé la lámpara»…), y una línea con el bonus de las ⭐.
+   - El resto es opcional: **«Pensar antes»** despliega la historia, la idea clave y la pregunta para predecir.
+   - La pregunta «¿Va a funcionar?» aparece solo para quien abrió «Pensar antes». Los demás juegan directo.
+2. **Tamaño de la letra** (Ajustes › Accesibilidad): normal, grande o muy grande. Todas las pantallas se reacomodan y se prueban con la letra más grande.
+
 ## Para después
 
 1. **Probar con chicos**, con la guía de `docs/PRUEBA_CON_CHICOS.md`:

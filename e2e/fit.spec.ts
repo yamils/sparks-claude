@@ -155,7 +155,18 @@ test.describe('worlds and levels', () => {
   test('briefing', async ({ page }) => {
     await open(page, SEED(), '/?level=w1-2');
     await expect(page.locator('.briefing')).toBeVisible();
+    // the mission comes first and is always there; the key idea and the question are optional
+    await expect(page.locator('.briefing .mission-goals li').first()).toBeVisible();
+    await expect(page.locator('.briefing .brief-idea')).toBeHidden();
     await expectFits(page, 'briefing');
+  });
+
+  test('briefing, thinking first', async ({ page }) => {
+    await open(page, SEED(), '/?level=w1-2');
+    await page.locator('.briefing .brief-think').click();
+    await expect(page.locator('.briefing .brief-idea')).toBeVisible();
+    await expect(page.locator('.briefing .brief-ask')).toBeVisible();
+    await expectFits(page, 'briefing, thinking first');
   });
 });
 

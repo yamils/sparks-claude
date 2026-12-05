@@ -1330,3 +1330,4 @@ svg.chispa { overflow: visible; }
   body.a11y-text .emptybox { padding: 16px 24px; }
   body.a11y-text .emptybox .mascot svg { width: 72px; height: 72px; }
 }
+.seg.text-size .btn { min-width: 46px; justify-content: center; align-items: flex-end; padding-bottom: 8px; }

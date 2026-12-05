@@ -194,6 +194,8 @@ export class GameView {
   /** "¿Va a funcionar?": runs started here, the open prompt, and this run's guess */
   private runsHere = 0;
   private predictEl: HTMLElement | null = null;
+  /** the player opened "Pensar antes" in the briefing (then the prediction question is asked) */
+  private reflect = false;
   private prediction: 'yes' | 'no' | 'maybe' | null = null;
   gravity: number;
   air: number;
@@ -282,7 +284,7 @@ export class GameView {
     }
     if (o.mode === 'puzzle') {
       if (o.brief && !o.expert) setTimeout(() => this.showBriefing(), 250);
-      else if (o.brief) { this.say(`💡 ${L(o.brief.idea)}`, 5000); setTimeout(() => (this.highlightUntil = this.now + 4), 60); }
+      else if (o.brief) { this.say(`🎯 ${lv.goals.map((g) => goalText(g)).join(' · ')}`, 5000); setTimeout(() => (this.highlightUntil = this.now + 4), 60); }
       else if (L(lv.intro)) setTimeout(() => this.say(personalize(L(lv.intro)), 7000), 350);
     }
   }
@@ -684,7 +686,11 @@ export class GameView {
   get all() { return [...this.fixed, ...this.mine]; }
   private stageEl!: HTMLElement;
 
-  /** Before playing: one key idea + a prediction question (Predict → Observe → Explain). */
+  /**
+   * Before playing: the level's MISSION, big and first (what has to happen). The story, the key idea
+   * and the prediction question are optional ("Pensar antes"); whoever opens them also gets the
+   * "¿Va a funcionar?" question on the first run (Predict → Observe → Explain), the rest just plays.
+   */
   showBriefing() {
     const b = this.o.brief;
     if (!b) return;
@@ -699,23 +705,40 @@ export class GameView {
       this.highlightUntil = this.now + 3.5;
       audio.ui('pick');
     };
+    const goals = lv.goals.map((g) => goalText(g));
+    const mission = h('div', { class: 'mission' },
+      h('div', { class: 'mission-kicker' }, tx('missionKicker')),
+      h('ul', { class: 'mission-goals' }, ...goals.map((g) => h('li', {}, h('span', { class: 'mg-ic', 'aria-hidden': 'true' }, '🎯'), h('span', {}, g)))),
+      this.sim?.sparksTotal ? h('p', { class: 'mission-stars' }, tx('missionStars')) : null);
+    // the optional part: the story, the key idea and a question to think about first
+    const more = h('div', { class: 'brief-more', hidden: true },
+      L(lv.intro) ? h('p', { class: 'brief-intro' }, personalize(L(lv.intro))) : null,
+      h('div', { class: 'brief-rows' },
+        h('div', { class: 'brief-idea' }, h('span', { class: 'brief-ic' }, uic('bulb')), h('p', {}, L(b.idea))),
+        h('div', { class: 'brief-ask' }, h('span', { class: 'brief-ic q', 'aria-hidden': 'true' }, '?'), h('p', {}, h('span', { class: 'sr-only' }, `${T('predict')}: `), L(b.ask)))));
+    const think = h('button', { class: 'btn ghost brief-think', 'aria-expanded': 'false', onclick: () => {
+      const open = more.hidden;
+      more.hidden = !open;
+      think.setAttribute('aria-expanded', String(open));
+      think.lastChild!.textContent = open ? tx('briefLess') : tx('briefMore');
+      if (open) { this.reflect = true; speak(`${personalize(L(lv.intro))} ${L(b.idea)} ${L(b.ask)}`); }
+      fitPanel(card, { margin: 4 });
+    } }, uic('bulb'), h('span', {}, tx('briefMore')));
     const go = h('button', { class: 'btn primary big-go', onclick: close }, uic('rocket'), chispa('briefGo'));
     const card = h('div', { class: 'briefing', role: 'dialog', 'aria-label': L(lv.title) },
       h('div', { class: 'brief-head' },
-        h('div', { class: 'mascot', html: chispaSVG(60) }),
-        h('div', { class: 'brief-title' },
-          h('h2', {}, L(lv.title), gears),
-          h('p', { class: 'brief-intro' }, personalize(L(lv.intro))))),
-      h('div', { class: 'brief-rows' },
-        h('div', { class: 'brief-idea' }, h('span', { class: 'brief-ic' }, uic('bulb')), h('p', {}, L(b.idea))),
-        h('div', { class: 'brief-ask' }, h('span', { class: 'brief-ic q', 'aria-hidden': 'true' }, '?'), h('p', {}, h('span', { class: 'sr-only' }, `${T('predict')}: `), L(b.ask)))),
+        h('div', { class: 'mascot', html: chispaSVG(52) }),
+        h('h2', {}, L(lv.title), gears)),
+      mission,
+      more,
       h('div', { class: 'brief-go-row' },
+        think,
         this.o.briefExtra ? h('button', { class: 'btn brief-extra', onclick: () => { card.remove(); this.briefEl = null; this.o.briefExtra!.onClick(); } }, this.o.briefExtra.label) : null,
         go),
     );
     this.briefEl = card;
     this.stageEl.append(card);
-    speak(`${personalize(L(lv.intro))} ${L(b.idea)} ${L(b.ask)}`);
+    speak(`${tx('missionKicker')}: ${goals.join('. ')}`);
     fitPanel(card, { margin: 4 });
     setTimeout(() => focusForKeys(card.querySelector<HTMLElement>('.big-go')), 50);
   }
@@ -898,7 +921,8 @@ export class GameView {
 
   /** "¿Va a funcionar?" now and then: the 1st run of an unsolved level, then every 3rd (never in the tutorial, sandbox or custom levels, and not for adult profiles) */
   private wantsPrediction() {
-    return this.o.mode === 'puzzle' && !isAdult() && !this.o.coach && !!this.o.brief && !(store().stars[this.o.level.id] > 0) && this.runsHere % 3 === 0;
+    // only for whoever chose to think first (the briefing's "Pensar antes"): the rest just plays
+    return this.reflect && this.o.mode === 'puzzle' && !isAdult() && !this.o.coach && !!this.o.brief && !(store().stars[this.o.level.id] > 0) && this.runsHere % 3 === 0;
   }
 
   private askPrediction() {
