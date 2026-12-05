@@ -535,3 +535,60 @@ test.describe('what\'s new', () => {
     await expect(page.locator('.panel.news')).toHaveCount(0);
   });
 });
+
+// comments, world ratings, classroom mode and the backup reminder
+test.describe('for families and classrooms', () => {
+  const W1 = ['w1-1', 'w1-4', 'w1-6', 'w1-5', 'w1-7', 'w1-2', 'w1-3'];
+  test('"Contanos algo" is in the ⚙️ menu, behind the grown-up question', async ({ page }) => {
+    await open(page, SEED());
+    await gearButton(page).click();
+    const item = page.locator('.sheet-item.fb-item');
+    await expect(item).toBeVisible();
+    await expectFits(page, 'options menu with comments');
+    await item.click();
+    await expect(page.locator('.modal').filter({ hasText: /\d+\s*[×x*·]\s*\d+/ })).toBeVisible();
+  });
+
+  test('finishing a world asks "¿Te gustó?" once, after its closing scene', async ({ page }) => {
+    await open(page, SEED({ stars: Object.fromEntries(W1.map((id) => [id, 2])) }), '/?level=w1-8&solution=1');
+    await page.locator('.big-go').click();
+    await page.locator('.gamefoot .btn.play').click();
+    await expect(page.locator('.modal .win')).toBeVisible({ timeout: 15_000 });
+    await page.locator('.modal .win .win-next').click();
+    await expect(page.locator('.story')).toBeVisible();
+    await page.locator('.story .story-skip').click();
+    await expect(page.locator('.modal .panel.rate')).toBeVisible();
+    await expectFits(page, 'world rating');
+    await page.locator('.rate-btn[data-rate="3"]').click();
+    await expect(page.locator('.modal .panel.rate')).toHaveCount(0);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('chispa.save.v1:p1')!).ratings)).toEqual({ 1: 3 });
+  });
+
+  test('classroom mode: bigger screens and whose turn it is', async ({ page }) => {
+    await open(page, SEED({ classroom: { groups: 3, turn: 1 } }), '/?level=w1-2');
+    await expect(page.locator('.briefing .brief-turn')).toContainText('2');
+    await expect(page.locator('body')).toHaveClass(/classroom/);
+    await expectFits(page, 'briefing, classroom');
+  });
+
+  test('settings: the classroom row fits', async ({ page }) => {
+    await open(page, SEED({ classroom: { groups: 4, turn: 0 } }));
+    await (await titleItem(page, /Ajustes|Settings/i)).click();
+    await page.locator('.panel.settings .tabs .tab').nth(2).click();
+    await expect(page.locator('.class-seg')).toBeVisible();
+    await expectFits(page, 'settings: game, classroom');
+  });
+
+  test('a month without a copy of real progress: a reminder for grown-ups', async ({ page }) => {
+    const many = Object.fromEntries(['w1-1', 'w1-4', 'w1-6', 'w1-5', 'w1-7', 'w1-2', 'w1-3', 'w1-8', 'w2-1', 'w2-6'].map((id) => [id, 3]));
+    await open(page, SEED({ stars: many }));
+    await page.evaluate(() => localStorage.removeItem('chispa.device.v1'));
+    await page.reload();
+    await expect(page.locator('.modal .panel.nudge')).toBeVisible({ timeout: 5000 });
+    await expectFits(page, 'backup reminder');
+    await page.locator('.panel.nudge .btn.ghost').click();
+    await page.reload();
+    await settle(page, 1200);
+    await expect(page.locator('.panel.nudge')).toHaveCount(0); // not again for two weeks
+  });
+});

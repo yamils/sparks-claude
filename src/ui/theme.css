@@ -240,3 +240,26 @@ h3 > .uic, h4 > .uic { width: 1.35em; height: 1.35em; vertical-align: -.3em; mar
   .news .news-txt strong { font-size: 15px; }
   .news .news-txt small { font-size: 12px; }
 }
+
+/* "¿Te gustó este mundo?" (rateWorld in src/ui/screens.ts) */
+.panel.rate { width: min(520px, calc(100vw - 24px)); }
+.rate .exp-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.rate .exp-head h3 { margin: 0; }
+.rate .rate-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+.rate .rate-btn { flex-direction: column; gap: 4px; min-height: 96px; padding: 8px 6px; }
+.rate .rate-face { font-size: 42px; line-height: 1; }
+.rate .rate-l { font-size: 15px; }
+@media (max-height: 460px) {
+  .rate .exp-head .mascot svg { width: 48px; height: 48px; }
+  .rate .rate-btn { min-height: 78px; }
+  .rate .rate-face { font-size: 34px; }
+}
+
+/* classroom mode: whose turn it is, on the briefing */
+.briefing .brief-turn { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 8px; padding: 4px 14px; border: 2.5px solid var(--ink); border-radius: 99px; background: #ffd166; font: 800 18px/1.2 var(--font-display, inherit); color: var(--ink); }
+
+/* "¿Guardamos una copia del avance?" (src/ui/backupNudge.ts) */
+.panel.nudge { width: min(540px, calc(100vw - 24px)); }
+.nudge .exp-head { display: flex; align-items: center; gap: 12px; }
+.nudge .exp-head h3 { margin: 2px 0 0; }
+.nudge p { font-weight: 700; color: var(--muted); }

@@ -609,6 +609,11 @@ body.a11y-big .tool { width: 88px; height: 96px; }
 body.a11y-big .tlabel { font-size: 14px; }
 body.a11y-big .gesture-toggle { min-height: 56px; font-size: 18px; }
 body.a11y-big .gesture-toggle input { width: 28px; height: 28px; }
+/* short screens: the side columns have a fixed width, so big buttons grow in height only */
+@media (max-height: 560px) {
+  body.a11y-big .controls .btn.icon, body.a11y-big .controls .btn.speed, body.a11y-big .mode-puzzle .gbtns .btn.icon { width: 48px; min-width: 48px; }
+  body.a11y-big .tool { width: 60px; height: 64px; }
+}
 body.a11y-calm *, body.a11y-calm *::before, body.a11y-calm *::after { animation: none !important; transition: none !important; }
 body.a11y-cb .goal.done { background: #cce4f7; }
 body.a11y-cb .goal.done::after { content: ' ✓'; }
@@ -964,6 +969,8 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 .sheet { min-width: min(340px, 86vw); }
 .sheet h3 { margin-top: 0; }
 .sheet-list { display: flex; flex-direction: column; gap: 10px; }
+/* short screens: the ⚙️ menu in two columns, so its buttons keep their size and room */
+@media (max-height: 430px) { .sheet-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; } }
 .sheet-item { justify-content: flex-start; gap: 12px; min-height: 52px; font-size: 18px; width: 100%; }
 .sheet-ic { font-size: 22px; width: 28px; text-align: center; }
 

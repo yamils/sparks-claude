@@ -16,7 +16,8 @@ import { applyBattery } from './battery';
  * tall): there "very big" would not fit, so it is "big".
  */
 function applyTextSize() {
-  const chosen = store().a11y.text ?? 1;
+  // classroom mode (a projector across the room): at least the bigger text size
+  const chosen = Math.max(store().a11y.text ?? 1, store().classroom ? 1.15 : 1);
   const ts = innerHeight < 300 ? Math.min(chosen, 1.15) : chosen;
   document.documentElement.style.setProperty('--ts', String(ts));
   document.body.classList.toggle('a11y-text', ts > 1);
@@ -26,14 +27,15 @@ let watching = false;
 /** applies the player's accessibility preferences to the whole app */
 export function applyA11y() {
   const a = store().a11y;
-  document.body.classList.toggle('a11y-big', a.big);
+  document.body.classList.toggle('a11y-big', a.big || !!store().classroom);
+  document.body.classList.toggle('classroom', !!store().classroom);
   document.body.classList.toggle('a11y-calm', a.calm);
   document.body.classList.toggle('a11y-cb', a.colorblind);
   // text size: every font size in the CSS is multiplied by --ts (see vite.config.ts)
   applyTextSize();
   if (!watching) { watching = true; addEventListener('resize', applyTextSize); }
   // adult profiles: a denser, calmer interface (big text, if chosen, wins)
-  document.body.classList.toggle('adult', store().profile.age === 'adult' && !a.big);
+  document.body.classList.toggle('adult', store().profile.age === 'adult' && !a.big && !store().classroom);
   renderPrefs.calm = a.calm || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   renderPrefs.colorblind = a.colorblind;
   applyBattery();

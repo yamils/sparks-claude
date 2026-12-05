@@ -16,13 +16,14 @@ import { canFullscreen, canInstall, install, isFullscreen, toggleFullscreen } fr
 import { adultGate, openExternal } from './gate';
 import type { TitleDemo } from './titleDemo';
 import { chispa, personalize } from '../chispa';
-import { SKIP_TRIES, createPlayer, deletePlayer, freshStart, isAdult, isExpert, keepProgress, listPlayers, needsFreshStartOffer, notePartsUsed, playerName, save, setStars, store, switchPlayer, type AgeGroup } from '../storage';
+import { SKIP_TRIES, classGroup, inClassroom, nextClassTurn, createPlayer, deletePlayer, freshStart, isAdult, isExpert, keepProgress, listPlayers, needsFreshStartOffer, notePartsUsed, playerName, save, setStars, store, switchPlayer, type AgeGroup } from '../storage';
 import { siblingLineFor } from '../siblings';
 import type { Playground } from '../levels/playgrounds';
 import { CLOCK_PIECES, PIECES, STORY_ORDER } from '../storyMeta';
 import { WEEKLY_STARS, currentWeekly, weekKey, type WeeklyState } from '../weekly';
 import { tx } from './extraText';
 import { markNewsSeen, newsDue, newsModal, type NewsTry } from './whatsNew';
+import { backupDue, backupNudge } from './backupNudge';
 import { PUBLIC_URL } from '../share';
 import type { VideoFormat } from '../render/videoBrand';
 import { isNative } from '../native';
@@ -222,6 +223,7 @@ export async function playChallenge(lv: LevelData, ch: Challenge, opts: { back?:
       const rBefore = rank().i;
       store().challenges[challengeKey(lv.id, ch)] = true; save();
       weeklyWon(lv.id, ch.id);
+      if (inClassroom()) { toast(`👥 ${tx('classWin', { n: classGroup() })}`, 3000); nextClassTurn(); }
       // the engineer version is the same level with more to build: beating it also solves the level
       const solvedNow = ch.rule.kind === 'build' && !done(lv);
       if (ch.rule.kind === 'build') { setStars(lv.id, _stars); store().elegant[lv.id] ||= g.partsUsed <= ch.solution.length; save(); }
@@ -234,6 +236,7 @@ export async function playChallenge(lv: LevelData, ch: Challenge, opts: { back?:
   });
   mount(g.el);
   setCurrent(g);
+  if (classGroup()) toast(`👥 ${tx('classTurn', { n: classGroup() })}`, 3000);
 }
 
 function challengeFailModal(ch: Challenge, fail: ChallengeFail, g: GameView, sim: { sparksGot: number; sparksTotal: number; wonAt: number; steps: number }, back: () => void) {
@@ -650,6 +653,8 @@ export function titleScreen() {
   if (needsFreshStartOffer()) setTimeout(freshStartOffer, 400);
   // after an update, once: what's new (one notice at a time, and not for a family that came from a shared challenge)
   else if (newsDue() && !cameFromChallenge()) setTimeout(() => { if (say.isConnected && !document.querySelector('.modal')) newsModal(tryNews); }, 700);
+  // a month without a copy of real progress: one gentle reminder for the grown-ups (at most every two weeks)
+  else if (backupDue() && !cameFromChallenge()) setTimeout(() => { if (say.isConnected && !document.querySelector('.modal')) backupNudge(); }, 900);
 }
 
 /** "Probalo" on a novelty: straight to it */
@@ -687,8 +692,28 @@ function optionsSheet() {
     try { (await import('./backup')).openBackup(); } catch { toast(T('backupSoon')); }
   }));
   items.push(item(uic('family'), T('families'), () => familiesModal()));
+  // comments for the game's author: the grown-up's mail app opens, nothing is sent by the game
+  items.push(item('💬', tx('fbItem'), () => { const n = nextToPlay(); void import('./feedback').then((m) => m.sendFeedback(n && n.world ? levelLabel(n) : '')); }, 'fb-item'));
   const box = h('div', { class: 'panel sheet' }, h('h3', { class: 'with-uic' }, uic('gear'), T('moreOptions')), h('div', { class: 'sheet-list' }, ...items));
   close = modal(box);
+}
+
+/** "¿Te gustó este mundo?": one tap after finishing a world (stays on this device: the families panel
+ *  shows it, and the comments e-mail can carry it). Skipping is always fine. */
+function rateWorld(world: number, then: () => void) {
+  let close = () => {};
+  const w = WORLDS.find((x) => x.n === world);
+  const pick = (v: number) => { const s = store(); s.ratings = { ...(s.ratings ?? {}), [world]: v }; save(); audio.ui('pick'); close(); then(); };
+  const faces: [number, string, string][] = [[3, '😀', tx('rate3')], [2, '😐', tx('rate2')], [1, '☹️', tx('rate1')]];
+  const box = h('div', { class: 'panel rate' },
+    h('div', { class: 'exp-head' }, h('div', { class: 'mascot', html: chispaSVG(64, 'happy') }),
+      h('h3', {}, tx('rateTitle', { w: `${w?.emoji ?? ''} ${L(w?.name)}` }))),
+    h('div', { class: 'rate-row', role: 'group', 'aria-label': tx('rateTitle', { w: L(w?.name) }) },
+      ...faces.map(([v, face, label]) => h('button', { class: 'btn rate-btn', 'data-rate': String(v), 'aria-label': label, title: label, onclick: () => pick(v) },
+        h('span', { class: 'rate-face', 'aria-hidden': 'true' }, face), h('span', { class: 'rate-l' }, label)))),
+    h('div', { class: 'row end' }, h('button', { class: 'btn ghost rate-skip', onclick: () => { close(); then(); } }, T('skip'))));
+  close = modal(box, { dismissable: false });
+  speak(tx('rateTitle', { w: L(w?.name) }));
 }
 
 /** After a big update: lets a player restart the adventure to enjoy everything new (or keep going). */
@@ -856,6 +881,7 @@ async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
     briefExtra: pg && offerPg ? { label: `${pg.icon} ${T('pgOffer')}`, onClick: () => void playgroundScreen(pg, lv, () => void startLevel(lv, opts)) } : undefined,
     // grown-ups can go straight to the harder version: the same machine with more of it to build
     engineer: engineer ? { name: challengeName(engineer), desc: challengeDesc(engineer), done: challengeDone(lv.id, engineer), onClick: () => void playChallenge(lv, engineer, { back }) } : undefined,
+    turn: classGroup() && !opts.tutorial ? tx('classTurn', { n: classGroup() }) : undefined,
     coach: opts.tutorial ? TUTORIAL_STEPS : undefined,
     // the tutorial can always be skipped (e.g. kids who already know how to play)
     headerExtra: opts.tutorial ? h('button', { class: 'btn small ghost skip-tut', onclick: async () => {
@@ -885,6 +911,8 @@ async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
       const rBefore = rank().i;
       const walletBefore = earned();
       if (!opts.custom) { setStars(lv.id, stars); notePartsUsed(lv.id, g.partsUsed); }
+      // classroom mode: well done, and the next group takes over
+      if (inClassroom() && !opts.testing) { toast(`👥 ${tx('classWin', { n: classGroup() })}`, 3000); nextClassTurn(); }
       const worldNowDone = !opts.custom && !sp && !worldWasDone && levelsOfWorld(lv.world).every(done);
       if (sp && !wasDone) track(sp.kind === 'flash' ? 'flashWins' : 'finaleWins', 1);
       const par = lv.solution?.length ?? 0;
@@ -932,7 +960,13 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
   let closeModal = () => {};
   // when a world is completed, its story scene plays before leaving the win screen
   const close = () => { closeModal(); };
-  const after = (fn: () => void) => () => { close(); if (outro) showScene(outro, fn); else fn(); };
+  // a finished world: its closing scene, then (once) "¿Te gustó este mundo?"
+  const rate = worldDone && !testing && !store().ratings?.[lv.world];
+  const after = (fn: () => void) => () => {
+    close();
+    const go = rate ? () => rateWorld(lv.world, fn) : fn;
+    if (outro) showScene(outro, go); else go();
+  };
   const praise = testing ? T('testPassed') : chispa('win');
   const sub = testing ? '' : tries <= 1 ? chispa('winFast') : tries >= 5 ? chispa('winPersist') : '';
   // opt-in (Para familias): one friendly line about a sibling who solved this level on this device

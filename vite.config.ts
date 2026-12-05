@@ -3,6 +3,13 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 
+
+/** the contact address of public/privacidad.html (its first mailto: link) */
+function contactAddress() {
+  const m = /mailto:([^"?<\s]+)/.exec(readFileSync(new URL('./public/privacidad.html', import.meta.url), 'utf8'));
+  return m ? m[1] : '';
+}
+
 /**
  * Writes precache.json: every file of the build the offline service worker (public/sw.js) must
  * download on install. The game loads parts of itself on demand (code splitting: levels, the game
@@ -59,7 +66,11 @@ const textScale = {
 export default defineConfig({
   css: { postcss: { plugins: [textScale] } },
   base: './',
-  define: { __APP_VERSION__: JSON.stringify(`${pkg.version}${build ? ` (${build})` : ''} · ${stamp}`) },
+  define: {
+    __APP_VERSION__: JSON.stringify(`${pkg.version}${build ? ` (${build})` : ''} · ${stamp}`),
+    // the families' contact address: the one published in the privacy policy (one place to change it)
+    __CONTACT__: JSON.stringify(contactAddress()),
+  },
   plugins: [precacheManifest()],
   build: { target: 'es2020', chunkSizeWarningLimit: 900 },
   test: { environment: 'node', testTimeout: 60000, include: ['tests/**/*.test.ts'] },

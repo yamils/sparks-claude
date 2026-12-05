@@ -140,6 +140,17 @@ Pellizcar con dos dedos en un lugar vacío acerca o aleja (en modo 🤏🏻, dos
 - **Mantener apretada** una pieza de la caja muestra su ficha (nombre, dibujo grande, dato curioso y cuántas quedan); queda abierta hasta el próximo toque.
 - **Instalar en la tablet** y **Pantalla completa** desde la portada (`src/ui/device.ts`).
 
+## Para familias y aulas
+- **Contanos algo** (⚙️, detrás de la pregunta para adultos): abre un mail a la dirección de contacto de la política de privacidad. El mail ya trae la versión, el tipo de equipo, el idioma, el perfil, el progreso, el nivel siguiente y cómo le fueron los mundos. El juego no envía nada solo. La dirección se toma de `public/privacidad.html` al compilar (`__CONTACT__` en `vite.config.ts`): está en un solo lugar.
+- **¿Te gustó este mundo?** Al terminar un mundo, después de su escena de cierre, aparecen 😀 😐 ☹️ (o «Saltar»), una sola vez. Queda en el dispositivo, se ve en «Lo que aprendió» y va en el mail de «Contanos algo».
+- **Modo aula** (Ajustes › Juego): 2, 3, 4 o 6 grupos.
+  - Botones y letras más grandes para el proyector.
+  - Sin recordatorios de pausa: el tiempo lo maneja el docente.
+  - Turnos: la ficha del nivel dice «Le toca al grupo N», y cuando ese grupo lo resuelve le toca al siguiente.
+  - Con esto, «Botones grandes» en pantallas bajas agranda la altura y no el ancho de las columnas, para que nada se encime.
+- **¿Guardamos una copia del avance?** Si hay al menos 20 estrellas en el dispositivo y no se guardó una copia en el último mes, un recordatorio para adultos en la portada, como mucho cada dos semanas. No aparece si Google Play Juegos ya guarda una copia. «Guardar una copia» pide la pregunta para adultos y abre la copia de seguridad.
+- En la portada, como mucho un aviso por vez y en este orden: empezar de cero tras un cambio grande, novedades, recordatorio de copia.
+
 ## Novedades después de cada actualización
 - Después de una actualización con novedades, Chispa las cuenta una sola vez en la portada: «¡Novedades en el taller!». Muestra hasta 3, cada una con su botón «Probalo», que lleva directo: la historia, un viaje a la Luna, el Taller libre o el modo ingeniero.
 - No aparece la primera vez que alguien juega (todo es nuevo), ni en medio de un nivel, ni a quien llega por un desafío compartido, ni junto con la oferta de empezar de cero.

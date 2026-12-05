@@ -25,6 +25,10 @@ export interface SaveData {
   profile: Profile;
   /** the newest "what's new" this player has seen (src/news.json release id); unset = never seen one */
   newsSeen?: string;
+  /** "¿Te gustó este mundo?" after finishing a world: world number -> 1 (☹️), 2 (😐) or 3 (😀); only on this device */
+  ratings?: Record<string, number>;
+  /** classroom mode (one screen on a projector, groups take turns): how many groups and whose turn it is (0-based) */
+  classroom?: { groups: number; turn: number };
   /** levelId -> number of attempts (runs) until first win; used to adapt help */
   tries: Record<string, number>;
   /** levels solved with no more parts than the reference solution */
@@ -245,12 +249,18 @@ export function notePartsUsed(id: string, n: number) {
  * Settings of this device rather than of one player (a grown-up sets them in Para familias).
  * siblings: "Comparar entre hermanos en este dispositivo" (off unless a grown-up turns it on).
  */
-export interface DeviceSettings { siblings: boolean }
+export interface DeviceSettings {
+  siblings: boolean;
+  /** when a backup was last saved on this device (ms), and when a grown-up was last reminded to save one */
+  backupAt?: number;
+  backupAskAt?: number;
+}
 const DEVICE_KEY = 'chispa.device.v1';
 export function deviceSettings(): DeviceSettings {
   try {
     const d = JSON.parse(localStorage.getItem(DEVICE_KEY) ?? 'null');
-    return { siblings: isObj(d) && d.siblings === true };
+    const num = (v: unknown) => (typeof v === 'number' && isFinite(v) ? v : undefined);
+    return { siblings: isObj(d) && d.siblings === true, backupAt: isObj(d) ? num(d.backupAt) : undefined, backupAskAt: isObj(d) ? num(d.backupAskAt) : undefined };
   } catch { return { siblings: false }; }
 }
 export function setDeviceSetting<K extends keyof DeviceSettings>(k: K, v: DeviceSettings[K]) {
@@ -263,6 +273,17 @@ export const SKIP_TRIES = 6;
 
 /** fast track is paused for now (kept in code for when it is calibrated) */
 export const isExpert = () => false;
+/** classroom mode is on for this profile (see SaveData.classroom) */
+export const inClassroom = () => !!data.classroom;
+/** classroom mode: the group whose turn it is (1-based), or 0 when it's off */
+export const classGroup = () => (data.classroom ? data.classroom.turn + 1 : 0);
+/** classroom mode: a level was solved, the next group plays */
+export function nextClassTurn() {
+  const c = data.classroom;
+  if (!c) return;
+  c.turn = (c.turn + 1) % c.groups;
+  save();
+}
 /** an adult plays this profile (see Profile.age) */
 export const isAdult = () => data.profile.age === 'adult';
 export const playerName = () => data.profile.name.trim();
@@ -357,7 +378,7 @@ export const backupFileName = (d = new Date()) =>
   `taller-de-yamil-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
 
 /** Fields that must be plain objects: anything else (a hand-edited file) falls back to the default. */
-const RECORDS = ['stars', 'drafts', 'tries', 'elegant', 'parts', 'otherWay', 'chains', 'challenges', 'achievements', 'seen', 'tried', 'stats', 'owned', 'skins', 'scenes', 'play'] as const;
+const RECORDS = ['stars', 'drafts', 'tries', 'elegant', 'parts', 'otherWay', 'chains', 'challenges', 'achievements', 'seen', 'tried', 'stats', 'owned', 'skins', 'scenes', 'play', 'ratings'] as const;
 function sanitize(raw: Record<string, any>): Record<string, any> {
   const out: Record<string, any> = { ...raw };
   for (const k of RECORDS) if (k in out && !isObj(out[k])) delete out[k];
@@ -372,6 +393,11 @@ function sanitize(raw: Record<string, any>): Record<string, any> {
   if (typeof out.spent !== 'number' || !isFinite(out.spent)) delete out.spent;
   if (out.lang !== 'es' && out.lang !== 'en' && out.lang !== 'pt') delete out.lang;
   if ('newsSeen' in out && typeof out.newsSeen !== 'string') delete out.newsSeen;
+  if (isObj(out.ratings)) out.ratings = Object.fromEntries(Object.entries(out.ratings).filter(([, v]) => v === 1 || v === 2 || v === 3));
+  if ('classroom' in out) {
+    const c = out.classroom;
+    if (!isObj(c) || !Number.isInteger(c.groups) || c.groups < 2 || c.groups > 6 || !Number.isInteger(c.turn) || c.turn < 0 || c.turn >= c.groups) delete out.classroom;
+  }
   return out;
 }
 

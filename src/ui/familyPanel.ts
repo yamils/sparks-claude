@@ -6,6 +6,8 @@ import { COLORS } from '../shop';
 import { listPlayers, readPlayer } from '../storage';
 import { familyReport, fmtTime, ofConcept } from '../familyReport';
 import { h } from './dom';
+import { ratingsLine } from './feedback';
+import { tx } from './extraText';
 import { pager } from './fit';
 
 /**
@@ -81,7 +83,9 @@ export function learnedPanel(levels: LevelData[], playerId: string, onPick: (id:
         h('li', {}, h('b', {}, `${r.solved}`), ` ${t(r.solved === 1 ? 'level1' : 'levels')}`),
         h('li', {}, '🏅 ', h('b', {}, `${r.elegant}`), ` ${t('elegant')}`),
         h('li', {}, '💡 ', h('b', {}, `${r.otherWay}`), ` ${t('otherWay')}`),
-        h('li', {}, '🎖️ ', h('b', {}, `${r.badges}`), ` ${t('badges')}`))),
+        h('li', {}, '🎖️ ', h('b', {}, `${r.badges}`), ` ${t('badges')}`),
+        // "¿Te gustó este mundo?" answers (one tap after each world)
+        ratingsLine(d.ratings ?? {}) ? h('li', { class: 'fam-rates' }, `${tx('fbRatings')}: `, h('b', {}, ratingsLine(d.ratings ?? {}))) : null)),
     card('fam-time', '⏱️', t('time'),
       h('div', { class: 'fam-time-nums' },
         h('div', {}, h('small', {}, t('week')), h('b', {}, fmtTime(r.weekSec))),

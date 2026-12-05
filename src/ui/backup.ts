@@ -5,6 +5,7 @@ import { COLORS } from '../shop';
 import {
   BACKUP_MAX_BYTES, applyBackup, backupFileName, decodeBackupCode, encodeBackupCode, exportBackup, listPlayers, readBackup,
   type BackupError, type ParsedBackup,
+  setDeviceSetting,
 } from '../storage';
 import { confirmBox, h, modal, toast } from './dom';
 import { uic } from './uiIcons';
@@ -86,6 +87,9 @@ const t = (s: LStr, vars: Record<string, string | number> = {}) =>
   L(s).replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
 const playersLabel = (n: number) => (n === 1 ? t(S.players1) : t(S.playersN, { n }));
 
+/** a copy was made (file, share, code or cloud): the reminder to save one waits a month (see backupNudge.ts) */
+const backedUp = () => setDeviceSetting('backupAt', Date.now());
+
 export function openBackup(): void {
   const body = h('div', { class: 'panel backup' });
   let restored = false;
@@ -146,8 +150,8 @@ export function openBackup(): void {
         h('p', {}, c.cloudOn() ? `${L(S.gOn)}${when ? ` ${t(S.gLast, { t: when })}` : ''}` : L(S.gOff)),
         h('div', { class: 'row' },
           c.cloudOn()
-            ? act(L(S.gNow), async () => { toast(L((await c.cloudSaveNow()) ? S.gSaved : S.gFail), 3500); main(); }, 'btn small primary')
-            : act(L(S.gEnable), async () => { toast(L((await c.enableCloud()) ? S.gSaved : S.gFail), 3500); main(); }, 'btn small primary'),
+            ? act(L(S.gNow), async () => { const ok = await c.cloudSaveNow(); if (ok) backedUp(); toast(L(ok ? S.gSaved : S.gFail), 3500); main(); }, 'btn small primary')
+            : act(L(S.gEnable), async () => { const ok = await c.enableCloud(); if (ok) backedUp(); toast(L(ok ? S.gSaved : S.gFail), 3500); main(); }, 'btn small primary'),
           act(L(S.gLoad), async () => { const b = await c.cloudLoad(); if (b) preview(b); else toast(L(S.gNone), 3500); }),
           c.cloudOn() ? act(L(S.gStop), async () => { c.disableCloud(); main(); }, 'btn small ghost') : null),
         h('small', {}, L(S.gPrivacy)));
@@ -161,7 +165,7 @@ export function openBackup(): void {
     if (isNative()) {
       // Android app: no Downloads link in a WebView; hand the file to the share sheet instead
       const json = JSON.stringify(exportBackup(exportIds()), null, 1);
-      void shareBackupNative(backupFileName(), json).then((ok) => { if (!ok) codeView(); });
+      void shareBackupNative(backupFileName(), json).then((ok) => { if (ok) backedUp(); else codeView(); });
       return;
     }
     try {
@@ -172,11 +176,12 @@ export function openBackup(): void {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
+      backedUp();
       toast(L(S.saved), 3500);
     } catch { codeView(); }
   };
   const sendFile = () => {
-    try { navigator.share({ files: [fileOf()], title: backupFileName() }).catch(() => {}); } catch { /* the user can still save the file */ }
+    try { navigator.share({ files: [fileOf()], title: backupFileName() }).then(backedUp, () => {}); } catch { /* the user can still save the file */ }
   };
 
   // ---------------------------------------------------------------- code
@@ -185,8 +190,8 @@ export function openBackup(): void {
     ta.value = '…';
     const copy = h('button', { class: 'btn primary bk-focus', onclick: () => copyCode() }, `📋 ${L(S.copy)}`);
     const copyCode = () => {
-      const fallback = () => { ta.focus(); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { /* */ } toast(L(ok ? S.copied : S.copyFail), 3000); };
-      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(ta.value).then(() => toast(L(S.copied), 3000), fallback);
+      const fallback = () => { ta.focus(); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { /* */ } if (ok) backedUp(); toast(L(ok ? S.copied : S.copyFail), 3000); };
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(ta.value).then(() => { backedUp(); toast(L(S.copied), 3000); }, fallback);
       else fallback();
     };
     show(

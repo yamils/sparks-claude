@@ -74,7 +74,8 @@ export function moment() {
   const now = Date.now();
   flush(now);
   if (limitNow(now)) { showLimit(); return; }
-  if (!isAdult() && clock.breakDue(store().wellbeing.breakMin)) void showBreak();
+  // in class the teacher keeps the time: no break reminders
+  if (!isAdult() && !store().classroom && clock.breakDue(store().wellbeing.breakMin)) void showBreak();
 }
 
 const closeAllModals = () => document.querySelectorAll('.modal-back').forEach((m) => m.remove());

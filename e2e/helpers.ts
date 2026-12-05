@@ -27,6 +27,8 @@ export async function seed(page: Page, save: Save | null) {
     sessionStorage.setItem('e2e.seeded', '1');
     sessionStorage.setItem('chispa.intro', '1');
     localStorage.clear();
+    // a backup reminder was just shown on this device: it doesn't cover the screens under test
+    localStorage.setItem('chispa.device.v1', JSON.stringify({ backupAskAt: Date.now() }));
     if (s) {
       localStorage.setItem('chispa.players.v1', JSON.stringify({ current: 'p1', ids: ['p1'] }));
       localStorage.setItem('chispa.save.v1:p1', JSON.stringify(s));

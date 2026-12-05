@@ -89,6 +89,11 @@ export function settingsModal(tab = 0) {
         // one "are you sure?" before erasing everything
         if (await confirmBox(T('confirmReset'), T('resetProgress'), T('back'))) { resetProgress(); rerender(); }
       } }, T('resetProgress'))),
+      // classroom mode: one screen on a projector, groups take turns
+      h('div', { class: 'setting' }, h('span', {}, `👥 ${tx('classSetting')}`), h('div', { class: 'seg class-seg' },
+        ...[0, 2, 3, 4, 6].map((n) => h('button', { class: `btn small ${(s.classroom?.groups ?? 0) === n ? 'primary' : ''}`, 'aria-label': n ? tx('classGroups', { n }) : tx('classOff'), title: n ? tx('classGroups', { n }) : tx('classOff'),
+          onclick: () => { s.classroom = n ? { groups: n, turn: 0 } : undefined; if (!n) delete s.classroom; save(); applyLook(); window.dispatchEvent(new Event('resize')); reopen(); } }, n ? String(n) : tx('classOff'))))),
+      h('p', { class: 'setting-help' }, tx('classHelp')),
       h('div', { class: 'setting' }, h('span', {}, tx('newsSetting')), h('button', { class: 'btn small', onclick: () => { close(); newsModal(tryNews); } }, `✨ ${tx('newsSee')}`)),
       h('div', { class: 'setting' }, h('span', {}, T('freshSetting')), h('button', { class: 'btn small', onclick: async () => {
         close();

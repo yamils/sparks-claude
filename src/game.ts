@@ -64,6 +64,8 @@ export interface GameOptions {
   briefExtra?: { label: string; onClick: () => void };
   /** said once after SKIP_TRIES failed runs: the next level is open, this one can wait */
   skipLine?: string;
+  /** classroom mode: whose turn it is ("Le toca al grupo 2"), shown on the briefing */
+  turn?: string;
   /** "Modo ingeniero" offered on the briefing (grown-ups): the same level with more of the machine to build */
   engineer?: { name: string; desc: string; done: boolean; onClick: () => void };
 }
@@ -751,6 +753,7 @@ export class GameView {
       h('div', { class: 'brief-head' },
         h('div', { class: 'mascot', html: chispaSVG(52) }),
         h('h2', {}, L(lv.title), gears)),
+      this.o.turn ? h('div', { class: 'brief-turn' }, `👥 ${this.o.turn}`) : null,
       mission,
       engBtn,
       more,

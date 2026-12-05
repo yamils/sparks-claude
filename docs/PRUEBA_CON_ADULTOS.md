@@ -7,6 +7,7 @@ Primera ronda de prueba de **El Taller de Yamil** con grandes. El objetivo es sa
 - **Dónde**: en el navegador del celular o la tablet, sin instalar nada: <https://yamils.github.io/sparks-claude/> (o escaneando el QR de cualquier imprimible, que lleva a la presentación). Conviene ponerlo **acostado** (horizontal). Desde el menú del navegador se puede "Agregar a la pantalla principal" y queda como una app, que funciona sin internet.
 - **Al entrar** el juego pregunta el nombre y **¿Quién va a jugar?**: elegir **Un adulto**. Así las pantallas son más despejadas, las pistas aparecen solo cuando se piden y en el cuaderno se ven las fórmulas de física.
 - **Modo ingeniero**: en la ficha de muchos niveles aparece «🛠️ Modo ingeniero». Es el mismo nivel con piezas de la máquina desarmadas, para quien quiera más desafío. Vale probar los dos.
+- **Para contar algo** (un error, una idea, un nivel injusto): ⚙️ › **Contanos algo**. Se abre un mail con la versión y el tipo de equipo ya escritos; solo falta contar qué pasó. El juego no envía nada solo.
 - **Cuánto**: 20 a 30 minutos alcanzan. No hace falta terminarlo.
 - **Nada sale del dispositivo**: no hay cuentas ni se registra nada. Si querés empezar de cero: ⚙️ › Ajustes › Juego › Borrar progreso.
 
