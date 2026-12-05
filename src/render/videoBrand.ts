@@ -139,13 +139,13 @@ export async function brandedRecording(board: HTMLCanvasElement, format: VideoFo
     c.globalAlpha = k;
     if (tall) {
       if (logo) contain(c, logo, 60, 110, W - 120, 250);
-      if (chispa) c.drawImage(chispa, W / 2 - 160, 400, 320, 320 * 130 / 120);
+      if (chispa) c.drawImage(chispa, W / 2 - 170, 390, 340, 340);
       c.fillStyle = INK; c.font = `800 54px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(t.play, W / 2, 830);
       pill(c, t.free, W / 2, 940, 40, GOLD);
       c.font = `700 30px ${FONT}`; c.fillStyle = INK; c.fillText(t.more, W / 2, 1030);
     } else {
-      if (chispa) c.drawImage(chispa, 110, 150, 300, 300 * 130 / 120);
+      if (chispa) c.drawImage(chispa, 100, 150, 320, 320);
       if (logo) contain(c, logo, 480, 110, 680, 260);
       c.fillStyle = INK; c.font = `800 46px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(t.play, 820, 430);

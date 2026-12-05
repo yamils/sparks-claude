@@ -104,6 +104,27 @@ export async function fitProblems(page: Page): Promise<string[]> {
         out.push(`off-screen <${el.tagName.toLowerCase()} class="${el.className}"> "${label(el)}" at ${Math.round(b.left)},${Math.round(b.top)} ${Math.round(b.width)}x${Math.round(b.height)}`);
       }
     }
+    // Chispa is always whole: no box (nor the drawing's own frame) cuts the tip of her bolt
+    for (const bolt of document.querySelectorAll<SVGGraphicsElement>('svg.chispa .ch-bolt')) {
+      const fill = bolt.getBoundingClientRect();
+      if (fill.width === 0 || bolt.closest('.hidden')) continue;
+      // the box of the yellow fill, grown by the ink outline around it (stroke 5.5 → 2.75 units)
+      const svg = bolt.ownerSVGElement!, vb = svg.viewBox.baseVal, sr = svg.getBoundingClientRect();
+      const k = Math.min(sr.width / vb.width, sr.height / vb.height), m = 2.75 * k;
+      const b = { top: fill.top - m, left: fill.left - m, right: fill.right + m };
+      if (b.top < -1) { out.push(`Chispa's bolt is above the screen (top ${Math.round(b.top)})`); continue; }
+      for (let el: Element | null = bolt.closest('svg'); el && el !== document.body; el = el.parentElement) {
+        const cs = getComputedStyle(el);
+        if (cs.display === 'contents') continue;
+        if (cs.overflowY === 'visible' && cs.overflowX === 'visible') continue;
+        const r = el.getBoundingClientRect();
+        if (b.top < r.top - 0.5 || b.left < r.left - 0.5 || b.right > r.right + 0.5) {
+          const name = el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className ? `.${el.className.split(' ')[0]}` : '');
+          out.push(`Chispa's bolt is cut by <${name}> (bolt top ${Math.round(b.top)}, box top ${Math.round(r.top)})`);
+          break;
+        }
+      }
+    }
     return [...new Set(out)];
   });
 }

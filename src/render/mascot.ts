@@ -22,6 +22,12 @@ function tone(hex: string, k: number) {
 
 const S = '#2d2347'; // ink, for the SVG strings
 const BOLT = 'M57 0 H69 L62.5 8 H70 L52 24 L57 12 H50 Z';
+/**
+ * The drawing's frame. The bolt starts at y = 0 and its ink outline (and the wizard hat's tip) go a
+ * few units above it, so the frame starts at y = -5: Chispa is whole everywhere, also where the SVG
+ * becomes a picture (the postcard, the video's closing card) or sits in a box that clips.
+ */
+export const CHISPA_VIEWBOX = '0 -5 120 135';
 const BODY = 'M60 80 C80 80 89 92 88 104 C87 114 77 119 60 119 C43 119 33 114 32 104 C31 92 40 80 60 80 Z';
 const HEAD = 'x="24" y="28" width="72" height="56" rx="26"';
 const star5 = (x: number, y: number, r: number) => {
@@ -35,7 +41,7 @@ const star5 = (x: number, y: number, r: number) => {
 const glint = (x: number, y: number, rx: number, ry: number, a = -30, o = 0.7) =>
   `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity="${o}" transform="rotate(${a} ${x} ${y})"/>`;
 
-/** Accessories, drawn over Chispa's head (viewBox 0 0 120 130, head top at y≈28). */
+/** Accessories, drawn over Chispa's head (drawing coordinates 0..120 × 0..130, head top at y≈28). */
 const HATS: Record<string, string> = {
   none: '',
   cap: `<path d="M30 39 C30 21 44 15 60 15 C76 15 90 21 90 39 Z" fill="#ef476f"/>
@@ -141,7 +147,7 @@ function face(mood: ChispaMood) {
 let chUid = 0;
 
 /**
- * Chispa as an inline SVG string. viewBox 0 0 120 130: antenna + bolt at the top, a big
+ * Chispa as an inline SVG string (drawn in 0..120 × 0..130, framed by CHISPA_VIEWBOX): antenna + bolt at the top, a big
  * round head (≈43 % of the height) with a cream screen-face, a round body with the
  * turquoise belt, big mitten hands. Classes animated by CSS: ch-eyes (blink),
  * ch-bolt (glow), ch-arm (wave).
@@ -154,7 +160,7 @@ export function chispaSVG(size = 120, mood: ChispaMood = 'happy', look = chispaL
   const hand = (x: number, y: number) =>
     `<circle cx="${x}" cy="${y}" r="9" fill="${dark}"/><circle cx="${x - 1.6}" cy="${y - 1.6}" r="7.4" fill="${col}"/><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="${S}" stroke-width="3.5"/>`;
   const arm = (d: string) => `<path d="${d}" stroke="${S}" stroke-width="11.5" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${col}" stroke-width="5.5" fill="none" stroke-linecap="round"/>`;
-  return `<svg class="chispa" width="${size}" height="${size}" viewBox="0 0 120 130" aria-hidden="true">
+  return `<svg class="chispa" width="${size}" height="${size}" viewBox="${CHISPA_VIEWBOX}" aria-hidden="true">
 <defs><clipPath id="chb${u}"><path d="${BODY}"/></clipPath><clipPath id="chh${u}"><rect ${HEAD}/></clipPath></defs>
 <ellipse cx="60" cy="123.5" rx="31" ry="5" fill="${S}" opacity=".16"/>
 <g class="ch-arm" transform="rotate(-25 90.5 94)">${arm('M82 95 L106 87')}${hand(107, 86)}</g>

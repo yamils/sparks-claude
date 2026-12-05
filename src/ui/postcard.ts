@@ -173,7 +173,8 @@ export async function drawPostcard(cv: HTMLCanvasElement, board: HTMLCanvasEleme
 
   // right column: Chispa, stars, medals
   const rx = 842, rw = 300;
-  if (chispa) c.drawImage(chispa, rx + (rw - 220) / 2, 110, 220, 238);
+  // the picture is square (the drawing keeps its proportions inside it)
+  if (chispa) c.drawImage(chispa, rx + (rw - 234) / 2, 106, 234, 234);
   const sy = 384;
   for (let i = 0; i < 3; i++) {
     const x = rx + rw / 2 + (i - 1) * 86;
