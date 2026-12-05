@@ -14,7 +14,9 @@ import { applyLook } from './look';
 import { openExternal } from './gate';
 import { PUBLIC_URL } from '../share';
 import { confirmBox, h, modal } from './dom';
-import { inGame, titleScreen, worldsScreen } from './screens';
+import { inGame, titleScreen, tryNews, worldsScreen } from './screens';
+import { newsModal } from './whatsNew';
+import { tx } from './extraText';
 
 /** The game's page on Google Play (also opens the Play app on Android). */
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.tallerdeyamil.app';
@@ -87,6 +89,7 @@ export function settingsModal(tab = 0) {
         // one "are you sure?" before erasing everything
         if (await confirmBox(T('confirmReset'), T('resetProgress'), T('back'))) { resetProgress(); rerender(); }
       } }, T('resetProgress'))),
+      h('div', { class: 'setting' }, h('span', {}, tx('newsSetting')), h('button', { class: 'btn small', onclick: () => { close(); newsModal(tryNews); } }, `✨ ${tx('newsSee')}`)),
       h('div', { class: 'setting' }, h('span', {}, T('freshSetting')), h('button', { class: 'btn small', onclick: async () => {
         close();
         if (await confirmBox(`${T('freshWhatsNew')} ${T('freshKeeps')}`, T('freshGo'), T('back'), 'primary')) { freshStart(); titleScreen(); }

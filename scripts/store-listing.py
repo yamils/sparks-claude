@@ -5,6 +5,14 @@ import sys
 
 LIM = {'title': 30, 'short': 80, 'full': 4000, 'news': 500}
 
+# 'What's new' comes from src/news.json, the same notes the game shows to returning players:
+# the newest release's `store` text, or else its item titles.
+import json, os
+_rel = json.load(open(os.path.join(os.path.dirname(__file__), '..', 'src', 'news.json'), encoding='utf-8'))['releases'][0]
+def news(lang):
+    if _rel.get('store'): return _rel['store'][lang]
+    return '\n'.join(f"{it['icon']} {it['title'][lang]}" for it in _rel['items'])
+
 T = {
  'es': {
   'name': 'Español (Latinoamérica) · es-419',
@@ -42,7 +50,7 @@ T = {
 • Perfil para chicos o para grandes: el juego se adapta (los grandes ven además las fórmulas)
 
 Se disfruta más desde los 7 años, y con ayuda de un grande desde antes. Los últimos mundos son un desafío también para adultos.""",
-  'news': 'Primera versión de El Taller de Yamil: 110 niveles (80 en 10 mundos, 20 relámpago y 10 grandes finales), historia narrada, cuaderno de experimentos para hacer en casa y desafío de la semana. Gratis, sin anuncios y sin compras.',
+  'news': news('es'),
  },
  'en': {
   'name': 'English (United States) · en-US',
@@ -80,7 +88,7 @@ Se disfruta más desde los 7 años, y con ayuda de un grande desde antes. Los ú
 • Kid or grown-up profiles: the game adapts (grown-ups also see the formulas)
 
 Best from age 7, and earlier with a grown-up’s help. The last worlds are a challenge for adults too.""",
-  'news': 'First release of Yamil’s Workshop: 110 levels (80 in 10 worlds, 20 lightning levels and 10 grand finales), a narrated story, a notebook of experiments to try at home and a challenge of the week. Free, with no ads and no purchases.',
+  'news': news('en'),
  },
  'pt': {
   'name': 'Português (Brasil) · pt-BR',
@@ -118,7 +126,7 @@ Best from age 7, and earlier with a grown-up’s help. The last worlds are a cha
 • Perfil de criança ou de adulto: o jogo se adapta (os adultos também veem as fórmulas)
 
 Mais divertido a partir dos 7 anos, e antes com a ajuda de um adulto. Os últimos mundos são um desafio também para adultos.""",
-  'news': 'Primeira versão de A Oficina do Yamil: 110 fases (80 em 10 mundos, 20 relâmpago e 10 grandes finais), história narrada, caderno de experimentos para fazer em casa e desafio da semana. Grátis, sem anúncios e sem compras.',
+  'news': news('pt'),
  },
 }
 

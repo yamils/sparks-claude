@@ -140,6 +140,13 @@ Pellizcar con dos dedos en un lugar vacío acerca o aleja (en modo 🤏🏻, dos
 - **Mantener apretada** una pieza de la caja muestra su ficha (nombre, dibujo grande, dato curioso y cuántas quedan); queda abierta hasta el próximo toque.
 - **Instalar en la tablet** y **Pantalla completa** desde la portada (`src/ui/device.ts`).
 
+## Novedades después de cada actualización
+- Después de una actualización con novedades, Chispa las cuenta una sola vez en la portada: «¡Novedades en el taller!». Muestra hasta 3, cada una con su botón «Probalo», que lleva directo: la historia, un viaje a la Luna, el Taller libre o el modo ingeniero.
+- No aparece la primera vez que alguien juega (todo es nuevo), ni en medio de un nivel, ni a quien llega por un desafío compartido, ni junto con la oferta de empezar de cero.
+- Cada perfil ve lo suyo: el modo ingeniero se lo cuenta solo a los adultos.
+- Se vuelve a ver en Ajustes › Juego › Novedades.
+- Los datos están en `src/news.json`, de donde sale también el texto de «Novedades» de la ficha de Google Play. Pruebas: «what's new» en `e2e/fit.spec.ts`.
+
 ## La historia cambia de imagen con la narración
 Cada escena de la historia ya no tiene una sola ilustración: la imagen cambia cuando la narración lo pide (`LINE_ART` en `src/storyArt.ts`). Cambia con un fundido corto, y las imágenes siguientes se cargan de antemano para que el cambio sea instantáneo.
 - **Prólogo:** la carta, el Abuelo que sale de viaje, la plaza a oscuras con el Gran Invento sin terminar, Chispa que invita al aprendiz y el patio.

@@ -23,6 +23,8 @@ export interface SaveData {
   drafts: Record<string, unknown>;
   /** the player (stays on this device) */
   profile: Profile;
+  /** the newest "what's new" this player has seen (src/news.json release id); unset = never seen one */
+  newsSeen?: string;
   /** levelId -> number of attempts (runs) until first win; used to adapt help */
   tries: Record<string, number>;
   /** levels solved with no more parts than the reference solution */
@@ -369,6 +371,7 @@ function sanitize(raw: Record<string, any>): Record<string, any> {
   else out.custom = out.custom.filter((c: any) => isObj(c) && typeof c.id === 'string' && Array.isArray(c.parts) && Array.isArray(c.goals));
   if (typeof out.spent !== 'number' || !isFinite(out.spent)) delete out.spent;
   if (out.lang !== 'es' && out.lang !== 'en' && out.lang !== 'pt') delete out.lang;
+  if ('newsSeen' in out && typeof out.newsSeen !== 'string') delete out.newsSeen;
   return out;
 }
 

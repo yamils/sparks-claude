@@ -22,6 +22,7 @@ import type { Playground } from '../levels/playgrounds';
 import { CLOCK_PIECES, PIECES, STORY_ORDER } from '../storyMeta';
 import { WEEKLY_STARS, currentWeekly, weekKey, type WeeklyState } from '../weekly';
 import { tx } from './extraText';
+import { markNewsSeen, newsDue, newsModal, type NewsTry } from './whatsNew';
 import { PUBLIC_URL } from '../share';
 import type { VideoFormat } from '../render/videoBrand';
 import { isNative } from '../native';
@@ -445,6 +446,8 @@ function finishOnboarding() {
   const s = store();
   s.profile.mode = 'explorer';
   s.profile.onboarded = true;
+  // everything is new for a new player: the next "what's new" is the one after this version
+  markNewsSeen();
   save();
   playTutorial();
 }
@@ -645,6 +648,21 @@ export function titleScreen() {
   void loadLevels().catch(() => {});
   setTimeout(() => { if (say.isConnected) speak(lines[li]); }, 600);
   if (needsFreshStartOffer()) setTimeout(freshStartOffer, 400);
+  // after an update, once: what's new (one notice at a time, and not for a family that came from a shared challenge)
+  else if (newsDue() && !cameFromChallenge()) setTimeout(() => { if (say.isConnected && !document.querySelector('.modal')) newsModal(tryNews); }, 700);
+}
+
+/** "Probalo" on a novelty: straight to it */
+export function tryNews(t: NewsTry) {
+  if (t === 'story') { void loading(storyModule()).then((m) => m.showScene('prologue', () => titleScreen(), { replay: true })); return; }
+  if (t === 'sandbox') { void sandboxScreen(); return; }
+  void loading(loadLevels()).then(({ levelById, CHALLENGES }) => {
+    // the Moon: the first level's trip there; engineer mode: the first level that has one
+    const id = t === 'space' ? 'w1-1' : 'w1-6';
+    const lv = levelById(id);
+    const ch = t === 'space' ? CHALLENGES[id]?.find((c) => c.id === 'moon') : buildChallenge(CHALLENGES[id]);
+    if (lv && ch) void playChallenge(lv, ch, { back: () => (t === 'space' ? titleScreen() : levelsScreen(1)) });
+  });
 }
 
 /** The game's logo on the cover: one line over the menu, popping in. */

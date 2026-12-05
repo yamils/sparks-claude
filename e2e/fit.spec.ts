@@ -504,3 +504,34 @@ test.describe('special levels', () => {
     await expectFits(page, 'grand finale');
   });
 });
+
+// "¡Novedades en el taller!": once after an update, for players who had already played
+test.describe('what\'s new', () => {
+  const OLD = { newsSeen: 'an-older-release' };
+  test('a returning player sees it once, and it fits', async ({ page }) => {
+    await open(page, SEED(OLD));
+    await expect(page.locator('.modal .panel.news')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('.news-item')).toHaveCount(3);
+    await expect(page.locator('.news-item[data-news="engineer"]')).toHaveCount(0); // that one is for grown-ups
+    await expectFits(page, 'what\'s new');
+    await page.locator('.panel.news .btn.primary').click();
+    await page.reload();
+    await settle(page, 900);
+    await expect(page.locator('.panel.news')).toHaveCount(0);
+  });
+  test('grown-ups are told about engineer mode first', async ({ page }) => {
+    await open(page, SEED({ ...OLD, profile: { name: 'Ana', mode: 'explorer', onboarded: true, age: 'adult' } }));
+    await expect(page.locator('.news-item').first()).toHaveAttribute('data-news', 'engineer');
+    await expectFits(page, 'what\'s new (adult)');
+  });
+  test('"Try it" goes straight to the novelty', async ({ page }) => {
+    await open(page, SEED(OLD));
+    await page.locator('.news-item[data-news="space"] .news-try').click();
+    await expect(page.locator('.goal.ch-rule.grav')).toBeAttached({ timeout: 10_000 });
+  });
+  test('a brand-new player never gets it', async ({ page }) => {
+    await open(page, null);
+    await settle(page, 900);
+    await expect(page.locator('.panel.news')).toHaveCount(0);
+  });
+});

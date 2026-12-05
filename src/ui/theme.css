@@ -219,3 +219,24 @@ h3 > .uic, h4 > .uic { width: 1.35em; height: 1.35em; vertical-align: -.3em; mar
   .briefing .brief-eng strong { font-size: 15px; }
   .briefing .brief-eng small { font-size: 12px; }
 }
+
+/* "¡Novedades en el taller!" (src/ui/whatsNew.ts) */
+.panel.news { width: min(620px, calc(100vw - 24px)); }
+.news .news-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.news .news-head h3 { margin: 0; }
+.news .news-hello { margin: 2px 0 0; font-weight: 700; color: var(--muted); }
+.news .news-list { display: grid; gap: 8px; margin-bottom: 12px; }
+.news .news-item { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: #fff; border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 0 3px 0 var(--ink); }
+.news .news-ic { flex: none; font-size: 28px; line-height: 1; }
+.news .news-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.news .news-txt strong { font-size: 17px; }
+.news .news-txt small { font-size: 14px; font-weight: 700; color: var(--muted); }
+.news .news-try { flex: none; white-space: nowrap; }
+@media (max-height: 460px) {
+  .news .news-head .mascot svg { width: 48px; height: 48px; }
+  .news .news-hello { display: none; }
+  .news .news-item { padding: 5px 10px; }
+  .news .news-ic { font-size: 22px; }
+  .news .news-txt strong { font-size: 15px; }
+  .news .news-txt small { font-size: 12px; }
+}

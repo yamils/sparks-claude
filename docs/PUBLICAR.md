@@ -92,7 +92,9 @@ Solo si la cuenta es personal. Si es de organización, podés ir directo al paso
 ### Después
 
 - Opcional: **Google Play Juegos** para guardar en la nube (sección 3.1).
-- Cada actualización: subí `versionName` en `package.json` y `android/app/build.gradle`, push a `main`, y subí el nuevo `taller-aab-play` a Producción.
+- Cada actualización:
+  1. Si trae algo que valga la pena contar, agregá una entrada **arriba** en `src/news.json`: un `id` nuevo (la fecha), hasta 3 novedades por perfil con ícono, título y texto en es/en/pt, y opcionalmente `who` (`kid` o `adult`) y `try` (adónde lleva «Probalo»). El juego se lo muestra una vez a quien ya jugaba, y `python3 scripts/store-listing.py docs/store/FICHA.md` arma con eso el texto de «Novedades» de la ficha. Un arreglo chico no necesita entrada.
+  2. Subí `versionName` en `package.json` y `android/app/build.gradle`, push a `main`, y subí el nuevo `taller-aab-play` a Producción.
 
 ## 1. Nombre definitivo
 

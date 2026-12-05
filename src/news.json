@@ -1,0 +1,35 @@
+{
+  "_doc": "What's new, per update (newest first). The game shows the newest release once to returning players (src/ui/whatsNew.ts) and scripts/store-listing.py takes the store's 'what's new' text from here: `store` when set, otherwise the item titles. Up to 3 items are shown per profile; `who` limits an item to kids or adults. `try` opens the novelty (see tryNews in src/ui/screens.ts): story | space | sandbox | engineer.",
+  "releases": [
+    {
+      "id": "2026-12-05",
+      "store": {
+        "es": "Primera versión de El Taller de Yamil: 110 niveles (80 en 10 mundos, 20 relámpago y 10 grandes finales), historia narrada, cuaderno de experimentos para hacer en casa y desafío de la semana. Gratis, sin anuncios y sin compras.",
+        "en": "First release of Yamil’s Workshop: 110 levels (80 in 10 worlds, 20 lightning levels and 10 grand finales), a narrated story, a notebook of experiments to try at home and a challenge of the week. Free, with no ads and no purchases.",
+        "pt": "Primeira versão de A Oficina do Yamil: 110 fases (80 em 10 mundos, 20 relâmpago e 10 grandes finais), história narrada, caderno de experimentos para fazer em casa e desafio da semana. Grátis, sem anúncios e sem compras."
+      },
+      "items": [
+        {
+          "id": "engineer", "icon": "🛠️", "who": "adult", "try": "engineer",
+          "title": { "es": "Modo ingeniero", "en": "Engineer mode", "pt": "Modo engenheiro" },
+          "text": { "es": "El mismo nivel con piezas de la máquina desarmadas: las armás vos también. Está en la ficha de cada nivel.", "en": "The same level with parts of the machine taken apart: you build them too. It’s on every level’s card.", "pt": "A mesma fase com peças da máquina desmontadas: você monta elas também. Está na ficha de cada fase." }
+        },
+        {
+          "id": "story", "icon": "📖", "try": "story",
+          "title": { "es": "La historia, más ilustrada", "en": "A more illustrated story", "pt": "A história, mais ilustrada" },
+          "text": { "es": "Mientras te cuento la historia, el dibujo cambia: ¡16 ilustraciones nuevas!", "en": "As I tell the story, the picture changes: 16 new illustrations!", "pt": "Enquanto eu conto a história, o desenho muda: 16 ilustrações novas!" }
+        },
+        {
+          "id": "space", "icon": "🚀", "try": "space",
+          "title": { "es": "¡Viajes al espacio!", "en": "Trips to space!", "pt": "Viagens ao espaço!" },
+          "text": { "es": "Con otra gravedad jugás en la Luna, en Marte o en Júpiter… y yo me pongo el traje de astronauta.", "en": "With another gravity you play on the Moon, Mars or Jupiter… and I put on my space suit.", "pt": "Com outra gravidade você joga na Lua, em Marte ou em Júpiter… e eu visto meu traje de astronauta." }
+        },
+        {
+          "id": "pinch", "icon": "🤏", "try": "sandbox",
+          "title": { "es": "Dos dedos sobre la pieza", "en": "Two fingers on the part", "pt": "Dois dedos na peça" },
+          "text": { "es": "Con la pieza elegida, dos dedos la mueven, la giran y la estiran. Y si queda encimada, se pone roja.", "en": "With the part selected, two fingers move, turn and stretch it. And if it overlaps something, it turns red.", "pt": "Com a peça escolhida, dois dedos movem, giram e esticam. E se ficar em cima de outra, fica vermelha." }
+        }
+      ]
+    }
+  ]
+}
