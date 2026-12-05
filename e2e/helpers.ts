@@ -175,11 +175,23 @@ export async function spacingProblems(page: Page): Promise<string[]> {
       .map((el) => ({ el, r: vis(el) })).filter((x): x is { el: Element; r: DOMRect } => !!x.r);
     for (const t of texts) {
       // the letters themselves (each line of text), not the box around them
-      const lines: DOMRect[] = [];
+      // only the part of the text you can see: boxes that clip their content (a sliding row, a
+      // card) hide the rest
+      let clip = { left: -1e9, top: -1e9, right: 1e9, bottom: 1e9 };
+      for (let a = t.el.parentElement; a && a !== document.body; a = a.parentElement) {
+        const cs = getComputedStyle(a);
+        if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+        const r = a.getBoundingClientRect();
+        clip = { left: Math.max(clip.left, r.left), top: Math.max(clip.top, r.top), right: Math.min(clip.right, r.right), bottom: Math.min(clip.bottom, r.bottom) };
+      }
+      const lines: { left: number; top: number; right: number; bottom: number }[] = [];
       for (const n of t.el.childNodes) {
         if (n.nodeType !== 3 || !n.textContent!.trim()) continue;
         const range = document.createRange(); range.selectNodeContents(n);
-        lines.push(...range.getClientRects());
+        for (const l of range.getClientRects()) {
+          const v = { left: Math.max(l.left, clip.left), top: Math.max(l.top, clip.top), right: Math.min(l.right, clip.right), bottom: Math.min(l.bottom, clip.bottom) };
+          if (v.right - v.left > 1 && v.bottom - v.top > 1) lines.push(v);
+        }
       }
       for (const c of ctrls) {
         if (c.el.contains(t.el) || t.el.contains(c.el)) continue;

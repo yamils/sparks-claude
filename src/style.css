@@ -1330,7 +1330,7 @@ svg.chispa { overflow: visible; }
   /* the top bars (back, title, a couple of buttons) share one row on a short screen: they keep their size */
   body.a11y-text .topbar { --ts: 1; font-size: 16px; }
   /* paged card grids are already scaled to fit: with bigger text, their cards grow less */
-  body.a11y-text .shop-grid, body.a11y-text .album-row, body.a11y-text .worlds, body.a11y-text .levels, body.a11y-text .badge-grid { --ts: 1.1; font-size: 16px; }
+  body.a11y-text .shop-grid, body.a11y-text .album-row, body.a11y-text .worlds, body.a11y-text .levels, body.a11y-text .badge-grid, body.a11y-text .fam-cards { --ts: 1; font-size: 16px; }
   /* empty lists (no levels yet): less air around the message */
   body.a11y-text .emptybox { padding: 16px 24px; }
   body.a11y-text .emptybox .mascot svg { width: 72px; height: 72px; }
@@ -1344,10 +1344,13 @@ svg.chispa { overflow: visible; }
 /* Chispa's bubble on the board sits above the zoom buttons, not on them */
 .stage:has(.viewctl) .bubble { bottom: 68px; }
 @media (max-height: 560px) { .stage:has(.viewctl) .bubble { bottom: 56px; } }
-.fam-wide .fam-top .tabs { gap: 12px; }
+.fam-wide .fam-top .tabs { gap: 18px; }
+.fam-text .fam-spread { gap: 18px; }
 /* the briefing covers the board: its zoom buttons hide meanwhile (they were under the card) */
 .stage:has(.briefing) .viewctl { visibility: hidden; }
 /* inside dialogs (which shrink to fit small screens) tabs and option groups keep more room */
 .modal .tabs { gap: 14px; }
 .modal .seg { gap: 14px; }
 .modal .row.end, .modal .row { gap: 16px; }
+/* tall screens (bottom bar): the parts strip keeps clear of the play controls */
+@media (min-height: 561px) { .gamefoot .toolwrap { margin-right: 10px; } }

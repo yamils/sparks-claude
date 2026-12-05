@@ -113,6 +113,6 @@
 .fam-text ul.fam-worlds { columns: 2; column-gap: 28px; margin: 4px 0 0; padding-left: 0; list-style: none; }
 .fam-text ul.fam-worlds li { break-inside: avoid; margin: 0 0 6px; font-size: 15px; line-height: 1.3; }
 .fam-text ul.compact:not(.fam-worlds) li { margin: 0 0 6px; }
-.fam-text .fam-spread { margin-top: 12px; gap: 10px; }
+.fam-text .fam-spread { margin-top: 12px; gap: 18px; }
 /* text tabs keep the width but take the height they need (the panel scales to fit when it must) */
 .panel.families.fam-wide.fam-text { height: auto; display: block; }
