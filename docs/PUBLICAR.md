@@ -1,19 +1,98 @@
 # Camino a la tienda (Android primero)
 
-## 0. Publicar la versión 1.0, en orden
+## 0. Publicar la versión 1.0, paso a paso
 
-El juego, la app de Android, la ficha (es, en, pt-BR), los gráficos y la política de privacidad ya están listos (versión **1.0.0**). Lo que falta lo tiene que hacer una persona, porque usa tus cuentas:
+El juego, la app de Android, la ficha (es, en, pt-BR), los gráficos y la política de privacidad ya están listos (versión **1.0.0**). Lo que sigue usa tus cuentas, así que lo tiene que hacer una persona. Los nombres de los menús de Play Console cambian seguido: si algo no coincide, buscá el más parecido.
 
-1. **Cuenta de desarrollador de Google Play** (play.google.com/console): pago único de USD 25 y verificación de identidad.
-   - Si es una cuenta **personal**, Google pide una **prueba cerrada** antes de poder publicar: al momento de escribir esto, al menos 12 testers durante 14 días seguidos. Una cuenta de **organización** (necesita número D-U-N-S) no lo pide. Revisá lo que diga la consola.
-2. **Clave de firma**: crearla y cargar los 4 *secrets* en GitHub (sección 2.6). Desde la siguiente corrida de *App de Android*, el AAB firmado queda en el artifact `taller-aab-play`.
-3. **Crear la app** en Play Console: nombre *El Taller de Yamil: Física*, idioma predeterminado español (Latinoamérica, es-419), gratis. El identificador `com.tallerdeyamil.app` queda fijo para siempre con la primera subida.
-4. **Formularios** de la sección 2.4 y **ficha** con los textos de `docs/store/FICHA.md` y los gráficos de `docs/store/play/` (sumá las traducciones en inglés y portugués de Brasil).
-5. **Prueba cerrada**: subí el AAB, sumá los testers (familias amigas, con su cuenta de Google) y mandales el enlace de la prueba. Pediles que lo jueguen varios días.
-6. **Producción**: con la prueba cumplida, pasá la versión a Producción. La revisión de las apps del programa Familias puede tardar varios días.
-7. Opcional, cuando quieras: **Google Play Juegos** para guardar en la nube (sección 3.1).
+### Paso 1. Cuenta de desarrollador de Google Play (una sola vez)
 
-Para cada actualización: subí `versionName` en `package.json` y `android/app/build.gradle`, hacé push a `main` y subí el nuevo AAB (el `versionCode` sube solo).
+1. Entrá a **play.google.com/console** con la cuenta de Google que va a ser dueña de la app.
+2. Elegí el tipo de cuenta:
+   - **Personal**: alcanza con tu DNI. Google pide además una **prueba cerrada** antes de publicar (ver paso 6).
+   - **Organización**: necesita número D-U-N-S, pero no pide la prueba cerrada.
+3. Pagá los **USD 25** (pago único) y completá la verificación de identidad. Si te lo pide, verificá también un celular Android con la app de Play Console. La aprobación puede tardar unos días.
+
+### Paso 2. Clave de firma y AAB (una sola vez)
+
+1. Instalá Java si no lo tenés: viene con Android Studio, o bajá el **JDK 21** de adoptium.net.
+2. En una terminal, en una carpeta **fuera** del proyecto:
+
+```bash
+keytool -genkeypair -v -keystore taller-subida.jks -alias taller -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 taller-subida.jks > clave-base64.txt     # Mac: base64 -i taller-subida.jks -o clave-base64.txt
+```
+
+   En Windows (PowerShell), la segunda línea es: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("taller-subida.jks")) > clave-base64.txt`.
+   `keytool` pide dos contraseñas (puede ser la misma) y tus datos: nombre y país alcanzan.
+3. En GitHub, en el repositorio del juego: *Settings › Secrets and variables › Actions › New repository secret*. Cargá estos cuatro:
+
+   | Nombre | Valor |
+   |---|---|
+   | `ANDROID_KEYSTORE_BASE64` | todo el contenido de `clave-base64.txt` |
+   | `ANDROID_KEYSTORE_PASSWORD` | la contraseña del archivo |
+   | `ANDROID_KEY_ALIAS` | `taller` |
+   | `ANDROID_KEY_PASSWORD` | la contraseña de la clave |
+
+4. Borrá `clave-base64.txt`. Guardá `taller-subida.jks` y las contraseñas en **dos lugares seguros**, por ejemplo un pendrive y un gestor de contraseñas. **Nunca** los subas al repositorio.
+5. En GitHub: *Actions › App de Android › Run workflow*. Cuando termine (unos 10 minutos), bajá el artifact **`taller-aab-play`** y descomprimilo: adentro está el `.aab` para Google Play.
+
+### Paso 3. Crear la app en Play Console
+
+*Crear app*:
+- **Nombre**: `El Taller de Yamil: Física`
+- **Idioma predeterminado**: Español (Latinoamérica) – es-419
+- **App o juego**: Juego
+- **Gratis o pagada**: Gratis (no se puede cambiar después a paga)
+- Aceptá las declaraciones.
+
+### Paso 4. «Configurar tu app» (el panel de la consola)
+
+| Formulario | Qué responder |
+|---|---|
+| Política de privacidad | `https://yamils.github.io/sparks-claude/privacidad.html` |
+| Acceso a la app | Toda la funcionalidad está disponible sin restricciones |
+| Anuncios | No, mi app no tiene anuncios |
+| Clasificación del contenido | Correo `hola@yamilsantoro.com`, categoría Juego. Sin violencia, miedo, sexo, lenguaje fuerte, drogas, apuestas ni compras. Sin chat ni contenido compartido entre usuarios. Ubicación: no. |
+| Público objetivo | Marcar 6-8, 9-12, 13-15, 16-17 y 18+. Si pregunta si atrae a chicos: sí. Así entra al programa **Familias**, que el juego ya cumple (sin anuncios, sin compras, sin datos). |
+| Seguridad de los datos | No recolecta ni comparte datos. Si después activás Play Juegos, actualizalo según la sección 3.1. |
+| Apps gubernamentales, financieras, de salud o de noticias | No |
+| Categoría y contacto | Juego › **Educativos**; correo `hola@yamilsantoro.com`; sitio `https://yamils.github.io/sparks-claude/` |
+
+### Paso 5. Ficha de la tienda
+
+*Crecer › Presencia en la tienda › Ficha principal*:
+1. Copiá el nombre, la descripción breve y la completa en español de `docs/store/FICHA.md`.
+2. Subí los gráficos de `docs/store/play/`:
+   - **Ícono**: `icono-512.png`
+   - **Gráfico destacado**: `es/feature-graphic.png`
+   - **Capturas de teléfono y de tablet**: las 7 de `es/`
+3. Video (opcional): subí `docs/store/video/trailer-horizontal.mp4` a YouTube (público o no listado) y pegá el enlace.
+4. *Administrar traducciones › Agregar idiomas*: **inglés (EE. UU.)** y **portugués (Brasil)**, cada uno con sus textos de `FICHA.md` y sus gráficos (`en/` y `pt/`).
+
+### Paso 6. Prueba cerrada
+
+Solo si la cuenta es personal. Si es de organización, podés ir directo al paso 7.
+
+1. Antes, si querés probarla vos mismo enseguida: *Probar y lanzar › Prueba interna*. Subí el `.aab`, sumate como tester y la instalás desde la tienda en minutos.
+2. *Probar y lanzar › Prueba cerrada › Crear pista*:
+   - **Países**: los que quieras, por ejemplo Argentina y el resto de Latinoamérica.
+   - **Testers**: una lista de correos de Gmail. Hacen falta **al menos 12** (familias amigas).
+   - Cuando la consola lo pida, aceptá la **firma de apps de Google Play**.
+3. *Crear versión*: subí el `.aab` y en las novedades pegá el texto de `FICHA.md`. *Revisar y lanzar*. La primera revisión tarda de horas a unos días.
+4. Mandá a los testers el **enlace para unirse** (aparece en la pista). Cada uno lo abre con su cuenta, acepta y la instala desde Play.
+5. Tienen que seguir anotados **14 días seguidos**. Pediles que jueguen varios días y te cuenten qué vieron (`PRUEBA_CON_ADULTOS.md`, `PRUEBA_CON_CHICOS.md`).
+6. Si arreglamos algo durante la prueba: push a `main`, bajás el nuevo `taller-aab-play` y lo subís como versión nueva de la misma pista. El `versionCode` sube solo.
+
+### Paso 7. Producción
+
+1. Pasados los 14 días: *Panel › Solicitar acceso a producción*. Contestá el cuestionario sobre la prueba (cuántos testers, qué cambiaste).
+2. Con el acceso aprobado: *Producción › Crear versión* (o *Promocionar versión* desde la prueba cerrada) › *Países* › *Revisar y lanzar*. La revisión de las apps de Familias puede tardar varios días.
+3. Cuando aparezca en la tienda, avisame. Hay que volver a cargar `PLAY_URL` en `public/app.html` (la línea comentada) para que los QR de los imprimibles lleven a Google Play en los Android.
+
+### Después
+
+- Opcional: **Google Play Juegos** para guardar en la nube (sección 3.1).
+- Cada actualización: subí `versionName` en `package.json` y `android/app/build.gradle`, push a `main`, y subí el nuevo `taller-aab-play` a Producción.
 
 ## 1. Nombre definitivo
 

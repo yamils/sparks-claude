@@ -27,7 +27,8 @@ T = {
 • Una historia narrada por Chispa, con su voz
 
 ⭐ PARA JUGAR UN RATO O UNA TARDE ENTERA
-• Desafío de la semana y desafíos extra en la Luna o en Júpiter
+• Desafío de la semana y desafíos extra en la Luna, en Marte o en Júpiter, con Chispa astronauta
+• Modo ingeniero para los grandes: la máquina viene desarmada y la armás vos
 • Taller libre con todas las piezas y creador de niveles para compartir con códigos
 • Tienda de estrellas: colores y accesorios para Chispa (con las estrellas que ganás, sin plata de verdad)
 • Varios jugadores en el mismo dispositivo, cada uno con su progreso
@@ -64,7 +65,8 @@ Se disfruta más desde los 7 años, y con ayuda de un grande desde antes. Los ú
 • A story told by Spark, with a voice
 
 ⭐ FOR A QUICK GAME OR A WHOLE AFTERNOON
-• Challenge of the week, plus extra challenges on the Moon or on Jupiter
+• Challenge of the week, plus extra challenges on the Moon, Mars or Jupiter, with astronaut Spark
+• Engineer mode for grown-ups: the machine comes apart and you build it
 • Free workshop with every part, and a level creator to share with codes
 • Star shop: colours and accessories for Spark (with the stars you earn, no real money)
 • Several players on the same device, each with their own progress
@@ -101,7 +103,8 @@ Best from age 7, and earlier with a grown-up’s help. The last worlds are a cha
 • Uma história narrada pela Faísca, com voz
 
 ⭐ PARA JOGAR UM POUQUINHO OU A TARDE INTEIRA
-• Desafio da semana e desafios extras na Lua ou em Júpiter
+• Desafio da semana e desafios extras na Lua, em Marte ou em Júpiter, com a Faísca astronauta
+• Modo engenheiro para os adultos: a máquina vem desmontada e você monta
 • Oficina livre com todas as peças e criador de fases para compartilhar com códigos
 • Loja de estrelas: cores e acessórios para a Faísca (com as estrelas que você ganha, sem dinheiro de verdade)
 • Vários jogadores no mesmo aparelho, cada um com seu progresso
@@ -126,7 +129,7 @@ out = ["# Ficha de Google Play (textos listos para copiar)", "",
        "Generado por un script que controla los límites de Google Play (entre paréntesis, los caracteres usados y el máximo).",
        "Se cargan en Play Console › *Presencia en Google Play* › *Ficha de Play Store principal* (y una ficha traducida por idioma).",
        "", "## Datos generales", "",
-       "- **Categoría**: Educación (etiquetas sugeridas: Física, Rompecabezas, Ciencia).",
+       "- **Tipo y categoría**: Juego › Educativos (etiquetas sugeridas: Física, Rompecabezas, Ciencia). Tiene que ser «Juego» para poder usar Google Play Juegos.",
        "- **Público**: mixto (chicos y adultos) → programa *Diseñado para familias*. Edades: 6–8, 9–12, 13–15, 16–17 y 18+.",
        "- **Precio**: gratis, sin compras dentro de la app y sin anuncios.",
        "- **Correo de contacto**: hola@yamilsantoro.com (el mismo de la política de privacidad).",

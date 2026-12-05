@@ -5,7 +5,7 @@ Se cargan en Play Console › *Presencia en Google Play* › *Ficha de Play Stor
 
 ## Datos generales
 
-- **Categoría**: Educación (etiquetas sugeridas: Física, Rompecabezas, Ciencia).
+- **Tipo y categoría**: Juego › Educativos (etiquetas sugeridas: Física, Rompecabezas, Ciencia). Tiene que ser «Juego» para poder usar Google Play Juegos.
 - **Público**: mixto (chicos y adultos) → programa *Diseñado para familias*. Edades: 6–8, 9–12, 13–15, 16–17 y 18+.
 - **Precio**: gratis, sin compras dentro de la app y sin anuncios.
 - **Correo de contacto**: hola@yamilsantoro.com (el mismo de la política de privacidad).
@@ -26,7 +26,7 @@ El Taller de Yamil: Física
 Armá inventos en cadena y aprendé física jugando. Gratis y sin anuncios.
 ```
 
-**Descripción completa** (2082/4000)
+**Descripción completa** (2192/4000)
 
 ```
 ¡Ayudá a Chispa a terminar el Gran Invento del Abuelo Yamil! En cada nivel armás un invento en cadena con rampas, pelotas, trampolines, ventiladores, imanes, poleas, engranajes, espejos y mucho más, apretás «¡Arrancar!» y mirás qué pasa. Sin darte cuenta, aprendés física de verdad: gravedad, energía, fuerzas, palancas, flotación y luz.
@@ -46,7 +46,8 @@ Armá inventos en cadena y aprendé física jugando. Gratis y sin anuncios.
 • Una historia narrada por Chispa, con su voz
 
 ⭐ PARA JUGAR UN RATO O UNA TARDE ENTERA
-• Desafío de la semana y desafíos extra en la Luna o en Júpiter
+• Desafío de la semana y desafíos extra en la Luna, en Marte o en Júpiter, con Chispa astronauta
+• Modo ingeniero para los grandes: la máquina viene desarmada y la armás vos
 • Taller libre con todas las piezas y creador de niveles para compartir con códigos
 • Tienda de estrellas: colores y accesorios para Chispa (con las estrellas que ganás, sin plata de verdad)
 • Varios jugadores en el mismo dispositivo, cada uno con su progreso
@@ -82,7 +83,7 @@ Yamil’s Workshop: Physics
 Build chain-reaction inventions and learn real physics. Free, with no ads.
 ```
 
-**Descripción completa** (1945/4000)
+**Descripción completa** (2042/4000)
 
 ```
 Help Spark finish Grandpa Yamil’s Great Invention! In every level you build a chain-reaction machine with ramps, balls, trampolines, fans, magnets, pulleys, gears, mirrors and much more, press “Go!” and watch what happens. Without noticing, you learn real physics: gravity, energy, forces, levers, buoyancy and light.
@@ -102,7 +103,8 @@ Help Spark finish Grandpa Yamil’s Great Invention! In every level you build a 
 • A story told by Spark, with a voice
 
 ⭐ FOR A QUICK GAME OR A WHOLE AFTERNOON
-• Challenge of the week, plus extra challenges on the Moon or on Jupiter
+• Challenge of the week, plus extra challenges on the Moon, Mars or Jupiter, with astronaut Spark
+• Engineer mode for grown-ups: the machine comes apart and you build it
 • Free workshop with every part, and a level creator to share with codes
 • Star shop: colours and accessories for Spark (with the stars you earn, no real money)
 • Several players on the same device, each with their own progress
@@ -138,7 +140,7 @@ A Oficina do Yamil: Física
 Monte invenções em cadeia e aprenda física brincando. Grátis e sem anúncios.
 ```
 
-**Descripción completa** (2068/4000)
+**Descripción completa** (2176/4000)
 
 ```
 Ajude a Faísca a terminar a Grande Invenção do Vovô Yamil! Em cada fase você monta uma invenção em cadeia com rampas, bolas, trampolins, ventiladores, ímãs, polias, engrenagens, espelhos e muito mais, aperta «Começar!» e vê o que acontece. Sem perceber, você aprende física de verdade: gravidade, energia, forças, alavancas, flutuação e luz.
@@ -158,7 +160,8 @@ Ajude a Faísca a terminar a Grande Invenção do Vovô Yamil! Em cada fase voc�
 • Uma história narrada pela Faísca, com voz
 
 ⭐ PARA JOGAR UM POUQUINHO OU A TARDE INTEIRA
-• Desafio da semana e desafios extras na Lua ou em Júpiter
+• Desafio da semana e desafios extras na Lua, em Marte ou em Júpiter, com a Faísca astronauta
+• Modo engenheiro para os adultos: a máquina vem desmontada e você monta
 • Oficina livre com todas as peças e criador de fases para compartilhar com códigos
 • Loja de estrelas: cores e acessórios para a Faísca (com as estrelas que você ganha, sem dinheiro de verdade)
 • Vários jogadores no mesmo aparelho, cada um com seu progresso
