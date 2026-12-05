@@ -145,10 +145,19 @@ export async function spacingProblems(page: Page): Promise<string[]> {
       if (r.width < 2 || r.height < 2 || el.closest('.hidden,[hidden],[aria-hidden="true"]')) return null;
       const cs = getComputedStyle(el);
       if (cs.visibility === 'hidden' || Number(cs.opacity) < 0.05) return null;
+      // the part a scrolling or clipping box lets you see
+      let r2 = { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+      for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+        const ac = getComputedStyle(a);
+        if (ac.overflowX === 'visible' && ac.overflowY === 'visible') continue;
+        const b = a.getBoundingClientRect();
+        r2 = { left: Math.max(r2.left, b.left), top: Math.max(r2.top, b.top), right: Math.min(r2.right, b.right), bottom: Math.min(r2.bottom, b.bottom) };
+      }
+      if (r2.right - r2.left < 2 || r2.bottom - r2.top < 2) return null;
       // on top? (a dialog or the board may cover it): check its middle point
       const top = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)));
       if (!top || !(el === top || el.contains(top) || top.contains(el))) return null;
-      return r;
+      return new DOMRect(r2.left, r2.top, r2.right - r2.left, r2.bottom - r2.top);
     };
     const name = (el: Element) => {
       const t = (el.textContent || el.getAttribute('aria-label') || el.getAttribute('title') || '').replace(/\s+/g, ' ').trim().slice(0, 22);
@@ -207,9 +216,10 @@ export async function spacingProblems(page: Page): Promise<string[]> {
 
 export async function expectFits(page: Page, what: string) {
   await settle(page);
-  const problems = await fitProblems(page);
+  // fits without scrolling, and every control has room around it (spacingProblems)
+  const sp = await spacingProblems(page);
+  const problems = [...await fitProblems(page), ...sp];
   if (process.env.GAPS) {
-    const sp = await spacingProblems(page);
     if (sp.length) appendFileSync(process.env.GAPS, `## ${page.viewportSize()!.width}x${page.viewportSize()!.height} ${test.info().project.name} · ${what}\n${sp.map((x) => '  ' + x).join('\n')}\n`);
   }
   // SHOTS=<dir> also saves a picture of every checked screen (for design reviews)
