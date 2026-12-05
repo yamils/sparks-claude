@@ -45,7 +45,7 @@ const X = {
   classSetting: { es: 'Modo aula', en: 'Classroom mode', pt: 'Modo sala de aula' },
   classOff: { es: 'No', en: 'Off', pt: 'Não' },
   classGroups: { es: '{n} grupos', en: '{n} groups', pt: '{n} grupos' },
-  classHelp: { es: 'Para jugar con toda la clase en un proyector: botones y letras más grandes, sin recordatorios de pausa, y turnos por grupo (cuando un grupo resuelve un nivel, le toca al siguiente).', en: 'To play with the whole class on a projector: bigger buttons and text, no break reminders, and turns by group (when a group solves a level, the next one plays).', pt: 'Para jogar com a turma toda num projetor: botões e letras maiores, sem lembretes de pausa, e turnos por grupo (quando um grupo resolve uma fase, joga o próximo).' },
+  classHelp: { es: 'Para proyectar en clase: todo más grande, sin recordatorios de pausa y con turnos por grupo.', en: 'For a class on a projector: everything bigger, no break reminders, and turns by group.', pt: 'Para projetar na aula: tudo maior, sem lembretes de pausa e com turnos por grupo.' },
   classTurn: { es: 'Le toca al grupo {n}', en: 'Group {n}’s turn', pt: 'Vez do grupo {n}' },
   classWin: { es: '¡Bien, grupo {n}!', en: 'Well done, group {n}!', pt: 'Muito bem, grupo {n}!' },
   nudgeTag: { es: 'Para los grandes', en: 'For grown-ups', pt: 'Para os adultos' },
