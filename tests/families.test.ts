@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { classGroup, deviceSettings, load, nextClassTurn, readBackup, setDeviceSetting } from '../src/storage';
+import { classGroup, deviceSettings, exportBackup, load, nextClassTurn, readBackup, setDeviceSetting } from '../src/storage';
 
 const mem = (init: Record<string, string>) => {
   const m = new Map(Object.entries(init));
@@ -14,8 +14,11 @@ describe('"¿Te gustó este mundo?" in the save data', () => {
     expect(load().ratings).toEqual({ 1: 3, 4: 1 });
   });
   it('travels in a backup', () => {
-    const r = readBackup(JSON.stringify({ app: 'chispa', v: 1, players: [{ id: 'p1', data: { ratings: { 2: 2 } } }] }));
-    if (r.ok) expect(r.players[0].data.ratings).toEqual({ 2: 2 });
+    (globalThis as any).localStorage = saveWith({ ratings: { 2: 2 } });
+    load();
+    const r = readBackup(JSON.stringify(exportBackup()));
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.backup.players[0].data.ratings).toEqual({ 2: 2 });
   });
 });
 
