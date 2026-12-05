@@ -13,7 +13,7 @@ import { loadLevels, levelsNow } from '../levels/load';
 import { TUTORIAL, TUTORIAL_STEPS } from '../levels/tutorial';
 import { chispaSVG, type ChispaMood } from '../render/mascot';
 import { canFullscreen, canInstall, install, isFullscreen, toggleFullscreen } from './device';
-import { adultGate } from './gate';
+import { adultGate, openExternal } from './gate';
 import type { TitleDemo } from './titleDemo';
 import { chispa, personalize } from '../chispa';
 import { SKIP_TRIES, createPlayer, deletePlayer, freshStart, isAdult, isExpert, keepProgress, listPlayers, needsFreshStartOffer, notePartsUsed, playerName, save, setStars, store, switchPlayer, type AgeGroup } from '../storage';
@@ -23,6 +23,9 @@ import { CLOCK_PIECES, PIECES, STORY_ORDER } from '../storyMeta';
 import { WEEKLY_STARS, currentWeekly, weekKey, type WeeklyState } from '../weekly';
 import { tx } from './extraText';
 import { PUBLIC_URL } from '../share';
+import type { VideoFormat } from '../render/videoBrand';
+import { isNative } from '../native';
+import { shareOut } from './shareOut';
 import { speak, stopSpeaking } from '../voice';
 import { checkAchievements, rank, track, unseenCount, type Achievement } from '../achievements';
 import { applyLook } from './look';
@@ -806,7 +809,8 @@ export type Special = { kind: 'flash' | 'finale'; next: LevelData | null };
 
 export function playLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: () => void; testing?: boolean; tutorial?: boolean; special?: Special } = {}) {
   if (!opts.custom && !opts.tutorial) {
-    const pending = [lv.world === 1 ? 'prologue' : '', `w${lv.world}-in`].filter((id) => id && hasScene(id) && !store().scenes[id]);
+    // a family that came from a shared challenge plays the level first; the story waits for later
+    const pending = cameFromChallenge() ? [] : [lv.world === 1 ? 'prologue' : '', `w${lv.world}-in`].filter((id) => id && hasScene(id) && !store().scenes[id]);
     if (pending.length) return showScenes(pending, () => void startLevel(lv, opts));
   }
   void startLevel(lv, opts);
@@ -925,6 +929,7 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
   const nCh = challengesOf(lv.id).length;
   // at most three, the most exciting first (the rest is in the notebook anyway)
   const chips = [
+    !testing && cameFromChallenge() ? chip(uic('install'), tx('dareGetApp'), 'app-r', () => void openExternal(`${PUBLIC_URL}app.html`)) : null,
     ...specialRewards(lv, worldDone, after),
     worldDone ? chip(uic('trophy'), tx('chipWorld'), 'world-r') : null,
     unlocks.experiment ? chip(uic('notebook'), tx('chipExperiment'), 'exp', () => goNotebook('experiments')) : null,
@@ -937,6 +942,9 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
   ].filter((x): x is HTMLElement => !!x).slice(0, 3);
   // one small line at most: the sibling note, or how to get the missing stars
   const hint = sibling ?? (!testing && stars < 3 ? `⭐ ${T('moreStars')}` : '');
+  // once, when the first world is done: a line for the grown-ups (recommend or rate, behind the gate)
+  const askShare = !testing && worldDone && lv.world === 1 && !store().stats.askShare;
+  if (askShare) { store().stats.askShare = 1; save(); }
   const iconBtn = (ic: UiIcon, label: string, cls: string, onclick: () => void, extra: Record<string, string> = {}) =>
     h('button', { class: `btn icon round win-ic ${cls}`, 'aria-label': label, title: label, onclick, ...extra }, uic(ic), h('span', { class: 'win-ic-l' }, label));
   const box = h('div', { class: 'win' },
@@ -949,7 +957,8 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
         h('h2', {}, praise),
         sub ? h('p', { class: 'win-sub' }, sub) : null)),
     chips.length ? h('div', { class: 'win-chips' }, ...chips) : null,
-    hint ? h('p', { class: `win-hint ${sibling ? 'sib-line' : 'more-stars'}` }, hint) : null,
+    askShare ? h('button', { class: 'win-hint win-share', onclick: () => void loading(settingsModule()).then((m) => m.recommendSheet()) }, uic('family'), tx('askShare'))
+      : hint ? h('p', { class: `win-hint ${sibling ? 'sib-line' : 'more-stars'}` }, hint) : null,
     h('div', { class: 'win-actions' },
       h('div', { class: 'win-icons' },
         iconBtn('levels', testing ? T('back') : T('levels'), 'levels-btn', after(back)),
@@ -983,8 +992,9 @@ function moreSheet(lv: LevelData, g: GameView, testing: boolean, closeWin: () =>
     h('h3', {}, T('moreTitle')),
     h('div', { class: 'more-grid' },
       item(uic('restore'), T('watchAgain'), () => { closeWin(); g.replay(); }),
+      !testing && lv.id !== TUTORIAL.id ? item(uic('share'), tx('dareItem'), () => shareDare(lv)) : null,
       item('🐢', T('slowReplay'), () => slowSheet(lv, g, testing, closeWin)),
-      !testing && (window as any).MediaRecorder ? item(uic('clapper'), T('recordIt'), async () => { closeWin(); const blob = await g.record(); if (blob) videoModal(blob, L(lv.title)); }) : null));
+      !testing && (window as any).MediaRecorder ? item(uic('clapper'), T('recordIt'), () => recordSheet(lv, g, closeWin)) : null));
   close = modal(box);
 }
 
@@ -1009,7 +1019,20 @@ function postcardInfo(lv: LevelData, stars: number, g: GameView) {
 function openPostcard(lv: LevelData, stars: number, g: GameView, withLink = false) {
   const info = postcardInfo(lv, stars, g);
   const text = info.stars ? tx('shareWinTextStars', { level: info.title, stars: info.stars }) : tx('shareWinText', { level: info.title });
-  void loading(import('./postcard')).then((m) => m.postcardModal(g, info, withLink ? { text, url: `${PUBLIC_URL}presentacion.html` } : undefined));
+  // a level of the game goes out as a challenge: the link opens that same level, no install needed
+  const dare = lv.id !== TUTORIAL.id && !lv.id.startsWith('custom');
+  void loading(import('./postcard')).then((m) => m.postcardModal(g, info, withLink ? { text: dare ? `${text} ${tx('dareAsk')}` : text, url: dare ? challengeLink(lv.id) : `${PUBLIC_URL}presentacion.html` } : undefined));
+}
+
+/** https://…/?reto=w1-3: opens that level of the game on the web, for another family to try */
+export const challengeLink = (id: string) => `${PUBLIC_URL}?reto=${encodeURIComponent(id)}`;
+
+/** this visit came from a shared challenge (web only): the win screen invites to the app */
+export const cameFromChallenge = () => { try { return !isNative() && sessionStorage.getItem('taller.reto') === '1'; } catch { return false; } };
+
+/** "¿Lo podés resolver?": shares the level as a challenge for another family (through the adult gate) */
+function shareDare(lv: LevelData) {
+  void shareOut({ title: T('appName'), text: tx('dareText', { level: L(lv.title) }), url: challengeLink(lv.id) }).then((ok) => { if (ok) track('shared', 1); });
 }
 
 /**
@@ -1042,20 +1065,40 @@ function slowSheet(lv: LevelData, g: GameView, testing: boolean, closeWin: () =>
   let close = () => {};
   const calm = !!store().a11y?.calm;
   const follow = h('input', { type: 'checkbox', id: 'slow-follow', checked: !calm }) as HTMLInputElement;
+  const tall = h('input', { type: 'checkbox', id: 'slow-tall' }) as HTMLInputElement;
   const canRecord = !testing && !!(window as any).MediaRecorder;
   const go = (record: boolean) => async () => {
     close();
     closeWin();
-    const blob = await g.slowReplay({ follow: follow.checked, record });
+    const blob = await g.slowReplay({ follow: follow.checked, record, format: tall.checked ? 'tall' : 'wide' });
     if (record && blob) videoModal(blob, `${L(lv.title)} (${T('slowReplay').toLowerCase()})`);
   };
   const box = h('div', { class: 'panel slow-sheet' },
     h('h3', {}, `🐢 ${T('slowReplayTitle')}`),
     h('p', { class: 'privacy' }, T('slowNote')),
     calm ? null : h('label', { class: 'check', for: 'slow-follow' }, follow, ` 🎥 ${T('slowFollow')}`),
+    canRecord ? h('label', { class: 'check', for: 'slow-tall' }, tall, ` 📱 ${tx('videoTallCheck')}`) : null,
     h('div', { class: 'row end' },
       h('button', { class: `btn ${canRecord ? '' : 'primary'}`, onclick: go(false) }, `👀 ${T('slowWatch')}`),
       canRecord ? h('button', { class: 'btn primary', onclick: go(true) }, uic('clapper'), T('slowRecord')) : null));
+  close = modal(box);
+}
+
+/** "Grabar": wide (16:9) for the computer, tall (9:16) for WhatsApp statuses, Reels and Shorts */
+function recordSheet(lv: LevelData, g: GameView, closeWin: () => void) {
+  let close = () => {};
+  const go = (format: VideoFormat) => async () => {
+    close();
+    closeWin();
+    const blob = await g.record(format);
+    if (blob) videoModal(blob, L(lv.title));
+  };
+  const box = h('div', { class: 'panel record-sheet' },
+    h('h3', {}, uic('clapper'), tx('videoTitle')),
+    h('p', { class: 'privacy' }, tx('videoNote')),
+    h('div', { class: 'rec-formats' },
+      h('button', { class: 'btn rec-format', onclick: go('wide') }, h('span', { class: 'rf-shape wide', 'aria-hidden': 'true' }), h('span', {}, h('strong', {}, tx('videoWide')), h('small', {}, tx('videoWideSub')))),
+      h('button', { class: 'btn primary rec-format', onclick: go('tall') }, h('span', { class: 'rf-shape tall', 'aria-hidden': 'true' }), h('span', {}, h('strong', {}, tx('videoTall')), h('small', {}, tx('videoTallSub'))))));
   close = modal(box);
 }
 
@@ -1069,7 +1112,8 @@ function videoModal(blob: Blob, title: string) {
   const name = `${T('appName')} - ${title}.${ext}`.replace(/[\\/:*?"<>|]/g, '');
   let url = URL.createObjectURL(blob);
   let file: File | null = new File([blob], name, { type: blob.type });
-  const canShare = !!navigator.canShare?.({ files: [file] });
+  // sharing leaves the game: shareOut asks the adult question first (Google Play Families)
+  const canShare = isNative() || !!navigator.canShare?.({ files: [file] });
   const video = h('video', { src: url, controls: true, autoplay: true, loop: true, muted: true, playsinline: true, class: 'rec-video' }) as HTMLVideoElement;
   const box = h('div', { class: 'panel video' },
     h('h3', {}, uic('clapper'), T('yourInvention')),
@@ -1077,7 +1121,7 @@ function videoModal(blob: Blob, title: string) {
     h('p', { class: 'privacy with-uic' }, uic('lock'), T('videoPrivacy')),
     h('div', { class: 'row end' },
       h('a', { class: 'btn', href: url, download: name }, uic('backup'), T('saveVideo')),
-      canShare ? h('button', { class: 'btn primary', onclick: () => file && navigator.share({ files: [file], title: T('appName'), text: T('shareText') }).catch(() => {}) }, `📤 ${T('shareVideo')}`) : null));
+      canShare ? h('button', { class: 'btn primary', onclick: () => { if (file) void shareOut({ title: T('appName'), text: T('shareText'), url: `${PUBLIC_URL}app.html`, file }); } }, uic('share'), T('shareVideo')) : null));
   modal(box, { onClose: () => {
     // free the video right away: it was never stored
     video.pause();

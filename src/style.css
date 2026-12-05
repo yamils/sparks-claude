@@ -1317,3 +1317,11 @@ svg.chispa { overflow: visible; }
   filter: drop-shadow(.045em .06em 0 #ff8c42) drop-shadow(.035em .05em 0 var(--ink)); }
 .il.wrench-y svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .chain-best { display: inline-flex; align-items: center; margin-left: 10px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 99px; background: #e3f1ff; font: 800 14px/1.6 var(--font-display); vertical-align: middle; }
+/* record sheet: two formats, drawn as their shapes */
+.rec-formats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+.btn.rec-format { min-height: 84px; gap: 12px; justify-content: flex-start; text-align: left; padding: 10px 14px; }
+.btn.rec-format strong { display: block; font-size: 19px; }
+.btn.rec-format small { display: block; font: 700 13px/1.2 var(--font); opacity: .85; }
+.rf-shape { flex: none; border: 3px solid currentColor; border-radius: 6px; }
+.rf-shape.wide { width: 44px; height: 26px; }
+.rf-shape.tall { width: 24px; height: 40px; }

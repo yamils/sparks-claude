@@ -48,3 +48,6 @@
   .win .win-ic { width: 48px; height: 48px; min-width: 48px; }
   .win .win-next { min-height: 46px; font-size: 18px; }
 }
+/* once, after the first world: a quiet line for the grown-ups */
+.win .win-share { display: inline-flex; align-self: center; align-items: center; gap: 6px; min-height: 40px; padding: 2px 14px; border: 2px dashed rgba(45, 35, 71, .3); border-radius: 99px; background: transparent; font: 700 14px var(--font); color: var(--muted); cursor: pointer; }
+.win .win-share .uic { width: 24px; height: 24px; }

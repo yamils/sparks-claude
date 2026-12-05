@@ -9,6 +9,7 @@ import './ui/theme.css';
 import { audio } from './audio';
 import { L, T, setLang } from './i18n';
 import { h, toast } from './ui/dom';
+import { tx } from './ui/extraText';
 
 const SAVE_FAIL = { es: 'No se pudo guardar el progreso: el dispositivo se quedó sin espacio.', en: 'Progress could not be saved: the device is out of space.', pt: 'Não deu para salvar o progresso: o aparelho está sem espaço.' };
 import { chispaSVG } from './render/mascot';
@@ -54,7 +55,10 @@ startWellbeing();
 
 // Deep links (also used by automated screenshot checks): ?level=w1-1[&solution=1], ?level=w1-1&challenge=moon[&solution=1], ?level=g1 / ?level=f1-1
 const params = new URLSearchParams(location.search);
-const id = params.get('level');
+// a level shared as a challenge by another family: ?reto=w1-3 (see challengeLink in ui/screens.ts)
+const dare = params.get('reto');
+if (dare) { try { sessionStorage.setItem('taller.reto', '1'); sessionStorage.setItem('chispa.intro', '1'); } catch { /* fine */ } }
+const id = params.get('level') ?? dare;
 // the opening animation plays once per launch (not for deep links used by tests)
 if (id) {
   // the level data is not part of the first download (see levels/load.ts)
@@ -75,6 +79,7 @@ if (id) {
     }
     if (params.get('solution')) store().drafts[lv.id] = lv.solution ?? [];
     playLevel(lv);
+    if (dare) setTimeout(() => toast(tx('dareWelcome'), 4500), 600);
   });
 } else {
   // a level shared as a link (https://…/#nivel=…): offered once the title is up, then the hash is cleared

@@ -157,6 +157,12 @@ const F = {
     en: 'There are no daily streaks, countdowns or leaderboards either: kids play at their own pace. Play time and the “What they learned” panel are worked out on this device only; suggested breaks and the optional daily limit are in Settings › Breaks.',
     pt: 'Também não há sequências diárias, contagens regressivas nem rankings: cada criança joga no seu ritmo. O tempo de jogo e o painel “O que aprendeu” são calculados só neste aparelho; as pausas sugeridas e o limite diário opcional ficam em Configurações › Pausas.',
   },
+  likeTitle: { es: '¿Les está gustando?', en: 'Enjoying it?', pt: 'Estão gostando?' },
+  likeText: {
+    es: 'El Taller de Yamil es gratis y sin anuncios: crece si las familias se lo cuentan entre ellas. Si les gusta, recomiéndenlo o califíquenlo en Google Play. ¡Gracias!',
+    en: 'Yamil’s Workshop is free and ad-free: it grows when families tell each other. If you like it, recommend it or rate it on Google Play. Thank you!',
+    pt: 'A Oficina do Yamil é grátis e sem anúncios: ela cresce quando as famílias contam umas para as outras. Se estiverem gostando, indiquem ou avaliem no Google Play. Obrigado!',
+  },
   rate: { es: 'Calificar en Google Play', en: 'Rate on Google Play', pt: 'Avaliar no Google Play' },
   recommend: { es: 'Recomendar a otra familia', en: 'Tell another family', pt: 'Indicar para outra família' },
   recommendText: {
@@ -166,6 +172,27 @@ const F = {
   },
   privacyLink: { es: 'Leer la política de privacidad completa', en: 'Read the full privacy policy', pt: 'Ler a política de privacidade completa' },
 };
+
+/**
+ * "¿Les gusta?": shown once, after the first world (behind the adult question). Word of mouth
+ * from a grown-up: recommend it to another family or rate it. No reward of any kind for doing it.
+ */
+export async function recommendSheet() {
+  const { adultGate } = await import('./gate');
+  if (!(await adultGate())) return;
+  let close = () => {};
+  const box = h('div', { class: 'panel recommend' },
+    h('h3', { class: 'with-uic' }, uic('family'), L(F.likeTitle)),
+    h('p', {}, L(F.likeText)),
+    h('div', { class: 'row end' },
+      h('button', { class: 'btn', onclick: () => { close(); void openExternal(PLAY_URL); } }, `⭐ ${L(F.rate)}`),
+      h('button', { class: 'btn primary', onclick: async () => {
+        close();
+        const { shareOut } = await import('./shareOut');
+        void shareOut({ title: T('appName'), text: L(F.recommendText), url: `${PUBLIC_URL}app.html` });
+      } }, uic('letter'), L(F.recommend))));
+  close = modal(box);
+}
 
 export async function familiesModal(tab = 0, player = familyPlayer) {
   let close = () => {};

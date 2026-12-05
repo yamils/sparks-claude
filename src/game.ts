@@ -2,6 +2,7 @@ import { audio } from './audio';
 import { uic } from './ui/uiIcons';
 import { BALL_LAB, CATALOG, TOOLBOX_ORDER } from './core/catalog';
 import { hitDistance, placementValid } from './core/geometry';
+import { brandedRecording, type VideoFormat } from './render/videoBrand';
 import { BOARD_H, BOARD_W, DEG, FLOOR_Y, STEPS_PER_SEC, Simulation, toLocal, toWorld } from './core/simulation';
 import { isLink, linkEligible, linkKind, linkPoints, linkProblem, linkValid, resolveLink, snapEnd, type LinkKind, type LinkProblem } from './core/links';
 import type { Goal, LevelData, PartType, Placement } from './core/types';
@@ -2142,31 +2143,41 @@ export class GameView {
    * Records the board as a video while `run` plays. The video only lives in memory (a Blob):
    * nothing is written to the device unless the family taps "Save" or "Share" afterwards.
    */
-  private async capture(run: () => Promise<void>): Promise<Blob | null> {
+  private async capture(run: () => Promise<void>, format: VideoFormat = 'wide'): Promise<Blob | null> {
     const MR = (window as any).MediaRecorder as typeof MediaRecorder | undefined;
     if (!MR || !this.canvas.captureStream) return null;
-    const type = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'].find((t) => MR.isTypeSupported?.(t)) ?? '';
-    const stream = this.canvas.captureStream(30);
-    const rec = new MR(stream, type ? { mimeType: type, videoBitsPerSecond: 2_500_000 } : undefined);
+    // MP4 (H.264) first: it is what WhatsApp and most apps take; WebM where that's all there is
+    const type = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((t) => MR.isTypeSupported?.(t)) ?? '';
+    // the shared video carries the game's logo and a closing card (src/render/videoBrand.ts)
+    const brand = await brandedRecording(this.canvas, format, L(this.o.level.title), () => {
+      // only the board: from its top-left to its bottom-right corner, in canvas pixels
+      const k = this.canvas.width / Math.max(1, this.canvas.clientWidth);
+      const a = this.r.toScreen(0, 0), b = this.r.toScreen(BOARD_W, BOARD_H);
+      const x = Math.max(0, a.x * k), y = Math.max(0, a.y * k);
+      return { x, y, w: Math.min(this.canvas.width - x, (b.x - a.x) * k), h: Math.min(this.canvas.height - y, (b.y - a.y) * k) };
+    });
+    const stream = brand?.stream ?? this.canvas.captureStream(30);
+    const rec = new MR(stream, type ? { mimeType: type, videoBitsPerSecond: 3_000_000 } : undefined);
     const chunks: BlobPart[] = [];
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
     const done = new Promise<void>((res) => (rec.onstop = () => res()));
     this.el.classList.add('recording');
     rec.start(250);
     await run();
+    if (brand && !this.destroyed) await brand.finish();
     rec.stop();
     await done;
-    stream.getTracks().forEach((t) => t.stop());
+    if (brand) brand.stop(); else stream.getTracks().forEach((t) => t.stop());
     this.el.classList.remove('recording');
     return new Blob(chunks, { type: type.split(';')[0] || 'video/webm' });
   }
 
   /** Replays the invention while recording the board as a video (stays on the device). */
-  async record(): Promise<Blob | null> {
+  async record(format: VideoFormat = 'wide'): Promise<Blob | null> {
     // the video shows the whole invention
     const view = { ...this.r.view };
     this.resetView();
-    const blob = await this.capture(() => this.watchRun(14000));
+    const blob = await this.capture(() => this.watchRun(14000), format);
     if (!this.destroyed) this.setView(view);
     return blob;
   }
@@ -2177,7 +2188,7 @@ export class GameView {
    * video (same rule as record(): memory only until the family saves or shares it).
    * Only how we WATCH changes: the physics are the same steps, just shown slower.
    */
-  async slowReplay(opts: { follow?: boolean; record?: boolean } = {}): Promise<Blob | null> {
+  async slowReplay(opts: { follow?: boolean; record?: boolean; format?: VideoFormat } = {}): Promise<Blob | null> {
     const before = { speed: this.speed, trails: this.trails, view: { ...this.r.view } };
     const target = opts.follow && !this.calm ? this.mainMover() : -1;
     this.speed = 0.3;
@@ -2199,7 +2210,7 @@ export class GameView {
     };
     const run = () => this.watchRun(60000, follow);
     let blob: Blob | null = null;
-    if (opts.record) blob = await this.capture(run); else await run();
+    if (opts.record) blob = await this.capture(run, opts.format); else await run();
     if (!this.destroyed) {
       this.speed = before.speed;
       this.trails = before.trails;

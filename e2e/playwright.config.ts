@@ -44,6 +44,8 @@ export default defineConfig({
       use: { viewport: { width, height }, isMobile: true },
     })),
     { name: 'back', testMatch: /back\.spec\.ts/, use: { viewport: { width: 844, height: 390 } } },
+    // sharing: challenge links that another family opens on the web
+    { name: 'share', testMatch: /share\.spec\.ts/, use: { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } },
     { name: 'portrait', testMatch: /portrait\.spec\.ts/, use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
     // the offline worker itself (allowed only here)
     { name: 'offline', testMatch: /offline\.spec\.ts/, use: { viewport: { width: 844, height: 390 }, serviceWorkers: 'allow' } },
