@@ -256,6 +256,12 @@ export async function alignmentProblems(page: Page): Promise<string[]> {
       // only buttons of the same kind (similar size): a set that should line up, not two neighbours by chance
       const like = (u: number, v: number) => Math.min(u, v) / Math.max(u, v) >= 0.7;
       if (!like(a.width, b.width) || !like(a.height, b.height)) continue;
+      // two groups (a row of Sí/No, a row of sizes…) lined up by their own boxes: each one is in line
+      const pa = ctrls[i].el.parentElement!, pb = ctrls[j].el.parentElement!;
+      if (pa !== pb) {
+        const ra = pa.getBoundingClientRect(), rb = pb.getBoundingClientRect();
+        if ([ra.left - rb.left, ra.right - rb.right, ra.top - rb.top, ra.bottom - rb.bottom].some((d) => Math.abs(d) <= 1.5)) continue;
+      }
       const ix = Math.min(a.right, b.right) - Math.max(a.left, b.left), iy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
       const gx = Math.max(0, b.left - a.right, a.left - b.right), gy = Math.max(0, b.top - a.bottom, a.top - b.bottom);
       // one above the other: a column
