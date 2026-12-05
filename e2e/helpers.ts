@@ -17,6 +17,8 @@ export const SEED = (extra: Save = {}): Save => ({
 /** Seeds storage before the app's scripts run (only on the first load, so the app's own saves survive
  *  later navigations). `null` = a brand new device. The intro animation is always skipped. */
 export async function seed(page: Page, save: Save | null) {
+  // the "text-…" projects play every screen with the biggest text size (Settings › Accessibility)
+  if (save && test.info().project.name.startsWith('text-')) save = { ...save, a11y: { ...((save.a11y as object) ?? {}), text: 1.3 } };
   await page.addInitScript((s) => {
     if (sessionStorage.getItem('e2e.seeded')) return;
     sessionStorage.setItem('e2e.seeded', '1');

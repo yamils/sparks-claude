@@ -2,7 +2,7 @@ import { audio } from '../audio';
 import { uic } from './uiIcons';
 import { L, LANGS, T, gendered, getLang, setLang } from '../i18n';
 import { WORLDS } from '../levels/worlds';
-import { BREAK_CHOICES, DAILY_CHOICES, deviceSettings, freshStart, isAdult, resetProgress, save, setDeviceSetting, store, type BatteryMode } from '../storage';
+import { BREAK_CHOICES, DAILY_CHOICES, TEXT_SIZES, deviceSettings, freshStart, isAdult, resetProgress, save, setDeviceSetting, store, type BatteryMode } from '../storage';
 import { loadLevels } from '../levels/load';
 import { playToday } from '../wellbeing';
 import { fmtTime } from '../familyReport';
@@ -37,6 +37,9 @@ const W = {
 /** short lists per tab: a long one would shrink the whole panel on landscape phones */
 const SOUND_TAB = { es: 'Sonido', en: 'Sound', pt: 'Som' };
 const VERSION_LABEL = { es: 'Versión', en: 'Version', pt: 'Versão' };
+const TEXT_LABEL = { es: 'Tamaño de la letra', en: 'Text size', pt: 'Tamanho da letra' };
+const TEXT_NAMES = [{ es: 'Normal', en: 'Normal', pt: 'Normal' }, { es: 'Grande', en: 'Big', pt: 'Grande' }, { es: 'Muy grande', en: 'Very big', pt: 'Muito grande' }];
+const TEXT_HELP = { es: 'Agranda todos los textos del juego; las pantallas se reacomodan para que todo entre.', en: 'Makes every text in the game bigger; the screens rearrange so everything fits.', pt: 'Aumenta todos os textos do jogo; as telas se reorganizam para tudo caber.' };
 const w = (k: keyof typeof W, vars: Record<string, string> = {}) => L(W[k]).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
 
 export function settingsModal(tab = 0) {
@@ -110,6 +113,11 @@ export function settingsModal(tab = 0) {
     }],
     [T('tabA11y'), () => [
       onOff(T('a11yColor'), s.a11y.colorblind, (v) => { s.a11y.colorblind = v; save(); applyLook(); }),
+      h('div', { class: 'setting' }, h('span', {}, L(TEXT_LABEL)),
+        h('div', { class: 'seg text-size', role: 'radiogroup', 'aria-label': L(TEXT_LABEL) }, ...TEXT_SIZES.map((v, i) =>
+          h('button', { class: `btn small ${s.a11y.text === v ? 'primary' : ''}`, role: 'radio', 'aria-checked': String(s.a11y.text === v), 'aria-label': L(TEXT_NAMES[i]), title: L(TEXT_NAMES[i]),
+            onclick: () => { s.a11y.text = v; save(); applyLook(); window.dispatchEvent(new Event('resize')); close(); settingsModal(tab); } }, h('span', { style: { fontSize: `${15 + i * 4}px` } }, 'A'))))),
+      h('p', { class: 'setting-help' }, L(TEXT_HELP)),
       onOff(T('a11yBig'), s.a11y.big, (v) => { s.a11y.big = v; save(); applyLook(); }),
       onOff(T('a11yCalm'), s.a11y.calm, (v) => { s.a11y.calm = v; save(); applyLook(); }),
     ]],

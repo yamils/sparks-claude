@@ -40,7 +40,24 @@ const stamp = new Date().toISOString().slice(0, 10);
 // the build number on GitHub Actions (the Android workflow uses it as versionCode too)
 const build = process.env.ANDROID_VERSION_CODE ?? process.env.GITHUB_RUN_NUMBER ?? '';
 
+/**
+ * Text size (Settings › Accessibility): every font size in the CSS becomes `calc(<size> * var(--ts, 1))`,
+ * so one variable on <html> grows all the text and the layout reflows around it (pagers show fewer
+ * cards, dialogs rearrange or scale to fit). Sizes in px only; the board is drawn on a canvas apart.
+ */
+const scalePx = (v: string) => v.replace(/(-?\d*\.?\d+)px/g, (_m, n) => `calc(${n}px * var(--ts, 1))`);
+const textScale = {
+  postcssPlugin: 'taller-text-scale',
+  Declaration(decl: { prop: string; value: string }) {
+    if (decl.value.includes('var(--ts')) return;
+    if (decl.prop === 'font-size') decl.value = scalePx(decl.value);
+    // the shorthand: only its size (the token right before "/line-height" or the family)
+    else if (decl.prop === 'font') decl.value = decl.value.replace(/(^|\s)(\d*\.?\d+)px(?=\s*\/|\s)/, (_m, sp, n) => `${sp}calc(${n}px * var(--ts, 1))`);
+  },
+};
+
 export default defineConfig({
+  css: { postcss: { plugins: [textScale] } },
   base: './',
   define: { __APP_VERSION__: JSON.stringify(`${pkg.version}${build ? ` (${build})` : ''} · ${stamp}`) },
   plugins: [precacheManifest()],

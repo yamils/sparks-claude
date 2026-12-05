@@ -43,6 +43,9 @@ export default defineConfig({
       testMatch: /fit\.spec\.ts/,
       use: { viewport: { width, height }, isMobile: true },
     })),
+    // every screen again with the biggest text size: it must still fit without scrolling
+    { name: 'text-844x390', testMatch: /fit\.spec\.ts/, use: { viewport: { width: 844, height: 390 } } },
+    { name: 'text-small-568x280', testMatch: /fit\.spec\.ts/, use: { viewport: { width: 568, height: 280 }, isMobile: true } },
     { name: 'back', testMatch: /back\.spec\.ts/, use: { viewport: { width: 844, height: 390 } } },
     // sharing: challenge links that another family opens on the web
     { name: 'share', testMatch: /share\.spec\.ts/, use: { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } },

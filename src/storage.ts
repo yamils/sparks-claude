@@ -64,7 +64,8 @@ export interface SaveData {
   /** story scenes already shown */
   scenes: Record<string, boolean>;
   /** accessibility: colour-blind friendly cues, larger buttons, calmer motion */
-  a11y: { colorblind: boolean; big: boolean; calm: boolean };
+  /** text: text size, 1 (normal), 1.15 (big) or 1.3 (very big) */
+  a11y: { colorblind: boolean; big: boolean; calm: boolean; text: number };
   /** battery saver (lighter drawing on slow devices; the physics never change): 'auto' detects slow devices */
   battery: BatteryMode;
   /** active play time per local day ('YYYY-MM-DD' -> seconds), only the last ~8 weeks (see wellbeing.ts) */
@@ -99,7 +100,7 @@ const keyOf = (id: string) => `chispa.save.v1:${id}`;
 
 function defaults(): SaveData {
   const nav = typeof navigator !== 'undefined' ? navigator.language : 'es';
-  return { v: 1, lang: nav.startsWith('en') ? 'en' : nav.startsWith('pt') ? 'pt' : 'es', sound: true, music: true, prefsV: 3, contentV: CONTENT_VERSION, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, parts: {}, otherWay: {}, chains: {}, challenges: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, vibrate: true, scenes: {}, a11y: { colorblind: false, big: false, calm: false }, battery: 'auto', play: {}, playAll: 0, wellbeing: { breakMin: 30, dailyMin: 0, unlockedDay: '' }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
+  return { v: 1, lang: nav.startsWith('en') ? 'en' : nav.startsWith('pt') ? 'pt' : 'es', sound: true, music: true, prefsV: 3, contentV: CONTENT_VERSION, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, parts: {}, otherWay: {}, chains: {}, challenges: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, vibrate: true, scenes: {}, a11y: { colorblind: false, big: false, calm: false, text: 1 }, battery: 'auto', play: {}, playAll: 0, wellbeing: { breakMin: 30, dailyMin: 0, unlockedDay: '' }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
 }
 
 let data: SaveData = defaults();
@@ -113,6 +114,8 @@ function parse(raw: string | null): SaveData {
   if (!isObj(parsed)) return d;
   const loaded = sanitize(parsed);
   const out: SaveData = { ...d, ...loaded, profile: { ...d.profile, ...(loaded.profile ?? {}) }, look: { ...d.look, ...(loaded.look ?? {}) }, a11y: { ...d.a11y, ...(loaded.a11y ?? {}) } };
+  // text size came later: only the three sizes the setting offers
+  if (!TEXT_SIZES.includes(out.a11y.text)) out.a11y.text = 1;
   // the fast-track mode is paused while it gets calibrated: everyone plays the guided path
   out.profile.mode = 'explorer';
   // players from before the tutorial existed who already won levels don't have to redo it
@@ -272,6 +275,9 @@ export function keepProgress() { data.contentV = CONTENT_VERSION; save(); }
  * Start the adventure again with everything new: levels, badges, story and stars restart, but the
  * player keeps their name, settings and everything they bought in the shop (stars spent are forgiven).
  */
+/** the text sizes offered in Settings › Accessibility */
+export const TEXT_SIZES = [1, 1.15, 1.3];
+
 export function freshStart() {
   const keep = { look: data.look, owned: data.owned, skins: data.skins };
   resetProgress();

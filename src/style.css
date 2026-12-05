@@ -19,6 +19,8 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
+/* nothing may make a phone widen the page (and shrink everything) to show something that sticks out */
+html { overflow-x: hidden; }
 body {
   background: var(--paper);
   color: var(--ink);
@@ -1315,3 +1317,16 @@ svg.chispa { overflow: visible; }
 @media (max-height: 430px) { .home-logo .logo-img { height: 66px; } }
 @media (max-height: 380px) { .home-logo .logo-img { height: 54px; } }
 @media (min-height: 600px) and (min-width: 1000px) { .home-logo .logo-img { height: 124px; } }
+/* the credits line at the foot of the cover keeps its size (it lives in a fixed strip) */
+.home-foot { --ts: 1; }
+/* on phones held sideways the cover's menu is already scaled down to fit (src/ui/fit.ts): bigger
+   letters there would only push it off the screen, so it keeps its size; the rest of the game grows.
+   (By height: if anything sticks out, a phone widens the page to show it, and a width rule would let go.) */
+@media (max-height: 430px) {
+  body.a11y-text .home-panel { --ts: 1; font-size: 16px; }
+  /* the top bars (back, title, a couple of buttons) share one row on a short screen: they keep their size */
+  body.a11y-text .topbar { --ts: 1; font-size: 16px; }
+  /* empty lists (no levels yet): less air around the message */
+  body.a11y-text .emptybox { padding: 16px 24px; }
+  body.a11y-text .emptybox .mascot svg { width: 72px; height: 72px; }
+}
