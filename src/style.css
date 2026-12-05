@@ -942,11 +942,12 @@ body.a11y-cb .btn.danger { background: #d55e00; }
   .mode-puzzle .gbtns:has(> :only-child) { justify-content: safe center; }
   .mode-puzzle .gtitle {
     position: absolute; z-index: 5; top: 4px; left: calc(var(--lcol) + 8px); right: calc(var(--rcol) + 8px);
-    justify-content: center; pointer-events: none;
+    justify-content: safe center; pointer-events: none; min-width: 0; overflow: hidden;
   }
   .mode-puzzle .gtitle > * { pointer-events: auto; }
   .mode-puzzle .gname { display: none; }
-  .mode-puzzle .goals { flex: 0 1 auto; justify-content: center; padding: 0; }
+  /* centred while they fit; when they don't, they start at the left and slide (never hidden under the side columns) */
+  .mode-puzzle .goals { flex: 0 1 auto; justify-content: safe center; padding: 0; min-width: 0; max-width: 100%; overflow-x: auto; }
   .mode-puzzle .goal { font-size: 12px; line-height: 18px; box-shadow: 0 2px 0 rgba(45, 35, 71, .35); }
   .mode-puzzle .linkbar { top: 4px; bottom: auto; left: calc(var(--lcol) + 6px); right: calc(var(--rcol) + 6px); min-height: 40px; }
   .mode-puzzle .skip-tut { position: absolute; z-index: 6; bottom: 8px; right: calc(var(--rcol) + 8px); }
@@ -1328,6 +1329,8 @@ svg.chispa { overflow: visible; }
   body.a11y-text .home-panel { --ts: 1; font-size: 16px; }
   /* the top bars (back, title, a couple of buttons) share one row on a short screen: they keep their size */
   body.a11y-text .topbar { --ts: 1; font-size: 16px; }
+  /* paged card grids are already scaled to fit: with bigger text, their cards grow less */
+  body.a11y-text .shop-grid, body.a11y-text .album-row, body.a11y-text .worlds, body.a11y-text .levels, body.a11y-text .badge-grid { --ts: 1.1; font-size: 16px; }
   /* empty lists (no levels yet): less air around the message */
   body.a11y-text .emptybox { padding: 16px 24px; }
   body.a11y-text .emptybox .mascot svg { width: 72px; height: 72px; }
@@ -1342,3 +1345,9 @@ svg.chispa { overflow: visible; }
 .stage:has(.viewctl) .bubble { bottom: 68px; }
 @media (max-height: 560px) { .stage:has(.viewctl) .bubble { bottom: 56px; } }
 .fam-wide .fam-top .tabs { gap: 12px; }
+/* the briefing covers the board: its zoom buttons hide meanwhile (they were under the card) */
+.stage:has(.briefing) .viewctl { visibility: hidden; }
+/* inside dialogs (which shrink to fit small screens) tabs and option groups keep more room */
+.modal .tabs { gap: 14px; }
+.modal .seg { gap: 14px; }
+.modal .row.end, .modal .row { gap: 16px; }
