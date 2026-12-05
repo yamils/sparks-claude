@@ -693,7 +693,7 @@ function optionsSheet() {
   }));
   items.push(item(uic('family'), T('families'), () => familiesModal()));
   // comments for the game's author: the grown-up's mail app opens, nothing is sent by the game
-  items.push(item('💬', tx('fbItem'), () => { const n = nextToPlay(); void import('./feedback').then((m) => m.sendFeedback(n && n.world ? levelLabel(n) : '')); }, 'fb-item'));
+  items.push(item(uic('letter'), tx('fbItem'), () => { const n = nextToPlay(); void import('./feedback').then((m) => m.sendFeedback(n && n.world ? levelLabel(n) : '')); }, 'fb-item'));
   const box = h('div', { class: 'panel sheet' }, h('h3', { class: 'with-uic' }, uic('gear'), T('moreOptions')), h('div', { class: 'sheet-list' }, ...items));
   close = modal(box);
 }
