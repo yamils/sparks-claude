@@ -140,6 +140,13 @@ Pellizcar con dos dedos en un lugar vacío acerca o aleja (en modo 🤏🏻, dos
 - **Mantener apretada** una pieza de la caja muestra su ficha (nombre, dibujo grande, dato curioso y cuántas quedan); queda abierta hasta el próximo toque.
 - **Instalar en la tablet** y **Pantalla completa** desde la portada (`src/ui/device.ts`).
 
+## La historia cambia de imagen con la narración
+Cada escena de la historia ya no tiene una sola ilustración: la imagen cambia cuando la narración lo pide (`LINE_ART` en `src/storyArt.ts`). Cambia con un fundido corto, y las imágenes siguientes se cargan de antemano para que el cambio sea instantáneo.
+- **Prólogo:** la carta, el Abuelo que sale de viaje, la plaza a oscuras con el Gran Invento sin terminar, Chispa que invita al aprendiz y el patio.
+- **Al terminar cada mundo:** primero Chispa encuentra la pieza (la Rueda en la canasta, el Resorte en el aire, la Hélice, el Engranaje, la Cuerda Dorada con la polea, el Cristal Cantor, la Lente Estelar). Cuando llega la pista, se ve el mundo siguiente como adelanto.
+- **Giros de la historia:** el Gran Invento armado pero apagado, la postal del Abuelo con la llave, el plano del reloj, el reloj parado en las tres, el reloj de sol, el reloj que vuelve a sonar.
+- 16 ilustraciones nuevas, hechas en Canva con las anteriores como referencia para que Chispa, el Abuelo y cada lugar se vean iguales. Están en el tablero privado «El Taller de Yamil · Arte del juego». Pruebas: `tests/storyArt.test.ts`.
+
 ## Dos dedos sobre la pieza y piezas en rojo
 - **Dos dedos sobre la pieza elegida**: en cualquiera de los dos modos de control, con la pieza ya elegida (o con los dos dedos sobre ella), los dos dedos la mueven, la giran y, si se puede estirar, cambian su largo. Dos dedos en otro lugar acercan o alejan el tablero, como siempre. La primera vez que alguien suelta una pieza en una pantalla táctil, Chispa cuenta el truco una sola vez.
 - **Piezas en rojo**: una pieza que se suelta, se agranda o se gira encima de otra queda donde la dejaron, en rojo. Lo mismo si queda afuera del tablero. Mientras haya alguna roja, «¡Arrancar!» se ve apagado. Si igual lo tocan, la máquina no arranca, las piezas rojas laten y Chispa explica arriba del tablero qué hacer, sin tapar la pieza. Si la pieza se suelta fuera del tablero, vuelve a su lugar. Pruebas: `e2e/touch.spec.ts`.

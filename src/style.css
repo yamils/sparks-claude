@@ -568,6 +568,8 @@ ul.compact li { margin: 3px 0; }
 .story-card { width: min(860px, 100%); background: var(--paper); border: 4px solid var(--ink); border-radius: 28px; box-shadow: 0 8px 0 var(--ink); padding: 16px 22px; }
 .story-card.has-art { padding-top: 12px; }
 .story-art { display: block; width: 100%; aspect-ratio: 2 / 1; max-height: 30vh; object-fit: cover; border: 3px solid var(--ink); border-radius: 18px; margin-bottom: 8px; background: var(--paper-2, #f3e6cf); animation: fade .35s; }
+.story-art { transition: opacity .16s ease-in; }
+.story-art.swap { opacity: 0; }
 .story-title { font-weight: 800; font-size: 18px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
 .story-body { display: flex; align-items: center; gap: 16px; margin: 8px 0 12px; }
 .story-mascot svg { animation: bob 2.6s ease-in-out infinite; }

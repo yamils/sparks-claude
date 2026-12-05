@@ -3,7 +3,7 @@ import { personalize } from '../chispa';
 import { L, T } from '../i18n';
 import { chispaSVG } from '../render/mascot';
 import { SCENES } from '../story';
-import { sceneArt } from '../storyArt';
+import { lineArt } from '../storyArt';
 import { save, store } from '../storage';
 import { speak, stopSpeaking } from '../voice';
 import { h } from './dom';
@@ -39,15 +39,26 @@ export function showScene(id: string, onDone: () => void, opts: { replay?: boole
       pieceEl.classList.remove('hidden');
       audio.fx({ kind: 'win', x: 0, y: 0 });
     } else pieceEl.classList.add('hidden');
+    // the picture follows the story: a new one fades in when the narration moves on to it
+    const src = lineArt(id, i);
+    if (pic && src && pic.getAttribute('src') !== src) {
+      if (!pic.getAttribute('src')) pic.src = src;
+      else {
+        pic.classList.add('swap');
+        setTimeout(() => { pic.src = src; }, 160);
+      }
+    }
     speak(text);
     fitPanel(card, { margin: 6 });
   };
   const advance = () => { audio.ui('click'); if (i < sc.lines.length - 1) { i++; render(); } else finish(); };
   next.addEventListener('click', (e) => { e.stopPropagation(); advance(); });
-  const art = sceneArt(id);
-  const pic = art ? h('img', { class: 'story-art', src: art, alt: '', decoding: 'async', draggable: 'false' }) as HTMLImageElement : null;
-  // the card is sized to the screen once the picture knows its height
-  pic?.addEventListener('load', () => fitPanel(card, { margin: 6 }));
+  const arts = sc.lines.map((_, k) => lineArt(id, k));
+  const pic = arts[0] ? h('img', { class: 'story-art', alt: '', decoding: 'async', draggable: 'false' }) as HTMLImageElement : null;
+  // the card is sized to the screen once the picture knows its height; a new picture fades in
+  pic?.addEventListener('load', () => { pic.classList.remove('swap'); fitPanel(card, { margin: 6 }); });
+  // the scene's next pictures load ahead, so each change is instant
+  for (const a of new Set(arts.slice(1))) if (a && a !== arts[0]) { const pre = new Image(); pre.decoding = 'async'; pre.src = a; }
   const card = h('div', { class: 'story-card' + (pic ? ' has-art' : '') },
     ...(pic ? [pic] : []),
     h('div', { class: 'story-title' }, `📖 ${L(sc.title)}`),
