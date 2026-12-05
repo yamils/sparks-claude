@@ -6,6 +6,7 @@
   "parts": 1,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 1,
@@ -27,6 +28,7 @@
   "parts": 1,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.8333333333333334,
@@ -45,6 +47,7 @@
   "parts": 1,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.75,
@@ -54,7 +57,9 @@
   ],
   "search": 1.6,
   "time": 5.8,
-  "challenges": []
+  "challenges": [
+   "build"
+  ]
  },
  {
   "id": "w1-5",
@@ -63,6 +68,7 @@
   "parts": 2,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.9166666666666666,
@@ -85,6 +91,7 @@
   "parts": 1,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.6,
@@ -95,6 +102,7 @@
   "search": 2.2,
   "time": 7.8,
   "challenges": [
+   "build",
    "fast"
   ]
  },
@@ -105,6 +113,7 @@
   "parts": 1,
   "goals": 2,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.6666666666666666,
@@ -125,6 +134,7 @@
   "parts": 2,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.8,
@@ -135,7 +145,9 @@
   ],
   "search": 4.41,
   "time": 5.6,
-  "challenges": []
+  "challenges": [
+   "build"
+  ]
  },
  {
   "id": "w1-3",
@@ -144,6 +156,7 @@
   "parts": 2,
   "goals": 2,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.75,
@@ -165,6 +178,7 @@
   "parts": 1,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.8333333333333334,
@@ -185,6 +199,7 @@
   "parts": 1,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 1,
@@ -195,6 +210,7 @@
   "search": 2.2,
   "time": 3.4,
   "challenges": [
+   "build",
    "gravity"
   ]
  },
@@ -205,6 +221,7 @@
   "parts": 1,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.6666666666666666,
@@ -215,6 +232,7 @@
   "search": 1.6,
   "time": 5.7,
   "challenges": [
+   "build",
    "gravity",
    "fast"
   ]
@@ -226,6 +244,7 @@
   "parts": 1,
   "goals": 1,
   "decoys": 1,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.6,
@@ -236,6 +255,7 @@
   "search": 2.2,
   "time": 3.5,
   "challenges": [
+   "build",
    "gravity",
    "gravity"
   ]
@@ -247,6 +267,7 @@
   "parts": 2,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 0.75,
   "t20": 0.5833333333333334,
@@ -269,6 +290,7 @@
   "parts": 2,
   "goals": 1,
   "decoys": 1,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.75,
@@ -280,7 +302,8 @@
   "search": 4.41,
   "time": 3.9,
   "challenges": [
-   "gravity"
+   "gravity",
+   "budget"
   ]
  },
  {
@@ -290,10 +313,11 @@
   "parts": 2,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
-  "t20": 0.3,
-  "t40": 0.25,
+  "t20": 0.5,
+  "t40": 0.375,
   "area": [
    0.0125,
    0
@@ -301,6 +325,7 @@
   "search": 4.11,
   "time": 4.4,
   "challenges": [
+   "build",
    "gravity"
   ]
  },
@@ -311,6 +336,7 @@
   "parts": 2,
   "goals": 2,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 0.875,
   "t20": 0.5,
@@ -332,6 +358,7 @@
   "parts": 1,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 1,
@@ -342,6 +369,7 @@
   "search": 1.2,
   "time": 7.9,
   "challenges": [
+   "build",
    "gravity",
    "fast"
   ]
@@ -353,6 +381,7 @@
   "parts": 1,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 0.75,
   "t20": 0.8333333333333334,
@@ -364,7 +393,8 @@
   "time": 4.9,
   "challenges": [
    "gravity",
-   "gravity"
+   "gravity",
+   "fast"
   ]
  },
  {
@@ -374,6 +404,7 @@
   "parts": 1,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.6666666666666666,
@@ -383,7 +414,9 @@
   ],
   "search": 2.2,
   "time": 3.5,
-  "challenges": []
+  "challenges": [
+   "build"
+  ]
  },
  {
   "id": "w3-4",
@@ -392,6 +425,7 @@
   "parts": 2,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.75,
@@ -415,6 +449,7 @@
   "parts": 2,
   "goals": 1,
   "decoys": 1,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.8333333333333334,
@@ -426,6 +461,7 @@
   "search": 2.06,
   "time": 4.3,
   "challenges": [
+   "build",
    "without",
    "budget"
   ]
@@ -437,15 +473,16 @@
   "parts": 2,
   "goals": 1,
   "decoys": 1,
+  "links": 1,
   "sparks": 2,
   "t10": 1,
   "t20": 0.9166666666666666,
   "t40": 0.8333333333333334,
   "area": [
    0.1125,
-   0.42857142857142855
+   null
   ],
-  "search": 1.32,
+  "search": 0.95,
   "time": 2.1,
   "challenges": [
    "without"
@@ -458,16 +495,18 @@
   "parts": 1,
   "goals": 1,
   "decoys": 2,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.5,
   "t40": 0.6666666666666666,
   "area": [
-   0
+   0.0125
   ],
-  "search": 2.2,
+  "search": 1.9,
   "time": 8.3,
   "challenges": [
+   "build",
    "without",
    "gravity"
   ]
@@ -479,16 +518,17 @@
   "parts": 3,
   "goals": 2,
   "decoys": 1,
+  "links": 2,
   "sparks": 2,
   "t10": 1,
   "t20": 1,
   "t40": 0.9166666666666666,
   "area": [
-   0.075,
-   0,
-   0.5
+   0.0375,
+   null,
+   null
   ],
-  "search": 3.63,
+  "search": 1.43,
   "time": 1.5,
   "challenges": [
    "gravity"
@@ -501,18 +541,20 @@
   "parts": 1,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.8333333333333334,
   "t40": 0.8333333333333334,
   "area": [
-   0.025
+   0.05
   ],
-  "search": 1.6,
+  "search": 1.3,
   "time": 7.3,
   "challenges": [
    "gravity",
-   "sparks"
+   "sparks",
+   "fast"
   ]
  },
  {
@@ -522,13 +564,14 @@
   "parts": 2,
   "goals": 1,
   "decoys": 2,
+  "links": 1,
   "sparks": 2,
   "t10": 1,
   "t20": 1,
   "t40": 1,
   "area": [
    1,
-   1
+   null
   ],
   "search": 0,
   "time": 5.3,
@@ -545,15 +588,16 @@
   "parts": 2,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 0.875,
   "t20": 1,
   "t40": 0.75,
   "area": [
-   0.5625,
-   0.1125
+   0.65,
+   0.1375
   ],
-  "search": 1.2,
+  "search": 1.05,
   "time": 2.9,
   "challenges": [
    "without",
@@ -568,6 +612,7 @@
   "parts": 1,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 0.75,
   "t20": 0.6666666666666666,
@@ -578,6 +623,7 @@
   "search": 2.2,
   "time": 4,
   "challenges": [
+   "build",
    "gravity"
   ]
  },
@@ -588,6 +634,7 @@
   "parts": 1,
   "goals": 1,
   "decoys": 2,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 1,
@@ -608,17 +655,19 @@
   "parts": 2,
   "goals": 1,
   "decoys": 2,
+  "links": 1,
   "sparks": 2,
   "t10": 1,
   "t20": 0.9,
   "t40": 0.875,
   "area": [
    0,
-   0
+   null
   ],
-  "search": 4.41,
+  "search": 2.2,
   "time": 3.3,
   "challenges": [
+   "build",
    "gravity",
    "fast"
   ]
@@ -630,17 +679,19 @@
   "parts": 2,
   "goals": 2,
   "decoys": 2,
+  "links": 1,
   "sparks": 2,
   "t10": 1,
   "t20": 0.8333333333333334,
   "t40": 0.75,
   "area": [
-   0,
-   0.5
+   0.75,
+   null
   ],
-  "search": 2.51,
+  "search": 0.12,
   "time": 3.2,
   "challenges": [
+   "build",
    "without",
    "gravity",
    "fast"
@@ -653,16 +704,18 @@
   "parts": 1,
   "goals": 2,
   "decoys": 2,
+  "links": 0,
   "sparks": 2,
-  "t10": 0.5,
-  "t20": 0.3333333333333333,
-  "t40": 0.16666666666666666,
+  "t10": 1,
+  "t20": 0.6666666666666666,
+  "t40": 0.3333333333333333,
   "area": [
-   0.0125
+   0
   ],
-  "search": 1.9,
-  "time": 6.7,
+  "search": 2.2,
+  "time": 5.9,
   "challenges": [
+   "build",
    "without",
    "gravity"
   ]
@@ -674,14 +727,15 @@
   "parts": 1,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.8333333333333334,
   "t40": 0.6666666666666666,
   "area": [
-   0.0125
+   0.0375
   ],
-  "search": 1.9,
+  "search": 1.43,
   "time": 2.5,
   "challenges": [
    "gravity"
@@ -694,14 +748,15 @@
   "parts": 1,
   "goals": 1,
   "decoys": 1,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.6666666666666666,
   "t40": 0.6666666666666666,
   "area": [
-   0.025
+   0.0125
   ],
-  "search": 1.6,
+  "search": 1.9,
   "time": 1.9,
   "challenges": [
    "gravity"
@@ -714,6 +769,7 @@
   "parts": 1,
   "goals": 1,
   "decoys": 2,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 1,
@@ -724,6 +780,7 @@
   "search": 2.2,
   "time": 1.5,
   "challenges": [
+   "build",
    "without"
   ]
  },
@@ -734,15 +791,16 @@
   "parts": 2,
   "goals": 1,
   "decoys": 2,
+  "links": 1,
   "sparks": 2,
   "t10": 1,
   "t20": 0.9166666666666666,
   "t40": 1,
   "area": [
-   0,
-   1
+   1,
+   null
   ],
-  "search": 2.2,
+  "search": 0,
   "time": 1.7,
   "challenges": [
    "without",
@@ -756,15 +814,16 @@
   "parts": 2,
   "goals": 2,
   "decoys": 2,
+  "links": 1,
   "sparks": 2,
   "t10": 1,
   "t20": 1,
   "t40": 1,
   "area": [
    1,
-   0
+   null
   ],
-  "search": 2.2,
+  "search": 0,
   "time": 3.1,
   "challenges": []
  },
@@ -775,17 +834,19 @@
   "parts": 2,
   "goals": 2,
   "decoys": 2,
+  "links": 1,
   "sparks": 2,
   "t10": 1,
   "t20": 1,
   "t40": 0.9166666666666666,
   "area": [
-   0.075,
-   0.45454545454545453
+   0.1,
+   null
   ],
-  "search": 1.47,
+  "search": 1,
   "time": 3.2,
   "challenges": [
+   "build",
    "without",
    "fast"
   ]
@@ -797,15 +858,16 @@
   "parts": 2,
   "goals": 2,
   "decoys": 1,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.8333333333333334,
   "t40": 0.4166666666666667,
   "area": [
    0,
-   0.0375
+   0.05
   ],
-  "search": 3.63,
+  "search": 3.51,
   "time": 2.9,
   "challenges": [
    "gravity",
@@ -819,17 +881,19 @@
   "parts": 2,
   "goals": 2,
   "decoys": 1,
+  "links": 0,
   "sparks": 2,
   "t10": 0.75,
   "t20": 0.5833333333333334,
   "t40": 0.5,
   "area": [
-   0.075,
+   0.0625,
    0
   ],
-  "search": 3.33,
+  "search": 3.41,
   "time": 6.8,
   "challenges": [
+   "build",
    "gravity",
    "sparks"
   ]
@@ -841,14 +905,15 @@
   "parts": 1,
   "goals": 1,
   "decoys": 2,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 1,
   "t40": 1,
   "area": [
-   0.0375
+   0.0625
   ],
-  "search": 1.43,
+  "search": 1.2,
   "time": 1.4,
   "challenges": [
    "without"
@@ -861,16 +926,18 @@
   "parts": 1,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 1,
   "t40": 1,
   "area": [
-   0.1
+   0.1125
   ],
-  "search": 1,
+  "search": 0.95,
   "time": 2.6,
   "challenges": [
+   "build",
    "gravity"
   ]
  },
@@ -881,16 +948,18 @@
   "parts": 1,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.6666666666666666,
   "t40": 0.6666666666666666,
   "area": [
-   0
+   0.0125
   ],
-  "search": 2.2,
+  "search": 1.9,
   "time": 3.1,
   "challenges": [
+   "build",
    "fast"
   ]
  },
@@ -901,16 +970,19 @@
   "parts": 1,
   "goals": 1,
   "decoys": 1,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.6666666666666666,
   "t40": 0.5,
   "area": [
-   0.025
+   0
   ],
-  "search": 1.6,
+  "search": 2.2,
   "time": 4.6,
-  "challenges": []
+  "challenges": [
+   "build"
+  ]
  },
  {
   "id": "w6-8",
@@ -919,15 +991,16 @@
   "parts": 2,
   "goals": 2,
   "decoys": 1,
+  "links": 1,
   "sparks": 2,
   "t10": 1,
   "t20": 0.9090909090909091,
   "t40": 0.6666666666666666,
   "area": [
-   0.25,
-   0.025
+   null,
+   0.0125
   ],
-  "search": 2.2,
+  "search": 1.9,
   "time": 4.9,
   "challenges": [
    "gravity"
@@ -940,6 +1013,7 @@
   "parts": 2,
   "goals": 1,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.6666666666666666,
@@ -950,7 +1024,9 @@
   ],
   "search": 4.41,
   "time": 3,
-  "challenges": []
+  "challenges": [
+   "build"
+  ]
  },
  {
   "id": "w6-7",
@@ -959,9 +1035,10 @@
   "parts": 2,
   "goals": 2,
   "decoys": 1,
+  "links": 0,
   "sparks": 2,
   "t10": 0.875,
-  "t20": 0.3333333333333333,
+  "t20": 0.5,
   "t40": 0.08333333333333333,
   "area": [
    0,
@@ -970,6 +1047,7 @@
   "search": 4.41,
   "time": 6.2,
   "challenges": [
+   "build",
    "fast"
   ]
  },
@@ -980,6 +1058,7 @@
   "parts": 3,
   "goals": 2,
   "decoys": 1,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.6666666666666666,
@@ -992,6 +1071,7 @@
   "search": 6.31,
   "time": 3.2,
   "challenges": [
+   "build",
    "without",
    "fast"
   ]
@@ -1003,17 +1083,20 @@
   "parts": 2,
   "goals": 2,
   "decoys": 2,
+  "links": 2,
   "sparks": 2,
   "t10": 1,
   "t20": 1,
   "t40": 1,
   "area": [
-   1,
-   1
+   null,
+   null
   ],
   "search": 0,
   "time": 2.5,
-  "challenges": []
+  "challenges": [
+   "build"
+  ]
  },
  {
   "id": "w7-1",
@@ -1022,6 +1105,7 @@
   "parts": 1,
   "goals": 1,
   "decoys": 3,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.6666666666666666,
@@ -1043,14 +1127,15 @@
   "parts": 1,
   "goals": 2,
   "decoys": 2,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 1,
   "t40": 0.3333333333333333,
   "area": [
-   0.0125
+   0
   ],
-  "search": 1.9,
+  "search": 2.2,
   "time": 10.9,
   "challenges": [
    "without",
@@ -1065,17 +1150,19 @@
   "parts": 2,
   "goals": 2,
   "decoys": 2,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.75,
   "t40": 0.75,
   "area": [
    0,
-   0.15
+   0.125
   ],
-  "search": 3.03,
+  "search": 3.11,
   "time": 3.3,
   "challenges": [
+   "build",
    "without",
    "gravity"
   ]
@@ -1087,16 +1174,18 @@
   "parts": 1,
   "goals": 3,
   "decoys": 3,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.8333333333333334,
   "t40": 0.6666666666666666,
   "area": [
-   0
+   0.025
   ],
-  "search": 2.2,
+  "search": 1.6,
   "time": 5.3,
   "challenges": [
+   "build",
    "without",
    "gravity"
   ]
@@ -1108,17 +1197,19 @@
   "parts": 2,
   "goals": 1,
   "decoys": 3,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.75,
   "t40": 0.6363636363636364,
   "area": [
-   0,
+   0.0125,
    0
   ],
-  "search": 4.41,
+  "search": 4.11,
   "time": 2.8,
   "challenges": [
+   "build",
    "gravity",
    "gravity"
   ]
@@ -1130,18 +1221,20 @@
   "parts": 3,
   "goals": 2,
   "decoys": 2,
+  "links": 1,
   "sparks": 2,
   "t10": 1,
   "t20": 0.9411764705882353,
   "t40": 0.6428571428571429,
   "area": [
-   0.05,
-   0,
-   0.375
+   0.05263157894736842,
+   0.0125,
+   null
   ],
-  "search": 3.93,
+  "search": 3.18,
   "time": 6.3,
   "challenges": [
+   "build",
    "without",
    "gravity",
    "fast"
@@ -1154,16 +1247,17 @@
   "parts": 3,
   "goals": 2,
   "decoys": 2,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.6666666666666666,
   "t40": 0.4444444444444444,
   "area": [
    0,
-   0.025,
-   0
+   0,
+   0.0125
   ],
-  "search": 6.01,
+  "search": 6.31,
   "time": 5.5,
   "challenges": [
    "without",
@@ -1178,16 +1272,19 @@
   "parts": 1,
   "goals": 2,
   "decoys": 2,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.6,
   "t40": 0.3333333333333333,
   "area": [
-   0
+   0.0375
   ],
-  "search": 2.2,
+  "search": 1.43,
   "time": 6.5,
-  "challenges": []
+  "challenges": [
+   "build"
+  ]
  },
  {
   "id": "w8-3",
@@ -1196,17 +1293,19 @@
   "parts": 2,
   "goals": 2,
   "decoys": 2,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.8333333333333334,
   "t40": 0.5833333333333334,
   "area": [
    0.0625,
-   0.025
+   0.0125
   ],
-  "search": 2.81,
+  "search": 3.11,
   "time": 3.3,
   "challenges": [
+   "build",
    "without",
    "budget"
   ]
@@ -1218,17 +1317,19 @@
   "parts": 2,
   "goals": 3,
   "decoys": 3,
+  "links": 1,
   "sparks": 2,
   "t10": 1,
   "t20": 1,
   "t40": 1,
   "area": [
    0.075,
-   1
+   null
   ],
   "search": 1.12,
   "time": 5.8,
   "challenges": [
+   "build",
    "fast"
   ]
  },
@@ -1239,16 +1340,17 @@
   "parts": 3,
   "goals": 2,
   "decoys": 1,
+  "links": 1,
   "sparks": 2,
   "t10": 1,
   "t20": 0.9411764705882353,
   "t40": 0.7,
   "area": [
    1,
-   0,
+   null,
    0
   ],
-  "search": 4.41,
+  "search": 2.2,
   "time": 8,
   "challenges": [
    "fast"
@@ -1261,17 +1363,19 @@
   "parts": 2,
   "goals": 2,
   "decoys": 2,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.75,
   "t40": 0.6,
   "area": [
    0,
-   0.0125
+   0
   ],
-  "search": 4.11,
+  "search": 4.41,
   "time": 7.7,
   "challenges": [
+   "build",
    "fast"
   ]
  },
@@ -1282,17 +1386,18 @@
   "parts": 4,
   "goals": 3,
   "decoys": 2,
+  "links": 3,
   "sparks": 2,
   "t10": 1,
   "t20": 1,
   "t40": 1,
   "area": [
    0.1625,
-   0.7,
-   0.3,
-   1
+   null,
+   null,
+   null
   ],
-  "search": 1.47,
+  "search": 0.79,
   "time": 4.4,
   "challenges": [
    "gravity"
@@ -1305,17 +1410,18 @@
   "parts": 4,
   "goals": 2,
   "decoys": 2,
+  "links": 2,
   "sparks": 2,
   "t10": 1,
   "t20": 0.9130434782608695,
   "t40": 0.7272727272727273,
   "area": [
-   0.9285714285714286,
-   0.6666666666666666,
+   null,
+   null,
    0,
-   0.0375
+   0
   ],
-  "search": 3.84,
+  "search": 4.41,
   "time": 4.3,
   "challenges": [
    "without",
@@ -1330,18 +1436,20 @@
   "parts": 3,
   "goals": 3,
   "decoys": 1,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.625,
   "t40": 0.46153846153846156,
   "area": [
    0,
-   0,
+   0.0125,
    0
   ],
-  "search": 6.61,
+  "search": 6.31,
   "time": 10.4,
   "challenges": [
+   "build",
    "without",
    "gravity",
    "fast"
@@ -1354,6 +1462,7 @@
   "parts": 2,
   "goals": 2,
   "decoys": 1,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.6666666666666666,
@@ -1365,6 +1474,7 @@
   "search": 4.41,
   "time": 3.5,
   "challenges": [
+   "build",
    "gravity",
    "gravity"
   ]
@@ -1376,17 +1486,19 @@
   "parts": 2,
   "goals": 3,
   "decoys": 2,
+  "links": 1,
   "sparks": 2,
   "t10": 1,
   "t20": 0.8181818181818182,
   "t40": 0.3333333333333333,
   "area": [
-   0,
-   0.75
+   0.025,
+   null
   ],
-  "search": 2.33,
+  "search": 1.6,
   "time": 6.8,
   "challenges": [
+   "build",
    "without"
   ]
  },
@@ -1397,6 +1509,7 @@
   "parts": 3,
   "goals": 2,
   "decoys": 0,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.7777777777777778,
@@ -1404,11 +1517,13 @@
   "area": [
    0,
    0,
-   0
+   0.0125
   ],
-  "search": 6.61,
+  "search": 6.31,
   "time": 2.7,
-  "challenges": []
+  "challenges": [
+   "build"
+  ]
  },
  {
   "id": "w9-3",
@@ -1417,19 +1532,21 @@
   "parts": 4,
   "goals": 2,
   "decoys": 1,
+  "links": 1,
   "sparks": 2,
   "t10": 1,
   "t20": 0.8421052631578947,
   "t40": 0.25,
   "area": [
-   0.0625,
+   0.025,
+   0.0125,
    0,
-   0,
-   0
+   null
   ],
-  "search": 7.82,
+  "search": 5.71,
   "time": 1.7,
   "challenges": [
+   "build",
    "without",
    "gravity",
    "budget"
@@ -1442,18 +1559,20 @@
   "parts": 3,
   "goals": 2,
   "decoys": 1,
+  "links": 0,
   "sparks": 2,
   "t10": 0.8333333333333334,
   "t20": 0.5555555555555556,
   "t40": 0.058823529411764705,
   "area": [
    0,
-   0,
+   0.0125,
    0
   ],
-  "search": 6.61,
+  "search": 6.31,
   "time": 3.1,
   "challenges": [
+   "build",
    "budget"
   ]
  },
@@ -1464,19 +1583,22 @@
   "parts": 4,
   "goals": 3,
   "decoys": 2,
+  "links": 2,
   "sparks": 2,
   "t10": 1,
   "t20": 0.782608695652174,
   "t40": 0.5454545454545454,
   "area": [
+   0.0125,
    0,
-   0,
-   1,
-   0.75
+   null,
+   null
   ],
-  "search": 4.53,
+  "search": 4.11,
   "time": 6,
-  "challenges": []
+  "challenges": [
+   "build"
+  ]
  },
  {
   "id": "w9-5",
@@ -1485,19 +1607,21 @@
   "parts": 4,
   "goals": 2,
   "decoys": 1,
+  "links": 0,
   "sparks": 2,
   "t10": 0.7857142857142857,
   "t20": 0.6842105263157895,
   "t40": 0.2,
   "area": [
-   0.05,
-   0,
    0.0125,
+   0,
+   0,
    0.0375
   ],
-  "search": 6.83,
+  "search": 7.74,
   "time": 2.2,
   "challenges": [
+   "build",
    "without",
    "gravity",
    "budget"
@@ -1510,6 +1634,7 @@
   "parts": 3,
   "goals": 3,
   "decoys": 2,
+  "links": 1,
   "sparks": 2,
   "t10": 1,
   "t20": 0.7647058823529411,
@@ -1517,12 +1642,14 @@
   "area": [
    0,
    0,
-   0.5
+   null
   ],
-  "search": 4.71,
+  "search": 4.41,
   "time": 1.8,
   "challenges": [
-   "gravity"
+   "build",
+   "gravity",
+   "budget"
   ]
  },
  {
@@ -1532,18 +1659,20 @@
   "parts": 3,
   "goals": 2,
   "decoys": 1,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 1,
   "t40": 0.7142857142857143,
   "area": [
    0,
-   0.2375,
+   0.2625,
    0.05
   ],
-  "search": 4.13,
+  "search": 4.09,
   "time": 4,
   "challenges": [
+   "build",
    "without",
    "budget",
    "fast"
@@ -1556,16 +1685,17 @@
   "parts": 3,
   "goals": 3,
   "decoys": 2,
+  "links": 2,
   "sparks": 2,
   "t10": 1,
   "t20": 1,
   "t40": 1,
   "area": [
-   0.3375,
-   0.75,
-   1
+   0.4,
+   null,
+   null
   ],
-  "search": 0.6,
+  "search": 0.4,
   "time": 4.9,
   "challenges": [
    "fast"
@@ -1578,16 +1708,17 @@
   "parts": 3,
   "goals": 2,
   "decoys": 1,
+  "links": 1,
   "sparks": 2,
   "t10": 1,
   "t20": 0.8823529411764706,
   "t40": 0.8,
   "area": [
    0.025,
-   0.0125,
-   1
+   0,
+   null
   ],
-  "search": 3.51,
+  "search": 3.81,
   "time": 4,
   "challenges": [
    "without",
@@ -1601,17 +1732,18 @@
   "parts": 4,
   "goals": 3,
   "decoys": 2,
+  "links": 3,
   "sparks": 2,
   "t10": 1,
   "t20": 1,
   "t40": 1,
   "area": [
    1,
-   0,
-   1,
-   0.4
+   null,
+   null,
+   null
   ],
-  "search": 2.6,
+  "search": 0,
   "time": 1.3,
   "challenges": [
    "without",
@@ -1625,18 +1757,20 @@
   "parts": 3,
   "goals": 2,
   "decoys": 2,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.7058823529411765,
   "t40": 0.6,
   "area": [
-   0.025,
    0.0125,
-   0.0625
+   0.0375,
+   0.1375
   ],
-  "search": 4.71,
+  "search": 4.19,
   "time": 4.6,
   "challenges": [
+   "build",
    "without",
    "gravity",
    "budget"
@@ -1649,6 +1783,7 @@
   "parts": 3,
   "goals": 2,
   "decoys": 1,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.6666666666666666,
@@ -1660,7 +1795,9 @@
   ],
   "search": 6.61,
   "time": 2.1,
-  "challenges": []
+  "challenges": [
+   "build"
+  ]
  },
  {
   "id": "w10-5",
@@ -1669,20 +1806,22 @@
   "parts": 5,
   "goals": 3,
   "decoys": 1,
+  "links": 0,
   "sparks": 2,
   "t10": 1,
   "t20": 0.7666666666666667,
   "t40": 0.5517241379310345,
   "area": [
    0,
-   0,
-   0,
-   0.0125,
-   0
+   0.025,
+   0.025,
+   0.025,
+   0.0125
   ],
-  "search": 10.72,
+  "search": 8.91,
   "time": 3.7,
   "challenges": [
+   "build",
    "without",
    "budget",
    "fast"
@@ -1695,15 +1834,16 @@
   "parts": 2,
   "goals": 5,
   "decoys": 3,
+  "links": 1,
   "sparks": 2,
   "t10": 0.875,
   "t20": 0.75,
   "t40": 0.75,
   "area": [
    0,
-   0
+   null
   ],
-  "search": 4.41,
+  "search": 2.2,
   "time": 9,
   "challenges": [
    "gravity",
