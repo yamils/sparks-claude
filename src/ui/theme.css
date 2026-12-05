@@ -105,7 +105,7 @@
 @media (prefers-reduced-motion: reduce) { .win > *, .win-actions > .btn { animation: none !important; } }
 
 /* onboarding: "inventor / inventora" are real buttons for small fingers */
-.seg.gender { gap: 10px; }
+.seg.gender { gap: 14px; }
 .btn.ob-g { min-height: 58px; padding: 6px 20px; font-size: 20px; gap: 8px; }
 .btn.ob-g .uic { width: 34px; height: 34px; }
 @media (max-height: 520px) { .onboard .ob-card .mascot.big svg { width: 92px; height: auto; } }

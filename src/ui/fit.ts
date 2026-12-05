@@ -102,7 +102,8 @@ export function pager(items: HTMLElement[], trackClass: string, opts: { startAt?
     const colCount = () => Math.max(1, getComputedStyle(track).gridTemplateColumns.split(' ').filter(Boolean).length);
     cols = colCount();
     const gap = parseFloat(cs.rowGap) || 0;
-    const ih = Math.max(...items.slice(0, cols).map((it) => it.getBoundingClientRect().height), 1);
+    // the tallest card of ANY page (a special card can be taller than the first page's ones)
+    const ih = Math.max(...items.map((it) => it.getBoundingClientRect().height), 1);
     const rows = Math.max(1, Math.floor((vb.height + gap) / (ih + gap)));
     // if not even one row fits, shrink the cards instead of cutting them; smaller cards leave room
     // for more columns, so count them again (or a whole column stays empty)
@@ -111,7 +112,7 @@ export function pager(items: HTMLElement[], trackClass: string, opts: { startAt?
       track.style.zoom = String(Math.max(0.55, Math.floor(((vb.height - vpad) / ih) * 100) / 100));
       cols = colCount();
       // more, narrower columns make every card shorter: grow them back as far as the height allows
-      const nh = Math.max(...items.slice(0, cols).map((it) => it.getBoundingClientRect().height), 1);
+      const nh = Math.max(...items.map((it) => it.getBoundingClientRect().height), 1);
       const z = parseFloat(track.style.zoom);
       const grow = Math.min(1 / z, (vb.height - vpad) / nh);
       if (grow > 1.02) {

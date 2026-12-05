@@ -1,3 +1,4 @@
+import { appendFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 export type Save = Record<string, unknown>;
@@ -131,9 +132,74 @@ export async function fitProblems(page: Page): Promise<string[]> {
   });
 }
 
+/**
+ * Room around buttons: two controls never overlap nor sit closer than GAP px, and a control never
+ * covers a text that is not its own. Only what is really on top counts (not what a dialog covers).
+ */
+export const GAP = 6;
+export async function spacingProblems(page: Page): Promise<string[]> {
+  return page.evaluate((GAP) => {
+    const out: string[] = [];
+    const vis = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2 || el.closest('.hidden,[hidden],[aria-hidden="true"]')) return null;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || Number(cs.opacity) < 0.05) return null;
+      // on top? (a dialog or the board may cover it): check its middle point
+      const top = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)));
+      if (!top || !(el === top || el.contains(top) || top.contains(el))) return null;
+      return r;
+    };
+    const name = (el: Element) => {
+      const t = (el.textContent || el.getAttribute('aria-label') || el.getAttribute('title') || '').replace(/\s+/g, ' ').trim().slice(0, 22);
+      return `<${el.tagName.toLowerCase()}.${String((el as HTMLElement).className || '').split(' ')[0]}> "${t}"`;
+    };
+    // (the parts box's scroll arrow sits on the strip on purpose: it is the fade that says "there's more")
+    const ctrls = [...document.querySelectorAll('button:not(.tmore), a.btn, input, select, [role="button"]')]
+      .filter((el) => !el.closest('.pager-track > :not(:first-child) *') || true)
+      .map((el) => ({ el, r: vis(el) })).filter((x): x is { el: Element; r: DOMRect } => !!x.r)
+      // a control inside another one is part of it
+      .filter((x, _i, all) => !all.some((o) => o.el !== x.el && o.el.contains(x.el)));
+    for (let i = 0; i < ctrls.length; i++) for (let j = i + 1; j < ctrls.length; j++) {
+      const a = ctrls[i].r, b = ctrls[j].r;
+      const dx = Math.max(0, b.left - a.right, a.left - b.right), dy = Math.max(0, b.top - a.bottom, a.top - b.bottom);
+      if (dx === 0 && dy === 0) {
+        const ix = Math.min(a.right, b.right) - Math.max(a.left, b.left), iy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (ix > 1 && iy > 1) out.push(`overlap: ${name(ctrls[i].el)} and ${name(ctrls[j].el)} (${Math.round(ix)}x${Math.round(iy)})`);
+        else out.push(`touching: ${name(ctrls[i].el)} and ${name(ctrls[j].el)}`);
+      } else if ((dx === 0 || dy === 0) && Math.max(dx, dy) < GAP) out.push(`too close (${Math.round(Math.max(dx, dy))}px): ${name(ctrls[i].el)} and ${name(ctrls[j].el)}`);
+    }
+    // a control covering someone else's text
+    const texts = [...document.querySelectorAll('p, h1, h2, h3, h4, li, .goal, .tag, .chip, span')]
+      .filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) && !el.closest('button, a.btn, [role="button"], select'))
+      .map((el) => ({ el, r: vis(el) })).filter((x): x is { el: Element; r: DOMRect } => !!x.r);
+    for (const t of texts) {
+      // the letters themselves (each line of text), not the box around them
+      const lines: DOMRect[] = [];
+      for (const n of t.el.childNodes) {
+        if (n.nodeType !== 3 || !n.textContent!.trim()) continue;
+        const range = document.createRange(); range.selectNodeContents(n);
+        lines.push(...range.getClientRects());
+      }
+      for (const c of ctrls) {
+        if (c.el.contains(t.el) || t.el.contains(c.el)) continue;
+        for (const l of lines) {
+          const ix = Math.min(c.r.right, l.right) - Math.max(c.r.left, l.left), iy = Math.min(c.r.bottom, l.bottom) - Math.max(c.r.top, l.top);
+          if (ix > 2 && iy > 2) { out.push(`covers text: ${name(c.el)} over ${name(t.el)} (${Math.round(ix)}x${Math.round(iy)})`); break; }
+        }
+      }
+    }
+    return [...new Set(out)];
+  }, GAP);
+}
+
 export async function expectFits(page: Page, what: string) {
   await settle(page);
   const problems = await fitProblems(page);
+  if (process.env.GAPS) {
+    const sp = await spacingProblems(page);
+    if (sp.length) appendFileSync(process.env.GAPS, `## ${page.viewportSize()!.width}x${page.viewportSize()!.height} ${test.info().project.name} · ${what}\n${sp.map((x) => '  ' + x).join('\n')}\n`);
+  }
   // SHOTS=<dir> also saves a picture of every checked screen (for design reviews)
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${page.viewportSize()!.width}-${what.replace(/[^\w-]+/g, '_')}.png` });
   expect(problems, `${what} does not fit ${page.viewportSize()!.width}x${page.viewportSize()!.height}:\n  ${problems.join('\n  ')}`).toEqual([]);
