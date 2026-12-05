@@ -140,6 +140,10 @@ Pellizcar con dos dedos en un lugar vacío acerca o aleja (en modo 🤏🏻, dos
 - **Mantener apretada** una pieza de la caja muestra su ficha (nombre, dibujo grande, dato curioso y cuántas quedan); queda abierta hasta el próximo toque.
 - **Instalar en la tablet** y **Pantalla completa** desde la portada (`src/ui/device.ts`).
 
+## Dos dedos sobre la pieza y piezas en rojo
+- **Dos dedos sobre la pieza elegida**: en cualquiera de los dos modos de control, con la pieza ya elegida (o con los dos dedos sobre ella), los dos dedos la mueven, la giran y, si se puede estirar, cambian su largo. Dos dedos en otro lugar acercan o alejan el tablero, como siempre. La primera vez que alguien suelta una pieza en una pantalla táctil, Chispa cuenta el truco una sola vez.
+- **Piezas en rojo**: una pieza que se suelta, se agranda o se gira encima de otra queda donde la dejaron, en rojo. Lo mismo si queda afuera del tablero. Mientras haya alguna roja, «¡Arrancar!» se ve apagado. Si igual lo tocan, la máquina no arranca, las piezas rojas laten y Chispa explica arriba del tablero qué hacer, sin tapar la pieza. Si la pieza se suelta fuera del tablero, vuelve a su lugar. Pruebas: `e2e/touch.spec.ts`.
+
 ## Pantalla principal (portada)
 - **Una sola acción protagonista:** la tarjeta «Continuar» muestra la miniatura del próximo nivel, su mundo y sus estrellas; debajo, cuatro mosaicos (Mundos, Cuaderno, Taller libre, Tienda).
 - **El invento del fondo a la vista** y tocable: un toque lo hace arrancar (no afecta el progreso).

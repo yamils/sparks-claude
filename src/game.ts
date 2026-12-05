@@ -117,6 +117,11 @@ export class GameView {
   } | null = null;
   private linkBar: HTMLElement;
   private invalid: Placement | null = null;
+  /** the player's parts that can't stay where they are (overlapping another part or off the board):
+   *  they stay where the player left them, in red, and the machine can't start until they are fixed */
+  private bad: Placement[] = [];
+  /** the red parts throb for a moment when someone tries to start with them */
+  private badFlashUntil = 0;
   private raf = 0;
   private last = 0;
   private acc = 0;
@@ -217,6 +222,14 @@ export class GameView {
     // off Earth (another gravity) the board shows where: the Moon, Mars, Jupiter or in orbit, and Chispa wears the space suit
     this.r = new Renderer(this.canvas, this.boardTheme);
     this.offEarth();
+    // the e2e tests touch the board through this: board units → page pixels, and what is on it
+    (window as any).__board = {
+      toPage: (x: number, y: number) => { const r = this.canvas.getBoundingClientRect(), q = this.r.toScreen(x, y); return { x: r.left + q.x, y: r.top + q.y }; },
+      mine: () => this.mine.map((p) => ({ ...p })),
+      fixed: () => this.fixed.map((p) => ({ ...p })),
+      bad: () => this.bad.length,
+      running: () => this.running,
+    };
     // each world has its own tune (the sandbox uses the lab's)
     audio.setTheme(o.theme ?? 4);
     this.actionBar = h('div', { class: 'actionbar hidden' });
@@ -920,10 +933,44 @@ export class GameView {
   // ------------------------------------------------------------ sim
   private rebuild() {
     this.sim = new Simulation({ parts: this.all, goals: this.o.level.goals, gravity: this.gravity, air: this.air });
+    const all = this.all;
+    this.bad = this.mine.filter((p) => !isLink(p) && !placementValid(p, all));
+    this.playBtn?.classList.toggle('blocked', this.bad.length > 0 && !this.running);
+  }
+
+  /** Red parts on the board: the machine doesn't start. Chispa says why and the red parts throb. */
+  private blockedByBad() {
+    this.rebuild();
+    if (!this.bad.length) return false;
+    this.badFlashUntil = this.now + 1.6;
+    audio.ui('error');
+    this.haptic('invalid');
+    // up top, so it never covers the red part (most parts sit low on the board)
+    this.say(this.bad.length === 1 ? T('misplacedRun1') : T('misplacedRunN', { n: String(this.bad.length) }), 6000, true);
+    return true;
+  }
+
+  /** once per player, on a touch screen: two fingers on the chosen part also move, turn and resize it */
+  private maybePinchTip(p: Placement) {
+    const st = store().stats;
+    if (st.pinchTip || this.gestureMode || this.o.coach || !matchMedia('(pointer: coarse)').matches) return;
+    const m = CATALOG[p.t];
+    if (!m.rotStep && !m.resizable) return;
+    st.pinchTip = 1; save();
+    setTimeout(() => { if (!this.destroyed && !this.running) this.say(T('pinchTip'), 7000, true); }, 600);
+  }
+
+  /** a part left where it can't stay: it keeps its place, in red, with a short note */
+  private leftBad(p: Placement) {
+    audio.ui('error');
+    this.haptic('invalid');
+    toast(T('misplacedDrop'), 2600);
+    this.select(p);
   }
 
   toggleRun() {
     audio.unlock();
+    if (!this.running && this.blockedByBad()) { this.closePredict(); return; }
     if (this.predictEl) { this.closePredict(); this.start(); return; }
     if (this.running) this.stop();
     else if (this.wantsPrediction()) this.askPrediction();
@@ -1002,6 +1049,7 @@ export class GameView {
   }
 
   start() {
+    if (this.blockedByBad()) return;
     this.cancelLink(false);
     this.select(null);
     this.briefEl?.remove();
@@ -1136,6 +1184,8 @@ export class GameView {
     this.r.draw(this.sim, now / 1000, {
       selected: this.running ? null : this.selected,
       invalid: this.invalid,
+      bad: this.running ? undefined : this.bad,
+      badPulse: this.now < this.badFlashUntil ? 0.5 + 0.5 * Math.sin(this.now * 14) : 0,
       ghost: null,
       trails: this.trails,
       arrows: this.arrows,
@@ -1374,6 +1424,8 @@ export class GameView {
   get gestureMode() { return store().controls === 'gestures'; }
   private pointers = new Map<number, { x: number; y: number }>();
   private gesture: { p: Placement; start: Placement; a0: number; d0: number; m0: { x: number; y: number }; isNew: boolean; att: Attachment[]; shownA?: number; shownW?: number } | null = null;
+  /** the part that was already selected when the current touch began (two fingers on it move, turn and resize it in any control mode) */
+  private selAtDown: Placement | null = null;
 
   private bindPointer(stage: HTMLElement) {
     const toBoard = (cx: number, cy: number) => {
@@ -1390,10 +1442,31 @@ export class GameView {
       const pa = toBoard(a.x, a.y), pb = toBoard(b.x, b.y);
       return { ang: Math.atan2(pb.y - pa.y, pb.x - pa.x) / DEG, dist: Math.hypot(pb.x - pa.x, pb.y - pa.y), mid: { x: (pa.x + pb.x) / 2, y: (pa.y + pb.y) / 2 } };
     };
+    /** the two fingers (or their midpoint) are on the part, or right around it */
+    const fingersOn = (p: Placement, pts: { x: number; y: number }[], both: boolean) => {
+      const s = CATALOG[p.t].size(p), z = this.r.view.z;
+      const near = (q: { x: number; y: number }) => this.pick(q.x, q.y) === p || Math.hypot(q.x - p.x, q.y - p.y) < Math.max(s.w, s.h) / 2 + 40 / z;
+      return both ? pts.slice(0, 2).every(near) : pts.some(near);
+    };
     /** a second finger turns the current drag/selection into a two-finger gesture */
     const maybeStartGesture = () => {
-      if (!this.gestureMode || this.running || this.linking || this.pointers.size !== 2) return false;
+      if (this.running || this.linking || this.pointers.size !== 2) return false;
       const g = twoFinger();
+      if (!this.gestureMode) {
+        // floating-buttons mode: two fingers move, turn and resize the part they are on when it was
+        // already selected (or when both fingers are on it); anywhere else they zoom the board
+        const [fa, fb] = [...this.pointers.values()].map((q) => toBoard(q.x, q.y));
+        const p = this.drag?.p ?? this.selAtDown;
+        if (!p || !this.canEdit(p) || isLink(p)) return false;
+        const pts = [g.mid, fa, fb];
+        if (!(p === this.selAtDown ? fingersOn(p, pts, false) : fingersOn(p, [fa, fb], true))) return false;
+        if (this.drag) { Object.assign(p, { x: this.drag.ox, y: this.drag.oy }); this.followLinks(p, this.drag.att); }
+        this.select(p);
+        this.gesture = { p, start: { ...p }, a0: g.ang, d0: Math.max(20, g.dist), m0: g.mid, isNew: !!this.drag?.isNew, att: this.attachedLinks(p) };
+        this.drag = null;
+        this.actionBar.classList.add('hidden');
+        return true;
+      }
       // fingers usually land around a part, not on it: use the part nearest to their midpoint.
       // "Near" is measured on screen (160 board units at 1×), so it means the same when zoomed in.
       // Two fingers far from every part zoom and pan the board instead (see startPinch).
@@ -1473,6 +1546,7 @@ export class GameView {
       audio.unlock();
       this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       try { this.canvas.setPointerCapture(e.pointerId); } catch { /* synthetic events */ }
+      if (this.pointers.size === 1) this.selAtDown = this.selected;
       if (this.pointers.size > 1 && extraFinger()) return;
       // watching the invention run: fingers only move the camera
       if (this.running) {
@@ -1490,8 +1564,9 @@ export class GameView {
       const b = pos(e);
       const p = this.pick(b.x, b.y);
       if (!p) {
-        // empty board: a tap deselects; when zoomed in, a drag pans
-        if (this.r.zoomed) startPan(e.pointerId, true); else this.select(null);
+        // empty board: a tap deselects (when the finger lifts, so a second finger can still grab
+        // the selected part); when zoomed in, a drag pans
+        startPan(e.pointerId, true);
         return;
       }
       if (!this.canEdit(p)) { this.select(null); toast(`${L(CATALOG[p.t].name)} · ${T('fixedPart')}`, 1800); return; }
@@ -1564,13 +1639,9 @@ export class GameView {
       if (gs) {
         if (this.pointers.size >= 2) return;
         this.gesture = null;
-        if (!placementValid(gs.p, this.all)) {
-          if (gs.isNew) this.removePart(gs.p, false);
-          else { Object.assign(gs.p, gs.start); this.followLinks(gs.p, gs.att); }
-          audio.ui('error');
-          this.haptic('invalid');
-          toast(T('cantPlace'), 1500);
-        } else { audio.ui('drop'); this.haptic('drop'); this.select(gs.p); }
+        // a part left overlapping something stays there, in red (it can't start until it's fixed)
+        if (!placementValid(gs.p, this.all)) this.leftBad(gs.p);
+        else { audio.ui('drop'); this.haptic('drop'); this.select(gs.p); }
         this.pointers.clear(); // the remaining finger doesn't start a new drag
         this.invalid = null;
         this.changed();
@@ -1608,16 +1679,19 @@ export class GameView {
         this.select(d.p);
       } else if (!inside && d.isNew) {
         this.removePart(d.p, false);
-      } else if (!placementValid(d.p, this.all)) {
-        if (d.isNew) { this.removePart(d.p, false); }
-        else { d.p.x = d.ox; d.p.y = d.oy; this.followLinks(d.p, d.att); }
+      } else if (!inside && !placementValid(d.p, this.all)) {
+        // let go off the board: the part goes back to where it was
+        d.p.x = d.ox; d.p.y = d.oy; this.followLinks(d.p, d.att);
         audio.ui('error');
         this.haptic('invalid');
-        toast(T('cantPlace'), 1800);
+      } else if (!placementValid(d.p, this.all)) {
+        // on top of another part: it stays there, in red, until it's moved somewhere free
+        this.leftBad(d.p);
       } else {
         audio.ui('drop');
         if (d.moved) this.haptic('drop');
         this.select(d.p);
+        if (d.moved) this.maybePinchTip(d.p);
       }
       this.invalid = null;
       this.changed();
@@ -1920,14 +1994,9 @@ export class GameView {
     const att = this.attachedLinks(p);
     fn(p);
     this.followLinks(p, att);
-    if (!placementValid(p, this.all)) {
-      Object.assign(p, backup);
-      if (backup.w === undefined) delete p.w;
-      this.followLinks(p, att);
-      audio.ui('error');
-      this.haptic('invalid');
-      toast(T('cantPlace'), 1500);
-    }
+    // growing or turning a part onto another one is allowed: it turns red (see blockedByBad)
+    const wasOk = placementValid({ ...backup }, this.all.map((q) => (q === p ? { ...backup } : q)));
+    if (wasOk && !placementValid(p, this.all)) { this.haptic('invalid'); toast(T('misplacedDrop'), 2200); }
     this.changed();
     const turned = (p.a ?? 0) !== (backup.a ?? 0), stretched = p.w !== backup.w;
     if (turned || stretched) this.showReadout(p, turned, stretched);

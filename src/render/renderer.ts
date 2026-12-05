@@ -16,6 +16,9 @@ interface Particle { x: number; y: number; vx: number; vy: number; life: number;
 export interface Overlay {
   selected?: Placement | null;
   invalid?: Placement | null;
+  /** the player's parts that can't stay where they are (overlapping or off the board): drawn in red. pulse 0..1 makes them throb */
+  bad?: Placement[];
+  badPulse?: number;
   ghost?: Placement | null;
   trails?: boolean;
   arrows?: boolean;
@@ -266,9 +269,11 @@ export class Renderer {
       this.drawPlacement(ov.ghost, t);
       c.globalAlpha = 1;
     }
+    for (const p of ov.bad ?? []) if (p !== ov.invalid && p !== ov.selected) this.outline(p, '#ef233c', ov.badPulse);
     for (const p of [ov.selected, ov.invalid]) {
       if (!p) continue;
-      this.outline(p, p === ov.invalid ? '#ef233c' : '#ffffff');
+      const bad = p === ov.invalid || !!ov.bad?.includes(p);
+      this.outline(p, bad ? '#ef233c' : '#ffffff', bad ? ov.badPulse : 0);
     }
     if (ov.ghost && ov.invalid === ov.ghost) this.outline(ov.ghost, '#ef233c');
     if (ov.link) this.drawLinkDraft(ov.link, t);
@@ -642,7 +647,7 @@ export class Renderer {
     c.restore();
   }
 
-  outline(p: Placement, color: string) {
+  outline(p: Placement, color: string, pulse = 0) {
     const c = this.c;
     if (CATALOG[p.t].link) {
       // a link is selected along its spans, with a handle on each end
@@ -672,7 +677,7 @@ export class Renderer {
     c.lineDashOffset = 7;
     c.strokeStyle = color;
     c.stroke();
-    if (color === '#ef233c') { c.fillStyle = 'rgba(239,35,60,.15)'; c.fill(); }
+    if (color === '#ef233c') { c.fillStyle = `rgba(239,35,60,${(0.18 + 0.3 * (pulse ?? 0)).toFixed(2)})`; c.fill(); }
     c.restore();
   }
 
