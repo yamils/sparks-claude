@@ -3,6 +3,7 @@ import { chispaSVG } from '../render/mascot';
 import { store } from '../storage';
 import { h } from './dom';
 import { logoImg, logoUrl } from './brand';
+import { introSound } from './introSound';
 
 /**
  * Opening animation, tap anywhere to skip.
@@ -48,6 +49,8 @@ export function playIntro(done: () => void) {
       h('div', { class: 'intro-brand-wrap' }, brand, ...sparks)),
     h('button', { class: 'intro-skip', 'aria-label': T('skip') }, T('skip')));
 
+  // the sounds follow the same timeline (src/ui/introSound.ts)
+  const sound = introSound({ t0, machine: full ? plan : undefined });
   let stop = () => {};
   if (full) {
     const paper = h('div', { class: 'intro-paper' }, h('div', { class: 'intro-doodles', html: DOODLES }), h('div', { class: 'intro-machine', html: MACHINE }));
@@ -62,6 +65,8 @@ export function playIntro(done: () => void) {
     if (finished) return;
     finished = true;
     stop();
+    sound.stop();
+    sound.iris();
     // the iris closes on Chispa's face
     const r = chispa.getBoundingClientRect();
     el.style.setProperty('--ix', `${r.width ? r.left + r.width / 2 : innerWidth / 2}px`);
@@ -154,7 +159,7 @@ function machinePlan() {
     return [x, ground, len + v * tFly + (x - landX)];
   };
 
-  return { rest, starts, fall, tPress, tLamp, ballAt };
+  return { rest, starts, fall, tPress, tLamp, ballAt, tStart, T1, T2, T3, THIT };
 }
 type Plan = ReturnType<typeof machinePlan>;
 

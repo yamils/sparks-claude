@@ -16,9 +16,18 @@ class Audio {
   private bar = 0;
 
   unlock() {
+    if (!this.ready()) return;
+    if (this.away) return;
+    this.setMusic(this.musicOn);
+  }
+
+  /** Makes the audio context (and wakes it) without starting the music: for sounds that play before
+   *  the first tap, like the opening animation (the Android app allows that; a browser keeps the
+   *  context suspended until the player touches the page). */
+  ready() {
     if (!this.ctx) {
       const AC = window.AudioContext || (window as any).webkitAudioContext;
-      if (!AC) return;
+      if (!AC) return undefined;
       this.ctx = new AC();
       this.master = this.ctx.createGain();
       this.master.gain.value = 0.7;
@@ -27,9 +36,8 @@ class Audio {
       this.musicGain.gain.value = 0.16;
       this.musicGain.connect(this.master);
     }
-    if (this.away) return;
-    if (this.ctx.state === 'suspended') this.ctx.resume();
-    this.setMusic(this.musicOn);
+    if (!this.away && this.ctx.state === 'suspended') void this.ctx.resume().catch(() => {});
+    return this.ctx;
   }
 
   /** Leaving the app (other tab, other window or app, screen off) silences everything. */
