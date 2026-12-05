@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Taller de Yamil · Guía para docentes</title>
+<meta name="description" content="Cómo usar El Taller de Yamil en el aula: física de 2.º a 7.º grado con un juego de inventos gratis, sin anuncios, sin cuentas y sin internet. Contenidos por mundo, una clase modelo y materiales para imprimir.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="El Taller de Yamil">
+<meta property="og:title" content="El Taller de Yamil · Guía para docentes">
+<meta property="og:description" content="Física en el aula con un juego de inventos: gratis, sin anuncios, sin cuentas y sin internet.">
+<meta property="og:url" content="https://yamils.github.io/sparks-claude/docentes.html">
+<meta property="og:image" content="https://yamils.github.io/sparks-claude/compartir-es.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_AR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://yamils.github.io/sparks-claude/compartir-es.jpg">
+<link rel="icon" href="icon-192.png" type="image/png">
+<style>
+  /* A page for teachers that also prints well (A4, two pages). Plain HTML, nothing from third parties. */
+  :root { --ink: #2d2347; --paper: #fff7e8; --orange: #ff8c42; --teal: #2ec4b6; --gold: #ffd166; --muted: #6b6385; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 ui-rounded, "Nunito", system-ui, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+  header { padding: 28px 0 8px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  header img { width: 260px; height: auto; }
+  header h1 { margin: 0; font-size: clamp(28px, 5vw, 40px); line-height: 1.1; }
+  header p { margin: 4px 0 0; color: var(--muted); font-weight: 700; }
+  h2 { font-size: 24px; margin: 30px 0 10px; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; padding: 0; list-style: none; margin: 14px 0 0; }
+  .facts li { background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; padding: 10px 12px; font-weight: 800; }
+  .facts small { display: block; font-weight: 600; color: var(--muted); font-size: 14px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; overflow: hidden; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1.5px solid #eadfcd; }
+  th { background: var(--gold); font-size: 14px; }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { font-weight: 800; white-space: nowrap; }
+  ol.steps { padding: 0; list-style: none; counter-reset: s; display: grid; gap: 8px; }
+  ol.steps li { counter-increment: s; background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; padding: 10px 12px 10px 52px; position: relative; }
+  ol.steps li::before { content: counter(s); position: absolute; left: 12px; top: 10px; width: 28px; height: 28px; border-radius: 99px; background: var(--orange); color: #fff; font-weight: 900; display: grid; place-items: center; }
+  ol.steps b { display: block; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .box { background: #fff; border: 2.5px solid var(--ink); border-radius: 14px; padding: 12px 14px; }
+  .box ul { margin: 6px 0 0; padding-left: 20px; }
+  a { color: var(--ink); font-weight: 800; }
+  .btn { display: inline-block; background: var(--teal); color: #fff; text-decoration: none; padding: 10px 22px; border: 3px solid var(--ink); border-radius: 999px; box-shadow: 0 4px 0 var(--ink); margin: 4px 8px 4px 0; }
+  footer { padding: 26px 0 36px; color: var(--muted); font-size: 14px; }
+  .noprint { }
+  @media (max-width: 720px) { .two { grid-template-columns: 1fr; } td:first-child { white-space: normal; } }
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    body { background: #fff; font-size: 11.5px; line-height: 1.4; }
+    header { padding-top: 0; }
+    table { font-size: 11px; }
+    th, td { padding: 4px 8px; }
+    ol.steps { gap: 5px; }
+    ol.steps li { padding: 6px 10px 6px 44px; }
+    ol.steps li::before { width: 22px; height: 22px; top: 6px; }
+    .facts li { padding: 6px 10px; }
+    .noprint { display: none; }
+    header img { width: 190px; }
+    h2 { font-size: 17px; margin: 14px 0 6px; break-after: avoid; }
+    table, .box, ol.steps li { break-inside: avoid; }
+    .facts li, .box, table, ol.steps li { border-width: 1.5px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img src="logo.svg" alt="El Taller de Yamil" width="260" height="100">
+  <div>
+    <h1>Guía para docentes</h1>
+    <p>Física de 2.º a 7.º grado con un juego de inventos</p>
+  </div>
+</header>
+
+<p>En <strong>El Taller de Yamil</strong> cada nivel es un problema: hay que armar un invento con piezas de la vida diaria (rampas, pelotas, poleas, imanes, espejos, engranajes…) para que algo pase. Se aprieta «¡Arrancar!» y la física hace el resto. Si no sale, se mira por qué, se cambia una pieza y se vuelve a probar: <strong>el error es parte del juego</strong>.</p>
+
+<ul class="facts">
+  <li>Gratis, sin anuncios ni compras<small>No hay nada para comprar dentro del juego.</small></li>
+  <li>Sin cuentas ni datos<small>No pide nombres reales ni correos. El progreso queda en cada equipo.</small></li>
+  <li>Funciona sin internet<small>Se abre una vez y después anda sin conexión.</small></li>
+  <li>Celular, tablet o compu<small>En Android desde Google Play; en cualquier equipo, desde el navegador.</small></li>
+</ul>
+
+<h2>Qué se aprende en cada mundo</h2>
+<p>Son 10 mundos de 8 niveles cada uno, más niveles relámpago y un gran final por mundo. Los contenidos se relacionan con el eje <em>«Los fenómenos del mundo físico»</em> de los NAP de Ciencias Naturales. Cada nivel ganado abre un experimento en el <em>Cuaderno de inventos</em>, con la explicación y algo para probar con materiales reales (en la tercera columna hay uno por mundo).</p>
+<table>
+  <thead><tr><th>Mundo</th><th>Contenidos</th><th>Para probar en el aula</th></tr></thead>
+  <tbody>
+    <tr><td>1 · El Patio</td><td>Gravedad, plano inclinado, rozamiento, inercia</td><td>Soltar un libro y una hoja a la vez; después la hoja encima del libro. ¿Qué cambia?</td></tr>
+    <tr><td>2 · La Juguetería</td><td>Energía elástica, rebotes, transformación de la energía</td><td>Soltar distintas pelotas desde la misma altura y marcar en la pared hasta dónde suben.</td></tr>
+    <tr><td>3 · El Taller del Viento</td><td>Fuerzas, aire, imanes (fuerzas a distancia), circuitos</td><td>Con un imán, probar qué objetos del aula atrae y cuáles no.</td></tr>
+    <tr><td>4 · La Fábrica</td><td>Palancas, reacciones en cadena, causa y efecto, transmisión</td><td>Catapulta con una regla y un lápiz: ¿llega más lejos si se suelta desde más alto?</td></tr>
+    <tr><td>5 · La Feria</td><td>Poleas, péndulos, acción y reacción</td><td>Péndulo con una llave y un hilo: ¿cuántas idas y vueltas en 10 segundos? ¿Y con el hilo más corto?</td></tr>
+    <tr><td>6 · El Faro</td><td>Flotación, engranajes, polos magnéticos, reflexión y lentes</td><td>Flota o se hunde: anticipar antes de soltar cada objeto en un balde.</td></tr>
+    <tr><td>7 · El Laboratorio</td><td>La gravedad en otros planetas, peso, sistemas</td><td>Calcular el propio peso en Júpiter (× 2,5) y en la Luna (÷ 6).</td></tr>
+    <tr><td>8 · La Mina de Cristal</td><td>La energía pasa de una forma a otra, contrapesos</td><td>Fila de dominós que termine en un vaso: ¿cuántos pasos se pueden encadenar?</td></tr>
+    <tr><td>9 · El Observatorio</td><td>Luz, electroimanes, el espacio sin aire</td><td>Con una linterna y un espejo, llevar la luz hasta un punto del aula.</td></tr>
+    <tr><td>10 · La Torre del Reloj</td><td>Todo junto: sistemas con muchos pasos de energía</td><td>Dibujar un invento de 5 pasos con flechas que muestren qué energía pasa de uno a otro.</td></tr>
+  </tbody>
+</table>
+
+<h2>Una clase de 40 minutos</h2>
+<ol class="steps">
+  <li><b>La pregunta (5 min)</b>Antes de cada nivel, una ficha muestra la idea clave y una pregunta («Si soltás las dos bolas a la vez, ¿cuál llega primero?»). Léanla en voz alta.</li>
+  <li><b>Predecir en grupo (5 min)</b>Cada grupo anota qué cree que va a pasar y por qué. El juego también pregunta «¿Va a funcionar?» antes de probar.</li>
+  <li><b>Jugar y probar (15 min)</b>En grupos de 2 o 3 por equipo. Si un grupo se traba, la lamparita da pistas en pasos, sin regalar la respuesta.</li>
+  <li><b>Puesta en común (10 min)</b>¿Qué pasó? ¿Coincidió con la predicción? ¿Alguien lo resolvió de otra manera? El juego premia las soluciones distintas.</li>
+  <li><b>Al mundo real (5 min o de tarea)</b>El experimento del <em>Cuaderno de inventos</em> se hace con materiales de la casa o del aula.</li>
+</ol>
+
+<div class="two">
+  <div class="box">
+    <strong>Ideas para el aula</strong>
+    <ul>
+      <li>Con proyector: resolver un nivel entre todos, votando dónde va cada pieza.</li>
+      <li>«Taller libre» y «Mis niveles»: cada grupo inventa un nivel y lo comparte con un código para que lo resuelva otro grupo.</li>
+      <li>Cámara lenta: volver a mirar el invento a ×0,3 para explicar paso a paso qué energía pasa de una pieza a otra.</li>
+      <li>Perfil de adulto: para docentes, pantallas más despejadas y fórmulas en el cuaderno.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <strong>Materiales para imprimir</strong>
+    <ul>
+      <li><a href="imprimibles/cuaderno-de-experimentos.pdf">Cuaderno de experimentos</a></li>
+      <li><a href="imprimibles/diplomas.pdf">Diplomas de inventor e inventora</a></li>
+      <li><a href="imprimibles/para-colorear.pdf">Láminas para colorear</a></li>
+      <li><a href="imprimibles/stickers.pdf">Stickers</a></li>
+      <li><a href="imprimibles/guia-para-docentes.pdf">Esta guía en PDF</a></li>
+    </ul>
+  </div>
+</div>
+
+<p class="noprint" style="margin-top:22px">
+  <a class="btn" href="./">▶ Jugar en el navegador</a>
+  <a class="btn" style="background:var(--orange)" href="app.html">Bajar la app</a>
+  <a class="btn" style="background:#fff;color:var(--ink)" href="javascript:print()">🖨 Imprimir esta guía</a>
+</p>
+
+<footer>
+  <p>El Taller de Yamil es un juego original, gratuito y sin publicidad, para chicos desde los 7 años y sus familias. Privacidad: no recolecta datos personales (<a href="privacidad.html">política de privacidad</a>). Consultas y propuestas para escuelas: <a href="mailto:hola@yamilsantoro.com">hola@yamilsantoro.com</a>.</p>
+</footer>
+</div>
+</body>
+</html>

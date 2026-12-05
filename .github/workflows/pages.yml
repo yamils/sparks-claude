@@ -41,6 +41,8 @@ jobs:
           name: e2e-fit-results
           path: e2e/test-results
           retention-days: 7
+      - name: Imprimibles para familias y docentes (solo en la web, no van dentro de la app)
+        run: mkdir -p dist/imprimibles && cp docs/imprimibles/*.pdf dist/imprimibles/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
