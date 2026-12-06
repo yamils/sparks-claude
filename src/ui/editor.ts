@@ -6,6 +6,8 @@ import { chispaSVG } from '../render/mascot';
 import { save, store } from '../storage';
 import { decodeLevel, encodeLevel, levelLink } from '../share';
 import { tx } from './extraText';
+import { NAME_FLOURISHES, NAME_THINGS, isNameCode, levelName, nameCode, parseNameCode, randomNameCode } from '../levelNames';
+import { getLang } from '../i18n';
 import { uic } from './uiIcons';
 import { shareOut } from './shareOut';
 import { track } from '../achievements';
@@ -22,7 +24,7 @@ export function myLevelsScreen() {
   if (!levels.length) list.append(h('div', { class: 'emptybox' }, h('div', { class: 'mascot', html: chispaSVG(90) }), h('p', {}, T('noLevels'))));
   for (const c of [...levels].sort((a, b) => b.updated - a.updated)) {
     list.append(h('div', { class: 'mylevel' },
-      h('div', { class: 'mlname' }, c.name),
+      h('div', { class: 'mlname' }, levelName(c.name)),
       h('div', { class: 'mlgoals' }, c.goals.map(goalText).join(' · ') || '—'),
       h('div', { class: 'row' },
         h('button', { class: 'btn small primary', onclick: () => playLevel(customToLevel(c), { custom: c }) }, `▶ ${T('play')}`),
@@ -45,7 +47,7 @@ export function myLevelsScreen() {
 
 export function customToLevel(c: CustomLevel): LevelData {
   return {
-    id: c.id, world: 0, title: { es: c.name, en: c.name }, intro: { es: '', en: '' }, goals: c.goals,
+    id: c.id, world: 0, title: { es: levelName(c.name, 'es'), en: levelName(c.name, 'en'), pt: levelName(c.name, 'pt'), fr: levelName(c.name, 'fr'), it: levelName(c.name, 'it') }, intro: { es: '', en: '' }, goals: c.goals,
     parts: c.parts.filter((p) => p.lock !== false), inventory: c.inventory, gravity: c.gravity, air: c.air,
     hint: { es: '', en: '' },
     concept: { title: { es: '', en: '' }, text: { es: '', en: '' }, home: { es: '', en: '' } },
@@ -65,10 +67,10 @@ function shareLevel(c: CustomLevel) {
   };
   const link = async () => {
     close();
-    if (await shareOut({ title: T('appName'), text: tx('shareLevelText', { name: c.name }), url: levelLink(c) })) track('shared', 1);
+    if (await shareOut({ title: T('appName'), text: tx('shareLevelText', { name: levelName(c.name) }), url: levelLink(c) })) track('shared', 1);
   };
   close = modal(h('div', { class: 'confirm' },
-    h('p', {}, `🔗 ${c.name}`),
+    h('p', {}, `🔗 ${levelName(c.name)}`),
     h('div', { class: 'row end' },
       h('button', { class: 'btn', onclick: copy }, `📋 ${tx('copyCode')}`),
       h('button', { class: 'btn primary', onclick: () => void link() }, uic('share'), tx('shareLink')))));
@@ -81,7 +83,7 @@ export function receiveSharedLevel(c: CustomLevel | null) {
   close = modal(h('div', { class: 'confirm shared-level' },
     h('div', { class: 'mascot', html: chispaSVG(80, 'wow') }),
     h('h3', {}, uic('letter'), tx('sharedTitle')),
-    h('p', {}, tx('sharedAsk', { name: c.name })),
+    h('p', {}, tx('sharedAsk', { name: levelName(c.name) })),
     h('div', { class: 'row end' },
       h('button', { class: 'btn ghost', onclick: () => close() }, T('back')),
       h('button', { class: 'btn primary', onclick: () => {
@@ -115,10 +117,24 @@ function importLevel() {
   setTimeout(() => ta.focus(), 50);
 }
 
+/** "a thing" + "a flourish", from fixed words; the name reads in each player's language */
+function namePicker(c: CustomLevel, done: () => void) {
+  let [a, b] = parseNameCode(c.name);
+  let close = () => {};
+  const preview = h('p', { class: 'np-preview' }, levelName(c.name));
+  const lang = getLang();
+  const pick = (row: HTMLElement, i: number) => { row.querySelectorAll('.chip').forEach((el, k) => el.classList.toggle('on', k === i)); };
+  const update = () => { c.name = nameCode(a, b); preview.textContent = levelName(c.name); done(); };
+  const things: HTMLElement = h('div', { class: 'np-row' }, ...NAME_THINGS.map((t, i) => h('button', { class: `chip ${i === a ? 'on' : ''}`, onclick: () => { a = i; pick(things, i); update(); } }, `${t.icon} ${t.w[lang]}`)));
+  const flourishes: HTMLElement = h('div', { class: 'np-row' }, ...NAME_FLOURISHES.map((f, i) => h('button', { class: `chip ${i === b ? 'on' : ''}`, onclick: () => { b = i; pick(flourishes, i); update(); } }, f[lang])));
+  close = modal(h('div', { class: 'panel name-picker' }, h('h3', {}, T('levelName')), preview, things, flourishes,
+    h('div', { class: 'row end' }, h('button', { class: 'btn primary', onclick: () => close() }, 'OK'))));
+}
+
 export function editorScreen(existing?: CustomLevel) {
   const c: CustomLevel = existing
     ? JSON.parse(JSON.stringify(existing))
-    : { id: `c${Date.now().toString(36)}`, name: T('untitled'), goals: [{ type: 'inBasket', target: 'ball' }], parts: [], inventory: { plank: 2 }, updated: Date.now() };
+    : { id: `c${Date.now().toString(36)}`, name: randomNameCode(), goals: [{ type: 'inBasket', target: 'ball' }], parts: [], inventory: { plank: 2 }, updated: Date.now() };
   const persist = () => {
     c.updated = Date.now();
     const list = store().custom;
@@ -127,13 +143,14 @@ export function editorScreen(existing?: CustomLevel) {
     save();
   };
 
-  const name = h('input', { class: 'lvname', value: c.name, 'aria-label': T('levelName'), maxlength: 40 }) as HTMLInputElement;
-  name.addEventListener('input', () => { c.name = name.value || T('untitled'); });
+  // the name is picked from the game's own words (src/levelNames.ts): nothing typed is ever shared
+  if (!isNameCode(c.name)) c.name = randomNameCode();
+  const name = h('button', { class: 'btn lvname', title: T('levelName'), 'aria-label': `${T('levelName')}: ${levelName(c.name)}`, onclick: () => namePicker(c, () => { name.textContent = levelName(c.name); }) }, levelName(c.name));
   const extra = h('div', { class: 'row editor-actions' },
     name,
     h('button', { class: 'btn icon', title: T('goals'), 'aria-label': T('goals'), html: '🎯', onclick: () => goalsPanel() }),
     h('button', { class: 'btn icon', title: T('inventory'), 'aria-label': T('inventory'), html: '🧰', onclick: () => inventoryPanel() }),
-    h('button', { class: 'btn', onclick: () => { persist(); toast(T('saved'), 1200); track('created', 1); } }, h('span', { html: icon('save') }), ` ${T('save')}`),
+    h('button', { class: 'btn ed-save', title: T('save'), 'aria-label': T('save'), onclick: () => { persist(); toast(T('saved'), 1200); track('created', 1); } }, h('span', { html: icon('save') }), h('span', { class: 'ed-l' }, T('save'))),
     h('button', { class: 'btn primary', onclick: () => {
       if (!c.goals.length) { toast(T('needGoal')); return; }
       persist();

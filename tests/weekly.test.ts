@@ -44,7 +44,7 @@ describe('weekly challenge', () => {
 });
 
 describe('shared level links', () => {
-  const lv: CustomLevel = { id: 'c1', name: 'Mi nivel ñandú', goals: [{ type: 'inBasket', target: 'ball' }], parts: [{ t: 'ball', x: 200, y: 100 }, { t: 'basket', x: 900, y: 600 }], inventory: { plank: 2 }, updated: 1 };
+  const lv: CustomLevel = { id: 'c1', name: 'n:0-5', goals: [{ type: 'inBasket', target: 'ball' }], parts: [{ t: 'ball', x: 200, y: 100 }, { t: 'basket', x: 900, y: 600 }], inventory: { plank: 2 }, updated: 1 };
   it('round trips through a link', () => {
     const url = levelLink(lv);
     expect(url.startsWith(`${PUBLIC_URL}#nivel=`)).toBe(true);

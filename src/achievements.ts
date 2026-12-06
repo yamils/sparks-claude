@@ -43,8 +43,8 @@ const STAR_TIERS: [number, Tier, LStr][] = [
   [240, 'special', { es: 'Todas las estrellas', en: 'Every single star', pt: 'Todas as estrelas', fr: 'Toutes les étoiles', it: 'Tutte le stelle' }],
 ];
 
-/** the level editor is paused for now: its badges are hidden until it comes back */
-export const EDITOR_ENABLED = false;
+/** the level editor's badges (creator, sharer, guest) */
+export const EDITOR_ENABLED = true;
 const EDITOR_BADGES = ['creator', 'sharer', 'guest'];
 
 export const ACHIEVEMENTS: Achievement[] = ([] as Achievement[]).concat([

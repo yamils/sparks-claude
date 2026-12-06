@@ -351,6 +351,16 @@ test.describe('weekly challenge, level creator, shared links', () => {
     await card.click();
     await expect(page.locator('.mylevels, .emptybox').first()).toBeVisible();
     await expectFits(page, 'my levels');
+    // a new level: the editor fits, and its name is picked from the game's own words
+    await page.locator('.screen .topbar .btn.primary, .screen .btn.primary').first().click();
+    await expect(page.locator('.lvname')).toBeVisible();
+    await settle(page);
+    await expectFits(page, 'level editor');
+    await page.locator('.lvname').click();
+    await expect(page.locator('.name-picker .np-row .chip').first()).toBeVisible();
+    await page.locator('.name-picker .np-row').first().locator('.chip').nth(2).click();
+    await expect(page.locator('.np-preview')).toContainText('Volcán');
+    await expectFits(page, 'level name picker');
   });
 
   test('a shared level link', async ({ page }) => {
@@ -456,6 +466,8 @@ for (const lang of ['fr', 'it'] as const) {
 test('holiday season: the card, its levels and a win', async ({ page }) => {
   await open(page, SEED(), '/?fiestas=1');
   await page.locator('.tile-map').click();
+  await settle(page);
+  await expectFits(page, 'worlds with the holiday card');
   await page.locator('.holiday-card').click();
   await expect(page.locator('.holiday-lv')).toHaveCount(3);
   await expectFits(page, 'holiday sheet');

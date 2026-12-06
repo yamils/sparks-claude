@@ -238,8 +238,18 @@ textarea, input { -webkit-user-select: text; user-select: text; }
 .mlgoals { grid-column: 1; color: var(--muted); font-weight: 700; font-size: 15px; }
 .mylevel .row { grid-column: 2; grid-row: 1 / span 2; }
 .emptybox { text-align: center; padding: 40px; font-size: 20px; font-weight: 700; color: var(--muted); }
-.editor-actions { flex-wrap: nowrap; }
-.lvname { height: 46px; border: 3px solid var(--ink); border-radius: 14px; padding: 0 12px; font-weight: 800; width: 200px; background: #fff; }
+.editor-actions { flex-wrap: nowrap; min-width: 0; }
+/* narrow screens: the save button is just its icon, the name shortens */
+@media (max-width: 960px) { .editor-actions .ed-save .ed-l { display: none; } .editor-actions .lvname { max-width: 150px; } }
+.lvname { height: 46px; border: 3px solid var(--ink); border-radius: 14px; padding: 0 12px; font-weight: 800; width: auto; max-width: 220px; background: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+/* the level name picker (editor.ts namePicker): a thing and a flourish, from fixed words */
+.name-picker { display: flex; flex-direction: column; gap: 8px; width: min(680px, 100%); }
+.name-picker h3 { margin: 0; }
+.np-preview { margin: 0; font-family: var(--font-display); font-size: 22px; font-weight: 800; text-align: center; padding: 6px 10px; border-radius: 14px; background: #fff7d6; border: 3px dashed var(--ink); }
+.np-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.np-row .chip { justify-content: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-row .chip { padding: 5px 10px; font-size: 14px; }
+@media (max-height: 430px) { .name-picker { gap: 14px; } .np-preview { font-size: 17px; padding: 3px 8px; } .np-row { gap: 12px; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } .np-row .chip { padding: 3px 6px; font-size: 12px; min-height: 0; } }
 
 /* ---------------------------------------------------------------- toasts */
 #toasts { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 100; pointer-events: none; }
@@ -618,7 +628,7 @@ button.gi-strip { font: inherit; color: inherit; background: none; border: 0; pa
 button.gi-strip:focus-visible { outline: 4px solid var(--accent); outline-offset: 2px; }
 .gi-story { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px 3px 6px; border: 3px solid var(--ink); border-radius: 99px; background: #fff; box-shadow: 0 3px 0 var(--ink); margin-right: 4px; }
 .gi-story .uic { width: 24px; height: 24px; }
-@media (max-height: 560px) { .story-art { max-height: 24vh; } .gi-strip .gi { font-size: 18px; width: 30px; height: 30px; } .gi-strip { margin: -4px auto 2px; font-size: 14px; } .story-line { font-size: 18px; padding: 10px 14px; } }
+@media (max-height: 560px) { .story-art { max-height: 24vh; } .gi-strip .gi { font-size: 18px; width: 30px; height: 30px; } .gi-strip { margin: -4px auto 2px; font-size: 14px; } button.gi-strip { padding: 0 6px; } .gi-story { padding: 1px 8px 1px 4px; box-shadow: 0 2px 0 var(--ink); border-width: 2.5px; } .gi-story .uic { width: 18px; height: 18px; } .story-line { font-size: 18px; padding: 10px 14px; } }
 .rec-video { width: 100%; max-height: 55vh; border: 3px solid var(--ink); border-radius: 14px; background: #000; display: block; margin: 6px 0; }
 .game.recording .stage::after { content: '● REC'; position: absolute; top: 10px; right: 14px; color: #fff; background: var(--danger); border: 2px solid var(--ink); border-radius: 10px; padding: 2px 10px; font-weight: 800; z-index: 9; animation: hintpulse 1s infinite; }
 a.btn { text-decoration: none; color: inherit; }
@@ -1444,6 +1454,8 @@ svg.chispa { overflow: visible; }
   body.a11y-text .shop-grid, body.a11y-text .album-row, body.a11y-text .worlds, body.a11y-text .levels, body.a11y-text .badge-grid, body.a11y-text .fam-cards { --ts: 1; font-size: 16px; }
   /* the notebook's top (tabs, the stars card, short notes) leaves the room to the cards */
   body.a11y-text .screen.notebook > .tabs, body.a11y-text .shop-top, body.a11y-text .album-count, body.a11y-text .fair-note { --ts: 1; font-size: 16px; }
+  body.a11y-text .gi-strip { --ts: 1; }
+  body.a11y-text .weekly-card .wtopic { -webkit-line-clamp: 2; }
   /* empty lists (no levels yet): less air around the message */
   body.a11y-text .emptybox { padding: 16px 24px; }
   body.a11y-text .emptybox .mascot svg { width: 72px; height: 72px; }
@@ -1569,3 +1581,15 @@ svg.chispa { overflow: visible; }
 .holiday-lv .hl-t { font-family: var(--font-display); font-weight: 800; font-size: 15px; line-height: 1.15; }
 .holiday-lv.done { background: #fff7d6; }
 @media (max-height: 430px) { .holiday-lv img { max-height: 30vh; width: auto; max-width: 100%; } .holiday-lv .hl-t { font-size: 13px; } }
+
+/* the weekly challenge's line changes every week: never more than three lines (two on short screens),
+   so a long one doesn't push the card into the pager's arrows */
+.weekly-card .wtopic { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+@media (max-height: 430px) { .weekly-card .wtopic { -webkit-line-clamp: 2; } }
+@media (max-height: 380px) { .weekly-card .wtopic { display: none; } }
+/* short screens: the story strip as slim as it was before it became a button (the cards need the room) */
+@media (max-height: 430px) {
+  button.gi-strip { padding: 0 4px; line-height: 1; }
+  .gi-story { padding: 0 6px 0 3px; border-width: 2px; box-shadow: none; line-height: 1.1; }
+  .gi-story .uic { width: 16px; height: 16px; }
+}

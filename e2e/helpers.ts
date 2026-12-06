@@ -26,6 +26,8 @@ export async function seed(page: Page, save: Save | null) {
     if (sessionStorage.getItem('e2e.seeded')) return;
     sessionStorage.setItem('e2e.seeded', '1');
     sessionStorage.setItem('chispa.intro', '1');
+    // the holiday season (src/season.ts) changes screens in December: off unless a test asks for it (?fiestas=1)
+    if (!new URLSearchParams(location.search).has('fiestas')) sessionStorage.setItem('taller.fiestas', '0');
     localStorage.clear();
     // a backup reminder was just shown on this device: it doesn't cover the screens under test
     localStorage.setItem('chispa.device.v1', JSON.stringify({ backupAskAt: Date.now() }));

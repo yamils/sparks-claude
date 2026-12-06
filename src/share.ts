@@ -1,5 +1,6 @@
 import { BALL_LAB, CATALOG } from './core/catalog';
 import type { CustomLevel, Placement } from './core/types';
+import { isNameCode, randomNameCode } from './levelNames';
 
 const PREFIX = 'CHISPA1:';
 
@@ -10,7 +11,8 @@ const b64 = {
 
 /** Turns a custom level into a short text code that can be pasted anywhere. */
 export function encodeLevel(c: CustomLevel) {
-  const body = { n: c.name, g: c.goals, p: c.parts.map(({ t, x, y, a, w, f, off, x2, y2, px, py, wt, bo }) => ({ t, x, y, a, w, f, off, x2, y2, px, py, wt, bo })), i: c.inventory, gr: c.gravity, ai: c.air };
+  // only a name made of the game's own words travels (src/levelNames.ts): never anything typed
+  const body = { n: isNameCode(c.name) ? c.name : randomNameCode(), g: c.goals, p: c.parts.map(({ t, x, y, a, w, f, off, x2, y2, px, py, wt, bo }) => ({ t, x, y, a, w, f, off, x2, y2, px, py, wt, bo })), i: c.inventory, gr: c.gravity, ai: c.air };
   return PREFIX + b64.enc(JSON.stringify(body));
 }
 
@@ -51,7 +53,7 @@ export function decodeLevel(code: string): CustomLevel | null {
     for (const [k, v] of Object.entries(o.i ?? {})) if (Object.prototype.hasOwnProperty.call(CATALOG, k) && Number.isFinite(v)) inventory[k as keyof typeof CATALOG] = Math.max(0, Math.min(9, Number(v)));
     return {
       id: `c${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`,
-      name: String(o.n ?? 'Nivel').slice(0, 40), goals, parts, inventory,
+      name: isNameCode(o.n) ? o.n : randomNameCode(), goals, parts, inventory,
       gravity: Number.isFinite(o.gr) ? Math.max(0, Math.min(3, o.gr)) : undefined,
       air: Number.isFinite(o.ai) ? Math.max(0, Math.min(3, o.ai)) : undefined,
       updated: Date.now(),
