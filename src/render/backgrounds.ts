@@ -856,6 +856,8 @@ function mine(c: C, rnd: Rnd) {
   c.fillStyle = vfill(c, 330, 720, [[0, '#a5789a'], [1, '#d9a184']]);
   c.beginPath(); c.roundRect(520, 340, 240, 380, [120, 120, 0, 0]); c.fill();
   glow(c, 640, 520, 140, '#ffd28a', 0.45);
+  // where the singing crystal floats (lowpolyScene.ts)
+  glow(c, 640, 236, 150, '#8e7dff', 0.25);
   // a tiny far lantern and the rails running in
   c.fillStyle = '#ffe3a3'; c.beginPath(); c.arc(640, 420, 6, 0, TAU); c.fill();
   c.strokeStyle = 'rgba(80,56,80,.45)'; c.lineWidth = 3;
@@ -961,8 +963,8 @@ function space(c: C, rnd: Rnd) {
   // a shooting star
   const sg = c.createLinearGradient(880, 60, 1000, 110); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(1, 'rgba(255,255,255,.8)');
   c.strokeStyle = sg; c.lineWidth = 3; c.lineCap = 'round'; c.beginPath(); c.moveTo(860, 50); c.lineTo(1000, 110); c.stroke();
-  // ringed planet
-  planet(c, 210, 170, 50);
+  // the ringed planet itself turns in front of this glow (lowpolyScene.ts)
+  glow(c, 210, 170, 120, '#f6bd60', 0.18);
   // crescent moon
   glow(c, 1110, 120, 110, '#fff6d6', 0.25);
   moon(c, 1110, 120, 42);
@@ -991,27 +993,6 @@ function moon(c: C, x: number, y: number, r: number) {
   m.globalCompositeOperation = 'destination-out';
   m.beginPath(); m.arc(cx + r * 0.5, cy - r * 0.38, r * 0.92, 0, TAU); m.fill();
   c.drawImage(cv, x - sz / 2, y - sz / 2, sz, sz);
-}
-function planet(c: C, x: number, y: number, r: number) {
-  const ring = (front: boolean) => {
-    c.save(); c.translate(x, y); c.rotate(-0.35);
-    c.lineWidth = 9; c.strokeStyle = '#ffe1b0';
-    c.beginPath(); c.ellipse(0, 0, r * 1.8, r * 0.42, 0, front ? 0 : Math.PI, front ? Math.PI : TAU); c.stroke();
-    c.lineWidth = 3; c.strokeStyle = 'rgba(45,35,71,.55)';
-    c.beginPath(); c.ellipse(0, 0, r * 1.8 + 5, r * 0.42 + 5, 0, front ? 0 : Math.PI, front ? Math.PI : TAU); c.stroke();
-    c.restore();
-  };
-  glow(c, x, y, r * 2.4, '#f6bd60', 0.18);
-  ring(false);
-  c.fillStyle = '#e48a56'; c.beginPath(); c.arc(x + 4, y + 4, r, 0, TAU); c.fill();
-  c.fillStyle = '#f6bd60'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
-  c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
-  c.fillStyle = '#efa45a'; c.fillRect(x - r, y - 12, r * 2, 9); c.fillRect(x - r, y + 14, r * 2, 6);
-  c.fillStyle = '#e48a56'; c.beginPath(); c.arc(x + r * 0.55, y + r * 0.55, r * 0.95, 0, TAU); c.arc(x + r * 0.2, y + r * 0.2, r * 1.02, 0, TAU, true); c.fill('evenodd');
-  c.restore();
-  c.lineWidth = 3.5; c.strokeStyle = 'rgba(45,35,71,.6)'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.ellipse(x - r * 0.42, y - r * 0.5, r * 0.22, r * 0.12, -0.6, 0, TAU); c.fill();
-  ring(true);
 }
 function observatory(c: C, x: number, base: number) {
   const col = '#5b6f99', sh = '#4a5c86', line = '#1a2a4f';
@@ -1191,24 +1172,6 @@ function starfield(c: C, rnd: Rnd, n: number, maxY: number) {
   }
   for (let i = 0; i < 8; i++) twinkle(c, rnd() * W, 20 + rnd() * maxY * 0.8, 4 + rnd() * 4, i % 3 ? 'rgba(255,255,255,.85)' : 'rgba(255,214,102,.8)');
 }
-/** our planet, seen from far away: oceans, two continents, clouds and the lit side */
-function earth(c: C, x: number, y: number, r: number) {
-  glow(c, x, y, r * 1.7, '#7ec8ff', 0.22);
-  c.fillStyle = '#1d5fa8'; c.beginPath(); c.arc(x + r * 0.08, y + r * 0.08, r, 0, TAU); c.fill();
-  c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
-  c.fillStyle = '#3a8fe0'; c.fillRect(x - r, y - r, r * 2, r * 2);
-  c.fillStyle = '#6cc26a';
-  c.beginPath(); c.ellipse(x - r * 0.35, y - r * 0.15, r * 0.32, r * 0.5, 0.4, 0, TAU); c.fill();
-  c.beginPath(); c.ellipse(x + r * 0.4, y + r * 0.25, r * 0.28, r * 0.22, -0.3, 0, TAU); c.fill();
-  c.fillStyle = 'rgba(255,255,255,.8)';
-  c.beginPath(); c.ellipse(x - r * 0.1, y - r * 0.55, r * 0.5, r * 0.09, -0.2, 0, TAU); c.fill();
-  c.beginPath(); c.ellipse(x + r * 0.15, y + r * 0.6, r * 0.45, r * 0.08, 0.15, 0, TAU); c.fill();
-  // night side
-  c.fillStyle = 'rgba(8,16,40,.45)'; c.beginPath(); c.arc(x + r * 0.55, y + r * 0.45, r * 1.05, 0, TAU); c.fill();
-  c.restore();
-  c.lineWidth = 3; c.strokeStyle = 'rgba(45,35,71,.6)'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(x - r * 0.45, y - r * 0.5, r * 0.2, r * 0.1, -0.6, 0, TAU); c.fill();
-}
 function crater(c: C, x: number, y: number, rx: number, base: string) {
   const ry = rx * 0.32;
   c.fillStyle = mix(base, INK, 0.22); c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fill();
@@ -1221,7 +1184,8 @@ function onMoon(c: C, rnd: Rnd) {
   c.fillStyle = vfill(c, 0, FY, [[0, '#070b1e'], [0.6, '#141c3c'], [1, '#232c52']]);
   c.fillRect(0, 0, W, H);
   starfield(c, rnd, 170, 560);
-  earth(c, 1050, 150, 64);
+  // the Earth itself turns in front of this glow (lowpolyScene.ts)
+  glow(c, 1050, 150, 112, '#7ec8ff', 0.22);
   // a far lunar lander on the hills
   hills(c, 600, 80, rnd, 320, '#7d7b86', '#6a6874', '#9a98a3', null);
   const lx = 300, ly = 560;
@@ -1247,27 +1211,7 @@ function onJupiter(c: C, rnd: Rnd) {
   // the giant itself, huge in the sky: cream and brown bands and the Great Red Spot
   const x = 1010, y = 210, r = 250;
   glow(c, x, y, r * 1.35, '#f3c98b', 0.2);
-  c.fillStyle = '#a8673f'; c.beginPath(); c.arc(x + 8, y + 8, r, 0, TAU); c.fill();
-  c.save(); c.beginPath(); c.arc(x, y, r, 0, TAU); c.clip();
-  const bands = ['#f4e3c3', '#e2b07a', '#f7ead2', '#c98552', '#f0d8b0', '#d99b63', '#f6e5c8', '#b9774a', '#efd3a8', '#d28f5a'];
-  const bh = (r * 2) / bands.length;
-  bands.forEach((col, i) => {
-    c.fillStyle = col;
-    const y0 = y - r + i * bh;
-    c.beginPath(); c.moveTo(x - r, y0);
-    for (let k = 0; k <= 8; k++) c.lineTo(x - r + (k * r) / 4, y0 + Math.sin(k * 1.3 + i) * 5);
-    c.lineTo(x + r, y0 + bh + 6); c.lineTo(x - r, y0 + bh + 6); c.closePath(); c.fill();
-  });
-  // the Great Red Spot
-  c.save(); c.translate(x - 70, y + 85); c.scale(1, 0.55);
-  c.fillStyle = '#c2553a'; c.beginPath(); c.arc(0, 0, 44, 0, TAU); c.fill();
-  c.strokeStyle = '#e88a62'; c.lineWidth = 7; c.beginPath(); c.arc(0, 0, 30, 0.4, 5.2); c.stroke();
-  c.restore();
-  // the night side
-  c.fillStyle = 'rgba(14,10,34,.5)'; c.beginPath(); c.arc(x + r * 0.5, y + r * 0.35, r * 1.02, 0, TAU); c.fill();
-  c.restore();
-  c.lineWidth = 3.5; c.strokeStyle = 'rgba(45,35,71,.65)'; c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
-  c.fillStyle = 'rgba(255,255,255,.45)'; c.beginPath(); c.ellipse(x - r * 0.5, y - r * 0.55, r * 0.18, r * 0.07, -0.7, 0, TAU); c.fill();
+  // the planet itself turns in front of this glow (lowpolyScene.ts)
   // three of its moons
   const moonDot = (mx: number, my: number, mr: number, col: string) => { c.fillStyle = col; c.beginPath(); c.arc(mx, my, mr, 0, TAU); c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(45,35,71,.55)'; c.stroke(); };
   moonDot(640, 120, 14, '#e6d38a'); moonDot(720, 330, 9, '#d6dbe6'); moonDot(470, 230, 7, '#b9a48a');
@@ -1286,8 +1230,7 @@ function onMars(c: C, rnd: Rnd) {
   glow(c, 260, 130, 120, '#fff4dc', 0.45);
   c.fillStyle = '#fff6e4'; c.beginPath(); c.arc(260, 130, 26, 0, TAU); c.fill();
   c.fillStyle = '#7ec8ff'; c.beginPath(); c.arc(1030, 110, 4, 0, TAU); c.fill(); glow(c, 1030, 110, 16, '#7ec8ff', 0.5);
-  // two tiny moons
-  c.fillStyle = 'rgba(120,90,80,.8)'; c.beginPath(); c.ellipse(760, 90, 9, 6, 0.4, 0, TAU); c.fill(); c.beginPath(); c.ellipse(900, 180, 5, 4, 0, 0, TAU); c.fill();
+  // its two little moons tumble in front of this sky (lowpolyScene.ts)
   // mesas far away
   c.fillStyle = '#c4785a';
   for (const [x, w, h] of [[120, 220, 90], [520, 160, 60], [980, 260, 110]] as const) {
@@ -1313,7 +1256,8 @@ function inOrbit(c: C, rnd: Rnd) {
   c.fillStyle = vfill(c, 0, FY, [[0, '#03061a'], [1, '#0c1638']]);
   c.fillRect(0, 0, W, H);
   starfield(c, rnd, 220, 520);
-  // the sun's glare at the edge
+  // the Moon (lowpolyScene.ts) and the sun's glare at the edge
+  glow(c, 990, 140, 80, '#e9e7f2', 0.16);
   glow(c, 1240, 60, 260, '#fff2c2', 0.35);
   // the Earth's curve filling the bottom, with its thin blue air
   const R = 1400, cx = W * 0.45, cy = FY + R - 170;

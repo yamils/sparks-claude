@@ -7,6 +7,7 @@ import { INK, bolt, deg, drawBelt, drawCable, drawCord, drawPart, drawSeesaw, dr
 import { POWERED_DEVICES, beltWheel, cableCurve, linkPoints, resolveLink } from '../core/links';
 import { mulberry } from './renderer.math';
 import { alpha, frameTile, mix, paintBackground, paintGround } from './backgrounds';
+import { drawLowPoly, LOWPOLY } from './lowpolyScene';
 import { getLang } from '../i18n';
 import { clampView, homeView, isZoomed, viewXform, type Fit, type View } from './view';
 
@@ -95,6 +96,8 @@ export class Renderer {
   private particles: Particle[] = [];
   /** a holiday level: a string of coloured lights across the top of the board */
   holiday = false;
+  /** when this board opened: the low-poly planets assemble from flying triangles (lowpolyScene.ts) */
+  private bornAt = performance.now();
   /** parts just put on the board: when (ms), for the little drop and squash (see land()) */
   private lands = new Map<Placement, number>();
   private trails = new Map<number, { x: number; y: number }[]>();
@@ -246,6 +249,13 @@ export class Renderer {
     c.rect(0, -400, BOARD_W, BOARD_H + 400);
     c.clip();
 
+    // planets that turn, the mine's crystal, the lab's wireframe: drawn over the painted background
+    const deco = (THEMES[this.theme] ?? THEMES[0]).deco;
+    if (LOWPOLY.has(deco)) {
+      const still = renderPrefs.calm || !!ov.thumb;
+      const build = still ? 1 : Math.min(1, Math.max(0, (performance.now() - this.bornAt - 250) / 1500));
+      drawLowPoly(c, deco, still ? 0 : t, build, renderPrefs.lite);
+    }
     if (ov.grid && !running) this.drawGrid();
     if (!renderPrefs.calm && !ov.thumb) this.drawAmbient(t);
     // the holiday season (src/season.ts): snow falling and settled on the ground (not in space)
