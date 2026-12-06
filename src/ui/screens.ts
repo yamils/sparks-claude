@@ -6,6 +6,7 @@ import type { UiIcon } from './uiIcons';
 import { audio } from '../audio';
 import { renderPrefs } from '../render/prefs';
 import { ft } from './featureText';
+import { inkOn } from './contrast';
 import { holidaySeason } from '../season';
 import type { CustomLevel, LevelData } from '../core/types';
 import type { GameView } from '../game';
@@ -615,7 +616,7 @@ let hostTurn = 0;
 function heroCard(next: LevelMeta | typeof TUTORIAL | null) {
   const art = (lv: LevelData | string) => h('span', { class: 'hero-art' }, levelThumb(lv, 260), h('span', { class: 'hero-play', html: icon('play') }));
   if (next === TUTORIAL) {
-    return h('button', { class: 'hero tutorial', onclick: () => playTutorial(), 'aria-label': `${T('play')}: ${T('tutorial')}` },
+    return h('button', { class: 'hero tutorial', onclick: () => playTutorial() },
       art(TUTORIAL),
       h('span', { class: 'hero-body' },
         h('span', { class: 'hero-kicker' }, `🎓 ${T('tutorial')}`),
@@ -623,7 +624,7 @@ function heroCard(next: LevelMeta | typeof TUTORIAL | null) {
         h('span', { class: 'hero-level' }, T('heroTutorial'))));
   }
   if (!next) {
-    return h('button', { class: 'hero', onclick: () => worldsScreen(), 'aria-label': T('worlds') },
+    return h('button', { class: 'hero', onclick: () => worldsScreen() },
       art(LEVEL_META[LEVEL_META.length - 1].id),
       h('span', { class: 'hero-body' },
         h('span', { class: 'hero-kicker' }, uic('trophy'), ` ${T('allDone')}`),
@@ -631,7 +632,7 @@ function heroCard(next: LevelMeta | typeof TUTORIAL | null) {
         h('span', { class: 'hero-level' }, T('allDoneSub'))));
   }
   const w = WORLDS.find((x) => x.n === next.world);
-  return h('button', { class: 'hero', style: { '--wc': w?.color ?? '#7bc96f' }, onclick: () => void playId(next.id), 'aria-label': `${T('continue')}: ${levelLabel(next)} ${L(next.title)}` },
+  return h('button', { class: 'hero', style: { '--wc': w?.color ?? '#7bc96f' }, onclick: () => void playId(next.id) },
     art(next.id),
     h('span', { class: 'hero-body' },
       h('span', { class: 'hero-kicker' }, `${w?.emoji ?? ''} ${L(w?.name)}`),
@@ -668,7 +669,7 @@ export function titleScreen() {
   const sparkles = h('div', { class: 'sparkles', 'aria-hidden': 'true' },
     ...Array.from({ length: 10 }, (_, i) => h('span', { style: { left: `${45 + ((i * 71) % 55)}%`, animationDelay: `${(i * 0.7) % 6}s`, animationDuration: `${6 + (i % 4)}s` } })));
   const tile = (ic: UiIcon, label: string, onclick: () => void, dot?: HTMLElement | null) =>
-    h('button', { class: `tile tile-${ic}`, onclick, 'aria-label': label }, h('span', { class: 'tile-ic' }, uic(ic), dot ?? null), h('span', { class: 'tile-lb' }, label));
+    h('button', { class: `tile tile-${ic}`, onclick }, h('span', { class: 'tile-ic' }, uic(ic), dot ?? null), h('span', { class: 'tile-lb' }, label));
 
   // Chispa, the host: a line picked from the player's state; tapping changes mood and line
   const lines = hostLines(next);
@@ -883,7 +884,7 @@ export function worldsScreen() {
   const total = LEVEL_META.length * 3;
   const got = LEVEL_META.reduce((a, l) => a + (store().stars[l.id] ?? 0), 0);
   const grid = h('div', { class: 'worlds' });
-  grid.append(h('button', { class: `world tutorial-card ${store().tutorialDone ? 'done' : 'next'}`, style: { '--wc': '#ffb703' }, onclick: () => playTutorial() },
+  grid.append(h('button', { class: `world tutorial-card ink ${store().tutorialDone ? 'done' : 'next'}`, style: { '--wc': '#ffb703' }, onclick: () => playTutorial() },
     h('div', { class: 'wart' }, levelThumb(TUTORIAL, 300)),
     h('div', { class: 'wbody' },
       h('div', { class: 'wnum' }, `🎓 ${T('tutorial')}`),
@@ -907,7 +908,7 @@ export function worldsScreen() {
       if (open) levelsScreen(w.n);
       else toast(personalize(store().tutorialDone ? T('locked') : T('tutorialFirst')));
     };
-    const card = h('button', { class: `world ${open ? '' : 'locked'} ${opening ? 'unlocking' : ''} ${w.challenge ? 'challenge' : ''}`, style: { '--wc': w.color }, onclick: tap },
+    const card = h('button', { class: `world ${open ? '' : 'locked'} ${opening ? 'unlocking' : ''} ${w.challenge ? 'challenge' : ''} ${inkOn(w.color) ? 'ink' : ''}`, style: { '--wc': w.color }, onclick: tap },
       h('div', { class: 'wart' }, levelThumb(levels[levels.length - 1].id, 300), open && !opening ? null : h('div', { class: 'wlock' }, uic('lock'),
         ...(opening ? Array.from({ length: 10 }, (_, i) => h('i', { class: 'wl-spark', style: { '--a': `${i * 36}deg` } })) : []))),
       h('div', { class: 'wbody' },
@@ -949,7 +950,7 @@ export function worldsScreen() {
 export function topbar(title: string, back: () => void, right?: HTMLElement) {
   return h('header', { class: 'topbar' },
     h('button', { class: 'btn icon round', 'aria-label': T('back'), html: icon('back'), onclick: back }),
-    h('h2', {}, title),
+    h('h1', {}, title),
     right ?? h('span', {}));
 }
 

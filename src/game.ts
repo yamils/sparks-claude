@@ -256,7 +256,7 @@ export class GameView {
     const header = h('header', { class: 'gamebar' },
       h('button', { class: 'btn icon round', 'aria-label': T('back'), html: icon('back'), onclick: () => this.exit() }),
       h('div', { class: 'gtitle' },
-        h('div', { class: 'gname' }, o.title ?? L(lv.title)),
+        h('h1', { class: 'gname' }, o.title ?? L(lv.title)),
         this.goalsEl),
       o.headerExtra ?? null,
       // (wrapped so the compact phone layout can move them together; display: contents otherwise)
@@ -295,7 +295,7 @@ export class GameView {
     this.stageEl = stage;
     if (this.duo) stage.append(this.duo);
     // upright phones get the "turn your phone" card from src/ui/rotate.ts (on every screen)
-    this.el = h('div', { class: `game mode-${o.mode}` }, header, stage, h('footer', { class: 'gamefoot' }, this.toolWrap, controls));
+    this.el = h('main', { class: `game mode-${o.mode}` }, header, stage, h('footer', { class: 'gamefoot' }, this.toolWrap, controls));
 
     this.bindPointer(stage);
     this.ro = new ResizeObserver(() => { this.r.resize(); this.placeActionBar(); this.placeViewCtl(); this.updateMore(); if (this.o.coach) this.placeCoach(); });
@@ -879,7 +879,8 @@ export class GameView {
     if (types.length === 0) this.toolbox.append(h('div', { class: 'empty' }, '—'));
     for (const t of types) {
       const left = this.inventoryLeft(t);
-      const item = h('button', { class: `tool ${left <= 0 ? 'used' : ''}`, 'data-t': t, 'aria-label': L(CATALOG[t].name), title: L(CATALOG[t].name) },
+      // its name for screen readers starts with what the tile shows (short name and how many are left)
+      const item = h('button', { class: `tool ${left <= 0 ? 'used' : ''}`, 'data-t': t, 'aria-label': `${L(CATALOG[t].short)}${Number.isFinite(left) ? ` ${left}` : ''} · ${L(CATALOG[t].name)}`, title: L(CATALOG[t].name) },
         partIcon(t, 48),
         h('span', { class: 'tlabel' }, L(CATALOG[t].short)),
         Number.isFinite(left) ? h('span', { class: 'count' }, String(left)) : null);

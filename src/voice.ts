@@ -1,5 +1,6 @@
 import { getLang } from './i18n';
 import { store } from './storage';
+import { audio } from './audio';
 
 /**
  * Chispa's voice: the device's own speech synthesis (works offline, nothing is
@@ -49,10 +50,13 @@ export function speak(text: string, force = false) {
   if (v) u.voice = v;
   u.rate = 1;
   u.pitch = 1.25; // a little higher: Chispa is a small robot
+  // the music steps back while Chispa talks, so the words come through
+  u.onstart = () => audio.duck(true);
+  u.onend = u.onerror = () => audio.duck(false);
   synth.speak(u);
 }
 
-export function stopSpeaking() { synth?.cancel(); }
+export function stopSpeaking() { synth?.cancel(); audio.duck(false); }
 
 // Chispa stops talking as soon as the player leaves the app
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden) stopSpeaking(); });

@@ -6,14 +6,14 @@ import { SEED, open, settle } from './helpers';
 // reader can't name, for example); the rest is printed so it can be worked through. Rules left out:
 // 'region' (a game screen is not a document), 'meta-viewport' (pinch-zoom is the board's own
 // gesture, so the page itself doesn't zoom).
-test('axe: no critical problems on the main screens', async ({ page }) => {
+test('axe: no serious or critical problems on the main screens', async ({ page }) => {
   const critical: string[] = [];
   const scan = async (name: string) => {
     await settle(page);
     const r = await new AxeBuilder({ page }).disableRules(['region', 'meta-viewport']).analyze();
     for (const v of r.violations) {
       console.log(`[${name}] ${v.impact} ${v.id}: ${v.help} (${v.nodes.length}) e.g. ${v.nodes[0]?.target.join(' ')}`);
-      if (v.impact === 'critical') critical.push(`${name}: ${v.id} ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
+      if (v.impact === 'critical' || v.impact === 'serious') critical.push(`${name}: ${v.id} ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
     }
   };
   await open(page, SEED());

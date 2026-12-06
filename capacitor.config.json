@@ -2,6 +2,16 @@
   "appId": "com.tallerdeyamil.app",
   "appName": "El Taller de Yamil",
   "webDir": "dist",
-  "android": { "backgroundColor": "#fff3dc" },
-  "plugins": { "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#fff3dc" } }
+  "android": {
+    "backgroundColor": "#fff3dc"
+  },
+  "ios": {
+    "backgroundColor": "#fff3dc"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#fff3dc"
+    }
+  }
 }

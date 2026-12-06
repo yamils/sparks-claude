@@ -1,6 +1,7 @@
 import { sceneArt } from '../storyArt';
 import { ACHIEVEMENTS, RANKS, checkAchievements, rank, xp } from '../achievements';
 import { uic } from './uiIcons';
+import { inkOn } from './contrast';
 import { COLORS, SHOP, TIER_REWARD, SKIN_PARTS, badgeStars, buy, equip, isAvailable, isEquipped, isOwned, levelStars, wallet, type ShopItem } from '../shop';
 import { CATALOG } from '../core/catalog';
 import type { PartType, Placement } from '../core/types';
@@ -30,7 +31,7 @@ export function notebookScreen(mount: (el: HTMLElement) => void, back: () => voi
   const r = rank();
   const header = h('header', { class: 'topbar' },
     h('button', { class: 'btn icon round', 'aria-label': T('back'), html: '‹', onclick: back }),
-    h('h2', { class: 'with-uic' }, uic('notebook'), T('notebook')),
+    h('h1', { class: 'with-uic' }, uic('notebook'), T('notebook')),
     h('div', { class: 'chips-right' },
       h('div', { class: 'rankchip', title: T('inventorRank') }, `${r.icon} ${L(r.name)}`)));
   const tabs = h('nav', { class: 'tabs', role: 'tablist' },
@@ -45,7 +46,7 @@ export function shopScreen(mount: (el: HTMLElement) => void, back: () => void) {
   checkAchievements(true);
   const header = h('header', { class: 'topbar' },
     h('button', { class: 'btn icon round', 'aria-label': T('back'), html: '‹', onclick: back }),
-    h('h2', { class: 'with-uic' }, uic('shop'), T('shop')),
+    h('h1', { class: 'with-uic' }, uic('shop'), T('shop')),
     h('div', { class: 'chips-right' },
       h('div', { class: 'rankchip walletchip', title: T('wallet'), html: `${icon('star')} ${wallet()}` })));
   mount(h('main', { class: 'screen notebook shop-screen' }, header, shopTab(() => shopScreen(mount, back))));
@@ -55,7 +56,7 @@ export function shopScreen(mount: (el: HTMLElement) => void, back: () => void) {
 export function storyScreen(mount: (el: HTMLElement) => void, back: () => void) {
   const header = h('header', { class: 'topbar' },
     h('button', { class: 'btn icon round', 'aria-label': T('back'), html: '‹', onclick: back }),
-    h('h2', { class: 'with-uic' }, uic('scroll'), T('story')),
+    h('h1', { class: 'with-uic' }, uic('scroll'), T('story')),
     h('span', {}));
   mount(h('main', { class: 'screen notebook story-screen' }, header, storyTab()));
 }
@@ -75,7 +76,7 @@ function experimentsTab(refresh: () => void) {
       const isNew = open && !s.seen[`x:${lv.id}`];
       const label = `${w.n}-${i + 1}`;
       row.append(open
-        ? h('button', { class: `xcard ${isNew ? 'new' : ''} ${s.tried[lv.id] ? 'tried' : ''}`, style: { '--wc': w.color }, onclick: () => openExperiment(lv.id, refresh) },
+        ? h('button', { class: `xcard ${isNew ? 'new' : ''} ${s.tried[lv.id] ? 'tried' : ''} ${inkOn(w.color) ? 'ink' : ''}`, style: { '--wc': w.color }, onclick: () => openExperiment(lv.id, refresh) },
             isNew ? h('span', { class: 'ribbon' }, T('newBadge')) : null,
             h('span', { class: 'xnum' }, label),
             h('span', { class: 'xicon' }, s.tried[lv.id] ? '✅' : '🧪'),
@@ -83,7 +84,7 @@ function experimentsTab(refresh: () => void) {
         : h('div', { class: 'xcard locked', title: T('winToReveal', { l: label }) },
             h('span', { class: 'xnum' }, label), h('span', { class: 'xicon' }, '❓'), h('span', { class: 'xtitle' }, T('winToReveal', { l: label }))));
     });
-    sections.push(h('section', { class: 'album-sec' }, h('h3', { class: 'album-world' }, `${w.emoji} ${L(w.name)}`), row));
+    sections.push(h('section', { class: 'album-sec' }, h('h2', { class: 'album-world' }, `${w.emoji} ${L(w.name)}`), row));
   }
   const firstNew = Math.max(0, WORLDS.findIndex((w) => levelsOfWorld(w.n).some((l) => (s.stars[l.id] ?? 0) > 0 && !s.seen[`x:${l.id}`])));
   wrap.append(pager(sections, 'album-pages', { startAt: firstNew }));
@@ -148,7 +149,7 @@ function badgesTab() {
     h('div', { class: 'rank-icon' }, r.icon),
     h('div', { class: 'rank-body' },
       h('div', { class: 'tag' }, T('inventorRank')),
-      h('h3', {}, L(r.name)),
+      h('h2', {}, L(r.name)),
       h('div', { class: 'bar wide' }, h('i', { style: { width: `${Math.round(r.frac * 100)}%` } })),
       h('small', {}, r.next ? T('xpToNext', { x: String(x), n: String(r.next.xp), r: L(r.next.name) }) : T('xpMax', { x: String(x) }))),
     h('div', { class: 'rank-steps' }, ...RANKS.map((rk, i) => h('span', { class: i <= r.i ? 'on' : '', title: L(rk.name) }, rk.icon)))));

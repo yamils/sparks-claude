@@ -5,6 +5,9 @@ import { type NoteEv, type ThemeDef, type Voice, barSec, beatSec, composeBar, mi
  * All sound is synthesized with WebAudio: no audio files to license, tiny
  * download, works offline.
  */
+/** the music's level (the sounds are louder; it ducks under Chispa's voice) */
+const MUSIC_VOL = 0.16;
+
 class Audio {
   ctx?: AudioContext;
   master?: GainNode;
@@ -31,9 +34,13 @@ class Audio {
       this.ctx = new AC();
       this.master = this.ctx.createGain();
       this.master.gain.value = 0.7;
-      this.master.connect(this.ctx.destination);
+      // a soft limiter at the end: a long chain reaction (dozens of clacks at once) never distorts
+      const limiter = this.ctx.createDynamicsCompressor();
+      limiter.threshold.value = -8; limiter.knee.value = 6; limiter.ratio.value = 12;
+      limiter.attack.value = 0.003; limiter.release.value = 0.25;
+      this.master.connect(limiter).connect(this.ctx.destination);
       this.musicGain = this.ctx.createGain();
-      this.musicGain.gain.value = 0.16;
+      this.musicGain.gain.value = MUSIC_VOL;
       this.musicGain.connect(this.master);
     }
     if (!this.away && this.ctx.state === 'suspended') void this.ctx.resume().catch(() => {});
@@ -102,18 +109,29 @@ class Audio {
     }
   }
 
+  /** music under Chispa's voice: down while she talks, back up gently after */
+  duck(on: boolean) {
+    if (!this.ctx || !this.musicGain) return;
+    const g = this.musicGain.gain, t = this.ctx.currentTime;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(on ? MUSIC_VOL * 0.35 : MUSIC_VOL, t + (on ? 0.25 : 0.8));
+  }
+
   hit(material: Material | undefined, power: number) {
     if (!this.soundOn) return;
+    // the same thump many times in a row sounds mechanical: each one a touch higher or lower
+    const tone = (f: number, d: number, o: Parameters<Audio['tone']>[2] = {}) => this.tone(f * (0.95 + Math.random() * 0.1), d, o);
     const v = Math.min(0.35, 0.04 + power * 0.025);
     switch (material) {
-      case 'rubber': this.tone(260 + power * 12, 0.16, { type: 'sine', vol: v, slide: 1.6 }); break;
-      case 'steel': this.tone(1400, 0.25, { type: 'triangle', vol: v * 0.6 }); this.tone(2100, 0.18, { vol: v * 0.3 }); this.noise(0.04, v, 3000); break;
-      case 'wood': this.noise(0.06, v * 1.6, 700, 2); this.tone(180, 0.06, { type: 'triangle', vol: v * 0.6 }); break;
-      case 'balloon': this.tone(140, 0.12, { vol: v * 0.8, slide: 1.3 }); break;
+      case 'rubber': tone(260 + power * 12, 0.16, { type: 'sine', vol: v, slide: 1.6 }); break;
+      case 'steel': tone(1400, 0.25, { type: 'triangle', vol: v * 0.6 }); tone(2100, 0.18, { vol: v * 0.3 }); this.noise(0.04, v, 3000); break;
+      case 'wood': this.noise(0.06, v * 1.6, 700, 2); tone(180, 0.06, { type: 'triangle', vol: v * 0.6 }); break;
+      case 'balloon': tone(140, 0.12, { vol: v * 0.8, slide: 1.3 }); break;
       case 'plant': this.noise(0.05, v, 1500, 3); break;
-      case 'fur': this.tone(170, 0.08, { type: 'sine', vol: v * 0.7, slide: 0.7 }); break;
-      case 'glass': this.tone(1900, 0.12, { type: 'sine', vol: v * 0.5 }); this.tone(2850, 0.08, { type: 'sine', vol: v * 0.25 }); break;
-      case 'water': this.tone(700, 0.06, { type: 'sine', vol: v * 0.4, slide: 1.8 }); break;
+      case 'fur': tone(170, 0.08, { type: 'sine', vol: v * 0.7, slide: 0.7 }); break;
+      case 'glass': tone(1900, 0.12, { type: 'sine', vol: v * 0.5 }); tone(2850, 0.08, { type: 'sine', vol: v * 0.25 }); break;
+      case 'water': tone(700, 0.06, { type: 'sine', vol: v * 0.4, slide: 1.8 }); break;
       default: this.noise(0.05, v * 1.2, 500, 1.5);
     }
   }

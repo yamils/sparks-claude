@@ -78,7 +78,7 @@ textarea, input { -webkit-user-select: text; user-select: text; }
     var(--paper);
 }
 .topbar { display: flex; align-items: center; gap: 14px; margin: 0 auto 18px; max-width: 1100px; }
-.topbar h2 { flex: 1; margin: 0; font-size: 30px; }
+.topbar h1 { flex: 1; margin: 0; font-size: 30px; }
 .pill { background: var(--card); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 14px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; color: #e9a300; }
 .pill span { color: var(--gold); }
 
@@ -441,7 +441,7 @@ textarea, input { -webkit-user-select: text; user-select: text; }
 .rankcard { display: flex; gap: 16px; align-items: center; background: #fff; border: 4px solid var(--ink); border-radius: 22px; padding: 14px 18px; box-shadow: 0 5px 0 var(--ink); flex-wrap: wrap; }
 .rank-icon { font-size: 56px; }
 .rank-body { flex: 1; min-width: 220px; }
-.rank-body h3 { margin: 0 0 6px; font-size: 26px; }
+.rank-body h2, .rank-body h3 { margin: 0 0 6px; font-size: 26px; }
 .rank-body small { font-weight: 700; color: var(--muted); }
 .rank-steps { display: flex; gap: 6px; font-size: 24px; }
 .rank-steps span { filter: grayscale(1); opacity: .35; }
@@ -506,7 +506,7 @@ ul.compact li { margin: 3px 0; }
 @media (max-height: 560px) {
   .screen { padding-top: 8px; padding-bottom: 8px; }
   .topbar { margin-bottom: 6px; gap: 8px; }
-  .topbar h2 { font-size: 22px; }
+  .topbar h1 { font-size: 22px; }
   .topbar .btn.icon { width: 40px; min-width: 40px; min-height: 40px; }
   .wsub { margin: 0 0 4px; font-size: 15px; }
   .tabs { margin-bottom: 6px; }
@@ -527,7 +527,7 @@ ul.compact li { margin: 3px 0; }
   .bdesc { font-size: 12px; }
   .rankcard { padding: 6px 12px; gap: 10px; }
   .rank-icon { font-size: 34px; }
-  .rank-body h3 { font-size: 18px; margin-bottom: 2px; }
+  .rank-body h2, .rank-body h3 { font-size: 18px; margin-bottom: 2px; }
   .rank-steps { display: none; }
   .album-count { margin: 4px 0; font-size: 14px; }
   .fair-note { margin: 4px 0 0; font-size: 12px; }
@@ -536,7 +536,7 @@ ul.compact li { margin: 3px 0; }
 }
 @media (max-width: 560px) {
   .album-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .topbar h2 { font-size: 20px; }
+  .topbar h1 { font-size: 20px; }
   .rankchip { font-size: 13px; padding: 4px 10px; }
 }
 .pcount { font-weight: 800; min-width: 60px; text-align: center; }
@@ -1043,7 +1043,7 @@ body.a11y-cb .btn.danger { background: #d55e00; }
     justify-content: safe center; pointer-events: none; min-width: 0; overflow: hidden;
   }
   .mode-puzzle .gtitle > * { pointer-events: auto; }
-  .mode-puzzle .gname { display: none; }
+  .mode-puzzle .gname { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* centred while they fit; when they don't, they start at the left and slide (never hidden under the side columns) */
   .mode-puzzle .goals { flex: 0 1 auto; justify-content: safe center; padding: 0; min-width: 0; max-width: 100%; overflow-x: auto; }
   .mode-puzzle .goal { font-size: 12px; line-height: 18px; box-shadow: 0 2px 0 rgba(45, 35, 71, .35); }
@@ -1600,3 +1600,12 @@ svg.chispa { overflow: visible; }
 .duo-now { font-weight: 800; }
 @media (max-height: 430px) { .duo-score { font-size: 12px; padding: 2px 8px; } .duo-score small { display: none; } }
 .lang-select { height: 40px; border: 3px solid var(--ink); border-radius: 12px; padding: 0 10px; font: inherit; font-weight: 800; background: #fff; color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
+
+/* ---------------------------------------------------------------- contrast (axe, WCAG 2.2): light card colours get ink text */
+.world.ink .wbody, .xcard.ink { color: var(--ink); }
+.world.ink .wname { text-shadow: 0 2px 0 rgba(255, 255, 255, .35); }
+.world.ink .wtopic { background: rgba(255, 255, 255, .45); }
+.world.ink .wnum, .xcard.ink .xnum { opacity: 1; }
+.ribbon { background: #c9184a; }
+.shop-cats .chip.on, .shop-item.on .shop-state, .shop-item.owned .shop-state { color: var(--ink); }
+h1.gname { margin: 0; line-height: inherit; letter-spacing: inherit; }

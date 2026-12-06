@@ -157,10 +157,29 @@ function parse(raw: string | null): SaveData {
   return out;
 }
 
+/** the list of players; if it is damaged, it is rebuilt from the saves on this device (so no one's
+ *  progress is taken for player 1's and overwritten) */
+function readIndex(raw: string): { current: string; ids: string[] } {
+  try {
+    const o = JSON.parse(raw);
+    if (isObj(o) && Array.isArray(o.ids) && o.ids.length && o.ids.every((x: unknown) => typeof x === 'string') && typeof o.current === 'string' && o.ids.includes(o.current)) return { current: o.current, ids: o.ids };
+  } catch { /* rebuilt below */ }
+  const prefix = keyOf('');
+  const ids: string[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith(prefix) && !k.slice(prefix.length).includes('.')) ids.push(k.slice(prefix.length));
+  }
+  ids.sort();
+  const fixed = ids.length ? { current: ids[0], ids } : { current: 'p1', ids: ['p1'] };
+  try { localStorage.setItem(PLAYERS_KEY, JSON.stringify(fixed)); } catch { /* full */ }
+  return fixed;
+}
+
 export function load(): SaveData {
   try {
     const rawIndex = localStorage.getItem(PLAYERS_KEY);
-    if (rawIndex) index = JSON.parse(rawIndex);
+    if (rawIndex) index = readIndex(rawIndex);
     else {
       // first run with profiles: the existing save (if any) becomes player 1
       index = { current: 'p1', ids: ['p1'] };
@@ -168,11 +187,17 @@ export function load(): SaveData {
       if (legacy) localStorage.setItem(keyOf('p1'), legacy);
       localStorage.setItem(PLAYERS_KEY, JSON.stringify(index));
     }
-    const raw = localStorage.getItem(keyOf(index.current));
-    try { data = parse(raw); } catch {
-      // unreadable save (cut in half?): keep a copy aside before the next save replaces it
-      try { if (raw) localStorage.setItem(`${keyOf(index.current)}.corrupt`, raw); } catch { /* full */ }
-      data = defaults();
+    const key = keyOf(index.current);
+    const raw = localStorage.getItem(key);
+    try {
+      data = parse(raw);
+      // a good save: kept aside once per launch, to come back to if the next one gets damaged
+      if (raw) try { localStorage.setItem(`${key}.bak`, raw); } catch { /* full: never mind */ }
+    } catch {
+      // unreadable save (cut in half?): keep a copy aside before the next save replaces it, and
+      // come back to the last good one (from the previous launch) instead of starting from zero
+      try { if (raw) localStorage.setItem(`${key}.corrupt`, raw); } catch { /* full */ }
+      try { data = parse(localStorage.getItem(`${key}.bak`)); } catch { data = defaults(); }
     }
   } catch { /* private mode or blocked storage: play without saving */ }
   return data;
@@ -223,7 +248,7 @@ export function createPlayer() {
 export function deletePlayer(id: string) {
   if (index.ids.length <= 1) return;
   index.ids = index.ids.filter((x) => x !== id);
-  try { localStorage.removeItem(keyOf(id)); } catch { /* ignore */ }
+  try { for (const k of [keyOf(id), `${keyOf(id)}.bak`, `${keyOf(id)}.corrupt`]) localStorage.removeItem(k); } catch { /* ignore */ }
   if (index.current === id) switchPlayer(index.ids[0]);
   try { localStorage.setItem(PLAYERS_KEY, JSON.stringify(index)); } catch { /* ignore */ }
 }

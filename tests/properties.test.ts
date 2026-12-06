@@ -50,4 +50,20 @@ describe('physics stays sane', () => {
       }
     }), { numRuns: 60 });
   });
+
+  // tunnelling (the physics-tuning checklist): the fastest thing in the game (a rocket) reaches
+  // ~28 px per step; dropped from any height, even on Jupiter, a ball or a steel ball lands ON a plank
+  it('falling bodies never pass through a plank, whatever the gravity and the height', () => {
+    fc.assert(fc.property(
+      fc.constantFrom<PartType>('ball', 'steelball', 'crate'),
+      fc.integer({ min: 0, max: 560 }), fc.constantFrom(0.17, 1, 2.5), fc.integer({ min: 200, max: 1080 }),
+      (t, y0, gravity, x) => {
+        const plank: Placement = { t: 'plank', x, y: 680, w: 400, lock: true };
+        const sim = new Simulation({ parts: [plank, { t, x, y: y0 }], goals: [], gravity });
+        for (let i = 0; i < 480; i++) sim.step();
+        const body = sim.parts.find((p) => p.type === t)!;
+        expect(body.main.position.y, `${t} from y ${y0} at g ${gravity}`).toBeLessThan(680);
+      }), { numRuns: 60 });
+  });
 });
+
