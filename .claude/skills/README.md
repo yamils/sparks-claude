@@ -9,6 +9,7 @@ Commit `523eb36dee00ab9c4c1d7a5eff1406e49ea5bc10`, Apache-2.0 (`LICENSE-` y `NOT
 - `game-ui-ux`: escalado, zonas seguras, accesibilidad.
 - `audio-design`: buses, volumen, ducking, variación.
 - `save-systems`: guardado seguro y migraciones versionadas.
+- `create-game-assets`: dirección de arte (el estilo como contrato, familias coherentes, revisar cada pieza en su contexto). Sin sus scripts de Python: la referencia del juego es `docs/ESTILO.md`.
 
 Sus ejemplos de código son de Godot y Unity: se toman los principios y se aplican a matter-js y al DOM. El juego ya usa paso fijo (120 por segundo en `src/game.ts`), hit-stop, cámara lenta y guardado con saneamiento y versiones (`src/storage.ts`). Quedó afuera `level-design`, pensado para plataformas y mapas con llaves.
 

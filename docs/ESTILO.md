@@ -37,6 +37,14 @@ Cálido, pícaro, seguro y sorprendente. Para chicos desde los 7 años y para ju
 ## Fondos de mundos
 Capas de profundidad suaves (lejos más claro y menos saturado), el tercio inferior despejado para el piso de juego, sin personajes ni texto. Cada mundo tiene su ambiente: Patio (juego), Juguetería (asombro), Taller del Viento (aire), Fábrica (ritmo), Feria (ruido), Faro (mar), Laboratorio (experimento), Mina de Cristal (brillo), Observatorio (espacio), Torre del Reloj (precisión).
 
+## Sólidos low-poly (diciembre 2026)
+Planetas que giran en los niveles espaciales, el cristal que canta y los racimos de la Mina, el poliedro del Laboratorio (`src/render/lowpoly.ts`, `src/render/lowpolyScene.ts`). Siguen las mismas reglas que el resto:
+- **Luz** desde arriba a la izquierda; el lado oscuro va hacia una noche profunda (`#120a26`), nunca hacia el gris, para que el color no pierda su tono.
+- **Contorno** en tinta solo donde lo dibujaría una persona: la silueta y los quiebres entre caras, nunca la diagonal que parte una cara plana en dos triángulos. Planetas: un círculo de 3 px. Cristales: el color del cristal mezclado con tinta (62 %), 2,5–3 px.
+- **Familias**: un objeto nuevo en un fondo que ya tiene objetos parecidos se dibuja igual que ellos (los racimos de la Mina y el cristal que canta comparten forma, luz y contorno). Nada flota sin un apoyo o un origen visible (el cristal se eleva de una corona sobre el arco).
+- **Revisar en contexto**: cada pieza se aprueba en el fondo real, al tamaño del celular, quieta y en movimiento; una pieza linda sola que parece de otro juego se rehace.
+- **Movimiento** lento y en el cielo, lejos del tercio inferior; quieto con «reducir movimiento» y en miniaturas.
+
 ## Interfaz
 Botones grandes con sombra sólida de 8 px hacia abajo, tarjetas redondeadas, zonas táctiles de 48 px como mínimo y 16 px entre acciones. Estados: normal, pulsado y bloqueado.
 
