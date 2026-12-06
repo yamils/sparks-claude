@@ -27,7 +27,7 @@ import { partsLimit, winTime, type Challenge } from './core/challenge';
 import type { TUTORIAL_STEPS } from './levels/tutorial';
 import { History, restore, snapshot } from './core/history';
 import { tx } from './ui/extraText';
-import { buzz, type Buzz } from './haptics';
+import { buzz, buzzFx, type Buzz } from './haptics';
 import { ApproachTracker, PathRecorder, probesOf, type Path, type Pt } from './core/learn';
 
 export type Mode = 'puzzle' | 'sandbox' | 'editor';
@@ -79,6 +79,8 @@ export interface GameOptions {
 /** seconds of slow motion right after the machine does it */
 const HIT_STOP = 0.9;
 /** the decisive moment (see updateDrama): how slow, how close, how long at most, how long the close-up stays after the goal */
+/** the clip of the decisive moment: seconds before the win, how close it gets, when the slow motion starts */
+const CLIP_LEAD = 4.5, CLIP_ZOOM = 2.4, CLIP_SLOW_AT = 0.9;
 const DRAMA_SLOW = 0.35, DRAMA_ZOOM = 1.6, DRAMA_MAX = 2.6, DRAMA_HOLD = 0.8, DRAMA_AHEAD = 0.55;
 const SNAP = 10;
 const snap = (v: number) => Math.round(v / SNAP) * SNAP;
@@ -1174,8 +1176,10 @@ export class GameView {
       while (this.acc >= 1 && n < 20) { this.sim.step(); this.observe(); this.acc -= 1; n++; }
       if (this.acc > 20) this.acc = 0;
       if (n) this.measureTravel();
+      const feel = store().vibrate !== false;
       for (const e of this.sim.fx) {
         audio.fx(e); this.r.fx(e);
+        buzzFx(e, feel);
         if (CHAIN_FX.has(e.kind)) { const k = `${e.kind}:${Math.round(e.x / 40)}:${Math.round(e.y / 40)}`; if (!this.chain.has(k)) this.joinChain(k, e.x, e.y); }
         if (e.kind === 'spark') this.flyStar(e.x, e.y);
         if (this.why) this.whyEvent(e.kind, e.power ?? 0);
@@ -1191,6 +1195,7 @@ export class GameView {
       if (n) this.cheerGoals();
       if (this.sim.won && !this.won) {
         this.won = true;
+        this.lastWin = { step: this.sim.wonAt, goal: this.lastGoal };
         this.haptic('win');
         this.renderGoals();
         this.approach = null;
@@ -1350,6 +1355,9 @@ export class GameView {
   private dramaK = 1;
   private dramaRuns = 0;
   private capturing = false;
+  /** the last goal met in this run, and the winning run's last step: where the clip of the decisive moment goes */
+  private lastGoal = 0;
+  private lastWin: { step: number; goal: number } | null = null;
   /** playing in pairs (src/ui/duo.ts): the scoreboard on the board, or null */
   private duo: HTMLElement | null = null;
   /** the crate skin the player had, put back when a holiday level (presents) ends */
@@ -1433,6 +1441,7 @@ export class GameView {
     status.forEach((ok, i) => {
       if (!ok || this.goalSeen[i]) return;
       this.goalSeen[i] = true;
+      this.lastGoal = i;
       const at = this.goalSpot(i);
       const e = { kind: 'goal' as const, x: at.x, y: at.y, power: this.goalSeen.filter(Boolean).length };
       audio.fx(e); this.r.fx(e);
@@ -2359,8 +2368,9 @@ export class GameView {
   }
 
   /** Replays the run and waits until it is over (won a moment ago, stopped, or too long). */
-  private async watchRun(maxMs: number, each?: () => void) {
+  private async watchRun(maxMs: number, each?: () => void, started?: () => void) {
     this.replay();
+    started?.();
     const t0 = performance.now();
     await new Promise<void>((res) => {
       const tick = () => {
@@ -2377,12 +2387,12 @@ export class GameView {
    * Records the board as a video while `run` plays. The video only lives in memory (a Blob):
    * nothing is written to the device unless the family taps "Save" or "Share" afterwards.
    */
-  private async capture(run: () => Promise<void>, format: VideoFormat = 'wide'): Promise<Blob | null> {
+  private async capture(run: () => Promise<void>, format: VideoFormat = 'wide', square = false): Promise<Blob | null> {
     this.capturing = true;
-    try { return await this.captureRun(run, format); } finally { this.capturing = false; }
+    try { return await this.captureRun(run, format, square); } finally { this.capturing = false; }
   }
 
-  private async captureRun(run: () => Promise<void>, format: VideoFormat): Promise<Blob | null> {
+  private async captureRun(run: () => Promise<void>, format: VideoFormat, square: boolean): Promise<Blob | null> {
     const MR = (window as any).MediaRecorder as typeof MediaRecorder | undefined;
     if (!MR || !this.canvas.captureStream) return null;
     // MP4 (H.264) first: it is what WhatsApp and most apps take; WebM where that's all there is
@@ -2392,9 +2402,13 @@ export class GameView {
       // only the board: from its top-left to its bottom-right corner, in canvas pixels
       const k = this.canvas.width / Math.max(1, this.canvas.clientWidth);
       const a = this.r.toScreen(0, 0), b = this.r.toScreen(BOARD_W, BOARD_H);
-      const x = Math.max(0, a.x * k), y = Math.max(0, a.y * k);
-      return { x, y, w: Math.min(this.canvas.width - x, (b.x - a.x) * k), h: Math.min(this.canvas.height - y, (b.y - a.y) * k) };
-    });
+      // zoomed in, the board is bigger than its window: only the window (not the frame around it)
+      const vr = this.r.viewRect();
+      const x0 = Math.max(a.x, vr.x, 0), y0 = Math.max(a.y, vr.y, 0);
+      const x1 = Math.min(b.x, vr.x + vr.w), y1 = Math.min(b.y, vr.y + vr.h);
+      const x = x0 * k, y = y0 * k;
+      return { x, y, w: Math.min(this.canvas.width - x, (x1 - x0) * k), h: Math.min(this.canvas.height - y, (y1 - y0) * k) };
+    }, square);
     const stream = brand?.stream ?? this.canvas.captureStream(30);
     const rec = new MR(stream, type ? { mimeType: type, videoBitsPerSecond: 3_000_000 } : undefined);
     const chunks: BlobPart[] = [];
@@ -2418,6 +2432,50 @@ export class GameView {
     this.resetView();
     const blob = await this.capture(() => this.watchRun(14000), format);
     if (!this.destroyed) this.setView(view);
+    return blob;
+  }
+
+  /** whether there is a won run to cut a clip of the decisive moment from */
+  get canClip() { return !!this.lastWin && this.o.mode === 'puzzle'; }
+
+  /**
+   * The decisive moment as a short clip (vertical by default, for WhatsApp statuses and Reels):
+   * the replay jumps, unseen and silent, to a few seconds before the win (the physics are the same
+   * steps every time, so the same win comes), then the camera leans in until the part that met
+   * the last goal is centred, the last second goes in slow motion, it holds on it, and the
+   * closing card follows. Memory only, like record(). With less motion: the whole board, no slow motion.
+   */
+  async clip(format: VideoFormat = 'tall'): Promise<Blob | null> {
+    const win = this.lastWin;
+    if (!win) return this.record(format);
+    const view = { ...this.r.view }, speed = this.speed;
+    this.resetView();
+    const lead = CLIP_LEAD * STEPS_PER_SEC;
+    const jump = () => {
+      // fast-forward to a few seconds before the win, not drawn and not heard
+      const to = Math.max(0, win.step - lead);
+      while (this.sim.steps < to && !this.sim.won) this.sim.step();
+      this.sim.fx.length = 0;
+    };
+    const cam = { ...homeView(BOARD_W, BOARD_H) };
+    const each = () => {
+      if (this.calm) return;
+      const left = (win.step - this.sim.steps) / STEPS_PER_SEC;
+      // 0 when the clip starts, 1 at the win: closer and closer to the part that decides it
+      const k = Math.min(1, Math.max(0, 1 - left / CLIP_LEAD));
+      const spot = this.goalSpot(win.goal);
+      const z = 1.15 + (CLIP_ZOOM - 1.15) * k * k * (3 - 2 * k);
+      cam.z += (z - cam.z) * 0.12;
+      cam.cx += (spot.x - cam.cx) * 0.12;
+      cam.cy += (spot.y - cam.cy) * 0.12;
+      this.setView({ ...cam });
+      const slow = this.sim.won || left < CLIP_SLOW_AT ? 0.35 : 1;
+      if (this.speed !== slow) { this.speed = slow; this.refreshSpeed(); }
+    };
+    track('clips', 1);
+    // a tall clip of a close-up: cut square around the middle, where the camera keeps the part
+    const blob = await this.capture(() => this.watchRun(20000, each, jump), format, format === 'tall' && !this.calm);
+    if (!this.destroyed) { this.speed = speed; this.refreshSpeed(); this.setView(view); }
     return blob;
   }
 

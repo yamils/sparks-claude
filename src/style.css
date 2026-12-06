@@ -1609,3 +1609,7 @@ svg.chispa { overflow: visible; }
 .ribbon { background: #c9184a; }
 .shop-cats .chip.on, .shop-item.on .shop-state, .shop-item.owned .shop-state { color: var(--ink); }
 h1.gname { margin: 0; line-height: inherit; letter-spacing: inherit; }
+/* the clip of the decisive moment: first, across both columns */
+.btn.rec-format:has(.rf-shape.moment) { grid-column: 1 / -1; }
+.rf-shape.moment { display: grid; place-items: center; font-size: 18px; line-height: 1; }
+@media (max-height: 520px) and (orientation: landscape) { .btn.rec-format { min-height: 64px; } }

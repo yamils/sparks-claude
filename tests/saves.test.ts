@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { load, save, store } from '../src/storage';
+import { load, RESUME_MS, resumable, save, setResume, store } from '../src/storage';
 
 // What happens when the browser's storage gets damaged (the save-systems checklist): a damaged
 // save comes back from the last good copy; a damaged player list is rebuilt, never taken as player 1's.
@@ -43,5 +43,30 @@ describe('damaged saves', () => {
     expect(store().profile.name).toBe('Clara');
     save();
     expect(JSON.parse(ls.m.get('chispa.save.v1:p2')!).profile.name).toBe('Tomás');
+  });
+});
+
+describe('back to a half-built machine', () => {
+  const fresh = () => { (globalThis as any).localStorage = mem({ 'chispa.players.v1': JSON.stringify({ current: 'p1', ids: ['p1'] }), 'chispa.save.v1:p1': JSON.stringify(clara) }); load(); };
+  it('is offered only with something built, while recent, and not after leaving on purpose', () => {
+    fresh();
+    setResume('w1-5');
+    expect(resumable()).toBe(null); // nothing built yet
+    store().drafts['w1-5'] = [{ t: 'plank', x: 1, y: 2 }];
+    expect(resumable()).toBe('w1-5');
+    expect(resumable(Date.now() + RESUME_MS + 1000)).toBe(null); // too old
+    setResume(null);
+    expect(resumable()).toBe(null);
+  });
+  it('survives a reload, and a broken record is dropped', () => {
+    fresh();
+    store().drafts['w1-5'] = [{ t: 'plank', x: 1, y: 2 }];
+    setResume('w1-5');
+    load();
+    expect(resumable()).toBe('w1-5');
+    const ls = (globalThis as any).localStorage;
+    ls.m.set('chispa.save.v1:p1', JSON.stringify({ ...clara, resume: { id: 42, at: 'x' } }));
+    load();
+    expect(store().resume).toBeUndefined();
   });
 });

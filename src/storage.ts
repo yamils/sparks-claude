@@ -31,6 +31,8 @@ export interface SaveData {
   classroom?: { groups: number; turn: number };
   /** playing in pairs on one device (src/ui/duo.ts): whose turn it is to build (0 blue, 1 orange) and the points */
   duo?: { turn: 0 | 1; score: [number, number] };
+  /** the level left half-built when the app closed (the cover offers to go back to it); `at` = when */
+  resume?: { id: string; at: number };
   /** levelId -> number of attempts (runs) until first win; used to adapt help */
   tries: Record<string, number>;
   /** levels solved with no more parts than the reference solution */
@@ -318,6 +320,20 @@ export function setDuo(on: boolean) {
   if (on) data.duo = { turn: 0, score: [0, 0] }; else delete data.duo;
   save();
 }
+/** how long a half-built machine is offered on the cover */
+export const RESUME_MS = 7 * 24 * 3600 * 1000;
+/** a level is being played: if the app closes now, the cover offers to go back to it (null: left on purpose or won) */
+export function setResume(id: string | null) {
+  if (id) data.resume = { id, at: Date.now() }; else if (!data.resume) return; else delete data.resume;
+  save();
+}
+/** the level to go back to: still recent and with something built on it */
+export function resumable(now = Date.now()): string | null {
+  const r = data.resume;
+  if (!r || now - r.at > RESUME_MS || now < r.at - 60000) return null;
+  const d = data.drafts[r.id];
+  return Array.isArray(d) && d.length > 0 ? r.id : null;
+}
 /** an adult plays this profile (see Profile.age) */
 export const isAdult = () => data.profile.age === 'adult';
 export const playerName = () => data.profile.name.trim();
@@ -432,6 +448,10 @@ function sanitize(raw: Record<string, any>): Record<string, any> {
     const d = out.duo;
     const pts = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < 100000;
     if (!isObj(d) || (d.turn !== 0 && d.turn !== 1) || !Array.isArray(d.score) || d.score.length !== 2 || !d.score.every(pts)) delete out.duo;
+  }
+  if ('resume' in out) {
+    const r = out.resume;
+    if (!isObj(r) || typeof r.id !== 'string' || r.id.length > 80 || typeof r.at !== 'number' || !isFinite(r.at)) delete out.resume;
   }
   if ('classroom' in out) {
     const c = out.classroom;

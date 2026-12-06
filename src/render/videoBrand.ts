@@ -74,7 +74,11 @@ export interface BrandedRecording {
  * Starts drawing the branded frames from `board` (the game canvas). `title` is the level's name.
  * Returns null where a canvas can't be recorded.
  */
-export async function brandedRecording(board: HTMLCanvasElement, format: VideoFormat, title: string, crop?: () => Rect): Promise<BrandedRecording | null> {
+/**
+ * `square`: a tall video of a close-up (the clip of the decisive moment): the middle of the board,
+ * where the camera keeps the part that wins, cut square and shown big.
+ */
+export async function brandedRecording(board: HTMLCanvasElement, format: VideoFormat, title: string, crop?: () => Rect, square = false): Promise<BrandedRecording | null> {
   const out = document.createElement('canvas');
   const tall = format === 'tall';
   out.width = tall ? 720 : 1280;
@@ -98,7 +102,8 @@ export async function brandedRecording(board: HTMLCanvasElement, format: VideoFo
 
   /** the board (just the board, not the dark frame around it) fitted into a box */
   const drawBoard = (x: number, y: number, w: number, h: number) => {
-    const r = crop?.() ?? { x: 0, y: 0, w: board.width, h: board.height };
+    let r = crop?.() ?? { x: 0, y: 0, w: board.width, h: board.height };
+    if (square) { const side = Math.min(r.w, r.h); r = { x: r.x + (r.w - side) / 2, y: r.y + (r.h - side) / 2, w: side, h: side }; }
     const k = Math.min(w / r.w, h / r.h);
     const dw = r.w * k, dh = r.h * k, dx = x + (w - dw) / 2, dy = y + (h - dh) / 2;
     c.drawImage(board, r.x, r.y, r.w, r.h, dx, dy, dw, dh);
@@ -111,12 +116,12 @@ export async function brandedRecording(board: HTMLCanvasElement, format: VideoFo
       g.addColorStop(0, '#ffe2c2'); g.addColorStop(1, PAPER);
       c.fillStyle = g; c.fillRect(0, 0, W, H);
       if (logo) contain(c, logo, 60, 70, W - 120, 250);
-      const box = drawBoard(20, 380, W - 40, 600);
+      const box = square ? drawBoard(20, 330, W - 40, W - 40) : drawBoard(20, 380, W - 40, 600);
       c.lineWidth = 6; c.strokeStyle = INK; roundRect(c, box.x, box.y, box.w, box.h, 14); c.stroke();
       c.fillStyle = INK; c.font = `800 40px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(title, W / 2, box.y + box.h + 64, W - 60);
-      pill(c, t.free, W / 2, H - 150, 34, GOLD);
-      c.fillStyle = INK; c.font = `700 26px ${FONT}`; c.fillText(t.more, W / 2, H - 80);
+      c.fillText(title, W / 2, box.y + box.h + (square ? 56 : 64), W - 60);
+      pill(c, t.free, W / 2, H - (square ? 130 : 150), 34, GOLD);
+      c.fillStyle = INK; c.font = `700 26px ${FONT}`; c.fillText(t.more, W / 2, H - (square ? 62 : 80));
     } else {
       c.fillStyle = INK; c.fillRect(0, 0, W, H);
       drawBoard(0, 0, W, H);

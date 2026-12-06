@@ -20,7 +20,7 @@ import { canFullscreen, canInstall, install, isFullscreen, toggleFullscreen } fr
 import { adultGate, openExternal } from './gate';
 import type { TitleDemo } from './titleDemo';
 import { chispa, personalize } from '../chispa';
-import { SKIP_TRIES, classGroup, inClassroom, nextClassTurn, createPlayer, deletePlayer, freshStart, isAdult, isExpert, keepProgress, listPlayers, needsFreshStartOffer, notePartsUsed, playerName, save, setStars, store, switchPlayer, type AgeGroup, inDuo, setDuo } from '../storage';
+import { SKIP_TRIES, classGroup, inClassroom, nextClassTurn, createPlayer, deletePlayer, freshStart, isAdult, isExpert, keepProgress, listPlayers, needsFreshStartOffer, notePartsUsed, playerName, save, setStars, store, switchPlayer, type AgeGroup, inDuo, setDuo, resumable, setResume } from '../storage';
 import { siblingLineFor } from '../siblings';
 import type { Playground } from '../levels/playgrounds';
 import { CLOCK_PIECES, PIECES, STORY_ORDER } from '../storyMeta';
@@ -613,8 +613,19 @@ function hostLines(next: { world: number } | null): string[] {
 let hostTurn = 0;
 
 /** The big "Continue" card: the next level's picture, where it is and its stars. */
-function heroCard(next: LevelMeta | typeof TUTORIAL | null) {
+function heroCard(next: LevelMeta | typeof TUTORIAL | null, resume?: LevelMeta) {
   const art = (lv: LevelData | string) => h('span', { class: 'hero-art' }, levelThumb(lv, 260), h('span', { class: 'hero-play', html: icon('play') }));
+  if (resume) {
+    // the machine left half-built when the app closed: the same card, straight back to it
+    const w = WORLDS.find((x) => x.n === resume.world);
+    return h('button', { class: 'hero resume', style: { '--wc': w?.color ?? '#7bc96f' }, onclick: () => void playId(resume.id) },
+      art(resume.id),
+      h('span', { class: 'hero-body' },
+        h('span', { class: 'hero-kicker' }, `${w?.emoji ?? ''} ${L(w?.name)}`),
+        h('span', { class: 'hero-title' }, `🔧 ${ft('resumeBuild')}`),
+        h('span', { class: 'hero-level' }, `${levelLabel(resume)} · ${L(resume.title)}`),
+        starsRow(store().stars[resume.id] ?? 0)));
+  }
   if (next === TUTORIAL) {
     return h('button', { class: 'hero tutorial', onclick: () => playTutorial() },
       art(TUTORIAL),
@@ -662,6 +673,9 @@ function progressStrip() {
 export function titleScreen() {
   if (!store().profile.onboarded) return onboardingScreen(1);
   const next = nextToPlay();
+  // a machine left half-built when the app closed (the system can close it in the background)
+  const resumeId = resumable();
+  const resume = resumeId ? LEVEL_META.find((l) => l.id === resumeId && levelUnlocked(l)) : undefined;
   checkAchievements(true);
   const unseen = unseenCount();
   const shopNew = newAffordable().length > 0;
@@ -740,7 +754,7 @@ export function titleScreen() {
   canvas.addEventListener('pointerdown', () => { audio.unlock(); demo?.restart(); hint.classList.add('gone'); });
 
   const panel = h('div', { class: 'home-panel' },
-    heroCard(next),
+    heroCard(next, resume),
     h('nav', { class: 'tiles', 'aria-label': T('appName') },
       tile('map', T('worlds'), () => worldsScreen()),
       tile('notebook', T('notebookShort'), () => notebookScreen(() => titleScreen()), unseen ? h('span', { class: 'dot', 'aria-label': String(unseen) }, unseen > 99 ? '99+' : String(unseen)) : null),
@@ -1026,6 +1040,9 @@ async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
   const draft = opts.testing ? [] : (store().drafts[draftKey] as any[] | undefined);
   const back = opts.onBack ?? (() => (opts.tutorial ? titleScreen() : opts.custom ? myLevelsScreen() : levelsScreen(lv.world)));
   const engineer = !opts.custom && !opts.tutorial && !opts.testing && !sp && isAdult() ? buildChallenge(challengesOf(lv.id)) : undefined;
+  // if the app closes while this level is open, the cover offers to come back to it
+  const resumeId = !opts.custom && !opts.tutorial && !opts.testing && !sp ? lv.id : null;
+  if (resumeId) setResume(resumeId);
   let runs = 0;
   const g = new GameView({
     mode: 'puzzle', level: lv, theme: opts.custom ? 4 : WORLDS.find((w) => w.n === lv.world)?.theme ?? 0, draft, holiday: sp?.kind === 'holiday',
@@ -1045,7 +1062,7 @@ async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
       }
     } }, `⏭️ ${T('skipTutorial')}`) : undefined,
     expert: isExpert(),
-    onExit: back,
+    onExit: () => { if (resumeId) setResume(null); back(); },
     onRun: () => {
       runs++;
       if (!opts.custom && !done(lv)) { store().tries[lv.id] = (store().tries[lv.id] ?? 0) + 1; save(); return store().tries[lv.id]; }
@@ -1053,6 +1070,7 @@ async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
     },
     onChange: (mine) => { if (!opts.testing) { store().drafts[draftKey] = mine; save(); } },
     onWin: (stars) => {
+      if (resumeId) setResume(null);
       if (opts.tutorial) {
         const first = !store().tutorialDone;
         store().tutorialDone = true; save();
@@ -1333,18 +1351,20 @@ function slowSheet(lv: LevelData, g: GameView, testing: boolean, closeWin: () =>
 /** "Grabar": wide (16:9) for the computer, tall (9:16) for WhatsApp statuses, Reels and Shorts */
 function recordSheet(lv: LevelData, g: GameView, closeWin: () => void) {
   let close = () => {};
-  const go = (format: VideoFormat) => async () => {
+  const go = (format: VideoFormat, moment = false) => async () => {
     close();
     closeWin();
-    const blob = await g.record(format);
+    const blob = await (moment ? g.clip(format) : g.record(format));
     if (blob) videoModal(blob, L(lv.title));
   };
   const box = h('div', { class: 'panel record-sheet' },
     h('h3', {}, uic('clapper'), tx('videoTitle')),
     h('p', { class: 'privacy' }, tx('videoNote')),
     h('div', { class: 'rec-formats' },
+      // the decisive moment, short and vertical: the one families send around
+      g.canClip ? h('button', { class: 'btn primary rec-format', onclick: go('tall', true) }, h('span', { class: 'rf-shape tall moment', 'aria-hidden': 'true' }, '⚡'), h('span', {}, h('strong', {}, ft('clipMoment')), h('small', {}, ft('clipMomentSub')))) : null,
       h('button', { class: 'btn rec-format', onclick: go('wide') }, h('span', { class: 'rf-shape wide', 'aria-hidden': 'true' }), h('span', {}, h('strong', {}, tx('videoWide')), h('small', {}, tx('videoWideSub')))),
-      h('button', { class: 'btn primary rec-format', onclick: go('tall') }, h('span', { class: 'rf-shape tall', 'aria-hidden': 'true' }), h('span', {}, h('strong', {}, tx('videoTall')), h('small', {}, tx('videoTallSub'))))));
+      h('button', { class: `btn ${g.canClip ? '' : 'primary'} rec-format`, onclick: go('tall') }, h('span', { class: 'rf-shape tall', 'aria-hidden': 'true' }), h('span', {}, h('strong', {}, tx('videoTall')), h('small', {}, tx('videoTallSub'))))));
   close = modal(box);
 }
 

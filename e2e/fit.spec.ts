@@ -244,6 +244,36 @@ test.describe('game', () => {
     await expectFits(page, 'win modal: más');
   });
 
+  // "Grabar": the decisive moment comes first (short, vertical, zooming in on the part that wins)
+  test('record sheet with the big moment', async ({ page }) => {
+    await open(page, SEED(), '/?level=w1-1&solution=1');
+    await page.locator('.big-go').click();
+    await page.locator('.gamefoot .btn.play').click();
+    await expect(page.locator('.modal .win')).toBeVisible({ timeout: 15_000 });
+    await page.locator('.modal .win .more-btn').click();
+    await page.locator('.modal .more-sheet button', { hasText: 'Grabar' }).click();
+    await expect(page.locator('.modal .record-sheet .rf-shape.moment')).toBeVisible();
+    await expectFits(page, 'record sheet');
+    // the clip itself, end to end (records for real: one screen size is enough)
+    if (test.info().project.name !== '844x390') return;
+    test.setTimeout(90_000);
+    await page.locator('.modal .record-sheet .rec-format', { has: page.locator('.moment') }).click();
+    await expect(page.locator('.modal .panel.video video')).toBeVisible({ timeout: 45_000 });
+  });
+
+  // the app closed with a machine half-built: the cover offers to go straight back to it
+  test('cover: keep building', async ({ page }) => {
+    await open(page, SEED(), '/?level=w1-1&solution=1');
+    await page.locator('.big-go').click();
+    await expect(page.locator('.game .stage')).toBeVisible();
+    await page.goto('/');
+    await expect(page.locator('.hero.resume')).toContainText('Seguí armando');
+    await settle(page);
+    await expectFits(page, 'cover: keep building');
+    await page.locator('.hero.resume').click();
+    await expect(page.locator('.game')).toBeVisible({ timeout: 10_000 });
+  });
+
   // "La postal del invento": the picture is drawn on the device and previewed before saving
   test('postcard preview', async ({ page }) => {
     await open(page, SEED(), '/?level=w1-1&solution=1');
