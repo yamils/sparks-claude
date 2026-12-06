@@ -1043,7 +1043,7 @@ body.a11y-cb .btn.danger { background: #d55e00; }
     justify-content: safe center; pointer-events: none; min-width: 0; overflow: hidden;
   }
   .mode-puzzle .gtitle > * { pointer-events: auto; }
-  .mode-puzzle .gname { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .mode-puzzle .gname, .mode-editor .gname { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* centred while they fit; when they don't, they start at the left and slide (never hidden under the side columns) */
   .mode-puzzle .goals { flex: 0 1 auto; justify-content: safe center; padding: 0; min-width: 0; max-width: 100%; overflow-x: auto; }
   .mode-puzzle .goal { font-size: 12px; line-height: 18px; box-shadow: 0 2px 0 rgba(45, 35, 71, .35); }
