@@ -11,7 +11,7 @@ import { L, T, setLang } from './i18n';
 import { h, toast } from './ui/dom';
 import { tx } from './ui/extraText';
 
-const SAVE_FAIL = { es: 'No se pudo guardar el progreso: el dispositivo se quedó sin espacio.', en: 'Progress could not be saved: the device is out of space.', pt: 'Não deu para salvar o progresso: o aparelho está sem espaço.' };
+const SAVE_FAIL = { es: 'No se pudo guardar el progreso: el dispositivo se quedó sin espacio.', en: 'Progress could not be saved: the device is out of space.', pt: 'Não deu para salvar o progresso: o aparelho está sem espaço.', fr: 'Impossible d’enregistrer la progression : l’appareil n’a plus d’espace.', it: 'Impossibile salvare i progressi: il dispositivo non ha più spazio.' };
 import { chispaSVG } from './render/mascot';
 import { levelFromHash } from './share';
 import { editorModule } from './ui/lazy';

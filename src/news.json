@@ -6,28 +6,30 @@
       "store": {
         "es": "Primera versión de El Taller de Yamil: 110 niveles (80 en 10 mundos, 20 relámpago y 10 grandes finales), historia narrada, cuaderno de experimentos para hacer en casa y desafío de la semana. Gratis, sin anuncios y sin compras.",
         "en": "First release of Yamil’s Workshop: 110 levels (80 in 10 worlds, 20 lightning levels and 10 grand finales), a narrated story, a notebook of experiments to try at home and a challenge of the week. Free, with no ads and no purchases.",
-        "pt": "Primeira versão de A Oficina do Yamil: 110 fases (80 em 10 mundos, 20 relâmpago e 10 grandes finais), história narrada, caderno de experimentos para fazer em casa e desafio da semana. Grátis, sem anúncios e sem compras."
+        "pt": "Primeira versão de A Oficina do Yamil: 110 fases (80 em 10 mundos, 20 relâmpago e 10 grandes finais), história narrada, caderno de experimentos para fazer em casa e desafio da semana. Grátis, sem anúncios e sem compras.",
+        "fr": "Première version de L’Atelier de Yamil : 110 niveaux (80 dans 10 mondes, 20 niveaux éclair et 10 grandes finales), une histoire racontée, un carnet d’expériences à faire à la maison et un défi de la semaine. Gratuit, sans publicité et sans achats.",
+        "it": "Prima versione della Bottega di Yamil: 110 livelli (80 in 10 mondi, 20 livelli lampo e 10 grandi finali), una storia narrata, un quaderno di esperimenti da fare a casa e la sfida della settimana. Gratis, senza pubblicità e senza acquisti."
       },
       "items": [
         {
           "id": "engineer", "icon": "🛠️", "who": "adult", "try": "engineer",
-          "title": { "es": "Modo ingeniero", "en": "Engineer mode", "pt": "Modo engenheiro" },
-          "text": { "es": "El mismo nivel con piezas de la máquina desarmadas: las armás vos también. Está en la ficha de cada nivel.", "en": "The same level with parts of the machine taken apart: you build them too. It’s on every level’s card.", "pt": "A mesma fase com peças da máquina desmontadas: você monta elas também. Está na ficha de cada fase." }
+          "title": { "es": "Modo ingeniero", "en": "Engineer mode", "pt": "Modo engenheiro", "fr": "Mode ingénieur", "it": "Modalità ingegnere" },
+          "text": { "es": "El mismo nivel con piezas de la máquina desarmadas: las armás vos también. Está en la ficha de cada nivel.", "en": "The same level with parts of the machine taken apart: you build them too. It’s on every level’s card.", "pt": "A mesma fase com peças da máquina desmontadas: você monta elas também. Está na ficha de cada fase.", "fr": "Le même niveau, avec des pièces de la machine démontées : à toi de les monter aussi. C’est sur la fiche de chaque niveau.", "it": "Lo stesso livello con alcuni pezzi della macchina smontati: li monti anche tu. Lo trovi nella scheda di ogni livello." }
         },
         {
           "id": "story", "icon": "📖", "try": "story",
-          "title": { "es": "La historia, más ilustrada", "en": "A more illustrated story", "pt": "A história, mais ilustrada" },
-          "text": { "es": "Mientras te cuento la historia, el dibujo cambia: ¡16 ilustraciones nuevas!", "en": "As I tell the story, the picture changes: 16 new illustrations!", "pt": "Enquanto eu conto a história, o desenho muda: 16 ilustrações novas!" }
+          "title": { "es": "La historia, más ilustrada", "en": "A more illustrated story", "pt": "A história, mais ilustrada", "fr": "L’histoire, plus illustrée", "it": "La storia, più illustrata" },
+          "text": { "es": "Mientras te cuento la historia, el dibujo cambia: ¡16 ilustraciones nuevas!", "en": "As I tell the story, the picture changes: 16 new illustrations!", "pt": "Enquanto eu conto a história, o desenho muda: 16 ilustrações novas!", "fr": "Pendant que je te raconte l’histoire, le dessin change : 16 nouvelles illustrations !", "it": "Mentre ti racconto la storia, il disegno cambia: 16 illustrazioni nuove!" }
         },
         {
           "id": "space", "icon": "🚀", "try": "space",
-          "title": { "es": "¡Viajes al espacio!", "en": "Trips to space!", "pt": "Viagens ao espaço!" },
-          "text": { "es": "Con otra gravedad jugás en la Luna, en Marte o en Júpiter… y yo me pongo el traje de astronauta.", "en": "With another gravity you play on the Moon, Mars or Jupiter… and I put on my space suit.", "pt": "Com outra gravidade você joga na Lua, em Marte ou em Júpiter… e eu visto meu traje de astronauta." }
+          "title": { "es": "¡Viajes al espacio!", "en": "Trips to space!", "pt": "Viagens ao espaço!", "fr": "Voyages dans l’espace !", "it": "Viaggi nello spazio!" },
+          "text": { "es": "Con otra gravedad jugás en la Luna, en Marte o en Júpiter… y yo me pongo el traje de astronauta.", "en": "With another gravity you play on the Moon, Mars or Jupiter… and I put on my space suit.", "pt": "Com outra gravidade você joga na Lua, em Marte ou em Júpiter… e eu visto meu traje de astronauta.", "fr": "Avec une autre gravité, tu joues sur la Lune, sur Mars ou sur Jupiter… et moi, je mets ma combinaison d’astronaute.", "it": "Con un’altra gravità giochi sulla Luna, su Marte o su Giove… e io mi metto la tuta da astronauta." }
         },
         {
           "id": "pinch", "icon": "🤏", "try": "sandbox",
-          "title": { "es": "Dos dedos sobre la pieza", "en": "Two fingers on the part", "pt": "Dois dedos na peça" },
-          "text": { "es": "Con la pieza elegida, dos dedos la mueven, la giran y la estiran. Y si queda encimada, se pone roja.", "en": "With the part selected, two fingers move, turn and stretch it. And if it overlaps something, it turns red.", "pt": "Com a peça escolhida, dois dedos movem, giram e esticam. E se ficar em cima de outra, fica vermelha." }
+          "title": { "es": "Dos dedos sobre la pieza", "en": "Two fingers on the part", "pt": "Dois dedos na peça", "fr": "Deux doigts sur la pièce", "it": "Due dita sul pezzo" },
+          "text": { "es": "Con la pieza elegida, dos dedos la mueven, la giran y la estiran. Y si queda encimada, se pone roja.", "en": "With the part selected, two fingers move, turn and stretch it. And if it overlaps something, it turns red.", "pt": "Com a peça escolhida, dois dedos movem, giram e esticam. E se ficar em cima de outra, fica vermelha.", "fr": "Quand la pièce est choisie, deux doigts la déplacent, la tournent et l’étirent. Et si elle se retrouve sur une autre, elle devient rouge.", "it": "Con il pezzo scelto, due dita lo spostano, lo girano e lo allungano. E se finisce sopra un altro, diventa rosso." }
         }
       ]
     }

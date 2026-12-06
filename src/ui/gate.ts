@@ -14,7 +14,7 @@ const GRACE_MS = 90_000;
 const ADULT_GRACE_MS = 10 * 60_000;
 const LOCK_MS = 30_000;
 let lockedUntil = 0;
-const WAIT = { es: 'Esperá un ratito y probá de nuevo.', en: 'Wait a little and try again.', pt: 'Espere um pouquinho e tente de novo.' };
+const WAIT = { es: 'Esperá un ratito y probá de nuevo.', en: 'Wait a little and try again.', pt: 'Espere um pouquinho e tente de novo.', fr: 'Attendez un petit moment et réessayez.', it: 'Aspetta un attimo e riprova.' };
 let passedAt = 0;
 
 const rnd = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));

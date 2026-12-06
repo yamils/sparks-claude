@@ -831,8 +831,8 @@ function freshStartOffer() {
 
 // ------------------------------------------------------------------ worlds
 const FREE_CARD = {
-  name: { es: 'Inventá lo que quieras', en: 'Invent anything you like', pt: 'Invente o que quiser' },
-  topic: { es: 'Todas las piezas, sin reglas', en: 'Every part, no rules', pt: 'Todas as peças, sem regras' },
+  name: { es: 'Inventá lo que quieras', en: 'Invent anything you like', pt: 'Invente o que quiser', fr: 'Invente tout ce que tu veux', it: 'Inventa quello che vuoi' },
+  topic: { es: 'Todas las piezas, sin reglas', en: 'Every part, no rules', pt: 'Todas as peças, sem regras', fr: 'Toutes les pièces, sans règles', it: 'Tutti i pezzi, senza regole' },
 };
 /** The worlds pager opens on the world to play next; with everything done, on the free workshop (last card). */
 function worldsStart() {
@@ -1343,7 +1343,7 @@ function levelUnlockedOrWorlds(lv: LevelData) {
 export async function sandboxScreen() {
   const { GameView } = await loading(gameModule());
   const lv: LevelData = {
-    id: 'sandbox', world: 0, title: { es: 'Taller libre', en: 'Free workshop', pt: 'Oficina livre' }, intro: { es: '', en: '', pt: '' },
+    id: 'sandbox', world: 0, title: { es: 'Taller libre', en: 'Free workshop', pt: 'Oficina livre', fr: 'Atelier libre', it: 'Bottega libera' }, intro: { es: '', en: '', pt: '', fr: '', it: '' },
     goals: [], parts: (store().drafts['sandbox'] as any[]) ?? [], inventory: {}, hint: { es: '', en: '' },
     concept: { title: { es: '', en: '' }, text: { es: '', en: '' }, home: { es: '', en: '' } },
   };

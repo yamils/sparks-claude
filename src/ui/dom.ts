@@ -1,7 +1,7 @@
 import { audio } from '../audio';
 import { L } from '../i18n';
 
-const CLOSE = { es: 'Cerrar', en: 'Close', pt: 'Fechar' };
+const CLOSE = { es: 'Cerrar', en: 'Close', pt: 'Fechar', fr: 'Fermer', it: 'Chiudi' };
 
 type Child = Node | string | null | undefined | false;
 type Attrs = Record<string, any>;
