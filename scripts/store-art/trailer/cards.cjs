@@ -1,7 +1,7 @@
 // title cards and text overlays for the trailer, in the game's type and colours
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
-const root = '/home/user/TestUxT';
+const root = path.resolve(__dirname, '../../..');
 const font = (f) => 'data:font/woff2;base64,' + fs.readFileSync(path.join(root, 'node_modules/@fontsource', f)).toString('base64');
 const logo = fs.readFileSync(path.join(root, 'docs/logo/final/logo-color.svg'), 'utf8').replace(/width="\d+" height="\d+"/, 'style="width:100%;height:auto;display:block"');
 const { chispaSVG } = { chispaSVG: null };

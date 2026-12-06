@@ -84,7 +84,7 @@ export async function brandedRecording(board: HTMLCanvasElement, format: VideoFo
   out.width = tall ? 720 : 1280;
   out.height = tall ? 1280 : 720;
   const c = out.getContext('2d');
-  if (!c || !out.captureStream) return null;
+  if (!c || typeof out.captureStream !== 'function') return null;
   const lang = getLang();
   const t = TXT[lang] ?? TXT.es;
   const [logo, chispa] = await Promise.all([
@@ -165,8 +165,9 @@ export async function brandedRecording(board: HTMLCanvasElement, format: VideoFo
     c.fillStyle = ORANGE; c.fillRect(0, H - 12, W, 12);
   };
 
+  let stream: MediaStream;
+  try { stream = out.captureStream(30); } catch { return null; }
   frame();
-  const stream = out.captureStream(30);
   return {
     stream,
     finish: () => new Promise<void>((res) => { ending = true; endAt = performance.now(); setTimeout(res, END_CARD * 1000); }),

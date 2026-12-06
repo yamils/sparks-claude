@@ -31,6 +31,7 @@ import { backupDue, backupNudge } from './backupNudge';
 import { PUBLIC_URL } from '../share';
 import type { VideoFormat } from '../render/videoBrand';
 import { isNative } from '../native';
+import { canRecordVideo } from '../videoSupport';
 import { shareOut } from './shareOut';
 import { speak, stopSpeaking } from '../voice';
 import { checkAchievements, rank, track, unseenCount, type Achievement } from '../achievements';
@@ -1258,7 +1259,7 @@ function moreSheet(lv: LevelData, g: GameView, testing: boolean, closeWin: () =>
       item(uic('restore'), T('watchAgain'), () => { closeWin(); g.replay(); }),
       !testing && lv.id !== TUTORIAL.id ? item(uic('share'), tx('dareItem'), () => shareDare(lv)) : null,
       item('🐢', T('slowReplay'), () => slowSheet(lv, g, testing, closeWin)),
-      !testing && (window as any).MediaRecorder ? item(uic('clapper'), T('recordIt'), () => recordSheet(lv, g, closeWin)) : null));
+      !testing && canRecordVideo() ? item(uic('clapper'), T('recordIt'), () => recordSheet(lv, g, closeWin)) : null));
   close = modal(box);
 }
 
@@ -1330,12 +1331,13 @@ function slowSheet(lv: LevelData, g: GameView, testing: boolean, closeWin: () =>
   const calm = !!store().a11y?.calm;
   const follow = h('input', { type: 'checkbox', id: 'slow-follow', checked: !calm }) as HTMLInputElement;
   const tall = h('input', { type: 'checkbox', id: 'slow-tall' }) as HTMLInputElement;
-  const canRecord = !testing && !!(window as any).MediaRecorder;
+  const canRecord = !testing && canRecordVideo();
   const go = (record: boolean) => async () => {
     close();
     closeWin();
     const blob = await g.slowReplay({ follow: follow.checked, record, format: tall.checked ? 'tall' : 'wide' });
     if (record && blob) videoModal(blob, `${L(lv.title)} (${T('slowReplay').toLowerCase()})`);
+    else if (record && !g.gone) toast(ft('videoCantRecord'), 4000);
   };
   const box = h('div', { class: 'panel slow-sheet' },
     h('h3', {}, `🐢 ${T('slowReplayTitle')}`),
@@ -1356,6 +1358,8 @@ function recordSheet(lv: LevelData, g: GameView, closeWin: () => void) {
     closeWin();
     const blob = await (moment ? g.clip(format) : g.record(format));
     if (blob) videoModal(blob, L(lv.title));
+    // the device couldn't record after all: the replay played, and the buttons are gone from now on
+    else if (!g.gone) toast(ft('videoCantRecord'), 4000);
   };
   const box = h('div', { class: 'panel record-sheet' },
     h('h3', {}, uic('clapper'), tx('videoTitle')),

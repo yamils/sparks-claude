@@ -1,5 +1,5 @@
 /**
- * Short vibrations on phones and tablets (Android; iOS browsers have no vibration API).
+ * Short vibrations on phones and tablets (Android, and the iPhone app; iOS browsers have no vibration API).
  * Off with the "Vibración" setting. Not tied to "less motion": nothing moves on screen.
  */
 import type { FxEvent, Material } from './core/simulation';
@@ -19,25 +19,46 @@ export const PATTERNS: Record<Buzz, number | number[]> = {
 
 /** vibrates if allowed and supported; returns whether a vibration was requested */
 export function buzz(kind: Buzz, enabled: boolean, nav: { vibrate?: (p: number | number[]) => boolean } | undefined = typeof navigator !== 'undefined' ? navigator : undefined): boolean {
-  if (enabled && isNative()) { nativeBuzz(kind); return true; }
+  if (enabled && nativeHaptics()) { nativeBuzz(kind); return true; }
   if (!enabled || !nav || typeof nav.vibrate !== 'function') return false;
   try { return nav.vibrate(PATTERNS[kind]) !== false; } catch { return false; }
 }
 
-export const canVibrate = () => isNative() || typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+export const canVibrate = () => nativeHaptics() || typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
 
 /**
- * Android app: the system's own haptic effects (@capacitor/haptics), which feel better than raw
- * vibration patterns and respect the device's touch-feedback settings. Loaded only inside the app.
+ * Android and iPhone app: the system's own haptic effects (@capacitor/haptics), which feel better
+ * than raw vibration patterns and respect the device's touch-feedback settings. Loaded only inside
+ * the app. If the plugin is not in the app (an older build) or fails once, it is not asked again:
+ * from then on the web vibration is used where there is one, and nothing where there isn't.
  */
-let plugin: Promise<typeof import('@capacitor/haptics')> | null = null;
+type HapticsModule = typeof import('@capacitor/haptics');
+let plugin: Promise<HapticsModule> | null = null;
+let nativeFailed = false;
+
+/** inside the app, with the haptics plugin there and working so far */
+export function nativeHaptics(w: any = typeof window !== 'undefined' ? window : undefined): boolean {
+  if (nativeFailed || !isNative()) return false;
+  try {
+    const C = w?.Capacitor;
+    return typeof C?.isPluginAvailable !== 'function' || C.isPluginAvailable('Haptics') === true;
+  } catch { return false; }
+}
+
+/** runs a haptic effect with the plugin; any failure (missing module, not implemented) turns it off */
+export function withHaptics(fn: (m: HapticsModule) => Promise<unknown> | unknown, load: () => Promise<HapticsModule> = () => import('@capacitor/haptics')) {
+  try {
+    plugin ??= load();
+    plugin.then((m) => fn(m)).catch(() => { nativeFailed = true; });
+  } catch { nativeFailed = true; }
+}
+
 function nativeBuzz(kind: Buzz) {
-  plugin ??= import('@capacitor/haptics');
-  plugin.then(({ Haptics, ImpactStyle, NotificationType }) => {
+  withHaptics(({ Haptics, ImpactStyle, NotificationType }) => {
     if (kind === 'invalid') return Haptics.notification({ type: NotificationType.Error });
     if (kind === 'win') return Haptics.notification({ type: NotificationType.Success });
     return Haptics.impact({ style: kind === 'link' ? ImpactStyle.Medium : ImpactStyle.Light });
-  }).catch(() => { /* no haptics on this device */ });
+  });
 }
 
 // ---------------------------------------------------------------- the machine, felt in the hand
@@ -81,15 +102,14 @@ export function buzzFx(e: FxEvent, enabled: boolean, now = Date.now(), nav: { vi
   if (!enabled) return false;
   const f = feelOf(e);
   if (!f || now - lastFelt < GAP_MS) return false;
-  if (isNative()) {
+  if (nativeHaptics()) {
     lastFelt = now;
-    plugin ??= import('@capacitor/haptics');
-    plugin.then(({ Haptics, ImpactStyle }) => Haptics.impact({ style: f.native === 'heavy' ? ImpactStyle.Heavy : f.native === 'medium' ? ImpactStyle.Medium : ImpactStyle.Light })).catch(() => {});
+    withHaptics(({ Haptics, ImpactStyle }) => Haptics.impact({ style: f.native === 'heavy' ? ImpactStyle.Heavy : f.native === 'medium' ? ImpactStyle.Medium : ImpactStyle.Light }));
     return true;
   }
   if (!nav || typeof nav.vibrate !== 'function') return false;
   lastFelt = now;
   try { return nav.vibrate(f.web) !== false; } catch { return false; }
 }
-/** (tests) forget the last vibration */
-export function resetFelt() { lastFelt = -Infinity; }
+/** (tests) forget the last vibration, and that the plugin failed */
+export function resetFelt() { lastFelt = -Infinity; nativeFailed = false; plugin = null; }

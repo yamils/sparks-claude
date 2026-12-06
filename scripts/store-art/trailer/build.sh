@@ -1,7 +1,7 @@
 set -e
 CROP="crop=770:481:246:97"
 # id start-offset duration text
-SEGS="g1:5.5:5:t1 g6:0.3:4.6:t2 g5:0.3:4.6:t3 g9:0.5:4.6:t4 g10:5.5:5:t5"
+SEGS="g1:5.5:5:t1 g6:0.3:4.6:t2 g5:0.3:4.6:t3 g9:-0.2:4.6:t4 g10:5.5:5:t5"
 ENC="-c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -r 30 -an"
 for fmt in wide tall; do
   rm -f seg-$fmt-*.mp4 list-$fmt.txt

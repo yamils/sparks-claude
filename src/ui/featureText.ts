@@ -9,6 +9,7 @@ import type { LStr } from '../core/types';
 export const FT = {
   // ---------------------------------------------------------------- back to a half-built machine
   clipMoment: { es: 'El momento clave', en: 'The big moment', pt: 'O momento decisivo', fr: 'Le moment décisif', it: 'Il momento decisivo' },
+  videoCantRecord: { es: 'Este dispositivo no puede grabar videos. ¡Pero la postal sí se puede compartir!', en: 'This device can’t record videos. But you can still share the postcard!', pt: 'Este aparelho não consegue gravar vídeos. Mas o cartão-postal dá para compartilhar!', fr: 'Cet appareil ne peut pas enregistrer de vidéos. Mais tu peux partager la carte postale !', it: 'Questo dispositivo non può registrare video. Ma la cartolina si può condividere!' },
   clipMomentSub: { es: 'Vertical, 8 segundos, con zoom al final', en: 'Vertical, 8 seconds, zooming in at the end', pt: 'Vertical, 8 segundos, com zoom no final', fr: 'Vertical, 8 secondes, zoom à la fin', it: 'Verticale, 8 secondi, con zoom alla fine' },
   resumeBuild: { es: 'Seguí armando', en: 'Keep building', pt: 'Continue montando', fr: 'Continue ta machine', it: 'Continua a costruire' },
   // ---------------------------------------------------------------- "¿Por qué funcionó?"

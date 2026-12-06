@@ -2,7 +2,8 @@ import { audio } from './audio';
 import { uic } from './ui/uiIcons';
 import { BALL_LAB, CATALOG, TOOLBOX_ORDER } from './core/catalog';
 import { hitDistance, placementValid } from './core/geometry';
-import { brandedRecording, type VideoFormat } from './render/videoBrand';
+import { brandedRecording, type BrandedRecording, type VideoFormat } from './render/videoBrand';
+import { markVideoBroken, recorderClass, videoType } from './videoSupport';
 import { BOARD_H, BOARD_W, DEG, FLOOR_Y, STEPS_PER_SEC, Simulation, toLocal, toWorld } from './core/simulation';
 import { isLink, linkEligible, linkKind, linkPoints, linkProblem, linkValid, resolveLink, snapEnd, type LinkKind, type LinkProblem } from './core/links';
 import type { Goal, LevelData, PartType, Placement } from './core/types';
@@ -157,6 +158,8 @@ export class GameView {
   private bubble: HTMLElement;
   private ro: ResizeObserver;
   private destroyed = false;
+  /** the game screen was closed (left the level) */
+  get gone() { return this.destroyed; }
   private hintStep = 0;
   /** clues from Chispa revealed so far (0..3) */
   private clueStep = 0;
@@ -2393,36 +2396,64 @@ export class GameView {
   }
 
   private async captureRun(run: () => Promise<void>, format: VideoFormat, square: boolean): Promise<Blob | null> {
-    const MR = (window as any).MediaRecorder as typeof MediaRecorder | undefined;
-    if (!MR || !this.canvas.captureStream) return null;
-    // MP4 (H.264) first: it is what WhatsApp and most apps take; WebM where that's all there is
-    const type = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((t) => MR.isTypeSupported?.(t)) ?? '';
-    // the shared video carries the game's logo and a closing card (src/render/videoBrand.ts)
-    const brand = await brandedRecording(this.canvas, format, L(this.o.level.title), () => {
-      // only the board: from its top-left to its bottom-right corner, in canvas pixels
-      const k = this.canvas.width / Math.max(1, this.canvas.clientWidth);
-      const a = this.r.toScreen(0, 0), b = this.r.toScreen(BOARD_W, BOARD_H);
-      // zoomed in, the board is bigger than its window: only the window (not the frame around it)
-      const vr = this.r.viewRect();
-      const x0 = Math.max(a.x, vr.x, 0), y0 = Math.max(a.y, vr.y, 0);
-      const x1 = Math.min(b.x, vr.x + vr.w), y1 = Math.min(b.y, vr.y + vr.h);
-      const x = x0 * k, y = y0 * k;
-      return { x, y, w: Math.min(this.canvas.width - x, (x1 - x0) * k), h: Math.min(this.canvas.height - y, (y1 - y0) * k) };
-    }, square);
-    const stream = brand?.stream ?? this.canvas.captureStream(30);
-    const rec = new MR(stream, type ? { mimeType: type, videoBitsPerSecond: 3_000_000 } : undefined);
+    // where a video can't be recorded (no captureStream or MediaRecorder, or one that fails), the
+    // run still plays and no video comes out: the buttons are then hidden (src/videoSupport.ts)
+    const MR = recorderClass();
+    const type = MR ? videoType(MR) : null;
+    if (!MR || type === null || typeof this.canvas.captureStream !== 'function') { markVideoBroken(); await run(); return null; }
+    let brand: BrandedRecording | null = null;
+    let stream: MediaStream | null = null;
+    let rec: MediaRecorder | null = null;
+    let failed = false;
     const chunks: BlobPart[] = [];
-    rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-    const done = new Promise<void>((res) => (rec.onstop = () => res()));
-    this.el.classList.add('recording');
-    rec.start(250);
-    await run();
-    if (brand && !this.destroyed) await brand.finish();
-    rec.stop();
-    await done;
-    if (brand) brand.stop(); else stream.getTracks().forEach((t) => t.stop());
-    this.el.classList.remove('recording');
-    return new Blob(chunks, { type: type.split(';')[0] || 'video/webm' });
+    let done: Promise<void> = Promise.resolve();
+    try {
+      // the shared video carries the game's logo and a closing card (src/render/videoBrand.ts)
+      brand = await brandedRecording(this.canvas, format, L(this.o.level.title), () => {
+        // only the board: from its top-left to its bottom-right corner, in canvas pixels
+        const k = this.canvas.width / Math.max(1, this.canvas.clientWidth);
+        const a = this.r.toScreen(0, 0), b = this.r.toScreen(BOARD_W, BOARD_H);
+        // zoomed in, the board is bigger than its window: only the window (not the frame around it)
+        const vr = this.r.viewRect();
+        const x0 = Math.max(a.x, vr.x, 0), y0 = Math.max(a.y, vr.y, 0);
+        const x1 = Math.min(b.x, vr.x + vr.w), y1 = Math.min(b.y, vr.y + vr.h);
+        const x = x0 * k, y = y0 * k;
+        return { x, y, w: Math.min(this.canvas.width - x, (x1 - x0) * k), h: Math.min(this.canvas.height - y, (y1 - y0) * k) };
+      }, square).catch(() => null);
+      stream = brand?.stream ?? this.canvas.captureStream(30);
+      const r = new MR(stream, type ? { mimeType: type, videoBitsPerSecond: 3_000_000 } : undefined);
+      rec = r;
+      r.ondataavailable = (e) => { if (e.data?.size) chunks.push(e.data); };
+      done = new Promise<void>((res) => {
+        r.onstop = () => res();
+        r.onerror = () => { failed = true; res(); };
+      });
+      this.el.classList.add('recording');
+      r.start(250);
+    } catch {
+      // could not even start: play the run anyway, without a video
+      this.stopCapture(brand, stream);
+      this.el.classList.remove('recording');
+      markVideoBroken();
+      await run();
+      return null;
+    }
+    try { await run(); } finally {
+      try { if (brand && !this.destroyed) await brand.finish(); } catch { /* the closing card is optional */ }
+      try { if (rec.state !== 'inactive') rec.stop(); } catch { failed = true; }
+      // a recorder that never says it stopped must not leave the game waiting
+      await Promise.race([done, new Promise<void>((res) => setTimeout(res, 3000))]);
+      this.stopCapture(brand, stream);
+      this.el.classList.remove('recording');
+    }
+    // nothing recorded although the run played to the end: this device can't record after all
+    if (failed || (!chunks.length && !this.destroyed)) { markVideoBroken(); return null; }
+    if (!chunks.length) return null;
+    return new Blob(chunks, { type: (type || rec.mimeType || 'video/webm').split(';')[0] });
+  }
+
+  private stopCapture(brand: BrandedRecording | null, stream: MediaStream | null) {
+    try { if (brand) brand.stop(); else stream?.getTracks().forEach((t) => t.stop()); } catch { /* already stopped */ }
   }
 
   /** Replays the invention while recording the board as a video (stays on the device). */
