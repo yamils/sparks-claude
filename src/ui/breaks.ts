@@ -18,20 +18,20 @@ import { inGame, titleScreen } from './screens';
  */
 
 const S = {
-  breakTitle: { es: '¡Llevamos un buen rato inventando!', en: 'We’ve been inventing for a good while!', pt: 'Já faz um tempão que estamos inventando!' },
-  breakAsk: { es: '¿Y si probamos en la vida real el experimento {c}?', en: 'How about trying {c} in real life?', pt: 'Que tal testar na vida real a versão caseira {c}?' },
-  breakAskPlain: { es: '¿Y si hacemos una pausa, tomamos agua y estiramos las piernas?', en: 'How about a break: a glass of water and a little stretch?', pt: 'Que tal uma pausa para beber água e esticar as pernas?' },
-  snooze: { es: 'Seguir un ratito', en: 'Keep going a bit', pt: 'Mais um pouquinho' },
-  pause: { es: '¡Dale, pausa!', en: 'OK, let’s pause!', pt: 'Bora, pausa!' },
-  pauseTitle: { es: '¡Pausa de inventor!', en: 'Inventor’s break!', pt: 'Pausa de inventor!' },
-  pauseText: { es: 'Tomá agua, mirá lejos por la ventana y mové el cuerpo. Tu invento te espera acá: todo quedó guardado.', en: 'Have some water, look far out of the window and move around. Your invention waits for you here: everything is saved.', pt: 'Beba água, olhe bem longe pela janela e mexa o corpo. Sua invenção espera você aqui: ficou tudo salvo.' },
-  ok: { es: '¡Listo!', en: 'Done!', pt: 'Pronto!' },
-  dayTitle: { es: '¡Por hoy terminamos{n}!', en: 'That’s it for today{n}!', pt: 'Por hoje é só{n}!' },
-  dayText: { es: 'Inventamos un montón. Todo lo que hiciste quedó guardado, y mañana seguimos desde acá.', en: 'We invented a lot. Everything you made is saved, and tomorrow we’ll carry on from here.', pt: 'Inventamos um montão. Tudo o que você fez ficou salvo, e amanhã continuamos daqui.' },
-  dayIdea: { es: 'Idea para lo que queda del día', en: 'An idea for the rest of the day', pt: 'Uma ideia para o resto do dia' },
-  dayBye: { es: '¡Nos vemos mañana! 👋', en: 'See you tomorrow! 👋', pt: 'Até amanhã! 👋' },
-  dayAdult: { es: 'Para adultos: seguir hoy', en: 'Grown-ups: keep playing today', pt: 'Para adultos: continuar hoje' },
-  dayRest: { es: 'Dibujá en un papel el invento más loco que se te ocurra. ¡Mañana lo armamos!', en: 'Draw the craziest invention you can think of on paper. Tomorrow we’ll build it!', pt: 'Desenhe num papel a invenção mais maluca que você imaginar. Amanhã a gente monta!' },
+  breakTitle: { es: '¡Llevamos un buen rato inventando!', en: 'We’ve been inventing for a good while!', pt: 'Já faz um tempão que estamos inventando!', fr: 'Ça fait un bon moment qu’on invente !', it: 'È da un bel po’ che inventiamo!' },
+  breakAsk: { es: '¿Y si probamos en la vida real el experimento {c}?', en: 'How about trying {c} in real life?', pt: 'Que tal testar na vida real a versão caseira {c}?', fr: 'Et si on essayait pour de vrai la version maison {c} ?', it: 'E se provassimo dal vero la versione casalinga {c}?' },
+  breakAskPlain: { es: '¿Y si hacemos una pausa, tomamos agua y estiramos las piernas?', en: 'How about a break: a glass of water and a little stretch?', pt: 'Que tal uma pausa para beber água e esticar as pernas?', fr: 'Et si on faisait une pause pour boire un peu d’eau et se dégourdir les jambes ?', it: 'E se facessimo una pausa per bere un po’ d’acqua e sgranchirci le gambe?' },
+  snooze: { es: 'Seguir un ratito', en: 'Keep going a bit', pt: 'Mais um pouquinho', fr: 'Encore un peu', it: 'Ancora un po’' },
+  pause: { es: '¡Dale, pausa!', en: 'OK, let’s pause!', pt: 'Bora, pausa!', fr: 'OK, pause !', it: 'Ok, pausa!' },
+  pauseTitle: { es: '¡Pausa de inventor!', en: 'Inventor’s break!', pt: 'Pausa de inventor!', fr: 'Pause à l’atelier !', it: 'Pausa in bottega!' },
+  pauseText: { es: 'Tomá agua, mirá lejos por la ventana y mové el cuerpo. Tu invento te espera acá: todo quedó guardado.', en: 'Have some water, look far out of the window and move around. Your invention waits for you here: everything is saved.', pt: 'Beba água, olhe bem longe pela janela e mexa o corpo. Sua invenção espera você aqui: ficou tudo salvo.', fr: 'Bois de l’eau, regarde loin par la fenêtre et bouge un peu. Ton invention t’attend ici : tout est enregistré.', it: 'Bevi un po’ d’acqua, guarda lontano fuori dalla finestra e muoviti un po’. La tua invenzione ti aspetta qui: è tutto salvato.' },
+  ok: { es: '¡Listo!', en: 'Done!', pt: 'Pronto!', fr: 'C’est bon !', it: 'Fatto!' },
+  dayTitle: { es: '¡Por hoy terminamos{n}!', en: 'That’s it for today{n}!', pt: 'Por hoje é só{n}!', fr: 'C’est fini pour aujourd’hui{n} !', it: 'Per oggi abbiamo finito{n}!' },
+  dayText: { es: 'Inventamos un montón. Todo lo que hiciste quedó guardado, y mañana seguimos desde acá.', en: 'We invented a lot. Everything you made is saved, and tomorrow we’ll carry on from here.', pt: 'Inventamos um montão. Tudo o que você fez ficou salvo, e amanhã continuamos daqui.', fr: 'On a inventé plein de choses. Tout ce que tu as fait est enregistré, et demain on reprend d’ici.', it: 'Abbiamo inventato un sacco. Tutto quello che hai fatto è salvato, e domani continuiamo da qui.' },
+  dayIdea: { es: 'Idea para lo que queda del día', en: 'An idea for the rest of the day', pt: 'Uma ideia para o resto do dia', fr: 'Une idée pour le reste de la journée', it: 'Un’idea per il resto della giornata' },
+  dayBye: { es: '¡Nos vemos mañana! 👋', en: 'See you tomorrow! 👋', pt: 'Até amanhã! 👋', fr: 'À demain ! 👋', it: 'A domani! 👋' },
+  dayAdult: { es: 'Para adultos: seguir hoy', en: 'Grown-ups: keep playing today', pt: 'Para adultos: continuar hoje', fr: 'Adultes : continuer aujourd’hui', it: 'Adulti: continua oggi' },
+  dayRest: { es: 'Dibujá en un papel el invento más loco que se te ocurra. ¡Mañana lo armamos!', en: 'Draw the craziest invention you can think of on paper. Tomorrow we’ll build it!', pt: 'Desenhe num papel a invenção mais maluca que você imaginar. Amanhã a gente monta!', fr: 'Dessine sur une feuille l’invention la plus folle que tu peux imaginer. Demain, on la construit !', it: 'Disegna su un foglio l’invenzione più pazza che ti viene in mente. Domani la costruiamo!' },
 } satisfies Record<string, LStr>;
 const t = (k: keyof typeof S, vars: Record<string, string> = {}) => L(S[k]).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
 

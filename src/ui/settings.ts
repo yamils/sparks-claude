@@ -26,22 +26,22 @@ const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.tallerdeyami
 
 // ------------------------------------------------------------------ settings
 const W = {
-  tab: { es: 'Pausas', en: 'Breaks', pt: 'Pausas' },
-  breakEvery: { es: 'Proponer una pausa cada', en: 'Suggest a break every', pt: 'Sugerir uma pausa a cada' },
-  daily: { es: 'Límite diario', en: 'Daily limit', pt: 'Limite diário' },
-  off: { es: 'No', en: 'Off', pt: 'Não' },
-  adultNoBreaks: { es: 'En los perfiles de grandes no hay pausas sugeridas ni límite diario. Los perfiles de chicos los siguen teniendo.', en: 'Grown-up profiles get no break suggestions and no daily limit. Kid profiles still do.', pt: 'Nos perfis de adultos não há pausas sugeridas nem limite diário. Os perfis de crianças continuam tendo.' },
-  breakHelp: { es: 'Chispa propone una pausa en un buen momento (al ganar o al volver a un menú), nunca en medio de una prueba. Siempre se puede seguir un ratito.', en: 'Spark suggests a break at a good moment (after a win or back at a menu), never in the middle of a run. Kids can always keep going a bit.', pt: 'A Faísca sugere uma pausa num bom momento (ao vencer ou ao voltar a um menu), nunca no meio de um teste. Sempre dá para continuar mais um pouquinho.' },
-  dailyHelp: { es: 'Al llegar al límite, Chispa se despide hasta mañana. Desde esa pantalla, un adulto puede seguir hoy. No se pierde nada.', en: 'When the limit is reached, Spark says goodbye until tomorrow. From that screen, a grown-up can keep playing today. Nothing is lost.', pt: 'Ao chegar no limite, a Faísca se despede até amanhã. Nessa tela, um adulto pode liberar mais tempo hoje. Nada se perde.' },
-  today: { es: 'Hoy jugó {t}.', en: 'Played {t} today.', pt: 'Hoje jogou {t}.' },
+  tab: { es: 'Pausas', en: 'Breaks', pt: 'Pausas', fr: 'Pauses', it: 'Pause' },
+  breakEvery: { es: 'Proponer una pausa cada', en: 'Suggest a break every', pt: 'Sugerir uma pausa a cada', fr: 'Proposer une pause toutes les', it: 'Proponi una pausa ogni' },
+  daily: { es: 'Límite diario', en: 'Daily limit', pt: 'Limite diário', fr: 'Limite quotidienne', it: 'Limite giornaliero' },
+  off: { es: 'No', en: 'Off', pt: 'Não', fr: 'Non', it: 'No' },
+  adultNoBreaks: { es: 'En los perfiles de grandes no hay pausas sugeridas ni límite diario. Los perfiles de chicos los siguen teniendo.', en: 'Grown-up profiles get no break suggestions and no daily limit. Kid profiles still do.', pt: 'Nos perfis de adultos não há pausas sugeridas nem limite diário. Os perfis de crianças continuam tendo.', fr: 'Les profils d’adultes n’ont ni pauses suggérées ni limite quotidienne. Les profils d’enfants, eux, les gardent.', it: 'Nei profili per adulti non ci sono pause suggerite né limite giornaliero. I profili per bambini continuano ad averli.' },
+  breakHelp: { es: 'Chispa propone una pausa en un buen momento (al ganar o al volver a un menú), nunca en medio de una prueba. Siempre se puede seguir un ratito.', en: 'Spark suggests a break at a good moment (after a win or back at a menu), never in the middle of a run. Kids can always keep going a bit.', pt: 'A Faísca sugere uma pausa num bom momento (ao vencer ou ao voltar a um menu), nunca no meio de um teste. Sempre dá para continuar mais um pouquinho.', fr: 'Étincelle propose une pause au bon moment (après une victoire ou au retour à un menu), jamais au milieu d’un essai. On peut toujours continuer encore un peu.', it: 'Scintilla propone una pausa al momento giusto (dopo una vittoria o tornando a un menu), mai nel mezzo di una prova. Si può sempre continuare ancora un po’.' },
+  dailyHelp: { es: 'Al llegar al límite, Chispa se despide hasta mañana. Desde esa pantalla, un adulto puede seguir hoy. No se pierde nada.', en: 'When the limit is reached, Spark says goodbye until tomorrow. From that screen, a grown-up can keep playing today. Nothing is lost.', pt: 'Ao chegar no limite, a Faísca se despede até amanhã. Nessa tela, um adulto pode liberar mais tempo hoje. Nada se perde.', fr: 'Une fois la limite atteinte, Étincelle dit au revoir jusqu’à demain. Depuis cet écran, un adulte peut prolonger pour aujourd’hui. Rien n’est perdu.', it: 'Raggiunto il limite, Scintilla saluta fino a domani. Da quella schermata, un adulto può far continuare per oggi. Non si perde niente.' },
+  today: { es: 'Hoy jugó {t}.', en: 'Played {t} today.', pt: 'Hoje jogou {t}.', fr: 'Aujourd’hui : {t} de jeu.', it: 'Oggi ha giocato {t}.' },
 };
 /** the version line at the bottom of Settings (testers quote it in their feedback) */
 /** short lists per tab: a long one would shrink the whole panel on landscape phones */
-const SOUND_TAB = { es: 'Sonido', en: 'Sound', pt: 'Som' };
-const VERSION_LABEL = { es: 'Versión', en: 'Version', pt: 'Versão' };
-const TEXT_LABEL = { es: 'Tamaño de la letra', en: 'Text size', pt: 'Tamanho da letra' };
-const TEXT_NAMES = [{ es: 'Normal', en: 'Normal', pt: 'Normal' }, { es: 'Grande', en: 'Big', pt: 'Grande' }, { es: 'Muy grande', en: 'Very big', pt: 'Muito grande' }];
-const TEXT_HELP = { es: 'Agranda todos los textos del juego; las pantallas se reacomodan para que todo entre.', en: 'Makes every text in the game bigger; the screens rearrange so everything fits.', pt: 'Aumenta todos os textos do jogo; as telas se reorganizam para tudo caber.' };
+const SOUND_TAB = { es: 'Sonido', en: 'Sound', pt: 'Som', fr: 'Son', it: 'Suono' };
+const VERSION_LABEL = { es: 'Versión', en: 'Version', pt: 'Versão', fr: 'Version', it: 'Versione' };
+const TEXT_LABEL = { es: 'Tamaño de la letra', en: 'Text size', pt: 'Tamanho da letra', fr: 'Taille du texte', it: 'Dimensione del testo' };
+const TEXT_NAMES = [{ es: 'Normal', en: 'Normal', pt: 'Normal', fr: 'Normale', it: 'Normale' }, { es: 'Grande', en: 'Big', pt: 'Grande', fr: 'Grande', it: 'Grande' }, { es: 'Muy grande', en: 'Very big', pt: 'Muito grande', fr: 'Très grande', it: 'Molto grande' }];
+const TEXT_HELP = { es: 'Agranda todos los textos del juego; las pantallas se reacomodan para que todo entre.', en: 'Makes every text in the game bigger; the screens rearrange so everything fits.', pt: 'Aumenta todos os textos do jogo; as telas se reorganizam para tudo caber.', fr: 'Agrandit tous les textes du jeu ; les écrans se réorganisent pour que tout tienne.', it: 'Ingrandisce tutti i testi del gioco; le schermate si risistemano perché tutto ci stia.' };
 const w = (k: keyof typeof W, vars: Record<string, string> = {}) => L(W[k]).replace(/\{(\w+)\}/g, (_, v) => vars[v] ?? '');
 
 export function settingsModal(tab = 0) {
@@ -147,46 +147,58 @@ let familyPlayer = '';
 
 // ------------------------------------------------------------------ families
 const F = {
-  gameTab: { es: 'El juego', en: 'The game', pt: 'O jogo' },
+  gameTab: { es: 'El juego', en: 'The game', pt: 'O jogo', fr: 'Le jeu', it: 'Il gioco' },
   gameText: {
     es: 'El Taller de Yamil es un juego de inventos: cada nivel es un problema que se resuelve armando un invento con piezas de la vida diaria. Se disfruta más desde los 7 años (los más chicos, con ayuda de un grande) y los últimos mundos son un desafío también para adultos. Cada perfil puede ser de un chico o de un grande, y el juego se adapta.',
     en: 'Yamil\u2019s Workshop is an inventing game: each level is a problem solved by building an invention from everyday parts. It\u2019s most fun from age 7 (younger kids with a grown-up\u2019s help), and the last worlds challenge adults too. Each profile can be a kid\u2019s or a grown-up\u2019s, and the game adapts.',
     pt: 'A Oficina do Yamil é um jogo de invenções: cada fase é um problema que se resolve montando uma invenção com peças do dia a dia. É mais divertido a partir dos 7 anos (os menores, com a ajuda de um adulto), e os últimos mundos são um desafio também para adultos. Cada perfil pode ser de uma criança ou de um adulto, e o jogo se adapta.',
+    fr: 'L’Atelier de Yamil est un jeu d’inventions : chaque niveau est un problème qui se résout en construisant une invention avec des objets du quotidien. Il est plus amusant à partir de 7 ans (les plus petits, avec l’aide d’un grand), et les derniers mondes sont un défi même pour les adultes. Chaque profil peut être celui d’un enfant ou d’un adulte, et le jeu s’adapte.',
+    it: 'La Bottega di Yamil è un gioco di invenzioni: ogni livello è un problema che si risolve costruendo un’invenzione con oggetti di tutti i giorni. È più divertente dai 7 anni (i più piccoli, con l’aiuto di un grande), e gli ultimi mondi sono una sfida anche per gli adulti. Ogni profilo può essere di un bambino o di un adulto, e il gioco si adatta.',
   },
-  learnTab: { es: 'Aprender', en: 'Learning', pt: 'Aprender' },
+  learnTab: { es: 'Aprender', en: 'Learning', pt: 'Aprender', fr: 'Apprendre', it: 'Imparare' },
   learnText: {
     es: 'Antes de cada nivel, una ficha muestra la idea clave y una pregunta para predecir. Cada nivel ganado desbloquea un experimento en el Cuaderno de inventos, con la explicación y algo para probar en casa.',
     en: 'Before each level, a card shows the key idea and a prediction question. Every level won unlocks an experiment in the Inventions notebook, with the explanation and something to try at home.',
     pt: 'Antes de cada fase, um cartão mostra a ideia principal e uma pergunta para prever. Cada fase vencida desbloqueia um experimento no Caderno de invenções, com a explicação e algo para testar em casa.',
+    fr: 'Avant chaque niveau, une fiche montre l’idée clé et une question pour prédire ce qui va se passer. Chaque niveau gagné débloque une expérience dans le Carnet d’inventions, avec l’explication et quelque chose à essayer à la maison.',
+    it: 'Prima di ogni livello, una scheda mostra l’idea chiave e una domanda per fare una previsione. Ogni livello vinto sblocca un esperimento nel Quaderno delle invenzioni, con la spiegazione e qualcosa da provare a casa.',
   },
-  tip1: { es: 'Antes de apretar “¡Arrancar!”, pregunten: ¿qué creés que va a pasar?', en: 'Before pressing “Go!”, ask: what do you think will happen?', pt: 'Antes de apertar “Começar!”, perguntem: o que você acha que vai acontecer?' },
-  tip2: { es: 'Si no sale, no es un error: es un experimento. ¿Qué cambiamos?', en: 'If it fails, it\u2019s not a mistake, it\u2019s an experiment. What should we change?', pt: 'Se não der certo, não é um erro: é um experimento. O que vamos mudar?' },
-  tip3: { es: 'Marquen en el Cuaderno los experimentos que prueben en casa: ¡suman puntos!', en: 'Mark the experiments you try at home in the notebook: they earn points!', pt: 'Marquem no Caderno os experimentos que testarem em casa: eles valem pontos!' },
-  privacyTab: { es: 'Privacidad', en: 'Privacy', pt: 'Privacidade' },
+  tip1: { es: 'Antes de apretar “¡Arrancar!”, pregunten: ¿qué creés que va a pasar?', en: 'Before pressing “Go!”, ask: what do you think will happen?', pt: 'Antes de apertar “Começar!”, perguntem: o que você acha que vai acontecer?', fr: 'Avant d’appuyer sur « C’est parti ! », demandez : « Qu’est-ce qui va se passer, à ton avis ? »', it: 'Prima di premere “Via!”, chiedete: “Secondo te, cosa succederà?”' },
+  tip2: { es: 'Si no sale, no es un error: es un experimento. ¿Qué cambiamos?', en: 'If it fails, it\u2019s not a mistake, it\u2019s an experiment. What should we change?', pt: 'Se não der certo, não é um erro: é um experimento. O que vamos mudar?', fr: 'Si ça ne marche pas, ce n’est pas une erreur : c’est une expérience. Qu’est-ce qu’on change ?', it: 'Se non funziona, non è un errore: è un esperimento. Cosa cambiamo?' },
+  tip3: { es: 'Marquen en el Cuaderno los experimentos que prueben en casa: ¡suman puntos!', en: 'Mark the experiments you try at home in the notebook: they earn points!', pt: 'Marquem no Caderno os experimentos que testarem em casa: eles valem pontos!', fr: 'Cochez dans le Carnet les expériences que vous essayez à la maison : elles rapportent des points !', it: 'Segnate nel Quaderno gli esperimenti che provate a casa: valgono punti!' },
+  privacyTab: { es: 'Privacidad', en: 'Privacy', pt: 'Privacidade', fr: 'Confidentialité', it: 'Privacy' },
   privacy1: {
     es: 'Gratis, sin publicidad, sin compras dentro del juego y sin cuentas obligatorias. El nombre y todo el progreso se guardan en este dispositivo. En la app de Android, un adulto puede elegir además guardarlos en su cuenta de Google Play Juegos (Copia de seguridad).',
     en: 'Free, with no ads, no in-app purchases and no required accounts. The name and all progress are stored on this device. In the Android app, a grown-up can also choose to save them to their Google Play Games account (Backup).',
     pt: 'Grátis, sem publicidade, sem compras dentro do jogo e sem contas obrigatórias. O nome e todo o progresso ficam salvos neste aparelho. No app de Android, um adulto pode escolher também salvá-los na sua conta do Google Play Games (Cópia de segurança).',
+    fr: 'Gratuit, sans publicité, sans achats intégrés et sans compte obligatoire. Le nom et toute la progression sont enregistrés sur cet appareil. Dans l’appli Android, un adulte peut aussi choisir de les sauvegarder sur son compte Google Play Jeux (Sauvegarde).',
+    it: 'Gratis, senza pubblicità, senza acquisti nel gioco e senza account obbligatori. Il nome e tutti i progressi restano salvati su questo dispositivo. Nell’app per Android, un adulto può scegliere anche di salvarli nel proprio account Google Play Giochi (Copia di sicurezza).',
   },
   privacy2: {
     es: 'Tampoco hay rachas diarias, cuentas regresivas ni rankings: se juega al ritmo de cada chico. El tiempo de juego y el panel “Lo que aprendió” se calculan solo en este dispositivo; las pausas sugeridas y el límite diario opcional se ajustan en Ajustes › Pausas.',
     en: 'There are no daily streaks, countdowns or leaderboards either: kids play at their own pace. Play time and the “What they learned” panel are worked out on this device only; suggested breaks and the optional daily limit are in Settings › Breaks.',
     pt: 'Também não há sequências diárias, contagens regressivas nem rankings: cada criança joga no seu ritmo. O tempo de jogo e o painel “O que aprendeu” são calculados só neste aparelho; as pausas sugeridas e o limite diário opcional ficam em Configurações › Pausas.',
+    fr: 'Il n’y a pas non plus de séries quotidiennes, de comptes à rebours ni de classements : chaque enfant joue à son rythme. Le temps de jeu et le panneau « Ses apprentissages » sont calculés uniquement sur cet appareil ; les pauses suggérées et la limite quotidienne facultative se règlent dans Réglages › Pauses.',
+    it: 'Non ci sono nemmeno serie giornaliere, conti alla rovescia o classifiche: ogni bambino gioca al suo ritmo. Il tempo di gioco e il pannello “Cosa ha imparato” si calcolano solo su questo dispositivo; le pause suggerite e il limite giornaliero facoltativo si regolano in Impostazioni › Pause.',
   },
-  likeTitle: { es: '¿Les está gustando?', en: 'Enjoying it?', pt: 'Estão gostando?' },
+  likeTitle: { es: '¿Les está gustando?', en: 'Enjoying it?', pt: 'Estão gostando?', fr: 'Ça vous plaît ?', it: 'Vi piace?' },
   likeText: {
     es: 'El Taller de Yamil es gratis y sin anuncios: crece si las familias se lo cuentan entre ellas. Si les gusta, recomiéndenlo o califíquenlo en Google Play. ¡Gracias!',
     en: 'Yamil’s Workshop is free and ad-free: it grows when families tell each other. If you like it, recommend it or rate it on Google Play. Thank you!',
     pt: 'A Oficina do Yamil é grátis e sem anúncios: ela cresce quando as famílias contam umas para as outras. Se estiverem gostando, indiquem ou avaliem no Google Play. Obrigado!',
+    fr: 'L’Atelier de Yamil est gratuit et sans publicité : il grandit quand les familles en parlent entre elles. Si vous l’aimez, recommandez-le ou notez-le sur Google Play. Merci !',
+    it: 'La Bottega di Yamil è gratis e senza pubblicità: cresce quando le famiglie se lo raccontano. Se vi piace, consigliatelo o valutatelo su Google Play. Grazie!',
   },
-  rate: { es: 'Calificar en Google Play', en: 'Rate on Google Play', pt: 'Avaliar no Google Play' },
-  recommend: { es: 'Recomendar a otra familia', en: 'Tell another family', pt: 'Indicar para outra família' },
+  rate: { es: 'Calificar en Google Play', en: 'Rate on Google Play', pt: 'Avaliar no Google Play', fr: 'Noter sur Google Play', it: 'Valuta su Google Play' },
+  recommend: { es: 'Recomendar a otra familia', en: 'Tell another family', pt: 'Indicar para outra família', fr: 'Recommander à une famille', it: 'Consiglia a un’altra famiglia' },
   recommendText: {
     es: 'Mis chicos están jugando a El Taller de Yamil: arman inventos y aprenden física jugando. Sin publicidad y sin datos. ¡Pruébenlo!',
     en: 'My kids are playing Yamil’s Workshop: they build inventions and learn physics by playing. No ads, no data. Give it a try!',
     pt: 'Meus filhos estão jogando A Oficina do Yamil: montam invenções e aprendem física brincando. Sem publicidade e sem dados. Experimentem!',
+    fr: 'Mes enfants jouent à L’Atelier de Yamil : ils construisent des inventions et apprennent la physique en s’amusant. Sans publicité et sans collecte de données. Essayez-le !',
+    it: 'I miei figli giocano alla Bottega di Yamil: costruiscono invenzioni e imparano la fisica giocando. Senza pubblicità e senza dati. Provatelo!',
   },
-  privacyLink: { es: 'Leer la política de privacidad completa', en: 'Read the full privacy policy', pt: 'Ler a política de privacidade completa' },
+  privacyLink: { es: 'Leer la política de privacidad completa', en: 'Read the full privacy policy', pt: 'Ler a política de privacidade completa', fr: 'Lire la politique de confidentialité complète', it: 'Leggi l’informativa sulla privacy completa' },
 };
 
 /**

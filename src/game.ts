@@ -96,7 +96,7 @@ export function goalText(g: Goal) {
 }
 
 /** the stop button after a run that didn't make it */
-const RETRY = { es: 'Ajustar', en: 'Adjust', pt: 'Ajustar' };
+const RETRY = { es: 'Ajustar', en: 'Adjust', pt: 'Ajustar', fr: 'Ajuster', it: 'Sistema' };
 
 export class GameView {
   el: HTMLElement;

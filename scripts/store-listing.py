@@ -128,6 +128,82 @@ Best from age 7, and earlier with a grown-up’s help. The last worlds are a cha
 Mais divertido a partir dos 7 anos, e antes com a ajuda de um adulto. Os últimos mundos são um desafio também para adultos.""",
   'news': news('pt'),
  },
+ 'fr': {
+  'name': 'Français (France) · fr-FR',
+  'title': 'L’Atelier de Yamil : Physique',
+  'short': 'Construis des inventions en chaîne et apprends la physique. Gratuit, sans pub.',
+  'full': """Aide Étincelle à terminer la Grande Invention de Papi Yamil ! À chaque niveau, tu construis une invention en chaîne avec des rampes, des balles, des trampolines, des ventilateurs, des aimants, des poulies, des engrenages, des miroirs et bien plus encore, tu appuies sur « C’est parti ! » et tu regardes ce qui se passe. Sans t’en rendre compte, tu apprends de la vraie physique : gravité, énergie, forces, leviers, flottaison et lumière.
+
+🔧 UN VRAI JEU D’INVENTIONS
+• 110 niveaux : 80 dans 10 mondes, 20 niveaux éclair d’une seule pièce et une grande finale géante dans chaque monde
+• Un tutoriel guidé et une difficulté qui augmente petit à petit
+• Des courroies, des cordes et des câbles que tu relies toi-même, de l’électricité, de l’eau, de la lumière et trois personnages qui n’en font qu’à leur tête : Tornillo, Rulo et Pipa
+• Des niveaux « Répare l’invention ! » : des machines presque prêtes auxquelles il manque une pièce
+• Chaque niveau peut se résoudre de plein de façons : la tienne compte aussi
+• Regarde tes inventions au ralenti ou en vitesse ×2
+
+💡 APPRENDRE SANS S’EN RENDRE COMPTE
+• Avant chaque niveau, une fiche avec l’idée clé et une question pour prédire ce qui va se passer
+• Étincelle donne des indices qui font réfléchir, sans donner la réponse
+• Carnet d’inventions : chaque niveau gagné apporte une expérience à faire à la maison
+• Une histoire racontée par Étincelle, avec sa voix
+
+⭐ POUR JOUER UN PEU OU TOUT UN APRÈS-MIDI
+• Défi de la semaine et défis bonus sur la Lune, sur Mars ou sur Jupiter, avec Étincelle en astronaute
+• Mode ingénieur pour les grands : la machine arrive en pièces détachées et c’est toi qui la construis
+• Atelier libre avec toutes les pièces et créateur de niveaux à partager avec des codes
+• Boutique d’étoiles : couleurs et accessoires pour Étincelle (avec les étoiles que tu gagnes, sans argent réel)
+• Plusieurs joueurs sur le même appareil, chacun avec sa progression
+
+👪 PENSÉ POUR LES FAMILLES
+• Vraiment gratuit : sans publicité, sans achats et sans compte obligatoire ; la progression reste sur l’appareil
+• En option pour les grands : sauvegarder la progression sur Google Play Jeux
+• Fonctionne sans connexion
+• Pauses suggérées et limite quotidienne facultative
+• Panneau « Ses apprentissages » pour les grands
+• Profil enfant ou adulte : le jeu s’adapte (les grands voient aussi les formules)
+
+Plus amusant dès 7 ans, et plus tôt avec l’aide d’un grand. Les derniers mondes sont un défi même pour les adultes.""",
+  'news': news('fr'),
+ },
+ 'it': {
+  'name': 'Italiano (Italia) · it-IT',
+  'title': 'La Bottega di Yamil: Fisica',
+  'short': 'Crea invenzioni a catena e impara la fisica giocando. Gratis e senza pubblicità.',
+  'full': """Aiuta Scintilla a finire la Grande Invenzione di Nonno Yamil! In ogni livello costruisci un’invenzione a catena con rampe, palle, trampolini, ventilatori, calamite, carrucole, ingranaggi, specchi e molto altro, premi “Via!” e guardi cosa succede. Senza accorgertene, impari la fisica vera: gravità, energia, forze, leve, galleggiamento e luce.
+
+🔧 UN VERO GIOCO DI INVENZIONI
+• 110 livelli: 80 in 10 mondi, 20 livelli lampo con un solo pezzo e un gran finale gigante in ogni mondo
+• Un tutorial guidato e una difficoltà che cresce poco a poco
+• Cinghie, corde e cavi che colleghi tu, elettricità, acqua, luce e tre personaggi con una vita tutta loro: Tornillo, Rulo e Pipa
+• Livelli “Ripara l’invenzione!”: macchine quasi pronte a cui manca un pezzo
+• Ogni livello si può risolvere in tanti modi: anche il tuo vale
+• Guarda le tue invenzioni al rallentatore o a velocità ×2
+
+💡 IMPARARE SENZA ACCORGERSENE
+• Prima di ogni livello, una scheda con l’idea chiave e una domanda per prevedere cosa succederà
+• Scintilla dà indizi che fanno pensare, senza svelare la risposta
+• Quaderno delle invenzioni: ogni livello vinto porta un esperimento da fare a casa
+• Una storia raccontata da Scintilla, con la sua voce
+
+⭐ PER GIOCARE UN PO’ O UN POMERIGGIO INTERO
+• Sfida della settimana e sfide extra sulla Luna, su Marte o su Giove, con Scintilla astronauta
+• Modalità ingegnere per i grandi: la macchina arriva smontata e la monti tu
+• Bottega libera con tutti i pezzi e un editor di livelli da condividere con dei codici
+• Negozio delle stelle: colori e accessori per Scintilla (con le stelle che vinci, senza soldi veri)
+• Più giocatori sullo stesso dispositivo, ognuno con i suoi progressi
+
+👪 PENSATO PER LE FAMIGLIE
+• Gratis davvero: senza pubblicità, senza acquisti e senza account obbligatori; i progressi restano sul dispositivo
+• Facoltativo per i grandi: salvare i progressi su Google Play Giochi
+• Funziona offline
+• Pause suggerite e limite giornaliero facoltativo
+• Pannello “Cosa ha imparato” per i grandi
+• Profilo per bambini o per grandi: il gioco si adatta (i grandi vedono anche le formule)
+
+Più divertente dai 7 anni, e anche prima con l’aiuto di un grande. Gli ultimi mondi sono una sfida anche per gli adulti.""",
+  'news': news('it'),
+ },
 }
 
 LABEL = {'title': 'Nombre de la app', 'short': 'Descripción breve', 'full': 'Descripción completa', 'news': 'Novedades de esta versión'}
