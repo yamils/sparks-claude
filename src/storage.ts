@@ -106,7 +106,7 @@ const keyOf = (id: string) => `chispa.save.v1:${id}`;
 
 function defaults(): SaveData {
   const nav = typeof navigator !== 'undefined' ? navigator.language : 'es';
-  return { v: 1, lang: nav.startsWith('en') ? 'en' : nav.startsWith('pt') ? 'pt' : 'es', sound: true, music: true, prefsV: 3, contentV: CONTENT_VERSION, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, parts: {}, otherWay: {}, chains: {}, challenges: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, vibrate: true, scenes: {}, a11y: { colorblind: false, big: false, calm: false, text: 1 }, battery: 'auto', play: {}, playAll: 0, wellbeing: { breakMin: 30, dailyMin: 0, unlockedDay: '' }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
+  return { v: 1, lang: nav.startsWith('en') ? 'en' : nav.startsWith('pt') ? 'pt' : nav.startsWith('fr') ? 'fr' : nav.startsWith('it') ? 'it' : 'es', sound: true, music: true, prefsV: 3, contentV: CONTENT_VERSION, stars: {}, custom: [], drafts: {}, tries: {}, elegant: {}, parts: {}, otherWay: {}, chains: {}, challenges: {}, achievements: {}, seen: {}, tried: {}, stats: {}, look: { color: 'orange', hat: 'none' }, owned: {}, spent: 0, skins: {}, controls: 'menu', tutorialDone: false, voice: false, vibrate: true, scenes: {}, a11y: { colorblind: false, big: false, calm: false, text: 1 }, battery: 'auto', play: {}, playAll: 0, wellbeing: { breakMin: 30, dailyMin: 0, unlockedDay: '' }, profile: { name: '', mode: 'explorer', onboarded: false, g: 'o' } };
 }
 
 let data: SaveData = defaults();
@@ -391,7 +391,7 @@ function sanitize(raw: Record<string, any>): Record<string, any> {
   if (!Array.isArray(out.custom)) delete out.custom;
   else out.custom = out.custom.filter((c: any) => isObj(c) && typeof c.id === 'string' && Array.isArray(c.parts) && Array.isArray(c.goals));
   if (typeof out.spent !== 'number' || !isFinite(out.spent)) delete out.spent;
-  if (out.lang !== 'es' && out.lang !== 'en' && out.lang !== 'pt') delete out.lang;
+  if (!['es', 'en', 'pt', 'fr', 'it'].includes(out.lang as string)) delete out.lang;
   if ('newsSeen' in out && typeof out.newsSeen !== 'string') delete out.newsSeen;
   if (isObj(out.ratings)) out.ratings = Object.fromEntries(Object.entries(out.ratings).filter(([, v]) => v === 1 || v === 2 || v === 3));
   if ('classroom' in out) {

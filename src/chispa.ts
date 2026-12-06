@@ -171,7 +171,8 @@ export function chispa(key: LineKey, vars?: Record<string, string | number>): st
 
 /** "inventor" / "inventora" (English: inventor) */
 export function inventorWord(cap = false) {
-  const w = getLang() !== 'en' && store().profile.g === 'a' ? 'inventora' : 'inventor';
+  const lang = getLang(), a = store().profile.g === 'a';
+  const w = lang === 'fr' ? (a ? 'inventrice' : 'inventeur') : lang === 'it' ? (a ? 'inventrice' : 'inventore') : lang !== 'en' && a ? 'inventora' : 'inventor';
   return cap ? w[0].toUpperCase() + w.slice(1) : w;
 }
 

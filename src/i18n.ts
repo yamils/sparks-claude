@@ -5,9 +5,9 @@ export const setLang = (l: Lang) => { lang = l; document.documentElement.lang = 
 export const getLang = () => lang;
 export const L = (s: LStr | undefined) => (s ? s[lang] ?? s.es : '');
 /** date/number locale of each language */
-export const LOCALE: Record<Lang, string> = { es: 'es-AR', en: 'en-GB', pt: 'pt-BR' };
+export const LOCALE: Record<Lang, string> = { es: 'es-AR', en: 'en-GB', pt: 'pt-BR', fr: 'fr-FR', it: 'it-IT' };
 /** the languages the player can pick, in their own words */
-export const LANGS: [Lang, string][] = [['es', 'Español'], ['en', 'English'], ['pt', 'Português']];
+export const LANGS: [Lang, string][] = [['es', 'Español'], ['en', 'English'], ['pt', 'Português'], ['fr', 'Français'], ['it', 'Italiano']];
 /** languages with inventor / inventora */
 export const gendered = (l: Lang = lang) => l !== 'en';
 

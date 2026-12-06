@@ -10,6 +10,8 @@ import { chispaSVG } from './mascot';
 import logoEs from '../assets/brand/logo-es.svg?url';
 import logoEn from '../assets/brand/logo-en.svg?url';
 import logoPt from '../assets/brand/logo-pt.svg?url';
+import logoFr from '../assets/brand/logo-fr.svg?url';
+import logoIt from '../assets/brand/logo-it.svg?url';
 
 export type VideoFormat = 'wide' | 'tall';
 
@@ -22,6 +24,8 @@ const TXT = {
   es: { free: 'Gratis en Google Play', more: 'Sin anuncios · sin compras', play: '¡Jugalo gratis!' },
   en: { free: 'Free on Google Play', more: 'No ads · no purchases', play: 'Play it for free!' },
   pt: { free: 'Grátis no Google Play', more: 'Sem anúncios · sem compras', play: 'Jogue grátis!' },
+  fr: { free: 'Gratuit sur Google Play', more: 'Sans pubs · sans achats', play: 'Joue gratuitement !' },
+  it: { free: 'Gratis su Google Play', more: 'Senza pubblicità · senza acquisti', play: 'Gioca gratis!' },
 };
 
 const img = (src: string) => new Promise<HTMLImageElement | null>((res) => {
@@ -80,7 +84,7 @@ export async function brandedRecording(board: HTMLCanvasElement, format: VideoFo
   const lang = getLang();
   const t = TXT[lang] ?? TXT.es;
   const [logo, chispa] = await Promise.all([
-    img(lang === 'en' ? logoEn : lang === 'pt' ? logoPt : logoEs),
+    img({ es: logoEs, en: logoEn, pt: logoPt, fr: logoFr, it: logoIt }[lang]),
     img(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(chispaSVG(300, 'happy').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))}`),
   ]);
   try { await document.fonts?.load(`800 40px ${FONT}`); } catch { /* the system font will do */ }

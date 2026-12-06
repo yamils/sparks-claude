@@ -962,12 +962,12 @@ export class Renderer {
       // animal friends: floating hearts, drops of sweat, a bark, a squeak, a song
       case 'heart': this.particles.push({ x: e.x + (Math.random() - 0.5) * 16, y: e.y, vx: (Math.random() - 0.5) * 0.6, vy: -1.1, life: 0, max: 70, color: '#ff4d8d', size: 11, kind: 'heart', rot: 0 }); break;
       case 'sweat': for (const k of [-1, 1]) this.particles.push({ x: e.x + k * 6, y: e.y, vx: k * 1.4, vy: -2.2, life: 0, max: 34, color: '#4cc9f0', size: 7, kind: 'drop', rot: 0 }); break;
-      case 'woof': this.particles.push({ x: e.x, y: e.y - 20, vx: 0, vy: -0.7, life: 0, max: 70, color: '#ffd166', size: 26, kind: 'text', rot: 0, txt: ({ es: '¡Guau!', en: 'Woof!', pt: 'Au au!' })[getLang()] }); add(6, ['#ffd166', '#fff'], 'star', 3, 6); break;
-      case 'squeak': this.particles.push({ x: e.x, y: e.y - 10, vx: 0, vy: -0.6, life: 0, max: 60, color: '#ff8fab', size: 22, kind: 'text', rot: 0, txt: ({ es: '¡Iii!', en: 'Eek!', pt: 'Iiih!' })[getLang()] }); add(5, ['#ffd166', '#fff'], 'star', 3, 5); break;
+      case 'woof': this.particles.push({ x: e.x, y: e.y - 20, vx: 0, vy: -0.7, life: 0, max: 70, color: '#ffd166', size: 26, kind: 'text', rot: 0, txt: ({ es: '¡Guau!', en: 'Woof!', pt: 'Au au!', fr: 'Ouaf !', it: 'Bau!' })[getLang()] }); add(6, ['#ffd166', '#fff'], 'star', 3, 6); break;
+      case 'squeak': this.particles.push({ x: e.x, y: e.y - 10, vx: 0, vy: -0.6, life: 0, max: 60, color: '#ff8fab', size: 22, kind: 'text', rot: 0, txt: ({ es: '¡Iii!', en: 'Eek!', pt: 'Iiih!', fr: 'Hiii !', it: 'Iiih!' })[getLang()] }); add(5, ['#ffd166', '#fff'], 'star', 3, 5); break;
       case 'chirp': for (let i = 0; i < 2; i++) this.particles.push({ x: e.x + i * 10, y: e.y - 6, vx: 0.4 + i * 0.3, vy: -1.2 - i * 0.3, life: 0, max: 60, color: '#8e7dff', size: 18, kind: 'note', rot: 0, txt: i ? '♫' : '♪' }); break;
       case 'yelp': add(5, ['#fff'], 'dot', 2.5, 4); break;
       case 'ding':
-        this.particles.push({ x: e.x + 30, y: e.y - 30, vx: 0.5, vy: -0.8, life: 0, max: 60, color: '#ffd166', size: 22, kind: 'text', rot: 0, txt: ({ es: '¡Talán!', en: 'Ding!', pt: 'Blém!' })[getLang()] });
+        this.particles.push({ x: e.x + 30, y: e.y - 30, vx: 0.5, vy: -0.8, life: 0, max: 60, color: '#ffd166', size: 22, kind: 'text', rot: 0, txt: ({ es: '¡Talán!', en: 'Ding!', pt: 'Blém!', fr: 'Ding !', it: 'Din don!' })[getLang()] });
         add(8, ['#ffd166', '#fff'], 'star', 3.5, 6);
         if ((e.power ?? 0) > 8) this.shake = Math.max(this.shake, 3);
         break;
@@ -984,7 +984,7 @@ export class Renderer {
       case 'drip': add(e.power ? 3 : 4, ['#90e0ef', '#fff'], 'dot', e.power ? 1.6 : 2.2, 4); break;
       case 'fill':
         add(16, ['#4cc9f0', '#ffd60a', '#fff'], 'star', 4, 7);
-        this.particles.push({ x: e.x, y: e.y - 16, vx: 0, vy: -0.7, life: 0, max: 70, color: '#4cc9f0', size: 24, kind: 'text', rot: 0, txt: ({ es: '¡Lleno!', en: 'Full!', pt: 'Cheio!' })[getLang()] });
+        this.particles.push({ x: e.x, y: e.y - 16, vx: 0, vy: -0.7, life: 0, max: 70, color: '#4cc9f0', size: 24, kind: 'text', rot: 0, txt: ({ es: '¡Lleno!', en: 'Full!', pt: 'Cheio!', fr: 'Plein !', it: 'Pieno!' })[getLang()] });
         break;
       case 'bloom':
         add(14, ['#ff6fae', '#ffd166', '#fff'], 'star', 3.5, 7);
@@ -1003,7 +1003,7 @@ export class Renderer {
       }
       case 'goalAll': {
         // the machine did it: a big word over the board and a burst from the last goal
-        const words = { es: ['¡Funcionó!', '¡Lo lograste!', '¡Genial!'], en: ['It works!', 'You did it!', 'Brilliant!'], pt: ['Funcionou!', 'Conseguiu!', 'Genial!'] }[getLang()];
+        const words = { es: ['¡Funcionó!', '¡Lo lograste!', '¡Genial!'], en: ['It works!', 'You did it!', 'Brilliant!'], pt: ['Funcionou!', 'Conseguiu!', 'Genial!'], fr: ['Ça marche !', 'Tu as réussi !', 'Génial !'], it: ['Funziona!', 'Ce l’hai fatta!', 'Fantastico!'] }[getLang()];
         this.particles.push({ x: BOARD_W / 2, y: BOARD_H * 0.36, vx: 0, vy: -0.15, life: 0, max: 110, color: '#ffd166', size: 74, kind: 'text', rot: 0, txt: words[(e.power ?? 0) % words.length] });
         add(renderPrefs.calm ? 8 : 34, ['#ff6fae', '#ffd166', '#06d6a0', '#3fa9f5', '#8e7dff'], 'conf', 9, 10);
         this.shake = Math.max(this.shake, renderPrefs.calm ? 0 : 7);

@@ -15,7 +15,7 @@ export const voiceAvailable = () => !!synth;
 export const voiceOn = () => !!synth && store().voice;
 
 function pickVoice(lang: string) {
-  const prefs = lang === 'es' ? ['es-AR', 'es-419', 'es-US', 'es-MX', 'es'] : lang === 'pt' ? ['pt-BR', 'pt'] : ['en-GB', 'en-US', 'en'];
+  const prefs = lang === 'es' ? ['es-AR', 'es-419', 'es-US', 'es-MX', 'es'] : lang === 'pt' ? ['pt-BR', 'pt'] : lang === 'fr' ? ['fr-FR', 'fr-CA', 'fr'] : lang === 'it' ? ['it-IT', 'it'] : ['en-GB', 'en-US', 'en'];
   // only voices that run on the device: some browsers also offer online voices (e.g. Chrome's
   // "Google …"), which would send what Chispa says, the child's name included, to a server
   const local = voices.filter((x) => x.localService);
@@ -42,7 +42,7 @@ export function speak(text: string, force = false) {
   synth.cancel();
   const u = new SpeechSynthesisUtterance(t);
   const lang = getLang();
-  u.lang = lang === 'es' ? 'es-AR' : lang === 'pt' ? 'pt-BR' : 'en-US';
+  u.lang = lang === 'es' ? 'es-AR' : lang === 'pt' ? 'pt-BR' : lang === 'fr' ? 'fr-FR' : lang === 'it' ? 'it-IT' : 'en-US';
   const v = pickVoice(lang);
   // the list of voices is known and none of them is on the device for this language: stay quiet
   if (!v && voices.length) return;

@@ -7,7 +7,7 @@ La **Y** de Yamil es una llave inglesa y de sus mordazas salta la chispa. Tipogr
   - `logo-color`, `logo-fondo-oscuro`, `logo-una-tinta`, `logo-blanco`: logo principal.
   - `logo-compacto-*`: solo «Yamil», para espacios angostos.
   - `logo-linea-color*`: en una sola línea («EL TALLER DE» al lado de «Yamil»), para encabezados.
-  - `logo-color-pt`, `logo-color-en`: «A Oficina do Yamil» y «Yamil’s Workshop».
+  - `logo-color-pt`, `logo-color-en`, `logo-color-fr`, `logo-color-it`: «A Oficina do Yamil», «Yamil’s Workshop», «L’Atelier de Yamil» y «La Bottega di Yamil».
   - `emblema-*`: la llave sola (avatar, favicon, sellos).
 - `final/png/`: PNG con fondo transparente en varios tamaños y `avatar-redes-400.png`.
 - `propuestas-logo.png`: las tres propuestas iniciales (se eligió la C).

@@ -1,6 +1,6 @@
-export type Lang = 'es' | 'en' | 'pt';
+export type Lang = 'es' | 'en' | 'pt' | 'fr' | 'it';
 /** a text in every language; Portuguese (Brazil) falls back to Spanish while a text is missing */
-export interface LStr { es: string; en: string; pt?: string }
+export interface LStr { es: string; en: string; pt?: string; fr?: string; it?: string }
 
 export type PartType =
   | 'ball' | 'steelball' | 'balloon' | 'crate' | 'domino'

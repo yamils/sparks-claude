@@ -15,6 +15,8 @@ export function ofConcept(title: string, lang = getLang()): string {
   const tt = title.trim();
   if (lang === 'en') return `the “${tt}” experiment`;
   if (lang === 'pt') return `do experimento “${tt}”`;
+  if (lang === 'fr') return `de l’expérience « ${tt} »`;
+  if (lang === 'it') return `dell’esperimento “${tt}”`;
   if (!/^[A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(tt)) return `de “${tt}”`;
   const low = tt[0].toLowerCase() + tt.slice(1);
   return low.startsWith('el ') ? `del ${low.slice(3)}` : `de ${low}`;
@@ -85,7 +87,7 @@ export function familyReport(d: SaveData, levels: LevelData[], now: number): Fam
 /** "45 min", "1 h 20 min" */
 export function fmtTime(sec: number, lang = getLang()): string {
   const m = Math.floor(sec / 60);
-  if (m < 1) return sec > 0 ? (lang === 'en' ? 'under 1 min' : lang === 'pt' ? 'menos de 1 min' : 'menos de 1 min') : '0 min';
+  if (m < 1) return sec > 0 ? (lang === 'en' ? 'under 1 min' : lang === 'fr' ? 'moins d’1 min' : lang === 'it' ? 'meno di 1 min' : 'menos de 1 min') : '0 min';
   const hh = Math.floor(m / 60), mm = m % 60;
   return hh ? (mm ? `${hh} h ${mm} min` : `${hh} h`) : `${mm} min`;
 }
