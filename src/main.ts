@@ -62,12 +62,12 @@ const id = params.get('level') ?? dare;
 // the opening animation plays once per launch (not for deep links used by tests)
 if (id) {
   // the level data is not part of the first download (see levels/load.ts)
-  void loadLevels().then(({ levelById, CHALLENGES, FINALES, flashById }) => {
+  void loadLevels().then(({ levelById, CHALLENGES, FINALES, flashById, holidayById }) => {
     // the special levels too: ?level=g1 (grand finale), ?level=f1-1 (lightning)
-    const special = FINALES.find((f) => f.id === id) ?? flashById(id);
+    const special = FINALES.find((f) => f.id === id) ?? flashById(id) ?? holidayById(id);
     if (special) {
       if (params.get('solution')) store().drafts[special.id] = special.solution ?? [];
-      return playLevel(special, { special: { kind: special.id.startsWith('g') ? 'finale' : 'flash', next: null } });
+      return playLevel(special, { special: { kind: special.id.startsWith('g') ? 'finale' : special.id.startsWith('x') ? 'holiday' : 'flash', next: null } });
     }
     const lv = levelById(id);
     if (!lv) return titleScreen();

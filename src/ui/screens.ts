@@ -6,6 +6,7 @@ import type { UiIcon } from './uiIcons';
 import { audio } from '../audio';
 import { renderPrefs } from '../render/prefs';
 import { ft } from './featureText';
+import { holidaySeason } from '../season';
 import type { CustomLevel, LevelData } from '../core/types';
 import type { GameView } from '../game';
 import { L, LANGS, NOUN, T, gendered, getLang, setLang } from '../i18n';
@@ -479,6 +480,26 @@ function weeklyCard() {
   }).catch(() => {});
   return card;
 }
+/** "Fiestas en el taller": the holiday season's three levels, from a little sheet */
+function holidayCard() {
+  const go = async () => {
+    const lm = await loading(loadLevels());
+    let close = () => {};
+    const row = (lv: LevelData) => h('button', { class: `btn holiday-lv ${done(lv) ? 'done' : ''}`, onclick: () => { close(); playLevel(lv, { special: { kind: 'holiday', next: null }, onBack: () => worldsScreen() }); } },
+      levelThumb(lv, 160), h('span', { class: 'hl-t' }, L(lv.title)), starsRow(store().stars[lv.id] ?? 0));
+    close = modal(h('div', { class: 'panel holiday-sheet' }, h('h3', {}, `🎄 ${ft('holidayTitle')}`), h('p', {}, ft('holidayText')),
+      h('div', { class: 'holiday-row' }, ...lm.HOLIDAY_LEVELS.map(row))));
+  };
+  const got = ['x1', 'x2', 'x3'].reduce((a, id) => a + (store().stars[id] ?? 0), 0);
+  return h('button', { class: 'world holiday-card', style: { '--wc': '#d62839' }, onclick: () => void go() },
+    h('div', { class: 'wart' }, h('div', { class: 'thumb sandbox-art holiday-art', 'aria-hidden': 'true' }, h('span', {}, '🎄'), h('i', {}, '🎁'), h('i', {}, '⛄'), h('i', {}, '🔔'))),
+    h('div', { class: 'wbody' },
+      h('div', { class: 'wnum' }, `🎄 ${ft('holidayTag')}`),
+      h('div', { class: 'wname' }, ft('holidayTitle')),
+      h('div', { class: 'wtopic' }, ft('holidayTopic')),
+      h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, h('span', { html: icon('star') }), ` ${got}/9`))));
+}
+
 function creatorCard() {
   const free = store().tutorialDone;
   const n = store().custom.length;
@@ -891,6 +912,8 @@ export function worldsScreen() {
       h('div', { class: 'wname' }, L(FREE_CARD.name)),
       h('div', { class: 'wtopic' }, L(FREE_CARD.topic)),
       h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, free ? '▶' : uic('lock'))))));
+  // the holiday season (December 1 to January 6): its three levels, first in line
+  if (holidaySeason()) grid.insertBefore(holidayCard(), grid.children[1] ?? null);
   grid.append(weeklyCard(), creatorCard());
   // the story so far: the pieces found, and a tap watches the story again (its own screen)
   const strip = h('button', { class: 'gi-strip', title: T('story'), 'aria-label': `${T('story')} · ${T('greatInvention')}`, onclick: () => notebookScreen(() => worldsScreen(), 'story') },
@@ -962,7 +985,7 @@ const chainBest = (id: string) => {
 const flashAfter = (id: string) => FLASH.find((f) => f.id === id)?.after ?? 0;
 
 /** the special levels: a quick "relámpago" between long levels, and the grand finale of a world */
-export type Special = { kind: 'flash' | 'finale'; next: LevelData | null };
+export type Special = { kind: 'flash' | 'finale' | 'holiday'; next: LevelData | null };
 
 export function playLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: () => void; testing?: boolean; tutorial?: boolean; special?: Special } = {}) {
   if (!opts.custom && !opts.tutorial) {
@@ -987,8 +1010,8 @@ async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
   const engineer = !opts.custom && !opts.tutorial && !opts.testing && !sp && isAdult() ? buildChallenge(challengesOf(lv.id)) : undefined;
   let runs = 0;
   const g = new GameView({
-    mode: 'puzzle', level: lv, theme: opts.custom ? 4 : WORLDS.find((w) => w.n === lv.world)?.theme ?? 0, draft,
-    title: opts.custom ? opts.custom.name : opts.tutorial ? `🎓 ${L(lv.title)}` : sp ? `${sp.kind === 'flash' ? '⚡' : '🏆'} ${L(lv.title)}` : `${levelLabel(lv)} · ${L(lv.title)}`,
+    mode: 'puzzle', level: lv, theme: opts.custom ? 4 : WORLDS.find((w) => w.n === lv.world)?.theme ?? 0, draft, holiday: sp?.kind === 'holiday',
+    title: opts.custom ? opts.custom.name : opts.tutorial ? `🎓 ${L(lv.title)}` : sp ? `${sp.kind === 'flash' ? '⚡' : sp.kind === 'holiday' ? '🎄' : '🏆'} ${L(lv.title)}` : `${levelLabel(lv)} · ${L(lv.title)}`,
     levelLabel: opts.custom || opts.tutorial || sp ? '' : levelLabel(lv),
     brief: opts.custom || opts.tutorial || sp ? undefined : BRIEFS[lv.id],
     skipLine: !opts.custom && !opts.tutorial && !opts.testing && !sp && !isAdult() && !done(lv) && levelsOfWorld(lv.world).findIndex((l) => l.id === lv.id) < levelsOfWorld(lv.world).length - 1 ? tx('skipLine') : undefined,
@@ -1028,7 +1051,7 @@ async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
       // classroom mode: well done, and the next group takes over
       if (inClassroom() && !opts.testing) { toast(`👥 ${tx('classWin', { n: classGroup() })}`, 3000); nextClassTurn(); }
       const worldNowDone = !opts.custom && !sp && !worldWasDone && levelsOfWorld(lv.world).every(done);
-      if (sp && !wasDone) track(sp.kind === 'flash' ? 'flashWins' : 'finaleWins', 1);
+      if (sp && !wasDone && sp.kind !== 'holiday') track(sp.kind === 'flash' ? 'flashWins' : 'finaleWins', 1);
       const par = lv.solution?.length ?? 0;
       const elegant = !opts.custom && par > 0 && g.partsUsed <= par;
       if (elegant) { store().elegant[lv.id] = true; save(); }

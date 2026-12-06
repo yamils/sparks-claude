@@ -6,3 +6,4 @@ export { CATALOG } from '../core/catalog';
 export { PLAYGROUNDS, playgroundFor } from './playgrounds';
 export { FLASH_LEVELS, flashById } from './flash';
 export { FINALES } from './finales';
+export { HOLIDAY_LEVELS, holidayById } from './holiday';

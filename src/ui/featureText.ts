@@ -108,6 +108,17 @@ export const FT = {
     fr: '🎉 Le canon a tiré : quelque chose lui a donné la bonne poussée.',
     it: '🎉 Il cannone ha sparato: qualcosa gli ha dato la spinta giusta.',
   },
+  // ---------------------------------------------------------------- the holiday season (src/season.ts)
+  holidayTag: { es: 'Fiestas', en: 'Holidays', pt: 'Festas', fr: 'Fêtes', it: 'Feste' },
+  holidayTitle: { es: 'Fiestas en el taller', en: 'Holidays at the workshop', pt: 'Festas na oficina', fr: 'Les fêtes à l’atelier', it: 'Feste in bottega' },
+  holidayTopic: { es: 'Regalos, luces y trineo · hasta el 6 de enero', en: 'Presents, lights and a sled · until January 6', pt: 'Presentes, luzes e trenó · até 6 de janeiro', fr: 'Cadeaux, lumières et luge · jusqu’au 6 janvier', it: 'Regali, luci e slitta · fino al 6 gennaio' },
+  holidayText: {
+    es: 'Tres inventos de fiesta que están solo hasta el 6 de enero. ¡Y Chispa ya se puso el gorro!',
+    en: 'Three holiday inventions, here only until January 6. And Chispa already put on her hat!',
+    pt: 'Três invenções de festa que ficam só até 6 de janeiro. E a Faísca já colocou o gorro!',
+    fr: 'Trois inventions de fête, ici seulement jusqu’au 6 janvier. Et Étincelle a déjà mis son bonnet !',
+    it: 'Tre invenzioni di festa, solo fino al 6 gennaio. E Scintilla si è già messa il cappello!',
+  },
   whyWin: { es: '✨ ¡Por eso funcionó! {x}', en: '✨ That’s why it worked! {x}', pt: '✨ Por isso funcionou! {x}', fr: '✨ Voilà pourquoi ça a marché ! {x}', it: '✨ Ecco perché ha funzionato! {x}' },
 } satisfies Record<string, LStr>;
 

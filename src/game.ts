@@ -9,6 +9,7 @@ import type { Goal, LevelData, PartType, Placement } from './core/types';
 import { L, NOUN, T } from './i18n';
 import { drawLinkIcon, drawPart, drawSeesaw, drawTie, chispaSVG } from './render/art';
 import { chispaScene, type ChispaMood } from './render/mascot';
+import { partSkins } from './render/prefs';
 import { ft, type FtKey } from './ui/featureText';
 import { Renderer, gravityTheme, renderPrefs } from './render/renderer';
 import { noteFrame } from './render/prefs';
@@ -47,6 +48,8 @@ export interface GameOptions {
   title?: string;
   /** pedagogy card shown before playing */
   brief?: Brief;
+  /** a holiday-season level (src/levels/holiday.ts): lights across the top and the crates wrapped as presents */
+  holiday?: boolean;
   /** e.g. "2-4" */
   levelLabel?: string;
   /** fast-track players: less talk, briefing collapsed */
@@ -227,6 +230,7 @@ export class GameView {
     // off Earth (another gravity) the board shows where: the Moon, Mars, Jupiter or in orbit, and Chispa wears the space suit
     this.r = new Renderer(this.canvas, this.boardTheme);
     this.offEarth();
+    if (o.holiday) { this.r.holiday = true; this.giftWas = partSkins.crate; partSkins.crate = 'gift'; }
     // the e2e tests touch the board through this: board units → page pixels, and what is on it
     (window as any).__board = {
       toPage: (x: number, y: number) => { const r = this.canvas.getBoundingClientRect(), q = this.r.toScreen(x, y); return { x: r.left + q.x, y: r.top + q.y }; },
@@ -1329,6 +1333,8 @@ export class GameView {
   private dramaK = 1;
   private dramaRuns = 0;
   private capturing = false;
+  /** the crate skin the player had, put back when a holiday level (presents) ends */
+  private giftWas: string | undefined;
   /** movie bars over the board while time is slowed down */
   private cine = h('div', { class: 'cine', 'aria-hidden': 'true' });
 
@@ -2246,6 +2252,7 @@ export class GameView {
 
   destroy() {
     this.destroyed = true;
+    if (this.o.holiday) { if (this.giftWas) partSkins.crate = this.giftWas; else delete partSkins.crate; }
     if (chispaScene.owner === this) { chispaScene.astro = false; chispaScene.owner = null; }
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
