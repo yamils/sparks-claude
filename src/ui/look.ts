@@ -7,6 +7,7 @@ import { COLORS, TIER_REWARD } from '../shop';
 import { store } from '../storage';
 import { h } from './dom';
 import { applyBattery } from './battery';
+import { holidaySeason } from '../season';
 
 // Applying the player's look and preferences. Light on purpose: it runs at start-up,
 // before the notebook (where the shop lives) or the board renderer are loaded.
@@ -37,6 +38,8 @@ export function applyA11y() {
   // adult profiles: a denser, calmer interface (big text, if chosen, wins)
   document.body.classList.toggle('adult', store().profile.age === 'adult' && !a.big && !store().classroom);
   renderPrefs.calm = a.calm || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  // the holiday season: snow on the boards (not with less motion)
+  renderPrefs.snow = holidaySeason() && !renderPrefs.calm;
   renderPrefs.colorblind = a.colorblind;
   applyBattery();
 }
@@ -45,7 +48,8 @@ export function applyLook() {
   applyA11y();
   const s = store();
   chispaLook.color = COLORS[s.look.color] ?? COLORS.orange;
-  chispaLook.hat = s.look.hat;
+  // the holiday season: a Christmas hat, unless the player picked another one
+  chispaLook.hat = s.look.hat === 'none' && holidaySeason() ? 'santa' : s.look.hat;
   for (const k of Object.keys(partSkins)) delete partSkins[k];
   Object.assign(partSkins, s.skins);
 }

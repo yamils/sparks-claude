@@ -51,6 +51,12 @@ const glint = (x: number, y: number, rx: number, ry: number, a = -30, o = 0.7) =
 /** Accessories, drawn over Chispa's head (drawing coordinates 0..120 × 0..130, head top at y≈28). */
 const HATS: Record<string, string> = {
   none: '',
+  // the holiday season's hat (src/season.ts): red, with a fluffy white brim and pompom, flopping to the side
+  santa: `<path d="M30 40 C32 20 48 10 64 12 C80 14 92 22 100 34 L106 48 L94 44 C88 36 86 36 86 40 Z" fill="#ef476f" stroke="${S}" stroke-width="4" stroke-linejoin="round"/>
+<path d="M76 15 C88 19 96 26 101 35 L94 38 C90 30 85 24 76 15 Z" fill="#c9365a"/>
+<rect x="26" y="35" width="66" height="13" rx="6.5" fill="#fff" stroke="${S}" stroke-width="3.5"/>
+<path d="M33 41 h52" stroke="#e3e6f0" stroke-width="3" stroke-linecap="round"/>
+<circle cx="105" cy="50" r="8" fill="#fff" stroke="${S}" stroke-width="3.5"/>${glint(46, 24, 6, 2.6, -35)}`,
   cap: `<path d="M30 39 C30 21 44 15 60 15 C76 15 90 21 90 39 Z" fill="#ef476f"/>
 <path d="M76 18 C86 23 90 30 90 39 L80 39 C80 31 79 24 76 18 Z" fill="#c9365a"/>
 <path d="M30 39 C30 21 44 15 60 15 C76 15 90 21 90 39 Z" fill="none" stroke="${S}" stroke-width="4" stroke-linejoin="round"/>

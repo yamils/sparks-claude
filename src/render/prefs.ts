@@ -8,7 +8,8 @@
  * identical in every mode). calm/colorblind come from accessibility; lite is the battery
  * saver (see ui/battery.ts): a lower canvas resolution, fewer particles and no soft glows.
  */
-export const renderPrefs = { calm: false, colorblind: false, lite: false };
+/** snow: the holiday season (src/season.ts) dusts every board with snow */
+export const renderPrefs = { calm: false, colorblind: false, lite: false, snow: false };
 
 /** canvas pixel ratio cap in battery-saver mode (instead of 2) */
 export const LITE_DPR = 1.25;

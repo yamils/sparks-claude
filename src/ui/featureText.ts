@@ -1,0 +1,121 @@
+import { getLang } from '../i18n';
+import type { LStr } from '../core/types';
+
+/**
+ * Texts of the newer features (why it worked, the holiday season, playing in pairs), in the five
+ * languages from the start. Same rules as the other tables: {x} placeholders, no ¡ ¿ outside
+ * Spanish (tests/languages.test.ts and tests/portuguese.test.ts check it).
+ */
+export const FT = {
+  // ---------------------------------------------------------------- "¿Por qué funcionó?"
+  whyBtn: { es: '¿Por qué funcionó?', en: 'Why did it work?', pt: 'Por que funcionou?', fr: 'Pourquoi ça a marché ?', it: 'Perché ha funzionato?' },
+  whyLegend: {
+    es: 'Flecha rosa: hacia dónde va y qué tan rápido · Flecha azul: su peso',
+    en: 'Pink arrow: where it goes and how fast · Blue arrow: its weight',
+    pt: 'Seta rosa: para onde vai e com que rapidez · Seta azul: o peso',
+    fr: 'Flèche rose : où ça va et à quelle vitesse · Flèche bleue : son poids',
+    it: 'Freccia rosa: dove va e quanto veloce · Freccia blu: il suo peso',
+  },
+  whyStart: { es: '💡 La idea: {x}', en: '💡 The idea: {x}', pt: '💡 A ideia: {x}', fr: '💡 L’idée : {x}', it: '💡 L’idea: {x}' },
+  whyGravity: {
+    es: '⬇️ La gravedad tira todo hacia abajo: por eso las cosas caen y ruedan.',
+    en: '⬇️ Gravity pulls everything down: that’s why things fall and roll.',
+    pt: '⬇️ A gravidade puxa tudo para baixo: por isso as coisas caem e rolam.',
+    fr: '⬇️ La gravité tire tout vers le bas : c’est pour ça que les choses tombent et roulent.',
+    it: '⬇️ La gravità tira tutto verso il basso: per questo le cose cadono e rotolano.',
+  },
+  whyBoing: {
+    es: '🌀 ¡Boing! El resorte se aplasta, guarda la energía del golpe y la devuelve hacia arriba.',
+    en: '🌀 Boing! The spring squashes, stores the energy of the hit and gives it back upwards.',
+    pt: '🌀 Boing! A mola se amassa, guarda a energia do impacto e devolve para cima.',
+    fr: '🌀 Boing ! Le ressort s’écrase, garde l’énergie du choc et la renvoie vers le haut.',
+    it: '🌀 Boing! La molla si schiaccia, conserva l’energia del colpo e la restituisce verso l’alto.',
+  },
+  whyHit: {
+    es: '💥 Al chocar, una cosa le pasa su movimiento a la otra.',
+    en: '💥 When they bump, one thing passes its motion on to the other.',
+    pt: '💥 Quando batem, uma coisa passa o movimento para a outra.',
+    fr: '💥 Quand ils se cognent, l’un donne son mouvement à l’autre.',
+    it: '💥 Quando si scontrano, una cosa passa il suo movimento all’altra.',
+  },
+  whyLaunch: {
+    es: '🚀 El cohete empuja gases hacia atrás… y eso lo empuja a él hacia adelante.',
+    en: '🚀 The rocket pushes gas backwards… and that pushes it forwards.',
+    pt: '🚀 O foguete empurra gases para trás… e isso empurra ele para frente.',
+    fr: '🚀 La fusée pousse des gaz vers l’arrière… et ça la pousse vers l’avant.',
+    it: '🚀 Il razzo spinge i gas all’indietro… e questo spinge lui in avanti.',
+  },
+  whyPop: {
+    es: '🎈 ¡Pum! El cactus pinchó el globo y el aire salió de golpe.',
+    en: '🎈 Pop! The cactus pricked the balloon and the air rushed out.',
+    pt: '🎈 Pum! O cacto furou o balão e o ar saiu de uma vez.',
+    fr: '🎈 Pan ! Le cactus a piqué le ballon et l’air est sorti d’un coup.',
+    it: '🎈 Bum! Il cactus ha bucato il palloncino e l’aria è uscita tutta insieme.',
+  },
+  whyPress: {
+    es: '🔘 El peso apretó el botón: el circuito se cerró y pasó la electricidad.',
+    en: '🔘 The weight pressed the button: the circuit closed and electricity flowed.',
+    pt: '🔘 O peso apertou o botão: o circuito fechou e a eletricidade passou.',
+    fr: '🔘 Le poids a appuyé sur le bouton : le circuit s’est fermé et l’électricité est passée.',
+    it: '🔘 Il peso ha premuto il pulsante: il circuito si è chiuso e l’elettricità è passata.',
+  },
+  whySwitch: {
+    es: '⚡ ¡Se prendió! La electricidad llegó por los cables.',
+    en: '⚡ It switched on! The electricity came through the cables.',
+    pt: '⚡ Ligou! A eletricidade chegou pelos cabos.',
+    fr: '⚡ Ça s’allume ! L’électricité est arrivée par les câbles.',
+    it: '⚡ Si è acceso! L’elettricità è arrivata dai cavi.',
+  },
+  whySplash: {
+    es: '💧 El agua empuja hacia arriba lo que entra: por eso frena, flota o se hunde despacio.',
+    en: '💧 Water pushes up on whatever goes in: that’s why things slow down, float or sink slowly.',
+    pt: '💧 A água empurra para cima o que entra: por isso freia, flutua ou afunda devagar.',
+    fr: '💧 L’eau pousse vers le haut ce qui y entre : ça freine, ça flotte ou ça coule doucement.',
+    it: '💧 L’acqua spinge verso l’alto ciò che ci entra: per questo frena, galleggia o affonda piano.',
+  },
+  whyDing: {
+    es: '🔔 ¡Ding! El golpe hizo vibrar la campana, y esa vibración es el sonido.',
+    en: '🔔 Ding! The hit made the bell vibrate, and that vibration is the sound.',
+    pt: '🔔 Blém! O impacto fez o sino vibrar, e essa vibração é o som.',
+    fr: '🔔 Ding ! Le choc a fait vibrer la cloche, et cette vibration, c’est le son.',
+    it: '🔔 Din don! Il colpo ha fatto vibrare la campana, e quella vibrazione è il suono.',
+  },
+  whySnip: {
+    es: '✂️ La tijera cortó la soga: ya nada lo sostiene, ¡y la gravedad hace el resto!',
+    en: '✂️ The scissors cut the rope: nothing holds it now, and gravity does the rest!',
+    pt: '✂️ A tesoura cortou a corda: nada segura mais, e a gravidade faz o resto!',
+    fr: '✂️ Les ciseaux ont coupé la corde : plus rien ne le retient, et la gravité fait le reste !',
+    it: '✂️ Le forbici hanno tagliato la corda: niente lo tiene più, e la gravità fa il resto!',
+  },
+  whyFill: {
+    es: '💧 El agua cae por su peso y llena lo que encuentra abajo.',
+    en: '💧 Water falls by its own weight and fills whatever is below.',
+    pt: '💧 A água cai pelo próprio peso e enche o que encontra embaixo.',
+    fr: '💧 L’eau tombe sous son propre poids et remplit ce qu’elle trouve en dessous.',
+    it: '💧 L’acqua cade per il suo peso e riempie quello che trova sotto.',
+  },
+  whyBloom: {
+    es: '🌷 La planta recibió agua… ¡y floreció!',
+    en: '🌷 The plant got water… and it bloomed!',
+    pt: '🌷 A planta recebeu água… e floresceu!',
+    fr: '🌷 La plante a reçu de l’eau… et elle a fleuri !',
+    it: '🌷 La pianta ha ricevuto l’acqua… ed è fiorita!',
+  },
+  whyConfetti: {
+    es: '🎉 El cañón se disparó: algo le dio el empujón justo.',
+    en: '🎉 The cannon fired: something gave it just the right push.',
+    pt: '🎉 O canhão disparou: alguma coisa deu o empurrão certo.',
+    fr: '🎉 Le canon a tiré : quelque chose lui a donné la bonne poussée.',
+    it: '🎉 Il cannone ha sparato: qualcosa gli ha dato la spinta giusta.',
+  },
+  whyWin: { es: '✨ ¡Por eso funcionó! {x}', en: '✨ That’s why it worked! {x}', pt: '✨ Por isso funcionou! {x}', fr: '✨ Voilà pourquoi ça a marché ! {x}', it: '✨ Ecco perché ha funzionato! {x}' },
+} satisfies Record<string, LStr>;
+
+export type FtKey = keyof typeof FT;
+/** a feature text in the player's language (Spanish if missing), with {x} style values filled in */
+export const ft = (k: FtKey, vars?: Record<string, string | number>) => {
+  const e: LStr = FT[k];
+  let s = e[getLang()] ?? e.es;
+  if (vars) for (const [a, b] of Object.entries(vars)) s = s.split(`{${a}}`).join(String(b));
+  return s;
+};

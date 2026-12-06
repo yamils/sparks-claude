@@ -9,6 +9,7 @@ import type { Goal, LevelData, PartType, Placement } from './core/types';
 import { L, NOUN, T } from './i18n';
 import { drawLinkIcon, drawPart, drawSeesaw, drawTie, chispaSVG } from './render/art';
 import { chispaScene, type ChispaMood } from './render/mascot';
+import { ft, type FtKey } from './ui/featureText';
 import { Renderer, gravityTheme, renderPrefs } from './render/renderer';
 import { noteFrame } from './render/prefs';
 import { ZOOM_MAX, ZOOM_MIN, ZOOM_STEP, homeView, isZoomed, lerpView, panBy, pinchView, wheelFactor, zoomAt, type View } from './render/view';
@@ -1156,6 +1157,7 @@ export class GameView {
         audio.fx(e); this.r.fx(e);
         if (CHAIN_FX.has(e.kind)) { const k = `${e.kind}:${Math.round(e.x / 40)}:${Math.round(e.y / 40)}`; if (!this.chain.has(k)) this.joinChain(k, e.x, e.y); }
         if (e.kind === 'spark') this.flyStar(e.x, e.y);
+        if (this.why) this.whyEvent(e.kind, e.power ?? 0);
         if (e.kind === 'pop' && ++this.runPops === 3) track('popsRun', 3, 'max');
         if (e.kind === 'boing' && ++this.runBoings === 5) track('boingsRun', 5, 'max');
       }
@@ -1201,7 +1203,8 @@ export class GameView {
       badPulse: this.now < this.badFlashUntil ? 0.5 + 0.5 * Math.sin(this.now * 14) : 0,
       ghost: null,
       trails: this.trails,
-      arrows: this.arrows,
+      arrows: this.arrows || !!this.why,
+      forces: !!this.why,
       grid: !this.running,
       editorLocks: this.o.mode === 'editor',
       ghosts: !this.running && this.now < this.ghostUntil ? this.ghosts : undefined,
@@ -2390,6 +2393,74 @@ export class GameView {
     const blob = await this.capture(() => this.watchRun(14000), format);
     if (!this.destroyed) this.setView(view);
     return blob;
+  }
+
+  // ------------------------------------------------------------ "¿Por qué funcionó?"
+  /**
+   * The winning run again, slowly, with the arrows on (where each thing goes and how fast, and its
+   * weight) and one short sentence at each thing that happens: the level's key idea first, then
+   * "¡Boing! el resorte guarda la energía…", "el botón cerró el circuito…", and at the end the
+   * level's wow fact. Only how we watch changes.
+   */
+  private why: { card: HTMLElement; said: Set<string>; queue: string[]; showing: number } | null = null;
+
+  async whyReplay() {
+    const card = h('div', { class: 'why-card', role: 'status', 'aria-live': 'polite' },
+      h('p', { class: 'why-say' }), h('small', { class: 'why-legend' }, ft('whyLegend')));
+    this.stageEl.append(card);
+    this.why = { card, said: new Set(), queue: [], showing: 0 };
+    const idea = this.o.brief ? L(this.o.brief.idea) : '';
+    this.whySay(idea ? ft('whyStart', { x: personalize(idea) }) : ft('whyGravity'));
+    if (idea) this.whyQueue(ft('whyGravity'), 'gravity');
+    try { await this.slowReplay({ follow: true }); } finally {
+      card.remove();
+      this.why = null;
+    }
+  }
+
+  private static WHY: Partial<Record<string, FtKey>> = { boing: 'whyBoing', launch: 'whyLaunch', pop: 'whyPop', press: 'whyPress', switch: 'whySwitch', splash: 'whySplash', ding: 'whyDing', snip: 'whySnip', fill: 'whyFill', bloom: 'whyBloom', confetti: 'whyConfetti', win: 'whyWin' };
+
+  private whyEvent(kind: string, power: number) {
+    if (kind === 'hit' && power < 8) return;
+    const key = kind === 'hit' ? 'whyHit' : GameView.WHY[kind];
+    if (!key || !this.why || this.why.said.has(key)) return;
+    if (key === 'whyWin') {
+      const fact = this.o.brief ? personalize(L(this.o.brief.fact)) : '';
+      this.why.queue = [];
+      this.whySay(ft('whyWin', { x: fact }).trim(), true);
+      this.why.said.add(key);
+      return;
+    }
+    this.whyQueue(ft(key), key);
+  }
+
+  /** one sentence after the other: each stays at least 1.8 s, so it can be read */
+  private whyQueue(text: string, key: string) {
+    const w = this.why;
+    if (!w || w.said.has(key)) return;
+    w.said.add(key);
+    if (performance.now() - w.showing > 1800 && !w.queue.length) this.whySay(text);
+    else {
+      w.queue.push(text);
+      const next = () => {
+        if (!this.why || this.why !== w) return;
+        if (performance.now() - w.showing < 1800) { setTimeout(next, 200); return; }
+        const t = w.queue.shift();
+        if (t) this.whySay(t);
+      };
+      setTimeout(next, 200);
+    }
+  }
+
+  private whySay(text: string, last = false) {
+    const w = this.why;
+    if (!w) return;
+    w.showing = performance.now();
+    const p = w.card.querySelector('.why-say')!;
+    p.textContent = text;
+    w.card.classList.toggle('last', last);
+    w.card.classList.remove('pop'); void w.card.offsetWidth; w.card.classList.add('pop');
+    speak(text);
   }
 
   /**

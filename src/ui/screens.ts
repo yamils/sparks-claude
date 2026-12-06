@@ -5,6 +5,7 @@ import { logoImg } from './brand';
 import type { UiIcon } from './uiIcons';
 import { audio } from '../audio';
 import { renderPrefs } from '../render/prefs';
+import { ft } from './featureText';
 import type { CustomLevel, LevelData } from '../core/types';
 import type { GameView } from '../game';
 import { L, LANGS, NOUN, T, gendered, getLang, setLang } from '../i18n';
@@ -1132,6 +1133,8 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
         iconBtn('levels', testing ? T('back') : T('levels'), 'levels-btn', after(back)),
         // one button for the picture: the postcard preview has Guardar and Compartir (with the game's link)
         testing ? null : iconBtn('share', tx('shareWin'), 'postcard-btn', () => openPostcard(lv, stars, g, true)),
+        // the winning run again, slowly, with arrows and a sentence at each thing that happens
+        iconBtn('bulb', ft('whyBtn'), 'why-btn', () => { close(); void g.whyReplay(); }),
         iconBtn('clapper', T('moreActions'), 'more-btn', () => moreSheet(lv, g, testing, close), { 'aria-haspopup': 'dialog' })),
       next && !testing ? h('button', { class: 'btn primary win-next', onclick: after(() => levelUnlockedOrWorlds(next)) }, uic('rocket'), T('next')) : null),
   );

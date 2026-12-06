@@ -1547,3 +1547,14 @@ svg.chispa { overflow: visible; }
 .fly-star.wallet { width: 30px; height: 30px; transition: transform .5s cubic-bezier(.45, -0.25, .6, 1); }
 .fly-star.wallet svg { width: 100%; height: 100%; display: block; }
 .win .win-gain.bump { animation: bump .35s; }
+
+/* ---------------------------------------------------------------- "¿Por qué funcionó?" (game.ts whyReplay) */
+.why-card { position: absolute; z-index: 3; left: 50%; top: calc(var(--board-top, 0px) + 10px); transform: translateX(-50%); width: min(560px, calc(100% - 24px)); pointer-events: none;
+  background: #fff; border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 4px 0 var(--ink); padding: 8px 14px 7px; display: flex; flex-direction: column; gap: 3px; }
+.why-card.pop { animation: whypop .3s ease-out; }
+@keyframes whypop { from { transform: translateX(-50%) scale(.92); opacity: .4; } }
+.why-say { margin: 0; font-weight: 800; font-size: 17px; line-height: 1.3; color: var(--ink); }
+.why-card.last { background: #fff7d6; }
+.why-legend { font-size: 12px; font-weight: 700; color: var(--muted, #6b6385); }
+@media (max-height: 430px) { .why-say { font-size: 15px; } .why-card { top: calc(var(--board-top, 0px) + 6px); padding: 6px 12px 5px; } }
+.a11y-calm .why-card.pop { animation: none; }

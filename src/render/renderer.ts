@@ -23,6 +23,8 @@ export interface Overlay {
   ghost?: Placement | null;
   trails?: boolean;
   arrows?: boolean;
+  /** "¿Por qué funcionó?": each moving thing's weight too (blue, down; a balloon's lift, green, up) */
+  forces?: boolean;
   grid?: boolean;
   editorLocks?: boolean;
   /** translucent hint parts from the reference solution */
@@ -91,6 +93,8 @@ export class Renderer {
   private bg?: HTMLCanvasElement;
   private bgTheme = -1;
   private particles: Particle[] = [];
+  /** a holiday level: a string of coloured lights across the top of the board */
+  holiday = false;
   /** parts just put on the board: when (ms), for the little drop and squash (see land()) */
   private lands = new Map<Placement, number>();
   private trails = new Map<number, { x: number; y: number }[]>();
@@ -244,6 +248,9 @@ export class Renderer {
 
     if (ov.grid && !running) this.drawGrid();
     if (!renderPrefs.calm && !ov.thumb) this.drawAmbient(t);
+    // the holiday season (src/season.ts): snow falling and settled on the ground (not in space)
+    if (renderPrefs.snow && !ov.thumb && this.theme < 10) this.drawSnow(t);
+    if (this.holiday && !ov.thumb) this.drawGarland(t);
     if (ov.prevPaths?.length) this.drawPrevPaths(ov.prevPaths, ov.prevAlpha ?? 1);
     if (ov.trails) this.drawTrails(sim, running);
     if (running && !renderPrefs.calm) { this.updateSquash(sim); if (!renderPrefs.lite) this.drawSpeedLines(sim); }
@@ -272,6 +279,7 @@ export class Renderer {
     if (ov.editorLocks) for (const inst of sim.parts) if (inst.p.lock) this.lockBadge(inst.p);
     if (ov.nearMiss) this.drawNearMiss(ov.nearMiss, t);
     if (ov.arrows && running) this.drawArrows(sim);
+    if (ov.forces && running) this.drawWeights(sim);
     if (ov.ghost) {
       c.globalAlpha = 0.75;
       this.drawPlacement(ov.ghost, t);
@@ -378,6 +386,50 @@ export class Renderer {
       return;
     }
     drawPart(this.c, p, pose, t, inst);
+  }
+
+  // ------------------------------------------------------------ the holiday season
+  /** soft flakes drifting down (fixed seeds, so they need no state) and a snowy band on the ground */
+  private drawSnow(t: number) {
+    const c = this.c;
+    c.save();
+    // settled snow: a wavy white cap on the floor
+    c.fillStyle = 'rgba(255,255,255,.92)';
+    c.beginPath(); c.moveTo(0, FLOOR_Y + 8);
+    for (let x = 0; x <= BOARD_W; x += 40) c.quadraticCurveTo(x + 20, FLOOR_Y - 6 - ((x / 40) % 3) * 2, x + 40, FLOOR_Y + 2);
+    c.lineTo(BOARD_W, FLOOR_Y + 12); c.lineTo(0, FLOOR_Y + 12); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(160,190,230,.6)'; c.lineWidth = 2; c.stroke();
+    const n = renderPrefs.lite ? 26 : 60;
+    for (let i = 0; i < n; i++) {
+      const sp = 22 + (i % 7) * 6, r = 2.2 + (i % 4) * 1.1;
+      const y = ((i * 137.5 + t * sp) % (BOARD_H + 40)) - 20;
+      const x = ((i * 211.3) % BOARD_W) + Math.sin(t * 0.8 + i) * 14;
+      c.globalAlpha = 0.55 + (i % 3) * 0.15;
+      c.fillStyle = '#fff';
+      c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+    }
+    c.restore();
+  }
+
+  /** a string of coloured bulbs hanging across the top, twinkling one after another */
+  private drawGarland(t: number) {
+    const c = this.c, cols = ['#ef476f', '#ffd166', '#06d6a0', '#3fa9f5', '#ff8c42'];
+    const sag = (x: number) => 18 + Math.sin((x / BOARD_W) * Math.PI * 4 - Math.PI / 2) * 12 + 14;
+    c.save();
+    c.strokeStyle = '#2d6a4f'; c.lineWidth = 4;
+    c.beginPath(); c.moveTo(0, sag(0));
+    for (let x = 0; x <= BOARD_W; x += 20) c.lineTo(x, sag(x));
+    c.stroke();
+    for (let i = 0, x = 30; x < BOARD_W; x += 64, i++) {
+      const y = sag(x) + 4, on = renderPrefs.calm || Math.floor(t * 3 + i) % 3 !== 0;
+      if (on && !renderPrefs.lite) { c.fillStyle = `${cols[i % 5]}55`; c.beginPath(); c.arc(x, y + 9, 15, 0, 7); c.fill(); }
+      c.fillStyle = '#5b5f97'; c.fillRect(x - 4, y - 3, 8, 6);
+      c.fillStyle = on ? cols[i % 5] : '#c9cfe6';
+      c.beginPath(); c.ellipse(x, y + 10, 7, 10, 0, 0, 7); c.fill();
+      c.lineWidth = 2.5; c.strokeStyle = '#2d2347'; c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.ellipse(x - 2.5, y + 6, 2, 3.5, -0.3, 0, 7); c.fill();
+    }
+    c.restore();
   }
 
   // ------------------------------------------------------------ putting parts down and away
@@ -909,6 +961,28 @@ export class Renderer {
       c.globalAlpha = fade * (1 - k) * 0.8;
       c.lineWidth = 3 * px;
       c.beginPath(); c.arc(at.x, at.y, r + k * 14 * px, 0, 7); c.stroke();
+    }
+    c.restore();
+  }
+
+  /** weight arrows: down for everything that falls (longer with stronger gravity), up for a balloon */
+  private drawWeights(sim: Simulation) {
+    const c = this.c;
+    c.save();
+    c.lineWidth = 4;
+    for (const inst of sim.parts) {
+      if (!CATALOG[inst.type].dynamic || !inst.alive || inst.type === 'water') continue;
+      const b = inst.main;
+      const up = inst.type === 'balloon';
+      // from its edge (not hidden under it), longer with stronger gravity
+      const len = (up ? -1 : 1) * Math.min(90, 46 * Math.sqrt(Math.max(0.1, sim.gravity)));
+      const x = b.position.x, y0 = up ? b.bounds.min.y : b.bounds.max.y, y1 = y0 + len, col = up ? '#06d6a0' : '#3a86ff';
+      c.lineWidth = 7; c.strokeStyle = '#2d2347'; c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1); c.stroke();
+      c.lineWidth = 4;
+      c.strokeStyle = col; c.fillStyle = col;
+      c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1); c.stroke();
+      const d = Math.sign(len);
+      c.beginPath(); c.moveTo(x, y1 + d * 10); c.lineTo(x - 8, y1 - d * 2); c.lineTo(x + 8, y1 - d * 2); c.fill();
     }
     c.restore();
   }
