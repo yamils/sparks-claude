@@ -27,6 +27,8 @@ Cada vez que cambie el juego: `npm run build && npx cap sync ios` y volver a com
 1. Elegir el proyecto **App** → pestaña **Signing & Capabilities** → **Team**: tu cuenta de desarrollador. El **Bundle Identifier** es `com.tallerdeyamil.app` (el mismo que en Android).
 2. **General** → **Version** `1.0.0` y **Build** `1` (cada envío nuevo sube el Build).
 3. Ya viene configurado: solo horizontal (iPhone y iPad), sin barra de estado, pantalla completa, ícono de Chispa y pantalla de carga con el color del juego.
+   También: el ciclo de vida UIScene (`SceneDelegate.swift`, que Xcode 27 exige desde abril de 2027), el manifiesto de privacidad `PrivacyInfo.xcprivacy` (sin rastreo ni datos recolectados; declara la lectura de fechas de archivos propios que hace el plugin de archivos) y el texto que iOS pide para «Guardar video» en Fotos desde compartir.
+   Antes de subir: **Product › Archive**, y en el Organizer, clic derecho en el archivo › **Generate Privacy Report** para revisar que no falte nada.
 4. Probar en el simulador (un iPhone chico y un iPad) y, si se puede, en un iPhone real conectado por cable.
 
 ## 4. Crear la app en App Store Connect
