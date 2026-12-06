@@ -8,7 +8,7 @@ import { FLASH_META } from './flash.meta.gen';
  */
 export interface LevelMeta { id: string; world: number; title: LStr }
 
-export const LEVEL_META: LevelMeta[] = LEVEL_ROWS.map(([id, world, es, en, pt]) => ({ id, world, title: { es, en, pt } }));
+export const LEVEL_META: LevelMeta[] = LEVEL_ROWS.map(([id, world, es, en, pt, fr, it]) => ({ id, world, title: { es, en, pt, fr, it } }));
 const byWorld = new Map<number, LevelMeta[]>();
 for (const m of LEVEL_META) byWorld.set(m.world, [...(byWorld.get(m.world) ?? []), m]);
 

@@ -392,6 +392,79 @@ test.describe('Português', () => {
   });
 });
 
+// French and Italian: the longest texts of the game, on every main screen
+for (const lang of ['fr', 'it'] as const) {
+  test.describe(lang === 'fr' ? 'Français' : 'Italiano', () => {
+    const L2 = (extra: Save = {}) => SEED({ lang, ...extra });
+    test(`title (${lang})`, async ({ page }) => {
+      await open(page, L2());
+      await expect(page.locator('#app > .screen.home')).toBeVisible();
+      await expectFits(page, `title (${lang})`);
+    });
+    test(`first run (${lang})`, async ({ page }) => {
+      await page.addInitScript((l) => { localStorage.setItem('chispa.device.v1', JSON.stringify({ backupAskAt: Date.now() })); sessionStorage.setItem('chispa.intro', '1'); Object.defineProperty(navigator, 'language', { get: () => l }); }, lang);
+      await page.goto('/');
+      await expect(page.locator('.screen.onboard')).toBeVisible();
+      await settle(page);
+      await expectFits(page, `onboarding (${lang})`);
+    });
+    test(`game w10-8 (${lang})`, async ({ page }) => {
+      await open(page, L2(), '/?level=w10-8');
+      await page.locator('.big-go').click();
+      await expect(page.locator('.game .stage')).toBeVisible();
+      await expectFits(page, `game w10-8 (${lang})`);
+    });
+    test(`briefing (${lang})`, async ({ page }) => {
+      await open(page, L2(), '/?level=w5-7');
+      await expect(page.locator('.briefing')).toBeVisible();
+      await expectFits(page, `briefing (${lang})`);
+    });
+    test(`win modal (${lang})`, async ({ page }) => {
+      await open(page, L2(), '/?level=w1-1&solution=1');
+      await page.locator('.big-go').click();
+      await page.locator('.gamefoot .btn.play').click();
+      await expect(page.locator('.modal .win')).toBeVisible({ timeout: 15_000 });
+      await settle(page, 900);
+      await expectFits(page, `win modal (${lang})`);
+    });
+    test(`settings (${lang})`, async ({ page }) => {
+      await open(page, L2());
+      await (await titleItem(page, /Réglages|Impostazioni|Ajustes|Settings/i)).click();
+      await expect(page.locator('.panel.settings')).toBeVisible();
+      await expectFits(page, `settings (${lang})`);
+    });
+    test(`worlds, notebook and shop (${lang})`, async ({ page }) => {
+      await open(page, L2());
+      await page.locator('.tile-map').click();
+      await settle(page);
+      await expectFits(page, `worlds (${lang})`);
+      await page.locator('.topbar .btn').first().click();
+      await page.locator('.tile-notebook').click();
+      await expect(page.locator('.screen.notebook')).toBeVisible();
+      await settle(page);
+      await expectFits(page, `notebook (${lang})`);
+      await page.locator('.topbar .btn').first().click();
+      await page.locator('.tile-shop').click();
+      await expect(page.locator('.screen.shop-screen')).toBeVisible();
+      await settle(page);
+      await expectFits(page, `shop (${lang})`);
+    });
+  });
+}
+
+// the holiday season (December 1 to January 6; ?fiestas=1 forces it): a card with three levels
+test('holiday season: the card, its levels and a win', async ({ page }) => {
+  await open(page, SEED(), '/?fiestas=1');
+  await page.locator('.tile-map').click();
+  await page.locator('.holiday-card').click();
+  await expect(page.locator('.holiday-lv')).toHaveCount(3);
+  await expectFits(page, 'holiday sheet');
+  await page.goto('/?fiestas=1&level=x1&solution=1');
+  // a special level has no briefing card: the solution is already on the board
+  await page.locator('.gamefoot .btn.play').click();
+  await expect(page.locator('.modal .win')).toBeVisible({ timeout: 15_000 });
+});
+
 test.describe('notebook', () => {
   // the notebook is only what the player achieved: experiments and badges
   test('notebook: only experiments and badges', async ({ page }) => {

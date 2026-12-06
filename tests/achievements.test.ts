@@ -48,14 +48,15 @@ describe('star shop', () => {
     expect(new Set(SHOP.map((i) => i.key)).size).toBe(SHOP.length);
     for (const i of SHOP) {
       expect(i.label.es && i.label.en, i.key).toBeTruthy();
-      if (i.needs) expect(ACHIEVEMENTS.some((a) => a.id === i.needs), i.key).toBe(true);
+      // 'season': only in the shop during the holiday season (src/season.ts)
+      if (i.needs && i.needs !== 'season') expect(ACHIEVEMENTS.some((a) => a.id === i.needs), i.key).toBe(true);
     }
     expect(SKIN_PARTS.length).toBeGreaterThanOrEqual(5);
   });
 
   it('a fresh player starts with only the free looks and no stars', () => {
     expect(wallet()).toBe(0);
-    expect(SHOP.filter(isOwned).map((i) => i.key).sort()).toEqual(['color:orange', 'hat:none']);
+    expect(SHOP.filter((i) => i.needs !== 'season').filter(isOwned).map((i) => i.key).sort()).toEqual(['color:orange', 'hat:none']);
   });
 
   it('level stars and badges fill the wallet; buying spends and equips', () => {

@@ -236,7 +236,7 @@ function shopTab(refresh: () => void) {
 
   const itemTile = (it: ShopItem) => {
     const owned = isOwned(it), avail = isAvailable(it), on = isEquipped(it);
-    const ach = it.needs ? ACHIEVEMENTS.find((a) => a.id === it.needs)! : null;
+    const ach = it.needs ? ACHIEVEMENTS.find((a) => a.id === it.needs) ?? null : null;
     const needName = ach ? (ach.secret && !s.achievements[ach.id] ? T('secretBadge') : `${ach.icon} ${L(ach.name)}`) : '';
     const pic = it.kind === 'color' ? h('span', { class: 'swatch', style: { background: COLORS[it.id] } })
       : it.kind === 'hat' ? h('span', { class: 'mini', html: chispaSVG(54, 'happy', { color: COLORS[s.look.color] ?? COLORS.orange, hat: it.id }) })
@@ -265,7 +265,8 @@ function shopTab(refresh: () => void) {
       } }));
       for (const it of SHOP.filter((x) => x.part === part)) tiles.push(itemTile(it));
     }
-  } else for (const it of SHOP.filter((x) => x.kind === shopCat)) tiles.push(itemTile(it));
+  // seasonal items (the holiday hat) only show while their season lasts
+  } else for (const it of SHOP.filter((x) => x.kind === shopCat && (x.needs !== 'season' || isAvailable(x)))) tiles.push(itemTile(it));
 
   return h('div', { class: 'shop' }, top, pager(tiles, 'shop-grid'), h('p', { class: 'fair-note' }, T('shopNote')));
 }

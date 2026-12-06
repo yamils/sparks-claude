@@ -2,6 +2,7 @@ import { ACHIEVEMENTS, type Tier } from './achievements';
 import type { LStr, PartType } from './core/types';
 import { LEVEL_META as LEVELS } from './levels/meta';
 import { save, store } from './storage';
+import { holidaySeason } from './season';
 
 /**
  * The star shop. Stars from levels and badges pile up in a wallet and can be
@@ -66,6 +67,8 @@ export const SHOP: ShopItem[] = [
   hat('crown', 'Corona', 'Crown', 'Coroa', 'Couronne', 'Corona', 25, 'world6'),
   hat('miner', 'Casco de minero', 'Miner’s helmet', 'Capacete de mineiro', 'Casque de mineur', 'Casco da minatore', 18, 'world8'),
   hat('idea', 'Lamparita de idea', 'Idea bulb', 'Lâmpada de ideia', 'Ampoule à idées', 'Lampadina delle idee', 14, 'otra5'),
+  // the holiday season's hat (src/season.ts): free, and only in the shop while the season lasts
+  hat('santa', 'Gorro navideño', 'Christmas hat', 'Gorro de Natal', 'Bonnet de Noël', 'Cappello di Natale', 0, 'season'),
   skin('ball', 'soccer', 'Pelota de fútbol', 'Soccer ball', 'Bola de futebol', 'Ballon de foot', 'Pallone da calcio', 6),
   skin('ball', 'basket', 'Pelota de básquet', 'Basketball', 'Bola de basquete', 'Ballon de basket', 'Pallone da basket', 6),
   skin('ball', 'tennis', 'Pelota de tenis', 'Tennis ball', 'Bola de tênis', 'Balle de tennis', 'Pallina da tennis', 6),
@@ -87,8 +90,9 @@ export const SHOP: ShopItem[] = [
 /** parts that have variants, in the order the shop shows them */
 export const SKIN_PARTS: PartType[] = [...new Set(SHOP.filter((i) => i.part).map((i) => i.part!))];
 
-export const isOwned = (it: ShopItem) => it.price === 0 || !!S().owned?.[it.key];
-export const isAvailable = (it: ShopItem) => !it.needs || !!S().achievements[it.needs];
+/** free looks are everyone's (a seasonal one only while its season lasts); the rest once bought */
+export const isOwned = (it: ShopItem) => (it.price === 0 && isAvailable(it)) || !!S().owned?.[it.key];
+export const isAvailable = (it: ShopItem) => !it.needs || (it.needs === 'season' ? holidaySeason() : !!S().achievements[it.needs]);
 export function isEquipped(it: ShopItem) {
   const s = S();
   if (it.kind === 'color') return s.look.color === it.id;
