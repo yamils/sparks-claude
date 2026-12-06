@@ -1,5 +1,5 @@
 /**
- * Running inside the Android app (Capacitor) instead of a browser.
+ * Running inside the Android or iOS app (Capacitor) instead of a browser.
  *
  * Capacitor's native bridge defines window.Capacitor before the game's scripts run, so this check
  * needs no import: the Capacitor plugins are only loaded (lazily) by the code paths that use them
@@ -7,6 +7,11 @@
  */
 export const isNative = (): boolean => {
   try { return typeof window !== 'undefined' && !!(window as any).Capacitor?.isNativePlatform?.(); } catch { return false; }
+};
+
+/** which app: 'android', 'ios' or 'web' (Play Games and the Back button exist only on Android) */
+export const nativePlatform = (): 'android' | 'ios' | 'web' => {
+  try { return isNative() ? ((window as any).Capacitor.getPlatform?.() === 'ios' ? 'ios' : 'android') : 'web'; } catch { return 'web'; }
 };
 
 /**

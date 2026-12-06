@@ -23,7 +23,7 @@ import { applyLook, celebrate } from './ui/look';
 import { onUnlock } from './achievements';
 import { playIntro } from './ui/intro';
 import './ui/device';
-import { isNative } from './native';
+import { isNative, nativePlatform } from './native';
 import { startWellbeing } from './ui/breaks';
 import { initViewport } from './ui/viewport';
 import { handleBack, initBackButton } from './ui/backButton';
@@ -92,7 +92,7 @@ if (id) {
 }
 
 // the Android app already has every file inside it: no service worker there
-if (isNative()) {
+if (nativePlatform() === 'android') {
   void initBackButton();
   // optional Play Games cloud save (only if a grown-up turned it on, see src/cloud.ts)
   void import('./cloud').then((c) => { saveHooks.after = c.cloudAfterSave; void c.initCloud(); });

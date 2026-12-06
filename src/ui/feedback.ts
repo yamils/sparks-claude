@@ -1,6 +1,6 @@
 import { WORLDS } from '../levels/worlds';
 import { getLang } from '../i18n';
-import { isNative } from '../native';
+import { nativePlatform } from '../native';
 import { isAdult, store } from '../storage';
 import { adultGate } from './gate';
 import { tx } from './extraText';
@@ -27,7 +27,7 @@ export function feedbackBody(nextLevel = '') {
   const solved = Object.keys(s.stars).filter((k) => s.stars[k] > 0).length;
   const ua = navigator.userAgent.replace(/\s+/g, ' ').slice(0, 160);
   const facts = [
-    `${tx('fbVersion')}: ${__APP_VERSION__} · ${isNative() ? 'Android app' : 'web'}`,
+    `${tx('fbVersion')}: ${__APP_VERSION__} · ${{ android: 'Android app', ios: 'iOS app', web: 'web' }[nativePlatform()]}`,
     `${tx('fbDevice')}: ${screen.width}×${screen.height} · ${ua}`,
     `${tx('fbProfile')}: ${isAdult() ? tx('fbAdult') : tx('fbKid')} · ${getLang()}${s.classroom ? ` · ${tx('fbClass')}` : ''}`,
     `${tx('fbProgress')}: ${solved} · ⭐ ${stars}${nextLevel ? ` · ${tx('fbNext')} ${nextLevel}` : ''}`,

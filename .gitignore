@@ -8,3 +8,4 @@ taller-de-chispa-web.zip
 *.jks
 *.keystore
 keystore.properties
+.claude/
