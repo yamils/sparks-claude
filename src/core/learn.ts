@@ -82,10 +82,15 @@ export class ApproachTracker {
   private start = new Map<number, Pt>();
   private moved = new Set<number>();
   private best: (Approach | null)[];
+  private cur: (Approach | null)[];
 
   constructor(private goals: Goal[]) {
     this.best = goals.map(() => null);
+    this.cur = goals.map(() => null);
   }
+
+  /** how close the run is to goal i right now (last sample) */
+  currentOf(i: number) { return this.cur[i]; }
 
   /** the closest approach recorded so far for goal i (null: nothing moved towards it) */
   bestOf(i: number) { return this.best[i]; }
@@ -98,6 +103,7 @@ export class ApproachTracker {
     }
     this.goals.forEach((g, i) => {
       const a = this.measure(g, w);
+      this.cur[i] = a;
       if (!a) return;
       const b = this.best[i];
       if (!b) { this.best[i] = a; return; }

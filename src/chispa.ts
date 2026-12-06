@@ -132,6 +132,21 @@ export const LINES = {
     en: ['You finished every level, {n}! Now invent anything you like in the Free workshop.', 'You’re a real inventor{n,}! Shall we hunt for more stars?'],
     pt: ['Você terminou todas as fases, {inv} {n}! Agora invente o que quiser na Oficina livre.', 'Você é {inv} de verdade{n,}! Vamos buscar mais estrelas nos mundos?'],
   },
+  hostDizzy: {
+    es: ['¡Uyuyuy, me mareo! Todo da vueltas...', '¡Bip... bup... bip! ¡Demasiadas cosquillas!'],
+    en: ['Whoa, I’m dizzy! Everything’s spinning...', 'Beep... boop... beep! Too many tickles!'],
+    pt: ['Uiuiui, fiquei tonta! Tudo está girando...', 'Bip... bup... bip! Cócegas demais!'],
+  },
+  hostSleep: {
+    es: ['Zzz... soñando con inventos... zzz'],
+    en: ['Zzz... dreaming of inventions... zzz'],
+    pt: ['Zzz... sonhando com invenções... zzz'],
+  },
+  hostWake: {
+    es: ['¡Ah! ¡Me quedé dormida! Soñé con una máquina gigante. ¿La armamos{n,}?', '¡Uy, me dormí! ¿Seguimos inventando{n,}?'],
+    en: ['Oh! I fell asleep! I dreamt of a giant machine. Shall we build it{n,}?', 'Oops, I dozed off! Shall we keep inventing{n,}?'],
+    pt: ['Ah! Eu peguei no sono! Sonhei com uma máquina gigante. Vamos montar{n,}?', 'Opa, cochilei! Vamos continuar inventando{n,}?'],
+  },
   hostTap: {
     es: ['¡Ji ji, me hacés cosquillas!', '¡Bip bup! Listo para inventar.', '¿Viste la máquina de atrás? ¡Tocala y arranca!', '¡Chispas! ¿Qué inventamos hoy{n,}?'],
     en: ['Hee hee, that tickles!', 'Beep boop! Ready to invent.', 'See the machine behind me? Tap it and it starts!', 'Sparks! What shall we invent today{n,}?'],

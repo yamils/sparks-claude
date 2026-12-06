@@ -2,6 +2,7 @@ import { canvasDpr, renderPrefs } from './prefs';
 import { BALL_LAB, CATALOG } from '../core/catalog';
 import { BOARD_H, BOARD_W, FLOOR_Y, Simulation, pipeOutlet, toWorld, type FxEvent, type PartInstance } from '../core/simulation';
 import type { Placement } from '../core/types';
+import { corners } from '../core/geometry';
 import { INK, bolt, deg, drawBelt, drawCable, drawCord, drawPart, drawSeesaw, drawTie, star } from './art';
 import { POWERED_DEVICES, beltWheel, cableCurve, linkPoints, resolveLink } from '../core/links';
 import { mulberry } from './renderer.math';
@@ -11,7 +12,7 @@ import { clampView, homeView, isZoomed, viewXform, type Fit, type View } from '.
 
 type C = CanvasRenderingContext2D;
 
-interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; size: number; kind: 'dot' | 'star' | 'conf' | 'heart' | 'drop' | 'text' | 'note' | 'ring'; rot: number; txt?: string }
+interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; size: number; kind: 'dot' | 'star' | 'conf' | 'heart' | 'drop' | 'text' | 'note' | 'ring' | 'puff'; rot: number; txt?: string }
 
 export interface Overlay {
   selected?: Placement | null;
@@ -78,6 +79,9 @@ export function gravityTheme(g: number | undefined): number | null {
   return 11;
 }
 
+/** how long a part takes to land when it is put on the board (ms) */
+const LAND_MS = 380;
+
 export class Renderer {
   c: C;
   scale = 1;
@@ -87,6 +91,8 @@ export class Renderer {
   private bg?: HTMLCanvasElement;
   private bgTheme = -1;
   private particles: Particle[] = [];
+  /** parts just put on the board: when (ms), for the little drop and squash (see land()) */
+  private lands = new Map<Placement, number>();
   private trails = new Map<number, { x: number; y: number }[]>();
   private shake = 0;
   /** per-object squash & stretch after impacts: id -> state */
@@ -163,6 +169,7 @@ export class Renderer {
 
   resetFx() {
     this.squash.clear();
+    this.lands.clear();
     this.particles = [];
     this.trails.clear();
     this.shake = 0;
@@ -248,7 +255,8 @@ export class Renderer {
     for (const inst of order) {
       if (!inst.alive && inst.type !== 'rope') continue;
       if (inst.type === 'water') continue;
-      this.drawInstance(inst, t);
+      if (this.lands.size && this.lands.has(inst.p)) this.drawLanding(inst, t);
+      else this.drawInstance(inst, t);
     }
     this.drawDrops(sim);
     this.drawHotSpots(sim, t);
@@ -370,6 +378,59 @@ export class Renderer {
       return;
     }
     drawPart(this.c, p, pose, t, inst);
+  }
+
+  // ------------------------------------------------------------ putting parts down and away
+  /** A part was just put on the board: it drops the last bit, squashes on landing and puffs dust. */
+  land(p: Placement) {
+    if (renderPrefs.calm || CATALOG[p.t].link) return;
+    this.lands.set(p, performance.now());
+    const cs = corners(p);
+    const bottom = Math.max(...cs.map((v) => v.y)), left = Math.min(...cs.map((v) => v.x)), right = Math.max(...cs.map((v) => v.x));
+    // the dust comes out from under it, a moment later (when it lands)
+    setTimeout(() => this.dust(left, right, bottom), LAND_MS * 0.42);
+  }
+
+  /** A part was taken away: a cartoon "puf" where it was. */
+  poof(p: Placement) {
+    this.lands.delete(p);
+    if (CATALOG[p.t].link) return;
+    const cs = corners(p);
+    const x = cs.reduce((a, v) => a + v.x, 0) / cs.length, y = cs.reduce((a, v) => a + v.y, 0) / cs.length;
+    const n = renderPrefs.calm ? 3 : renderPrefs.lite ? 5 : 8;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      this.particles.push({ x: x + Math.cos(a) * 10, y: y + Math.sin(a) * 10, vx: Math.cos(a) * 1.6, vy: Math.sin(a) * 1.6, life: 0, max: 26, color: '#fff8ea', size: 15 + (i % 3) * 4, kind: 'puff', rot: 0 });
+    }
+    if (!renderPrefs.calm) for (let i = 0; i < 4; i++) {
+      const a = Math.random() * Math.PI * 2;
+      this.particles.push({ x, y, vx: Math.cos(a) * 3, vy: Math.sin(a) * 3 - 1, life: 0, max: 30, color: '#ffd166', size: 7, kind: 'star', rot: Math.random() * 6 });
+    }
+  }
+
+  private dust(left: number, right: number, y: number) {
+    const n = renderPrefs.lite ? 2 : 3;
+    for (const side of [-1, 1]) for (let i = 0; i < n; i++) {
+      const x = side < 0 ? left + 6 : right - 6;
+      this.particles.push({ x, y: y - 4, vx: side * (0.9 + i * 0.7), vy: -0.35 - i * 0.15, life: 0, max: 26 + i * 4, color: '#fff8ea', size: 11 + i * 4, kind: 'puff', rot: 0 });
+    }
+  }
+
+  private drawLanding(inst: PartInstance, t: number) {
+    const u = (performance.now() - this.lands.get(inst.p)!) / LAND_MS;
+    if (u >= 1) { this.lands.delete(inst.p); this.drawInstance(inst, t); return; }
+    const cs = corners(inst.p);
+    const bottom = Math.max(...cs.map((v) => v.y)), cx = inst.p.x;
+    // falling the last few px (stretched a bit), then a squash that springs back
+    const FALL = 0.42;
+    let dy = 0, sx = 1, sy = 1;
+    if (u < FALL) { const v = u / FALL; dy = -16 * (1 - v * v); sx = 0.95; sy = 1.06; }
+    else { const v = (u - FALL) / (1 - FALL), k = Math.sin(v * Math.PI * 1.5) * Math.pow(1 - v, 1.6) * 0.16; sx = 1 + k; sy = 1 - k; }
+    const c = this.c;
+    c.save();
+    c.translate(cx, bottom + dy); c.scale(sx, sy); c.translate(-cx, -bottom);
+    this.drawInstance(inst, t);
+    c.restore();
   }
 
   private updateSquash(sim: Simulation) {
@@ -965,7 +1026,8 @@ export class Renderer {
       p.life++;
       p.x += p.vx;
       p.y += p.vy;
-      p.vy += p.kind === 'conf' ? 0.08 : p.kind === 'ring' ? 0 : p.kind === 'heart' || p.kind === 'text' || p.kind === 'note' ? -0.004 : 0.15;
+      if (p.kind === 'puff') p.vy *= 0.9;
+      p.vy += p.kind === 'puff' ? -0.01 : p.kind === 'conf' ? 0.08 : p.kind === 'ring' ? 0 : p.kind === 'heart' || p.kind === 'text' || p.kind === 'note' ? -0.004 : 0.15;
       p.vx *= 0.98;
       p.rot += 0.15;
       c.save();
@@ -973,6 +1035,14 @@ export class Renderer {
       c.fillStyle = p.color;
       c.translate(p.x, p.y);
       if (p.kind === 'heart') { heart(c, 0, 0, p.size * (p.life < 8 ? p.life / 8 : 1)); c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke(); c.restore(); continue; }
+      if (p.kind === 'puff') {
+        // a soft cloud that swells and fades
+        const k = p.life / p.max, r = p.size * (0.55 + 0.7 * Math.sqrt(k));
+        c.globalAlpha = Math.max(0, 0.95 * (1 - k * k));
+        c.beginPath(); c.arc(0, 0, r, 0, 7); c.fillStyle = p.color; c.fill();
+        c.lineWidth = 2; c.strokeStyle = 'rgba(45,35,71,.22)'; c.stroke();
+        c.restore(); continue;
+      }
       if (p.kind === 'ring') {
         const k = p.life / p.max, r = p.size * (0.25 + 0.95 * (1 - (1 - k) * (1 - k)));
         c.globalAlpha = Math.max(0, 1 - k);

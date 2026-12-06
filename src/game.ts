@@ -8,7 +8,7 @@ import { isLink, linkEligible, linkKind, linkPoints, linkProblem, linkValid, res
 import type { Goal, LevelData, PartType, Placement } from './core/types';
 import { L, NOUN, T } from './i18n';
 import { drawLinkIcon, drawPart, drawSeesaw, drawTie, chispaSVG } from './render/art';
-import { chispaScene } from './render/mascot';
+import { chispaScene, type ChispaMood } from './render/mascot';
 import { Renderer, gravityTheme, renderPrefs } from './render/renderer';
 import { noteFrame } from './render/prefs';
 import { ZOOM_MAX, ZOOM_MIN, ZOOM_STEP, homeView, isZoomed, lerpView, panBy, pinchView, wheelFactor, zoomAt, type View } from './render/view';
@@ -73,6 +73,8 @@ export interface GameOptions {
 
 /** seconds of slow motion right after the machine does it */
 const HIT_STOP = 0.9;
+/** the decisive moment (see updateDrama): how slow, how close, how long at most, how long the close-up stays after the goal */
+const DRAMA_SLOW = 0.35, DRAMA_ZOOM = 1.6, DRAMA_MAX = 2.6, DRAMA_HOLD = 0.8, DRAMA_AHEAD = 0.55;
 const SNAP = 10;
 const snap = (v: number) => Math.round(v / SNAP) * SNAP;
 
@@ -231,6 +233,8 @@ export class GameView {
       fixed: () => this.fixed.map((p) => ({ ...p })),
       bad: () => this.bad.length,
       running: () => this.running,
+      won: () => this.won,
+      drama: () => ({ k: this.dramaK, on: !!this.drama, z: this.r.view.z }),
     };
     // each world has its own tune (the sandbox uses the lab's)
     audio.setTheme(o.theme ?? 4);
@@ -279,7 +283,7 @@ export class GameView {
 
     this.coachEl = h('div', { class: 'coach hidden', role: 'status', 'aria-live': 'polite' });
     this.viewCtl = this.viewControls();
-    const stage = h('div', { class: 'stage' }, this.canvas, this.viewCtl, this.readout, this.actionBar, this.bubble, this.coachEl);
+    const stage = h('div', { class: 'stage' }, this.canvas, this.cine, this.viewCtl, this.readout, this.actionBar, this.bubble, this.coachEl);
     header.append(this.linkBar);
     this.stageEl = stage;
     // upright phones get the "turn your phone" card from src/ui/rotate.ts (on every screen)
@@ -331,9 +335,9 @@ export class GameView {
   private get calm() { return !!store().a11y?.calm || renderPrefs.calm; }
 
   /** new camera; `animate` eases there (buttons, keys) unless "less motion" is on */
-  private setView(v: View, animate = false) {
+  private setView(v: View, animate = false, dur = 220) {
     if (animate && !this.calm) {
-      this.viewAnim = { from: { ...this.r.view }, to: v, t0: performance.now(), dur: 220 };
+      this.viewAnim = { from: { ...this.r.view }, to: v, t0: performance.now(), dur };
       return;
     }
     this.viewAnim = null;
@@ -922,11 +926,14 @@ export class GameView {
     }
   }
 
-  say(text: string, ms = 6000, top = false) {
+  /** Chispa says something in the bubble; `mood` changes her face and how she moves (oops: scratches her head) */
+  say(text: string, ms = 6000, top = false, mood?: ChispaMood) {
     speak(text);
     this.bubble.classList.toggle('top', top);
     this.bubble.innerHTML = '';
-    this.bubble.append(h('div', { class: 'mascot', html: chispaSVG(64) }), h('p', {}, text),
+    const face = h('div', { class: `mascot${mood ? ` react-${mood}` : ''}`, html: chispaSVG(64, mood ?? 'happy') });
+    if (mood === 'oops') face.append(h('span', { class: 'react-mark', 'aria-hidden': 'true' }, '?'));
+    this.bubble.append(face, h('p', {}, text),
       h('button', { class: 'btn icon tiny', 'aria-label': 'OK', html: icon('close'), onclick: () => this.bubble.classList.add('hidden') }));
     this.bubble.classList.remove('hidden');
     clearTimeout((this.bubble as any)._t);
@@ -1073,6 +1080,7 @@ export class GameView {
     this.travel = []; this.lastPos = [];
     this.chain.clear(); this.chainAt = 0; this.angle0 = [];
     this.goalSeen = this.o.level.goals.map(() => false); this.hitStopUntil = 0;
+    this.endDrama(false); this.dramaRuns = 0; this.dramaPrev = [];
     this.approach = this.o.mode === 'puzzle' ? new ApproachTracker(this.o.level.goals) : null;
     this.recorder = new PathRecorder();
     this.running = true;
@@ -1089,6 +1097,7 @@ export class GameView {
   }
 
   stop() {
+    this.endDrama(false);
     // keep this attempt's paths: they show as the "ghost" while the player changes things
     if (this.running && this.recorder) { const paths = this.recorder.result(); if (paths.length) this.prevPaths = paths; }
     this.recorder = null;
@@ -1137,7 +1146,8 @@ export class GameView {
     this.now = now / 1000;
     this.last = now;
     if (this.running) {
-      this.acc += dt * STEPS_PER_SEC * this.speed * this.hitStop();
+      this.updateDrama(dt);
+      this.acc += dt * STEPS_PER_SEC * this.speed * this.hitStop() * this.dramaK;
       let n = 0;
       while (this.acc >= 1 && n < 20) { this.sim.step(); this.observe(); this.acc -= 1; n++; }
       if (this.acc > 20) this.acc = 0;
@@ -1302,6 +1312,87 @@ export class GameView {
 
   /** what the player should look at: the thing to move and where it must go */
   /** speed factor of the slow motion right after the machine does it: from ×0.25 back to ×1 */
+  // ------------------------------------------------------------ the decisive moment
+  /**
+   * When only one goal is left and the run is about to meet it (the ball right over the basket, the
+   * last thing a hair away from the bell...), time slows down and the camera leans in a little;
+   * when it's met the "¡Funcionó!" plays at normal speed and the camera goes back. Only how we
+   * WATCH changes: the physics are the same steps. Not with "less motion", in replays or videos,
+   * nor when the player has zoomed in themselves; at most twice per run.
+   */
+  private drama: { t0: number; goal: number; min: number; cam: View | null; home: View | null; wonAt: number } | null = null;
+  /** the last distance to each goal and when (physics steps): how fast the run is closing in */
+  private dramaPrev: { d: number; step: number }[] = [];
+  private dramaK = 1;
+  private dramaRuns = 0;
+  private capturing = false;
+  /** movie bars over the board while time is slowed down */
+  private cine = h('div', { class: 'cine', 'aria-hidden': 'true' });
+
+  private updateDrama(dt: number) {
+    const d = this.drama;
+    const k = d && !d.wonAt ? DRAMA_SLOW : 1;
+    this.dramaK += (k - this.dramaK) * Math.min(1, dt * (k < 1 ? 7 : 4));
+    if (Math.abs(this.dramaK - 1) < 0.01 && !d) this.dramaK = 1;
+    if (!d) { this.maybeDrama(); return; }
+    const a = this.approach?.currentOf(d.goal) ?? null;
+    // met (the win itself comes after the goal holds a moment): back to normal speed for the cheer
+    if (!d.wonAt && (this.sim.won || this.sim.goalStatus()[d.goal])) d.wonAt = this.now;
+    if (d.wonAt) {
+      // the goal is met: hold the close-up a moment, then back to the whole board
+      this.cine.classList.remove('on');
+      if (this.now - d.wonAt > DRAMA_HOLD) this.endDrama(true);
+      return;
+    }
+    // it went away (or it's taking too long): never mind
+    const lost = !a || a.kind !== 'dist' || a.d > d.min + 60 || this.now - d.t0 > DRAMA_MAX;
+    if (lost) { this.endDrama(true); return; }
+    d.min = Math.min(d.min, a.d);
+    if (d.cam) {
+      // lean in between the moving thing and its target, gently
+      const mid = { x: (a.at.x + a.target.x) / 2, y: (a.at.y + a.target.y) / 2 };
+      const span = Math.max(Math.abs(a.at.x - a.target.x) * 1.9, Math.abs(a.at.y - a.target.y) * 2.6, 320);
+      const z = Math.max(1, Math.min(DRAMA_ZOOM, BOARD_W / span));
+      const e = Math.min(1, dt * 3);
+      d.cam = { z: d.cam.z + (z - d.cam.z) * e, cx: d.cam.cx + (mid.x - d.cam.cx) * e, cy: d.cam.cy + (mid.y - d.cam.cy) * e };
+      this.applyView(d.cam);
+      d.cam = { ...this.r.view }; // as clamped to the board
+    }
+  }
+
+  private maybeDrama() {
+    if (this.o.mode !== 'puzzle' || this.won || this.calm || this.holdWin || this.capturing || !this.approach) return;
+    if (this.dramaRuns >= 2 || this.sim.steps < 60) return;
+    const status = this.sim.goalStatus();
+    const left = status.map((ok, i) => (ok ? -1 : i)).filter((i) => i >= 0);
+    if (left.length !== 1) return;
+    const g = left[0];
+    const a = this.approach.currentOf(g);
+    if (!a || a.kind !== 'dist') return;
+    // closing in fast enough to get there in about half a second of the simulation
+    const prev = this.dramaPrev[g], step = this.sim.steps;
+    this.dramaPrev[g] = { d: a.d, step };
+    if (!prev || step <= prev.step || a.d > a.near * 2) return;
+    const v = (prev.d - a.d) / (step - prev.step);
+    if (v < 0.4 || a.d / v > DRAMA_AHEAD * STEPS_PER_SEC) return;
+    this.dramaRuns++;
+    const user = isZoomed(this.r.view) || !!this.viewAnim;
+    const vr = this.r.viewRect();
+    Object.assign(this.cine.style, { left: `${vr.x}px`, top: `${vr.y}px`, width: `${vr.w}px`, height: `${vr.h}px` });
+    this.cine.classList.add('on');
+    this.drama = { t0: this.now, goal: g, min: a.d, cam: user ? null : { ...this.r.view }, home: user ? null : { ...this.r.view }, wonAt: 0 };
+    audio.tension();
+  }
+
+  /** back to normal speed and, if the camera leaned in, back to where it was */
+  private endDrama(animate: boolean) {
+    const d = this.drama;
+    this.drama = null;
+    this.cine.classList.remove('on');
+    if (!animate) this.dramaK = 1;
+    if (d?.cam && d.home) this.setView(d.home, animate, 650);
+  }
+
   private hitStop() {
     const left = this.hitStopUntil - this.now;
     return left > 0 ? 1 - 0.75 * Math.min(1, left / HIT_STOP) : 1;
@@ -1396,7 +1487,9 @@ export class GameView {
       const offer = !isAdult() && this.tries >= 7 && this.hintBtn && this.hintStep < 2;
       // Chispa's bubble moves to the top when the marker is in the bottom half, so it doesn't cover it
       const top = !!this.nearMiss && this.r.toScreen(this.nearMiss.at.x, this.nearMiss.at.y).y > this.canvas.clientHeight * 0.45;
-      this.say(offer ? `${line} ${chispa('offerHint')}` : line, miss || offer ? 6500 : 5500, top);
+      // Chispa reacts like the player would: "¡casi!" amazed, a miss with a scratch of the head
+      this.say(offer ? `${line} ${chispa('offerHint')}` : line, miss || offer ? 6500 : 5500, top, miss ? 'wow' : 'oops');
+      if (!miss) audio.react('oops');
       if (offer) this.hintBtn!.classList.add('pulse');
     }
   }
@@ -1692,7 +1785,7 @@ export class GameView {
         this.leftBad(d.p);
       } else {
         audio.ui('drop');
-        if (d.moved) this.haptic('drop');
+        if (d.moved) { this.haptic('drop'); this.r.land(d.p); }
         this.select(d.p);
         if (d.moved) this.maybePinchTip(d.p);
       }
@@ -1965,7 +2058,8 @@ export class GameView {
     const i = this.mine.indexOf(p);
     if (i >= 0) this.mine.splice(i, 1);
     if (this.selected === p) this.select(null);
-    if (sound) audio.ui('drop');
+    // taken away by the player: a cartoon "puf" where it was
+    if (sound && i >= 0) { this.r.poof(p); audio.ui('poof'); } else if (sound) audio.ui('drop');
     this.changed();
   }
 
@@ -2255,6 +2349,11 @@ export class GameView {
    * nothing is written to the device unless the family taps "Save" or "Share" afterwards.
    */
   private async capture(run: () => Promise<void>, format: VideoFormat = 'wide'): Promise<Blob | null> {
+    this.capturing = true;
+    try { return await this.captureRun(run, format); } finally { this.capturing = false; }
+  }
+
+  private async captureRun(run: () => Promise<void>, format: VideoFormat): Promise<Blob | null> {
     const MR = (window as any).MediaRecorder as typeof MediaRecorder | undefined;
     if (!MR || !this.canvas.captureStream) return null;
     // MP4 (H.264) first: it is what WhatsApp and most apps take; WebM where that's all there is

@@ -5,7 +5,7 @@ import { chispaLook } from '../render/mascot';
 import { partSkins, renderPrefs } from '../render/prefs';
 import { COLORS, TIER_REWARD } from '../shop';
 import { store } from '../storage';
-import { toast } from './dom';
+import { h } from './dom';
 import { applyBattery } from './battery';
 
 // Applying the player's look and preferences. Light on purpose: it runs at start-up,
@@ -50,10 +50,48 @@ export function applyLook() {
   Object.assign(partSkins, s.skins);
 }
 
-/** Celebratory popup used anywhere a badge unlocks. */
+/**
+ * A badge was unlocked (anywhere in the game): its medal drops in from the top, spins with a glint
+ * next to its name and the stars it gives, then flies into the Cuaderno (on the title screen,
+ * which bumps) or up and away. Several at once come one after another. With "less motion" it just
+ * fades in and out.
+ */
 export function celebrate(list: Achievement[]) {
-  for (const a of list) {
-    audio.fx({ kind: 'spark', x: 0, y: 0 });
-    toast(`🏆 ${T('badgeUnlocked')} ${a.icon} ${L(a.name)} · +${TIER_REWARD[a.tier]} ⭐`, 3500);
-  }
+  for (const a of list) medalQueue.push(a);
+  if (!medalBusy) nextMedal();
+}
+
+const medalQueue: Achievement[] = [];
+let medalBusy = false;
+const MEDAL_MS = 2600;
+
+function nextMedal() {
+  const a = medalQueue.shift();
+  if (!a) { medalBusy = false; return; }
+  medalBusy = true;
+  const calm = renderPrefs.calm;
+  const el = h('div', { class: `medal-pop tier-${a.tier}${calm ? ' calm' : ''}`, role: 'status', 'aria-live': 'polite' },
+    h('div', { class: 'medal-fly' },
+      h('span', { class: 'medal-ribbon', 'aria-hidden': 'true', html: '<svg viewBox="0 0 60 44"><path d="M6 2 H24 L38 40 H20 Z" fill="var(--rb)" stroke="#2d2347" stroke-width="3" stroke-linejoin="round"/><path d="M54 2 H36 L22 40 H40 Z" fill="var(--rb2)" stroke="#2d2347" stroke-width="3" stroke-linejoin="round"/></svg>' }),
+      h('span', { class: 'medal-disc' }, h('span', { class: 'medal-ic' }, a.icon), h('span', { class: 'medal-glint', 'aria-hidden': 'true' }))),
+    h('div', { class: 'medal-card' },
+      h('small', {}, T('badgeUnlocked')),
+      h('b', {}, L(a.name)),
+      h('span', { class: 'medal-stars' }, `+${TIER_REWARD[a.tier]} ⭐`)));
+  document.body.append(el);
+  audio.medal();
+  setTimeout(() => {
+    // into the Cuaderno if it's on screen, else up and away
+    const target = [...document.querySelectorAll<HTMLElement>('.tile-notebook')].find((t) => t.offsetParent);
+    const fly = el.querySelector<HTMLElement>('.medal-fly')!;
+    el.classList.add('out');
+    if (target && !calm) {
+      const f = fly.getBoundingClientRect(), t = target.getBoundingClientRect();
+      fly.style.setProperty('--fx', `${t.left + t.width / 2 - (f.left + f.width / 2)}px`);
+      fly.style.setProperty('--fy', `${t.top + t.height / 2 - (f.top + f.height / 2)}px`);
+      el.classList.add('to-target');
+      setTimeout(() => { target.classList.add('bump'); setTimeout(() => target.classList.remove('bump'), 400); }, 520);
+    }
+    setTimeout(() => { el.remove(); nextMedal(); }, 650);
+  }, MEDAL_MS);
 }

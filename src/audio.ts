@@ -90,7 +90,7 @@ class Audio {
     src.start();
   }
 
-  ui(kind: 'click' | 'pick' | 'drop' | 'error' | 'whoosh') {
+  ui(kind: 'click' | 'pick' | 'drop' | 'error' | 'whoosh' | 'poof') {
     if (!this.soundOn) return;
     switch (kind) {
       case 'click': this.tone(880, 0.06, { type: 'triangle', vol: 0.15 }); break;
@@ -98,6 +98,7 @@ class Audio {
       case 'drop': this.tone(300, 0.1, { type: 'triangle', vol: 0.2, slide: 0.7 }); this.noise(0.05, 0.15, 800); break;
       case 'error': this.tone(200, 0.15, { type: 'square', vol: 0.08 }); this.tone(160, 0.2, { type: 'square', vol: 0.08, delay: 0.1 }); break;
       case 'whoosh': this.noise(0.35, 0.25, 600, 0.6); break;
+      case 'poof': this.noise(0.22, 0.5, 1400, 0.6); this.tone(520, 0.16, { type: 'sine', vol: 0.12, slide: 0.45 }); break;
     }
   }
 
@@ -159,6 +160,44 @@ class Audio {
       case 'bloom': [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, 0.3, { type: 'triangle', vol: 0.1, delay: i * 0.09 })); break;
       case 'sizzle': this.noise(0.12, 0.06, 5200, 1.5); break;
     }
+  }
+
+  /** Chispa's little reactions: dizzy (a wobbly slide), snoring (a soft low breath), waking up, trying something on */
+  react(kind: 'dizzy' | 'snore' | 'wake' | 'try' | 'oops') {
+    if (!this.soundOn) return;
+    switch (kind) {
+      case 'dizzy': [0, 0.22, 0.44].forEach((d, i) => this.tone(900 - i * 150, 0.24, { type: 'sine', vol: 0.09, slide: 0.55, delay: d })); break;
+      case 'snore': this.noise(0.9, 0.05, 350, 0.8); this.tone(110, 0.9, { type: 'sine', vol: 0.05, slide: 1.3 }); break;
+      case 'wake': this.tone(300, 0.2, { type: 'triangle', vol: 0.13, slide: 2.6 }); this.tone(1200, 0.12, { type: 'sine', vol: 0.06, delay: 0.16 }); break;
+      case 'try': this.noise(0.25, 0.4, 1600, 0.6); [784, 1046, 1318].forEach((f, i) => this.tone(f, 0.22, { type: 'triangle', vol: 0.1, delay: 0.3 + i * 0.08 })); break;
+      case 'oops': this.tone(500, 0.16, { type: 'triangle', vol: 0.1, slide: 0.7 }); this.tone(380, 0.22, { type: 'triangle', vol: 0.1, slide: 0.75, delay: 0.16 }); break;
+    }
+  }
+
+  /** a world opens on the map: the lock rattles, clicks open, and a bright chord rings */
+  unlockWorld() {
+    if (!this.soundOn) return;
+    [0, 0.09, 0.18].forEach((d) => { this.noise(0.04, 0.25, 2600, 3); this.tone(900, 0.03, { type: 'square', vol: 0.03, delay: d }); });
+    this.tone(1400, 0.05, { type: 'square', vol: 0.07, delay: 0.42 });
+    this.noise(0.05, 0.2, 3500, 2);
+    [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, 0.5, { type: 'triangle', vol: 0.09, delay: 0.55 + i * 0.06 }));
+  }
+
+  /** a badge: a bright "ching" and a little run of notes up */
+  medal() {
+    if (!this.soundOn) return;
+    [[1568, 1, 0.9], [3136, 0.35, 0.6], [4704, 0.15, 0.4]].forEach(([f, k, d]) => this.tone(f, d, { type: 'sine', vol: 0.12 * k, delay: 0.32 }));
+    [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, 0.14, { type: 'triangle', vol: 0.1, delay: 0.42 + i * 0.06 }));
+    this.noise(0.05, 0.12, 300, 1);
+  }
+
+  /** the decisive moment (time slows down before the last goal): a soft rising hum and a heartbeat */
+  tension() {
+    if (!this.soundOn) return;
+    this.tone(98, 0.9, { type: 'sine', vol: 0.09, slide: 1.5 });
+    this.tone(196, 0.9, { type: 'triangle', vol: 0.03, slide: 1.5 });
+    this.tone(70, 0.14, { type: 'sine', vol: 0.16, slide: 0.7, delay: 0.05 });
+    this.tone(70, 0.14, { type: 'sine', vol: 0.12, slide: 0.7, delay: 0.3 });
   }
 
   /** the n-th part of a chain reaction: the next note of a pentatonic scale, climbing octaves */

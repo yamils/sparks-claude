@@ -4,6 +4,7 @@ import { uic } from './uiIcons';
 import { logoImg } from './brand';
 import type { UiIcon } from './uiIcons';
 import { audio } from '../audio';
+import { renderPrefs } from '../render/prefs';
 import type { CustomLevel, LevelData } from '../core/types';
 import type { GameView } from '../game';
 import { L, LANGS, NOUN, T, gendered, getLang, setLang } from '../i18n';
@@ -52,6 +53,50 @@ export function mount(el: HTMLElement) {
   const root = app();
   root.innerHTML = '';
   root.append(el);
+  irisOpen();
+}
+
+// ------------------------------------------------------------ iris into a level
+/**
+ * Going into a level, the picture closes in a circle on the card that was tapped (as the opening
+ * animation ends) while the level loads, and opens again on the board: the whole game feels like
+ * one cartoon. Not with "less motion". The overlay never takes taps.
+ */
+let lastTap = { x: innerWidth / 2, y: innerHeight / 2, t: 0 };
+addEventListener('pointerdown', (e) => { lastTap = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
+let irisEl: HTMLElement | null = null;
+const IRIS_CLOSE_MS = 280, IRIS_OPEN_MS = 450;
+
+function irisCircle(x: number, y: number) {
+  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 8;
+  const wipe = h('div', { class: 'iris-wipe', 'aria-hidden': 'true' }, h('i', {}));
+  wipe.style.setProperty('--x', `${x}px`); wipe.style.setProperty('--y', `${y}px`); wipe.style.setProperty('--r', `${r}px`);
+  return wipe;
+}
+
+/** closes on the tap that opened the level and resolves when the screen is covered */
+function irisClose(): Promise<void> {
+  // only after a tap (a level opened from a link or by the app itself just appears)
+  if (renderPrefs.calm || irisEl || performance.now() - lastTap.t > 1500) return Promise.resolve();
+  irisEl = irisCircle(lastTap.x, lastTap.y);
+  irisEl.classList.add('closing');
+  document.body.append(irisEl);
+  // never left closed: if no screen comes (a question first, a slow phone), it opens anyway
+  const mine = irisEl;
+  setTimeout(() => { if (irisEl === mine) irisOpen(); }, 1400);
+  return new Promise((r) => setTimeout(r, IRIS_CLOSE_MS));
+}
+
+/** a screen was just mounted under a closed iris: open it from the middle */
+function irisOpen() {
+  const old = irisEl;
+  if (!old) return;
+  irisEl = null;
+  const wipe = irisCircle(innerWidth / 2, innerHeight / 2);
+  wipe.classList.add('opening');
+  document.body.append(wipe);
+  old.remove();
+  setTimeout(() => wipe.remove(), IRIS_OPEN_MS + 50);
 }
 
 /** the screen currently shows a level (puzzle, sandbox or editor) */
@@ -503,6 +548,9 @@ function openShop() {
 }
 
 /** What Chispa says on the title screen, most useful first: tapping Chispa goes to the next one. */
+/** Chispa falls asleep on the title screen after this long without a touch */
+const SLEEP_AFTER_MS = 25000;
+
 function hostLines(next: { world: number } | null): string[] {
   const s = store();
   if (!s.tutorialDone) return [chispa('hostTutorial'), chispa('hostTap')];
@@ -601,15 +649,61 @@ export function titleScreen() {
   let mi = 0;
   const say = h('p', { class: 'host-say', 'aria-live': 'polite' }, lines[li]);
   const body = h('span', { class: 'host-body', html: chispaSVG(150, 'happy') });
+  // each tap: a different little move; many taps in a row make Chispa dizzy; left alone she falls asleep
+  const MOVES = ['squash', 'hop', 'spin', 'wiggle'];
+  let mv = 0, taps: number[] = [], asleep = false, busyUntil = 0;
+  const react = (cls: string, mood: ChispaMood) => {
+    body.innerHTML = chispaSVG(150, mood);
+    body.classList.remove(...MOVES, 'dizzy', 'asleep'); void body.offsetWidth; body.classList.add(cls);
+  };
   const host = h('button', { class: 'host-chispa', 'aria-label': T('tapChispa'), onclick: () => {
+    if (performance.now() < busyUntil) return;
+    const now = performance.now();
+    taps = [...taps.filter((t) => now - t < 2200), now];
+    if (taps.length >= 4 && !renderPrefs.calm) {
+      taps = [];
+      busyUntil = now + 2000;
+      react('dizzy', 'dizzy');
+      say.textContent = chispa('hostDizzy');
+      audio.react('dizzy');
+      speak(say.textContent);
+      setTimeout(() => { if (body.isConnected) react('squash', 'happy'); }, 2000);
+      return;
+    }
     li = (li + 1) % (lines.length + 1);
     const line = li === lines.length ? chispa('hostTap') : lines[li];
     say.textContent = line;
-    body.innerHTML = chispaSVG(150, moods[mi++ % moods.length]);
-    body.classList.remove('squash'); void body.offsetWidth; body.classList.add('squash');
+    react(MOVES[mv++ % MOVES.length], moods[mi++ % moods.length]);
     audio.fx({ kind: 'boing', x: 0, y: 0 });
     speak(line);
   } }, body);
+  const zzz = h('span', { class: 'host-zzz', 'aria-hidden': 'true' }, h('i', {}, 'z'), h('i', {}, 'z'), h('i', {}, 'Z'));
+  body.append(zzz);
+  let idle = 0;
+  const sleepSoon = () => { clearTimeout(idle); idle = window.setTimeout(fallAsleep, SLEEP_AFTER_MS); };
+  const fallAsleep = () => {
+    if (!body.isConnected || document.querySelector('.modal') || renderPrefs.calm) return;
+    asleep = true;
+    react('asleep', 'sleep');
+    body.append(zzz);
+    say.textContent = chispa('hostSleep');
+    audio.react('snore');
+  };
+  const wake = () => {
+    if (!body.isConnected) { document.removeEventListener('pointerdown', wake, true); document.removeEventListener('keydown', wake, true); clearTimeout(idle); return; }
+    if (asleep) {
+      asleep = false;
+      busyUntil = performance.now() + 500; // the tap that woke her doesn't also tickle her
+      react('hop', 'wow');
+      say.textContent = chispa('hostWake');
+      audio.react('wake');
+      speak(say.textContent);
+    }
+    sleepSoon();
+  };
+  document.addEventListener('pointerdown', wake, true);
+  document.addEventListener('keydown', wake, true);
+  sleepSoon();
   // the comic tail: from the bubble's left edge down-left to Chispa's face, far below the antenna
   const tail = h('span', { class: 'host-tail', 'aria-hidden': 'true', html: '<svg viewBox="0 0 30 40" preserveAspectRatio="none"><path d="M30 2 L0 40 L30 24" fill="#fff" stroke="#2d2347" stroke-width="3" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>' });
   // the live machine is a backdrop now: the hint only shows where enough of it is visible (wide screens)
@@ -751,16 +845,27 @@ export function worldsScreen() {
       h('div', { class: 'wnum' }, `🎓 ${T('tutorial')}`),
       h('div', { class: 'wname' }, T('tutorialCard')),
       h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, store().tutorialDone ? '✅' : '▶')))));
+  // a world that opened since the last visit is unlocked in front of the player (once); the first
+  // time this runs on a save from before, the worlds already open just count as seen
+  const seen = store().seen;
+  const firstLook = !Object.keys(seen).some((k) => k.startsWith('wo:'));
+  const fresh = WORLDS.filter((w) => worldUnlocked(w.n) && !seen[`wo:${w.n}`]).map((w) => w.n);
+  for (const n of fresh) seen[`wo:${n}`] = true;
+  if (fresh.length) save();
+  const unlocking = new Set(firstLook || renderPrefs.calm ? [] : fresh);
+  if (unlocking.size) setTimeout(() => audio.unlockWorld(), 450);
   for (const w of WORLDS) {
     const open = worldUnlocked(w.n);
+    const opening = unlocking.has(w.n);
     const levels = metaOfWorld(w.n);
     const finished = levels.filter(done).length;
     const tap = () => {
       if (open) levelsScreen(w.n);
       else toast(personalize(store().tutorialDone ? T('locked') : T('tutorialFirst')));
     };
-    const card = h('button', { class: `world ${open ? '' : 'locked'} ${w.challenge ? 'challenge' : ''}`, style: { '--wc': w.color }, onclick: tap },
-      h('div', { class: 'wart' }, levelThumb(levels[levels.length - 1].id, 300), open ? null : h('div', { class: 'wlock' }, uic('lock'))),
+    const card = h('button', { class: `world ${open ? '' : 'locked'} ${opening ? 'unlocking' : ''} ${w.challenge ? 'challenge' : ''}`, style: { '--wc': w.color }, onclick: tap },
+      h('div', { class: 'wart' }, levelThumb(levels[levels.length - 1].id, 300), open && !opening ? null : h('div', { class: 'wlock' }, uic('lock'),
+        ...(opening ? Array.from({ length: 10 }, (_, i) => h('i', { class: 'wl-spark', style: { '--a': `${i * 36}deg` } })) : []))),
       h('div', { class: 'wbody' },
         h('div', { class: 'wnum' }, w.challenge ? `${w.emoji} ${T('world')} ${w.n} · ${T('challenges')}` : `${w.emoji} ${T('world')} ${w.n}`),
         h('div', { class: 'wname' }, L(w.name)),
@@ -861,7 +966,7 @@ export function playLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
 
 async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: () => void; testing?: boolean; tutorial?: boolean; special?: Special }) {
   // the game itself (and the levels, for briefs and "next") load on first play
-  const [{ GameView }, { BRIEFS, LEVELS, levelsOfWorld, playgroundFor }] = await loading(Promise.all([gameModule(), loadLevels()]));
+  const [[{ GameView }, { BRIEFS, LEVELS, levelsOfWorld, playgroundFor }]] = await Promise.all([loading(Promise.all([gameModule(), loadLevels()])), irisClose()]);
   const draftKey = opts.custom ? `c:${opts.custom.id}` : lv.id;
   // "🧪 Probá la pieza nueva": offered (once) on the briefing of the level that brings in a new part
   const sp = opts.special;
@@ -1027,6 +1132,40 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
   closeModal = modal(box, { dismissable: false });
   speak(praise);
   setTimeout(() => focusForKeys(box.querySelector<HTMLElement>('.btn.primary')), 80);
+  if (unlocks.gained) starsToWallet(box, unlocks.gained);
+}
+
+/**
+ * The stars just earned fly from the level's stars into the "+N" next to them (the stars that go
+ * to the shop), and the number counts up with each one. Not with "less motion".
+ */
+function starsToWallet(box: HTMLElement, gained: number) {
+  const pill = box.querySelector<HTMLElement>('.win-gain');
+  const from = [...box.querySelectorAll<HTMLElement>('.win-stars .st.on')];
+  if (!pill || !from.length || renderPrefs.calm) return;
+  const num = pill.firstChild as Text;
+  num.textContent = '+0';
+  // the "+N" also counts badge stars: never more than six fly, the number keeps up with them
+  const flights = Math.min(gained, 6);
+  for (let i = 0; i < flights; i++) {
+    setTimeout(() => {
+      if (!pill.isConnected) return;
+      const a = from[i % from.length].getBoundingClientRect(), b = pill.getBoundingClientRect();
+      const st = h('div', { class: 'fly-star wallet', html: icon('star') });
+      st.style.left = `${a.left + a.width / 2}px`;
+      st.style.top = `${a.top + a.height / 2}px`;
+      document.body.append(st);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        st.style.transform = `translate(${b.left + b.width / 2 - (a.left + a.width / 2)}px, ${b.top + b.height / 2 - (a.top + a.height / 2)}px) scale(.55) rotate(200deg)`;
+      }));
+      setTimeout(() => {
+        st.remove();
+        num.textContent = `+${Math.round((gained * (i + 1)) / flights)}`;
+        pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump');
+        audio.chainNote(i + 3);
+      }, 520);
+    }, 900 + i * 260);
+  }
 }
 
 /** The notebook shown over the current screen (used from the win screen so "back" returns to it). */

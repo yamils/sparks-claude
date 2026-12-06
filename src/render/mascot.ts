@@ -16,7 +16,7 @@ export const chispaLook = { color: '#ff8c42', hat: 'none' };
 export const chispaScene: { astro: boolean; owner: unknown } = { astro: false, owner: null };
 
 /** Chispa's face. 'happy' and 'wow' are the classics; the others add a bit of acting. */
-export type ChispaMood = 'happy' | 'wow' | 'wink' | 'think' | 'oops';
+export type ChispaMood = 'happy' | 'wow' | 'wink' | 'think' | 'oops' | 'sleep' | 'dizzy';
 
 /** a hex colour multiplied toward black (k < 1) or mixed toward white (k > 1) */
 function tone(hex: string, k: number) {
@@ -146,6 +146,18 @@ function face(mood: ChispaMood) {
         brows: line('M39 45 L52 41.5', 3) + line('M68 41.5 L81 45', 3),
         mouth: line('M51 69 Q55.5 65.5 60 69 Q64.5 72.5 69 69', 3.2),
       };
+    case 'sleep':
+      // eyes shut, a small round mouth breathing
+      return {
+        eyes: line('M39.5 56 Q47 61.5 54.5 56', 3.6) + line('M65.5 56 Q73 61.5 80.5 56', 3.6),
+        brows: '',
+        mouth: `<ellipse class="ch-snore" cx="60" cy="69.5" rx="3.4" ry="3.9" fill="${S}"/>`,
+      };
+    case 'dizzy': {
+      // spiral eyes and a wobbly mouth
+      const spiral = (x: number) => line(`M${x} 55 m-1.5 0 a1.5 1.5 0 1 1 3 0 a3.5 3.5 0 1 1 -7 0 a5.5 5.5 0 1 1 11 0 a7.5 7.5 0 1 1 -15 0`, 2.6);
+      return { eyes: spiral(47) + spiral(73), brows: '', mouth: line('M50 68 Q53.5 64.5 57 68 Q60.5 71.5 64 68 Q67.5 64.5 71 68', 3.2) };
+    }
     default:
       return { eyes: oval(47, 55, 7.5, 9.5) + oval(73, 55, 7.5, 9.5), brows: '', mouth: smile };
   }

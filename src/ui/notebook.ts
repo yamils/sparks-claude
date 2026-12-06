@@ -181,6 +181,21 @@ function partThumb(t: PartType, skinId: string, size = 64) {
   return cv;
 }
 
+/** Chispa shows off a new hat or colour: a puff of smoke, a spin and sparkles (tap to close). */
+function tryOn() {
+  if (document.querySelector('.tryon')) document.querySelector('.tryon')!.remove();
+  const calm = store().a11y.calm;
+  const el = h('div', { class: `tryon${calm ? ' calm' : ''}`, 'aria-hidden': 'true' },
+    h('div', { class: 'tryon-puff' }, ...Array.from({ length: 7 }, (_, i) => h('i', { style: { '--a': `${i * 51}deg` } }))),
+    h('div', { class: 'tryon-chispa', html: chispaSVG(170, 'wow') }),
+    ...Array.from({ length: 8 }, (_, i) => h('b', { class: 'tryon-spark', style: { '--a': `${i * 45 + 20}deg` } })));
+  const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 300); };
+  el.addEventListener('pointerdown', close);
+  document.body.append(el);
+  audio.react('try');
+  setTimeout(close, 1900);
+}
+
 function shopTab(refresh: () => void) {
   const s = store();
   const money = wallet();
@@ -209,15 +224,16 @@ function shopTab(refresh: () => void) {
     const state = on ? `✓ ${T('wearing')}` : owned ? T('use') : !avail ? '🔒' : `⭐ ${it.price}`;
     const cls = owned ? 'owned' : !avail ? 'locked' : money < it.price ? 'poor' : 'buyable';
     return tile({ pic, label: L(it.label), on, state, cls, title: !avail ? `🔒 ${T('unlockWith')} ${needName}` : L(it.label), click: async () => {
-      if (owned) { equip(it); applyLook(); audio.ui('pick'); refresh(); return; }
+      if (owned) { equip(it); applyLook(); audio.ui('pick'); refresh(); if (it.kind !== 'skin') tryOn(); return; }
       if (!avail) { toast(`🔒 ${T('unlockWith')} ${needName}`); return; }
       if (money < it.price) { toast(`⭐ ${T('needStars', { n: String(it.price - money) })}`); return; }
       if (!(await confirmBox(T('buyAsk', { n: String(it.price), x: L(it.label) }), T('buyYes'), T('notNow'), 'primary'))) return;
       buy(it);
       applyLook();
-      audio.fx({ kind: 'spark', x: 0, y: 0 });
       toast(`🎉 ${T('bought', { x: L(it.label) })}`);
       refresh();
+      // Chispa tries it on: a puff, a spin, sparkles (a part skin just sparkles)
+      if (it.kind !== 'skin') tryOn(); else audio.fx({ kind: 'spark', x: 0, y: 0 });
     } });
   };
 
