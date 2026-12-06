@@ -1,14 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { gem, icosphere, rock, type Mesh } from '../src/render/lowpoly';
+import { gem, icosphere, rock, shard, type Mesh } from '../src/render/lowpoly';
 
 const cross = (a: number[], b: number[]) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 /** every face points outward (so the hidden half is culled) and every edge is shared by exactly two faces (no holes) */
 function solid(m: Mesh) {
   const edges = new Map<string, number>();
+  // measured from the middle of the solid (a shard's origin is on its base, not inside it)
+  const mid = [0, 1, 2].map((k) => m.v.reduce((a, p) => a + p[k], 0) / m.v.length);
   for (const [a, b, c] of m.f) {
     const A = m.v[a], B = m.v[b], C = m.v[c];
     const n = cross([B[0] - A[0], B[1] - A[1], B[2] - A[2]], [C[0] - A[0], C[1] - A[1], C[2] - A[2]]);
-    const ctr = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3, (A[2] + B[2] + C[2]) / 3];
+    const ctr = [(A[0] + B[0] + C[0]) / 3 - mid[0], (A[1] + B[1] + C[1]) / 3 - mid[1], (A[2] + B[2] + C[2]) / 3 - mid[2]];
     expect(n[0] * ctr[0] + n[1] * ctr[1] + n[2] * ctr[2]).toBeGreaterThan(0);
     for (const [p, q] of [[a, b], [b, c], [c, a]]) { const k = p < q ? `${p},${q}` : `${q},${p}`; edges.set(k, (edges.get(k) ?? 0) + 1); }
   }
@@ -30,5 +32,12 @@ describe('low-poly solids', () => {
   });
   it('a rock is the same every time (no flicker between frames)', () => {
     expect(rock(1, 3, 0.34)).toEqual(rock(1, 3, 0.34));
+  });
+});
+
+describe('crystal shards', () => {
+  it('are closed and face out', () => {
+    solid(shard(6, 40, 14, 10));
+    solid(shard(5, 20, 8, 6));
   });
 });

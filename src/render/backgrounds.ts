@@ -4,26 +4,15 @@
 // fainter with distance, and a calm bottom third so the parts on the board always read first.
 import { BOARD_H, BOARD_W, FLOOR_Y } from '../core/simulation';
 import { INK, star } from './art';
+import { alpha, mix } from './color';
+import { MINE_CLUSTERS, paintCrystalBed, paintCrystalCluster } from './lowpolyScene';
 
 type C = CanvasRenderingContext2D;
 type Rnd = () => number;
 const W = BOARD_W, H = BOARD_H, FY = FLOOR_Y, TAU = Math.PI * 2;
 
 // ------------------------------------------------------------------ colour helpers
-function rgb(h: string): [number, number, number] {
-  const n = parseInt(h.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-/** a → b by t (0 = a, 1 = b) */
-export function mix(a: string, b: string, t: number) {
-  const A = rgb(a), B = rgb(b);
-  const f = (i: number) => Math.round(A[i] + (B[i] - A[i]) * t).toString(16).padStart(2, '0');
-  return `#${f(0)}${f(1)}${f(2)}`;
-}
-export function alpha(h: string, a: number) {
-  const [r, g, b] = rgb(h);
-  return `rgba(${r},${g},${b},${a})`;
-}
+export { alpha, mix } from './color';
 /** ink, faded toward a layer colour: far layers get softer outlines */
 const edge = (layer: string, k: number) => mix(INK, layer, k);
 
@@ -857,7 +846,7 @@ function mine(c: C, rnd: Rnd) {
   c.beginPath(); c.roundRect(520, 340, 240, 380, [120, 120, 0, 0]); c.fill();
   glow(c, 640, 520, 140, '#ffd28a', 0.45);
   // where the singing crystal floats (lowpolyScene.ts)
-  glow(c, 640, 236, 150, '#8e7dff', 0.25);
+  glow(c, 640, 216, 150, '#8e7dff', 0.25);
   // a tiny far lantern and the rails running in
   c.fillStyle = '#ffe3a3'; c.beginPath(); c.arc(640, 420, 6, 0, TAU); c.fill();
   c.strokeStyle = 'rgba(80,56,80,.45)'; c.lineWidth = 3;
@@ -885,12 +874,10 @@ function mine(c: C, rnd: Rnd) {
   for (const x of [250, 1030]) timber(c, x, 150, 210);
   for (const x of [250, 1030]) lantern(c, x, 178);
   // crystal clusters glowing on the walls
-  crystals(c, 70, 300, 1.1, '#4cc9f0', rnd);
-  crystals(c, 1210, 330, 1.0, '#ff8fd8', rnd);
-  crystals(c, 410, 70, -0.8, '#b8f28a', rnd);
-  crystals(c, 860, 80, -0.7, '#8e7dff', rnd);
-  crystals(c, 60, 600, 0.8, '#8e7dff', rnd);
-  crystals(c, 1220, 620, 0.8, '#4cc9f0', rnd);
+  // (faceted, like the crystal that sings: lowpolyScene.ts)
+  MINE_CLUSTERS.forEach((cl, i) => paintCrystalCluster(c, cl, i));
+  // the rock over the arch where the crystal that sings rises from
+  paintCrystalBed(c);
   // glints in the rock
   for (let i = 0; i < 22; i++) twinkle(c, rnd() * W, 80 + rnd() * 500, 2 + rnd() * 3, `rgba(255,255,255,${0.25 + rnd() * 0.4})`);
   calm(c, '#5f4c74', 0.4);
@@ -921,24 +908,6 @@ function lantern(c: C, x: number, y: number) {
   c.fillStyle = '#fff8dc'; c.beginPath(); c.ellipse(x - 4, y + 30, 4, 7, 0, 0, TAU); c.fill();
   c.fillStyle = '#5e4c3c'; c.beginPath(); c.roundRect(x - 15, y + 12, 30, 9, 4); c.fill(); c.stroke();
   c.beginPath(); c.roundRect(x - 15, y + 50, 30, 7, 3); c.fill(); c.stroke();
-}
-function crystals(c: C, x: number, y: number, s: number, col: string, rnd: Rnd) {
-  // s < 0: hanging from the ceiling
-  const up = s > 0 ? 1 : -1, k = Math.abs(s);
-  glow(c, x, y - up * 30 * k, 120 * k, col, 0.35);
-  const dark = mix(col, '#2d2347', 0.38), light = mix(col, '#ffffff', 0.45), line = mix(col, '#2d2347', 0.62);
-  const shards = [[-30, 50, -0.35], [0, 86, 0.02], [28, 60, 0.32], [-12, 40, -0.1], [46, 34, 0.55]];
-  for (const [dx, len, tilt] of shards) {
-    const L = len * k * (0.9 + rnd() * 0.2), w = 13 * k;
-    c.save(); c.translate(x + dx * k, y); c.rotate(tilt); c.scale(1, up);
-    const body = () => { c.beginPath(); c.moveTo(-w, 0); c.lineTo(-w, -L * 0.72); c.lineTo(0, -L); c.lineTo(w, -L * 0.72); c.lineTo(w, 0); c.closePath(); };
-    body(); c.fillStyle = col; c.fill();
-    c.fillStyle = dark; c.beginPath(); c.moveTo(w * 0.15, 0); c.lineTo(w * 0.15, -L * 0.78); c.lineTo(0, -L); c.lineTo(w, -L * 0.72); c.lineTo(w, 0); c.closePath(); c.fill();
-    c.fillStyle = light; c.beginPath(); c.moveTo(-w * 0.6, -L * 0.12); c.lineTo(-w * 0.6, -L * 0.66); c.lineTo(-w * 0.3, -L * 0.74); c.lineTo(-w * 0.3, -L * 0.12); c.closePath(); c.fill();
-    body(); c.lineWidth = 3; c.lineJoin = 'round'; c.strokeStyle = line; c.stroke();
-    c.restore();
-  }
-  twinkle(c, x - 8 * k, y - up * 70 * k, 7 * k, 'rgba(255,255,255,.9)');
 }
 
 // ---------------------------------------------------------------- 9 · El Observatorio (space)

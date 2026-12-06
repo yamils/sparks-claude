@@ -1,8 +1,9 @@
 // The low-poly things that move in some backgrounds: planets that turn in the space levels, the
 // singing crystal floating in the mine, a solid being drawn on the lab's blueprints. The rest of
 // each background is painted once (backgrounds.ts); these are drawn on top of it every frame.
-import { alpha } from './backgrounds';
-import { drawSolid, drawWire, gem, hash, icosphere, rock, type Mesh, type Solid, type V3 } from './lowpoly';
+import { INK, star } from './art';
+import { alpha, mix } from './color';
+import { drawSolid, drawWire, gem, hash, icosphere, rock, shard, type Mesh, type Solid, type V3 } from './lowpoly';
 
 type C = CanvasRenderingContext2D;
 
@@ -70,6 +71,61 @@ function moonColor(p: V3, i: number) {
 const rockColor = (base: string, dark: string) => (_p: V3, i: number) => (hash(i * 5.9) < 0.18 ? dark : base);
 const CRYSTAL = ['#8e7dff', '#b6a6ff', '#6f5ce8', '#a493ff', '#cdbfff'];
 
+// ------------------------------------------------------------------ the mine's crystals
+// The clusters on the walls are made the same way as the crystal that sings (faceted shards, the
+// game's light from the top-left), so they read as one family. They don't move: they are painted
+// once with the background (backgrounds.ts → mine), and only their answering glow is drawn live.
+
+/** where they grow: s < 0 hangs from the ceiling; |s| is the size */
+export const MINE_CLUSTERS = [
+  { x: 70, y: 300, s: 1.1, col: '#4cc9f0' },
+  { x: 1210, y: 330, s: 1.0, col: '#ff8fd8' },
+  { x: 410, y: 70, s: -0.8, col: '#b8f28a' },
+  { x: 860, y: 80, s: -0.7, col: '#8e7dff' },
+  { x: 60, y: 600, s: 0.8, col: '#8e7dff' },
+  { x: 1220, y: 620, s: 0.8, col: '#4cc9f0' },
+];
+/** the rock over the tunnel's arch where the crystal that sings was born */
+const BED = { x: 640, y: 300 };
+const crystalLine = (col: string) => mix(col, INK, 0.62);
+// [offset, length, lean] of each shard in a cluster, back ones first
+const SHARDS: [number, number, number][] = [[-30, 50, -0.35], [28, 60, 0.32], [0, 86, 0.02], [46, 34, 0.55], [-12, 40, -0.1]];
+
+function paintShard(c: C, x: number, y: number, len: number, w: number, lean: number, col: string, seed: number) {
+  // four sides, like the game's drawn crystals: a lit face and a shaded one, and a point
+  const m = shard(4, len * 0.74, len * 0.26, w);
+  drawSolid(c, {
+    mesh: m, x, y, r: 1, spin: 0.55 + hash(seed) * 0.45, tilt: -lean, lean: 0.1, shade: 0.65,
+    color: (_p, i) => (i % 4 === 2 ? mix(col, '#ffffff', 0.25) : col), edges: true, outline: crystalLine(col), line: 2.5,
+  });
+}
+
+/** a cluster of faceted crystal shards, with its glow (painted once, into the background) */
+export function paintCrystalCluster(c: C, cl: (typeof MINE_CLUSTERS)[number], i: number) {
+  const up = cl.s > 0 ? 1 : -1, k = Math.abs(cl.s);
+  const g = c.createRadialGradient(cl.x, cl.y - up * 30 * k, 0, cl.x, cl.y - up * 30 * k, 120 * k);
+  g.addColorStop(0, alpha(cl.col, 0.35)); g.addColorStop(1, alpha(cl.col, 0));
+  c.fillStyle = g; c.beginPath(); c.arc(cl.x, cl.y - up * 30 * k, 120 * k, 0, Math.PI * 2); c.fill();
+  SHARDS.forEach(([dx, len, lean], j) => {
+    const L = len * k * (0.9 + hash(i * 13 + j) * 0.2);
+    // hanging ones point down: turned half a circle about where they grow
+    paintShard(c, cl.x + dx * k, cl.y, L, 15 * k, up > 0 ? lean : Math.PI - lean, cl.col, i * 7 + j);
+  });
+  c.fillStyle = 'rgba(255,255,255,.9)';
+  star(c, cl.x - 8 * k, cl.y - up * 70 * k, 7 * k, 2.2 * k, 4); c.fill();
+}
+
+/** the crystal bed: small shards growing out of the stone of the arch, fanning out along its curve */
+export function paintCrystalBed(c: C) {
+  const { x, y } = BED;
+  // the arch's outer stone is a half circle of radius 170 whose top is at BED.y
+  const R = 170, cy = y + R;
+  ([[-0.46, 34], [0.48, 30], [-0.27, 48], [0.29, 44], [-0.09, 60], [0.11, 52]] as const).forEach(([a, len], j) => {
+    const bx = x + Math.sin(a) * R, by = cy - Math.cos(a) * R + 6;
+    paintShard(c, bx, by, len, 11, a * 1.2, CRYSTAL[j % CRYSTAL.length], 90 + j);
+  });
+}
+
 // ------------------------------------------------------------------ the scenes
 /**
  * `t` in seconds (0 and `build` 1 for a still picture), `build` 0 → 1 while the solids assemble
@@ -105,15 +161,31 @@ export function drawLowPoly(c: C, deco: string, t: number, build: number, lite: 
       break;
     }
     case 'mine': {
-      // the crystal that sings, floating above the tunnel: it bobs, turns and glows in time
-      const x = 640, y = 236 + Math.sin(t * 1.3) * 7, pulse = 0.5 + 0.5 * Math.sin(t * 2.6);
+      // the crystal that sings rises from its bed of crystals over the tunnel: it bobs, turns and
+      // glows, and every time it sings the crystals on the walls answer, nearest first
+      const x = 640, lift = Math.sin(t * 1.3), y = BED.y - 96 + lift * 6, pulse = 0.5 + 0.5 * Math.sin(t * 2.6);
       if (build >= 0.6) {
+        for (const cl of MINE_CLUSTERS) {
+          const e = Math.max(0, Math.sin(t * 2.6 - Math.hypot(cl.x - x, cl.y - y) / 160)) ** 3;
+          if (e < 0.02) continue;
+          const k = Math.abs(cl.s), cy = cl.y - Math.sign(cl.s) * 40 * k;
+          const g = c.createRadialGradient(cl.x, cy, 4, cl.x, cy, 110 * k);
+          g.addColorStop(0, alpha(cl.col, 0.3 * e)); g.addColorStop(1, alpha(cl.col, 0));
+          c.fillStyle = g; c.beginPath(); c.arc(cl.x, cy, 110 * k, 0, Math.PI * 2); c.fill();
+          if (e > 0.6) { c.save(); c.globalAlpha = (e - 0.6) * 2.2; c.fillStyle = '#fff'; star(c, cl.x - 6 * k, cl.y - Math.sign(cl.s) * 80 * k, 8 * k, 2.6 * k, 4); c.fill(); c.restore(); }
+        }
+        // its light on the bed below: brighter when it comes down
+        c.save(); c.globalAlpha = (0.3 + 0.25 * pulse) * (0.8 - lift * 0.2);
+        const pool = c.createRadialGradient(x, BED.y - 6, 2, x, BED.y - 6, 70);
+        pool.addColorStop(0, '#d7ceff'); pool.addColorStop(1, 'rgba(215,206,255,0)');
+        c.fillStyle = pool; c.beginPath(); c.ellipse(x, BED.y - 6, 70, 20, 0, 0, Math.PI * 2); c.fill();
+        c.restore();
         const g = c.createRadialGradient(x, y, 4, x, y, 92);
         g.addColorStop(0, alpha('#b8adff', 0.35 + pulse * 0.2)); g.addColorStop(1, alpha('#b8adff', 0));
         c.fillStyle = g; c.beginPath(); c.arc(x, y, 92, 0, Math.PI * 2); c.fill();
       }
       const cr = mesh('gem', () => gem(7, 1.45, 0.85, 0.22, 0.78));
-      drawSolid(c, { mesh: cr, x, y, r: 44, color: (_p, i) => CRYSTAL[i % CRYSTAL.length], spin: t * 0.55, tilt: 0.14, lean: 0.22, build, shade: 0.55, edges: true, outline: '#3a2e6e' });
+      drawSolid(c, { mesh: cr, x, y, r: 44, color: (_p, i) => CRYSTAL[i % CRYSTAL.length], spin: t * 0.55, tilt: 0.14, lean: 0.22, build, shade: 0.6, edges: true, outline: crystalLine('#8e7dff'), line: 3 });
       if (build >= 1) {
         // a glint that travels up the crystal
         const gy = y + 30 - ((t * 0.7) % 1) * 80;

@@ -3,7 +3,7 @@
 // top-left, docs/ESTILO.md), an ink outline, and an entrance where every triangle flies in from
 // space and clicks into place. No 3D library: an orthographic projection and back-face culling
 // are all a convex solid needs.
-import { mix } from './backgrounds';
+import { mix } from './color';
 
 const NIGHT = '#120a26';
 
@@ -51,6 +51,22 @@ export function gem(n = 6, top = 1.55, bottom = 0.9, ringY = 0.2, width = 0.62):
   return { v, f };
 }
 
+/**
+ * a crystal shard growing out of rock: a prism of n sides (base at the origin, so it turns about
+ * where it grows), `len` tall up to the shoulder, then a point `tip` long; `w` = its half-width
+ */
+export function shard(n: number, len: number, tip: number, w: number): Mesh {
+  const v: V3[] = [[0, 0, 0], [0, len + tip, 0]];
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; v.push([Math.cos(a) * w, 0, Math.sin(a) * w]); }
+  for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; v.push([Math.cos(a) * w, len, Math.sin(a) * w]); }
+  const f: [number, number, number][] = [];
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n, b0 = 2 + i, b1 = 2 + j, t0 = 2 + n + i, t1 = 2 + n + j;
+    f.push([b0, t1, b1], [b0, t0, t1], [t0, 1, t1], [0, b0, b1]);
+  }
+  return { v, f };
+}
+
 /** a steady pseudo-random number in [0, 1) */
 export function hash(x: number) { const s = Math.sin(x * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
 
@@ -72,6 +88,8 @@ export interface Solid {
   outline?: string | null;
   /** outline every visible face (a crystal) instead of the round silhouette (a planet) */
   edges?: boolean;
+  /** width of the outline (default: 3 round a planet, a twentieth of the size between facets) */
+  line?: number;
 }
 
 // the game's light: from the top-left and a little in front
@@ -110,12 +128,15 @@ export function drawSolid(c: C, s: Solid) {
   const build = s.build ?? 1;
   const shade = s.shade ?? 0.75;
   const faces: { i: number; z: number; n: V3 }[] = [];
+  const normals: V3[] = [];
   for (let i = 0; i < mesh.f.length; i++) {
     const [a, b, cc] = mesh.f[i];
     const n = norm(cross(sub(P[b], P[a]), sub(P[cc], P[a])));
+    normals.push(n);
     if (n[2] <= 0.0005) continue;
     faces.push({ i, z: (P[a][2] + P[b][2] + P[cc][2]) / 3, n });
   }
+  const built = build >= 1;
   // far faces first (only matters for solids that are not round, and while they fly in)
   faces.sort((p, q) => p.z - q.z);
   c.save();
@@ -146,11 +167,30 @@ export function drawSolid(c: C, s: Solid) {
     // the same colour around it hides the hairline seams between triangles (or a slightly darker one marks the facets)
     if (s.facet) { c.lineWidth = 1; c.strokeStyle = shaded(s.color(center, i), (1 - shade + shade * lam) * (1 - s.facet)); c.stroke(); }
     else { c.lineWidth = 1; c.strokeStyle = col; c.stroke(); }
-    if (s.edges && s.outline) { c.lineWidth = Math.max(1.5, r * 0.05); c.strokeStyle = s.outline; c.stroke(); }
+    // while the triangles fly in, each one has its own outline
+    if (s.edges && s.outline && !built) { c.lineWidth = s.line ?? Math.max(1.5, r * 0.05); c.strokeStyle = s.outline; c.stroke(); }
   }
   c.globalAlpha = 1;
-  if (!s.edges && s.outline !== null && build >= 1) {
-    c.lineWidth = 3; c.strokeStyle = s.outline ?? 'rgba(45,35,71,.6)';
+  if (s.edges && s.outline && built) {
+    // only the edges you would draw by hand: the outline, and where one facet turns into another
+    // (not the diagonal that splits a flat four-sided face into two triangles)
+    const seen = new Map<string, number>();
+    const vis = (i: number) => normals[i][2] > 0.0005;
+    c.beginPath();
+    mesh.f.forEach((f, i) => {
+      for (const [p, q] of [[f[0], f[1]], [f[1], f[2]], [f[2], f[0]]]) {
+        const k = p < q ? `${p},${q}` : `${q},${p}`;
+        const j = seen.get(k);
+        if (j === undefined) { seen.set(k, i); continue; }
+        const a = normals[i], b = normals[j];
+        const draw = vis(i) !== vis(j) || (vis(i) && a[0] * b[0] + a[1] * b[1] + a[2] * b[2] < 0.995);
+        if (draw) { c.moveTo(x + P[p][0] * r, y - P[p][1] * r); c.lineTo(x + P[q][0] * r, y - P[q][1] * r); }
+      }
+    });
+    c.lineWidth = s.line ?? Math.max(1.5, r * 0.05); c.lineCap = 'round'; c.strokeStyle = s.outline; c.stroke();
+  }
+  if (!s.edges && s.outline !== null && built) {
+    c.lineWidth = s.line ?? 3; c.strokeStyle = s.outline ?? 'rgba(45,35,71,.6)';
     c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke();
   }
   c.restore();
