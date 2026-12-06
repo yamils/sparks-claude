@@ -29,6 +29,8 @@ export interface SaveData {
   ratings?: Record<string, number>;
   /** classroom mode (one screen on a projector, groups take turns): how many groups and whose turn it is (0-based) */
   classroom?: { groups: number; turn: number };
+  /** playing in pairs on one device (src/ui/duo.ts): whose turn it is to build (0 blue, 1 orange) and the points */
+  duo?: { turn: 0 | 1; score: [number, number] };
   /** levelId -> number of attempts (runs) until first win; used to adapt help */
   tries: Record<string, number>;
   /** levels solved with no more parts than the reference solution */
@@ -284,6 +286,13 @@ export function nextClassTurn() {
   c.turn = (c.turn + 1) % c.groups;
   save();
 }
+/** playing in pairs on this device (see SaveData.duo) */
+export const inDuo = () => !!data.duo;
+/** turn pair mode on (from zero) or off */
+export function setDuo(on: boolean) {
+  if (on) data.duo = { turn: 0, score: [0, 0] }; else delete data.duo;
+  save();
+}
 /** an adult plays this profile (see Profile.age) */
 export const isAdult = () => data.profile.age === 'adult';
 export const playerName = () => data.profile.name.trim();
@@ -394,6 +403,11 @@ function sanitize(raw: Record<string, any>): Record<string, any> {
   if (!['es', 'en', 'pt', 'fr', 'it'].includes(out.lang as string)) delete out.lang;
   if ('newsSeen' in out && typeof out.newsSeen !== 'string') delete out.newsSeen;
   if (isObj(out.ratings)) out.ratings = Object.fromEntries(Object.entries(out.ratings).filter(([, v]) => v === 1 || v === 2 || v === 3));
+  if ('duo' in out) {
+    const d = out.duo;
+    const pts = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < 100000;
+    if (!isObj(d) || (d.turn !== 0 && d.turn !== 1) || !Array.isArray(d.score) || d.score.length !== 2 || !d.score.every(pts)) delete out.duo;
+  }
   if ('classroom' in out) {
     const c = out.classroom;
     if (!isObj(c) || !Number.isInteger(c.groups) || c.groups < 2 || c.groups > 6 || !Number.isInteger(c.turn) || c.turn < 0 || c.turn >= c.groups) delete out.classroom;

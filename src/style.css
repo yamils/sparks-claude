@@ -1455,7 +1455,6 @@ svg.chispa { overflow: visible; }
   /* the notebook's top (tabs, the stars card, short notes) leaves the room to the cards */
   body.a11y-text .screen.notebook > .tabs, body.a11y-text .shop-top, body.a11y-text .album-count, body.a11y-text .fair-note { --ts: 1; font-size: 16px; }
   body.a11y-text .gi-strip { --ts: 1; }
-  body.a11y-text .weekly-card .wtopic { -webkit-line-clamp: 2; }
   /* empty lists (no levels yet): less air around the message */
   body.a11y-text .emptybox { padding: 16px 24px; }
   body.a11y-text .emptybox .mascot svg { width: 72px; height: 72px; }
@@ -1581,15 +1580,23 @@ svg.chispa { overflow: visible; }
 .holiday-lv .hl-t { font-family: var(--font-display); font-weight: 800; font-size: 15px; line-height: 1.15; }
 .holiday-lv.done { background: #fff7d6; }
 @media (max-height: 430px) { .holiday-lv img { max-height: 30vh; width: auto; max-width: 100%; } .holiday-lv .hl-t { font-size: 13px; } }
-
-/* the weekly challenge's line changes every week: never more than three lines (two on short screens),
-   so a long one doesn't push the card into the pager's arrows */
-.weekly-card .wtopic { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-@media (max-height: 430px) { .weekly-card .wtopic { -webkit-line-clamp: 2; } }
-@media (max-height: 380px) { .weekly-card .wtopic { display: none; } }
 /* short screens: the story strip as slim as it was before it became a button (the cards need the room) */
 @media (max-height: 430px) {
   button.gi-strip { padding: 0 4px; line-height: 1; }
   .gi-story { padding: 0 6px 0 3px; border-width: 2px; box-shadow: none; line-height: 1.1; }
   .gi-story .uic { width: 16px; height: 16px; }
 }
+
+/* ---------------------------------------------------------------- playing in pairs (src/ui/duo.ts) */
+.duo-score { position: absolute; z-index: 2; right: 10px; top: calc(var(--board-top, 0px) + 8px); display: flex; align-items: center; gap: 6px; pointer-events: none;
+  background: #fff; border: 3px solid var(--ink); border-radius: 99px; box-shadow: 0 3px 0 var(--ink); padding: 3px 10px; font-weight: 800; font-size: 14px; }
+.duo-p { padding: 1px 8px; border-radius: 99px; opacity: .6; }
+.duo-p.on { opacity: 1; }
+.duo-p.blue.on { background: #d7ecff; }
+.duo-p.orange.on { background: #ffe3cc; }
+.duo-score small { font-size: 12px; color: var(--muted, #6b6385); }
+.duo-sheet { display: flex; flex-direction: column; gap: 10px; width: min(560px, 100%); }
+.duo-sheet h3, .duo-sheet p { margin: 0; }
+.duo-now { font-weight: 800; }
+@media (max-height: 430px) { .duo-score { font-size: 12px; padding: 2px 8px; } .duo-score small { display: none; } }
+.lang-select { height: 40px; border: 3px solid var(--ink); border-radius: 12px; padding: 0 10px; font: inherit; font-weight: 800; background: #fff; color: var(--ink); box-shadow: 0 3px 0 var(--ink); }

@@ -72,7 +72,13 @@ export function settingsModal(tab = 0) {
         return h('div', { class: 'setting' }, h('span', {}, T('yourName')), inp);
       })(),
       ...(gendered() ? [seg(T('howCallYou'), [['o', T('iAmO')], ['a', T('iAmA')]], s.profile.g, (v) => { s.profile.g = v as any; save(); })] : []),
-      seg(T('language'), LANGS, getLang(), (v) => { s.lang = v as any; setLang(s.lang); save(); rerender(); }),
+      // five languages: a list, not a row of buttons that wraps
+      h('div', { class: 'setting' }, h('span', {}, T('language')),
+        (() => {
+          const sel = h('select', { class: 'lang-select', 'aria-label': T('language') }, ...LANGS.map(([v, name]) => h('option', { value: v, ...(v === getLang() ? { selected: 'selected' } : {}) }, name))) as HTMLSelectElement;
+          sel.addEventListener('change', () => { s.lang = sel.value as typeof s.lang; setLang(s.lang); save(); rerender(); });
+          return sel;
+        })()),
       ageRow(),
       h('div', { class: 'setting' }, h('span', {}, tx('newsSetting')), h('button', { class: 'btn small', onclick: () => { close(); newsModal(tryNews); } }, `✨ ${tx('newsSee')}`)),
     ]],

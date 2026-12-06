@@ -19,7 +19,7 @@ import { canFullscreen, canInstall, install, isFullscreen, toggleFullscreen } fr
 import { adultGate, openExternal } from './gate';
 import type { TitleDemo } from './titleDemo';
 import { chispa, personalize } from '../chispa';
-import { SKIP_TRIES, classGroup, inClassroom, nextClassTurn, createPlayer, deletePlayer, freshStart, isAdult, isExpert, keepProgress, listPlayers, needsFreshStartOffer, notePartsUsed, playerName, save, setStars, store, switchPlayer, type AgeGroup } from '../storage';
+import { SKIP_TRIES, classGroup, inClassroom, nextClassTurn, createPlayer, deletePlayer, freshStart, isAdult, isExpert, keepProgress, listPlayers, needsFreshStartOffer, notePartsUsed, playerName, save, setStars, store, switchPlayer, type AgeGroup, inDuo, setDuo } from '../storage';
 import { siblingLineFor } from '../siblings';
 import type { Playground } from '../levels/playgrounds';
 import { CLOCK_PIECES, PIECES, STORY_ORDER } from '../storyMeta';
@@ -468,7 +468,8 @@ function weeklyCard() {
     h('div', { class: 'wbody' },
       h('div', { class: 'wnum' }, `🎯 ${tx('weeklyTitle')}`),
       h('div', { class: 'wname' }, meta ? (ch ? `${challengeIcon(ch)} ${challengeName(ch)}` : L(meta.title)) : tx('weeklyLocked')),
-      h('div', { class: 'wtopic' }, meta ? `${levelLabel(meta)} · ${ch ? challengeDesc(ch) : ''}` : ''),
+      // the level, short (the rule is the card's name; its long description would stretch the card)
+      h('div', { class: 'wtopic' }, meta ? `${levelLabel(meta)} · ${L(meta.title)}` : ''),
       h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, !open ? uic('lock') : w!.done ? `✅ ${tx('weeklyDone')}` : tx('weeklyBonus', { n: WEEKLY_STARS })))));
   // the challenges come with the level data: once it is here, the card fills in
   // (in place: the carousel keeps track of this very element)
@@ -804,6 +805,8 @@ function optionsSheet() {
   const items: HTMLElement[] = [
     item(uic('players'), `${T('whoPlays')} · ${playerName() || T('noName')}`, () => playersModal()),
     item(uic('gear'), T('settings'), () => settingsModal()),
+    // two on one device: one builds, the other guesses (src/ui/duo.ts)
+    item('👫', inDuo() ? `${ft('duoItem')} ✓` : ft('duoItem'), () => duoModal(), 'duo-item'),
   ];
   if (canFullscreen()) items.push(isFullscreen() ? item(uic('fullscreen'), T('exitFullscreen'), () => toggleFullscreen()) : item(uic('fullscreen'), T('fullscreen'), () => toggleFullscreen()));
   if (canInstall()) items.push(item(uic('install'), T('installApp'), async () => { if (await install()) toast(`📲 ${T('installed')}`); }, 'install-btn'));
@@ -816,6 +819,20 @@ function optionsSheet() {
   // comments for the game's author: the grown-up's mail app opens, nothing is sent by the game
   items.push(item(uic('letter'), tx('fbItem'), () => { const n = nextToPlay(); void import('./feedback').then((m) => m.sendFeedback(n && n.world ? levelLabel(n) : '')); }, 'fb-item'));
   const box = h('div', { class: 'panel sheet' }, h('h3', { class: 'with-uic' }, uic('gear'), T('moreOptions')), h('div', { class: 'sheet-list' }, ...items));
+  close = modal(box);
+}
+
+/** "Jugar de a dos": what it is, the points so far, and on/off */
+function duoModal() {
+  let close = () => {};
+  const d = store().duo;
+  const box = h('div', { class: 'panel duo-sheet' },
+    h('h3', {}, `👫 ${ft('duoItem')}`),
+    h('p', {}, ft('duoHelp')),
+    d ? h('p', { class: 'duo-now' }, `${ft('duoScore')}: ${ft('duoBlue')} ${d.score[0]} · ${ft('duoOrange')} ${d.score[1]}`) : null,
+    h('div', { class: 'row end' },
+      d ? h('button', { class: 'btn', onclick: () => { setDuo(false); close(); titleScreen(); } }, ft('duoStop')) : null,
+      h('button', { class: 'btn primary', onclick: () => { setDuo(true); close(); titleScreen(); toast(`👫 ${ft('duoBuilds', { who: ft('duoBlue') })}`, 2600); } }, d ? `🔄 ${ft('duoStart')}` : ft('duoStart'))));
   close = modal(box);
 }
 

@@ -462,6 +462,26 @@ for (const lang of ['fr', 'it'] as const) {
   });
 }
 
+// playing in pairs: Blue builds, Orange guesses before the run; points for both, then they swap
+test('playing in pairs: guess, points and the swap', async ({ page }) => {
+  await open(page, SEED());
+  await gearButton(page).click();
+  await page.locator('.duo-item').click();
+  await expect(page.locator('.duo-sheet')).toBeVisible();
+  await expectFits(page, 'pairs sheet');
+  await page.locator('.duo-sheet .btn.primary').click();
+  await page.goto('/?level=w1-1&solution=1');
+  await page.locator('.big-go').click();
+  await expect(page.locator('.duo-score')).toBeVisible();
+  await page.locator('.gamefoot .btn.play').click();
+  await expect(page.locator('.predict')).toContainText(/Naranja/);
+  await expectFits(page, 'pairs: the guess');
+  await page.locator('.predict-yes').click();
+  await expect(page.locator('.modal .win')).toBeVisible({ timeout: 15_000 });
+  const duo = await page.evaluate(() => JSON.parse(localStorage.getItem('chispa.save.v1:p1')!).duo);
+  expect(duo).toEqual({ turn: 1, score: [1, 1] });
+});
+
 // the holiday season (December 1 to January 6; ?fiestas=1 forces it): a card with three levels
 test('holiday season: the card, its levels and a win', async ({ page }) => {
   await open(page, SEED(), '/?fiestas=1');

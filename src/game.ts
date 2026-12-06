@@ -11,6 +11,7 @@ import { drawLinkIcon, drawPart, drawSeesaw, drawTie, chispaSVG } from './render
 import { chispaScene, type ChispaMood } from './render/mascot';
 import { partSkins } from './render/prefs';
 import { ft, type FtKey } from './ui/featureText';
+import { duoAfterRun, duoBoard, duoGuesser, duoName, duoRefresh } from './ui/duo';
 import { Renderer, gravityTheme, renderPrefs } from './render/renderer';
 import { noteFrame } from './render/prefs';
 import { ZOOM_MAX, ZOOM_MIN, ZOOM_STEP, homeView, isZoomed, lerpView, panBy, pinchView, wheelFactor, zoomAt, type View } from './render/view';
@@ -21,7 +22,7 @@ import { track } from './achievements';
 import { speak } from './voice';
 import { CLUES } from './levels/clues';
 import { fitPanel } from './ui/fit';
-import { SKIP_TRIES, isAdult, save, store } from './storage';
+import { SKIP_TRIES, inDuo, isAdult, save, store } from './storage';
 import { partsLimit, winTime, type Challenge } from './core/challenge';
 import type { TUTORIAL_STEPS } from './levels/tutorial';
 import { History, restore, snapshot } from './core/history';
@@ -230,6 +231,7 @@ export class GameView {
     // off Earth (another gravity) the board shows where: the Moon, Mars, Jupiter or in orbit, and Chispa wears the space suit
     this.r = new Renderer(this.canvas, this.boardTheme);
     this.offEarth();
+    if (inDuo() && o.mode === 'puzzle' && !o.coach) { this.duo = duoBoard(); }
     if (o.holiday) { this.r.holiday = true; this.giftWas = partSkins.crate; partSkins.crate = 'gift'; }
     // the e2e tests touch the board through this: board units → page pixels, and what is on it
     (window as any).__board = {
@@ -291,6 +293,7 @@ export class GameView {
     const stage = h('div', { class: 'stage' }, this.canvas, this.cine, this.viewCtl, this.readout, this.actionBar, this.bubble, this.coachEl);
     header.append(this.linkBar);
     this.stageEl = stage;
+    if (this.duo) stage.append(this.duo);
     // upright phones get the "turn your phone" card from src/ui/rotate.ts (on every screen)
     this.el = h('div', { class: `game mode-${o.mode}` }, header, stage, h('footer', { class: 'gamefoot' }, this.toolWrap, controls));
 
@@ -654,7 +657,9 @@ export class GameView {
     const midY = (PA.y + PB.y) / 2;
     const top = midY > sr.top + sr.height / 2;
     card.style.left = `${Math.round(sr.left + sr.width / 2)}px`;
-    card.style.top = top ? `${Math.round(sr.top + 8)}px` : '';
+    // below the goals bar, which sits over the top of the board on short screens (--board-top)
+    const boardTop = parseFloat(getComputedStyle(this.stageEl).getPropertyValue('--board-top')) || 0;
+    card.style.top = top ? `${Math.round(sr.top + boardTop + 8)}px` : '';
     card.style.bottom = top ? '' : `${Math.round(window.innerHeight - sr.bottom + 8)}px`;
     const calm = this.calm;
     if (!calm) {
@@ -994,6 +999,8 @@ export class GameView {
 
   /** "¿Va a funcionar?" now and then: the 1st run of an unsolved level, then every 3rd (never in the tutorial, sandbox or custom levels, and not for adult profiles) */
   private wantsPrediction() {
+    // playing in pairs: the guesser always says it before the run
+    if (this.duo) return true;
     // only for whoever chose to think first (the briefing's "Pensar antes"): the rest just plays
     return this.reflect && this.o.mode === 'puzzle' && !isAdult() && !this.o.coach && !!this.o.brief && !(store().stars[this.o.level.id] > 0) && this.runsHere % 3 === 0;
   }
@@ -1011,7 +1018,8 @@ export class GameView {
       h('button', { class: `btn predict-${p}`, onclick: () => go(p) }, h('span', { class: 'pe', 'aria-hidden': 'true' }, emoji), h('span', {}, label));
     this.predictEl = h('div', { class: `predict${this.calm ? ' calm' : ''}`, role: 'dialog', 'aria-label': T('predictQ') },
       h('div', { class: 'predict-head' }, h('div', { class: 'mascot', html: chispaSVG(44) }),
-        h('div', {}, h('strong', {}, T('predictQ')), h('span', {}, T('predictSub')))),
+        this.duo ? h('div', {}, h('strong', {}, ft('duoAsk', { who: duoName(duoGuesser()) })), h('span', {}, ft('duoAskSub')))
+          : h('div', {}, h('strong', {}, T('predictQ')), h('span', {}, T('predictSub')))),
       h('div', { class: 'predict-choices' }, choice('yes', '✅', T('predictYes')), choice('no', '❌', T('predictNo')), choice('maybe', '🤔', T('predictMaybe'))),
       h('button', { class: 'btn ghost small predict-skip', 'aria-label': T('predictSkip'), title: T('predictSkip'), onclick: () => go(null) }, '⏭️'));
     this.stageEl.append(this.predictEl);
@@ -1026,8 +1034,14 @@ export class GameView {
   private judgePrediction(won: boolean, close: boolean): string {
     const p = this.prediction;
     this.prediction = null;
+    const right = !p ? null : won ? p === 'yes' : p === 'no' || (p === 'maybe' && close);
+    // playing in pairs: points for the builder and the guesser, then they swap (no shop stars)
+    if (this.duo) {
+      const line = duoAfterRun(won, right);
+      duoRefresh(this.duo);
+      return line;
+    }
     if (!p) return '';
-    const right = won ? p === 'yes' : p === 'no' || (p === 'maybe' && close);
     if (!right) return won ? '' : chispa('predictWrong');
     // +1 star in the wallet (see shop.ts earned()), at most 3 per level so it can't be farmed
     const s = store().stats, k = `pred:${this.o.level.id}`;
@@ -1333,6 +1347,8 @@ export class GameView {
   private dramaK = 1;
   private dramaRuns = 0;
   private capturing = false;
+  /** playing in pairs (src/ui/duo.ts): the scoreboard on the board, or null */
+  private duo: HTMLElement | null = null;
   /** the crate skin the player had, put back when a holiday level (presents) ends */
   private giftWas: string | undefined;
   /** movie bars over the board while time is slowed down */

@@ -104,10 +104,11 @@ export function pager(items: HTMLElement[], trackClass: string, opts: { startAt?
     const gap = parseFloat(cs.rowGap) || 0;
     // the tallest card of ANY page (a special card can be taller than the first page's ones)
     const ih = Math.max(...items.map((it) => it.getBoundingClientRect().height), 1);
-    const rows = Math.max(1, Math.floor((vb.height + gap) / (ih + gap)));
+    // (+ a little air, so a card that only just fits doesn't touch the arrows under it)
+    const vpad = parseFloat(getComputedStyle(view).paddingTop) + parseFloat(getComputedStyle(view).paddingBottom) + 6;
+    const rows = Math.max(1, Math.floor((vb.height - vpad + gap) / (ih + gap)));
     // if not even one row fits, shrink the cards instead of cutting them; smaller cards leave room
     // for more columns, so count them again (or a whole column stays empty)
-    const vpad = parseFloat(getComputedStyle(view).paddingTop) + parseFloat(getComputedStyle(view).paddingBottom);
     if (ih > vb.height - vpad) {
       track.style.zoom = String(Math.max(0.55, Math.floor(((vb.height - vpad) / ih) * 100) / 100));
       cols = colCount();
@@ -119,6 +120,12 @@ export function pager(items: HTMLElement[], trackClass: string, opts: { startAt?
         track.style.zoom = String(Math.floor(z * grow * 100) / 100);
         // growing must not drop a column again
         if (colCount() < cols) track.style.zoom = String(z);
+      }
+      // the text wraps again at the new size (longer words in some languages): measure once more
+      for (let k = 0; k < 3; k++) {
+        const h2 = Math.max(...items.map((it) => it.getBoundingClientRect().height), 1);
+        if (h2 <= vb.height - vpad + 0.5) break;
+        track.style.zoom = String(Math.max(0.55, Math.floor(parseFloat(track.style.zoom) * ((vb.height - vpad) / h2) * 100) / 100));
       }
     }
     colW = items[0] ? items[0].getBoundingClientRect().width / (parseFloat(track.style.zoom) || 1) : 0;

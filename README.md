@@ -29,10 +29,15 @@ Pensado para chicos de 7 a 12 años, idealmente jugando con un adulto. Bilingüe
 - **Herramientas de laboratorio**: cámara lenta, rastro de la trayectoria, flechas de velocidad y gravedad de la Tierra, la Luna, Júpiter o el espacio.
 - **Taller libre** (sandbox) con las 22 piezas, gravedad (Tierra, Luna, Júpiter, espacio) y aire (normal, vacío, espeso).
 - **Medalla de solución elegante** 🏅 por resolver un nivel con tan pocas piezas como la solución de referencia, para quien quiere más desafío.
-- **Editor de niveles** con objetivos, inventario, prueba y **códigos para compartir** (`CHISPA1:…`).
+- **Creador de niveles** con objetivos, inventario, prueba y **códigos para compartir** (`CHISPA1:…`). El nombre del nivel se arma con palabras del juego (un objeto y un complemento, en cada idioma): nunca viaja nada escrito a mano.
 - **3 estrellas por nivel**: completar + 2 chispas opcionales.
 - **Cuaderno de inventos**: solo lo logrado: álbum de experimentos que se revelan al ganar y logros (incluidos algunos secretos) con los rangos de inventor.
 - **Tienda**: pantalla propia desde la portada: colores y accesorios para Chispa y pieles para las piezas, con las estrellas ganadas.
+- **¿Por qué funcionó?**: después de ganar, la repetición lenta con flechas (velocidad y peso) y una frase en cada cosa que pasa, hasta el dato curioso del nivel.
+- **De a dos** (menú ⚙️): uno arma y el otro adivina si va a funcionar; suman los dos y cambian. Los puntos no tocan las estrellas.
+- **Temporada de fiestas** (1 de diciembre al 6 de enero, sola): nieve en los tableros, gorro navideño para Chispa y tres niveles de fiesta (`src/season.ts`).
+- **Cinco idiomas**: español, inglés, portugués de Brasil, francés e italiano (`docs/GLOSARIO_FR_IT.md`; `tests/languages.test.ts` controla que no falte ningún texto).
+- **Android e iPhone/iPad**: el mismo juego con Capacitor (`android/`, `ios/`; ver `PUBLICAR.md` y `PUBLICAR_IOS.md`).
 - Funciona en navegador, tablet y celular (mouse y táctil). Es una **PWA instalable** y funciona **sin conexión**.
 - **Privacidad total**: sin cuentas, sin publicidad y sin red. El progreso se guarda en el dispositivo.
 - Sonido y música **sintetizados** en el navegador: no hay audio de terceros que licenciar.
