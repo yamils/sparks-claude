@@ -18,11 +18,12 @@ import { SCENES, STORY_ORDER } from '../story';
 import { showScene } from './story';
 import { speak } from '../voice';
 
-export type NotebookTab = 'experiments' | 'badges' | 'chispa' | 'story';
+export type NotebookTab = 'experiments' | 'badges';
 
 /**
- * The inventor's notebook: a collection album. Each won level reveals its
- * experiment card; badges show progress; Chispa can be dressed up with rewards.
+ * The inventor's notebook: a collection album, only of what the player has achieved. Each won
+ * level reveals its experiment card; badges show progress. The shop and the story have their own
+ * screens (shopScreen, storyScreen below), reached from the title and the worlds screen.
  */
 export function notebookScreen(mount: (el: HTMLElement) => void, back: () => void, tab: NotebookTab = 'experiments') {
   checkAchievements(true);
@@ -31,13 +32,32 @@ export function notebookScreen(mount: (el: HTMLElement) => void, back: () => voi
     h('button', { class: 'btn icon round', 'aria-label': T('back'), html: '‹', onclick: back }),
     h('h2', { class: 'with-uic' }, uic('notebook'), T('notebook')),
     h('div', { class: 'chips-right' },
-      h('div', { class: 'rankchip walletchip', title: T('wallet'), html: `${icon('star')} ${wallet()}` }),
       h('div', { class: 'rankchip', title: T('inventorRank') }, `${r.icon} ${L(r.name)}`)));
   const tabs = h('nav', { class: 'tabs', role: 'tablist' },
-    ...([['experiments', 'book', T('experiments')], ['story', 'scroll', T('story')], ['badges', 'trophy', T('badges')], ['chispa', 'shop', T('shop')]] as const).map(([id, ic, label]) =>
+    ...([['experiments', 'book', T('experiments')], ['badges', 'trophy', T('badges')]] as const).map(([id, ic, label]) =>
       h('button', { class: `tab ${tab === id ? 'on' : ''}`, role: 'tab', 'aria-selected': String(tab === id), onclick: () => notebookScreen(mount, back, id) }, uic(ic), label)));
-  const body = tab === 'experiments' ? experimentsTab(() => notebookScreen(mount, back, 'experiments')) : tab === 'story' ? storyTab() : tab === 'badges' ? badgesTab() : shopTab(() => notebookScreen(mount, back, 'chispa'));
+  const body = tab === 'experiments' ? experimentsTab(() => notebookScreen(mount, back, 'experiments')) : badgesTab();
   mount(h('main', { class: 'screen notebook' }, header, tabs, body));
+}
+
+/** The star shop, a screen of its own: Chispa's colours and accessories and the part skins. */
+export function shopScreen(mount: (el: HTMLElement) => void, back: () => void) {
+  checkAchievements(true);
+  const header = h('header', { class: 'topbar' },
+    h('button', { class: 'btn icon round', 'aria-label': T('back'), html: '‹', onclick: back }),
+    h('h2', { class: 'with-uic' }, uic('shop'), T('shop')),
+    h('div', { class: 'chips-right' },
+      h('div', { class: 'rankchip walletchip', title: T('wallet'), html: `${icon('star')} ${wallet()}` })));
+  mount(h('main', { class: 'screen notebook shop-screen' }, header, shopTab(() => shopScreen(mount, back))));
+}
+
+/** Chispa's story, a screen of its own: every scene seen so far, to watch again. */
+export function storyScreen(mount: (el: HTMLElement) => void, back: () => void) {
+  const header = h('header', { class: 'topbar' },
+    h('button', { class: 'btn icon round', 'aria-label': T('back'), html: '‹', onclick: back }),
+    h('h2', { class: 'with-uic' }, uic('scroll'), T('story')),
+    h('span', {}));
+  mount(h('main', { class: 'screen notebook story-screen' }, header, storyTab()));
 }
 
 // ------------------------------------------------------------------ experiments album

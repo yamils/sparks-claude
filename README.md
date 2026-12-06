@@ -14,7 +14,7 @@ Pensado para chicos de 7 a 12 años, idealmente jugando con un adulto. Bilingüe
   5. *La Feria*: cuerdas, poleas, péndulos, tijeras, cohetes (acción y reacción) y un nivel sin aire.
   6. *El Faro*: flotación, engranajes, polos magnéticos y reflexión de la luz.
   7. *El Laboratorio* (desafíos para expertos y adultos): gravedad de la Luna y de Júpiter, piezas señuelo, varias metas a la vez.
-- **Historia**: Chispa y el Abuelo Yamil, el inventor que la construyó (rulos, anteojos, valija llena de tornillos). En cada mundo se consigue una pieza del Gran Invento que enciende la Fiesta de las Chispas. Las escenas se pueden saltear y repasar en el Cuaderno.
+- **Historia**: Chispa y el Abuelo Yamil, el inventor que la construyó (rulos, anteojos, valija llena de tornillos). En cada mundo se consigue una pieza del Gran Invento que enciende la Fiesta de las Chispas. Las escenas se pueden saltear y repasar desde la tira del Gran Invento, en la pantalla de mundos.
 - **Voz de Chispa**: lee la historia, las fichas, el tutorial y los experimentos con la síntesis de voz del dispositivo (sin conexión).
 - **Inventos e inventor/a**: el juego llama "inventos" a lo que arma el chico y lo trata de inventor o inventora.
 - **Varios jugadores** en el mismo dispositivo; se abre el último que jugó.
@@ -31,7 +31,8 @@ Pensado para chicos de 7 a 12 años, idealmente jugando con un adulto. Bilingüe
 - **Medalla de solución elegante** 🏅 por resolver un nivel con tan pocas piezas como la solución de referencia, para quien quiere más desafío.
 - **Editor de niveles** con objetivos, inventario, prueba y **códigos para compartir** (`CHISPA1:…`).
 - **3 estrellas por nivel**: completar + 2 chispas opcionales.
-- **Cuaderno de inventos**: álbum de experimentos que se revelan al ganar, logros (incluidos algunos secretos), rangos de inventor y accesorios para personalizar a Chispa.
+- **Cuaderno de inventos**: solo lo logrado: álbum de experimentos que se revelan al ganar y logros (incluidos algunos secretos) con los rangos de inventor.
+- **Tienda**: pantalla propia desde la portada: colores y accesorios para Chispa y pieles para las piezas, con las estrellas ganadas.
 - Funciona en navegador, tablet y celular (mouse y táctil). Es una **PWA instalable** y funciona **sin conexión**.
 - **Privacidad total**: sin cuentas, sin publicidad y sin red. El progreso se guarda en el dispositivo.
 - Sonido y música **sintetizados** en el navegador: no hay audio de terceros que licenciar.

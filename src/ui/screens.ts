@@ -107,7 +107,12 @@ export const setCurrent = (g: GameView) => { current = g; if (import.meta.env.DE
 const hasScene = (id: string) => STORY_ORDER.includes(id);
 const showScene = (id: string, onDone: () => void) => { void loading(storyModule()).then((m) => m.showScene(id, onDone)); };
 const showScenes = (ids: string[], onDone: () => void) => { void loading(storyModule()).then((m) => m.showScenes(ids, onDone)); };
-const notebookScreen = (back: () => void, tab?: NotebookTab) => { void loading(Promise.all([notebookModule(), loadLevels()])).then(([m]) => m.notebookScreen(mount, back, tab)); };
+/** where a reward or a tile leads: a notebook tab (experiments, badges), the shop or the story (their own screens) */
+type NotebookDest = NotebookTab | 'shop' | 'story';
+const openNotebookModule = (dest: NotebookDest | undefined, mountHere: (el: HTMLElement) => void, back: () => void) =>
+  void loading(Promise.all([notebookModule(), loadLevels()])).then(([m]) =>
+    dest === 'shop' ? m.shopScreen(mountHere, back) : dest === 'story' ? m.storyScreen(mountHere, back) : m.notebookScreen(mountHere, back, dest));
+const notebookScreen = (back: () => void, tab?: NotebookDest) => openNotebookModule(tab, mount, back);
 export const settingsModal = (tab = 0) => { void loading(settingsModule()).then((m) => m.settingsModal(tab)); };
 const familiesModal = () => { void loading(settingsModule()).then((m) => m.familiesModal()); };
 const myLevelsScreen = () => { void loading(editorModule()).then((m) => m.myLevelsScreen()); };
@@ -304,7 +309,7 @@ function challengeFailModal(ch: Challenge, fail: ChallengeFail, g: GameView, sim
 
 function challengeWinModal(lv: LevelData, ch: Challenge, g: GameView, first: boolean, unlocks: { badges: Achievement[]; gained: number; rankUp: string }, back: () => void, next: LevelData | null = null) {
   let close = () => {};
-  const goNotebook = (tab: NotebookTab) => () => { close(); notebookScreen(() => levelsScreen(lv.world), tab); };
+  const goNotebook = (tab: NotebookDest) => () => { close(); notebookScreen(() => levelsScreen(lv.world), tab); };
   const list = challengesOf(lv.id);
   const nDone = list.filter((c) => challengeDone(lv.id, c)).length;
   const chip = (ic: HTMLElement | string, title: string, cls: string, onclick?: () => void) =>
@@ -321,7 +326,7 @@ function challengeWinModal(lv: LevelData, ch: Challenge, g: GameView, first: boo
       h('div', { class: 'mascot', html: chispaSVG(110, 'wow') }),
       h('div', { class: 'win-title' },
         h('div', { class: 'win-stars' }, h('h2', {}, T('chWon')),
-          unlocks.gained ? h('button', { class: 'win-gain', title: T('shop'), 'aria-label': `${T('starsEarned', { n: String(unlocks.gained) })} · ${T('shop')}`, onclick: goNotebook('chispa') }, `+${unlocks.gained}`, h('span', { html: icon('star') })) : null),
+          unlocks.gained ? h('button', { class: 'win-gain', title: T('shop'), 'aria-label': `${T('starsEarned', { n: String(unlocks.gained) })} · ${T('shop')}`, onclick: goNotebook('shop') }, `+${unlocks.gained}`, h('span', { html: icon('star') })) : null),
         h('p', { class: 'win-sub' }, `${levelLabel(lv)} · ${L(lv.title)} · ${nDone}/${list.length}`))),
     h('div', { class: 'win-chips' }, ...chips),
     first ? h('p', { class: 'win-hint' }, challengeDesc(ch)) : null,
@@ -544,7 +549,7 @@ const newAffordable = () => affordable().filter((it) => !store().seen[`shop:${it
 function openShop() {
   for (const it of affordable()) store().seen[`shop:${it.key}`] = true;
   save();
-  notebookScreen(() => titleScreen(), 'chispa');
+  notebookScreen(() => titleScreen(), 'shop');
 }
 
 /** What Chispa says on the title screen, most useful first: tapping Chispa goes to the next one. */
@@ -886,7 +891,10 @@ export function worldsScreen() {
       h('div', { class: 'wtopic' }, L(FREE_CARD.topic)),
       h('div', { class: 'wprog' }, h('span', { class: 'wstars' }, free ? '▶' : uic('lock'))))));
   grid.append(weeklyCard(), creatorCard());
-  const strip = h('div', { class: 'gi-strip', title: T('greatInvention') }, h('span', {}, `🔧 ${T('greatInvention')}:`),
+  // the story so far: the pieces found, and a tap watches the story again (its own screen)
+  const strip = h('button', { class: 'gi-strip', title: T('story'), 'aria-label': `${T('story')} · ${T('greatInvention')}`, onclick: () => notebookScreen(() => worldsScreen(), 'story') },
+    h('span', { class: 'gi-story' }, uic('scroll'), T('story')),
+    h('span', {}, `🔧 ${T('greatInvention')}:`),
     ...Object.entries(PIECES).map(([w, pc]) => h('span', { class: `gi ${metaOfWorld(+w).every(done) || store().scenes[`w${w}-out`] ? 'on' : ''}`, title: L(pc.name) }, pc.icon)),
     // the second arc shows up once the lab is done
     ...(metaOfWorld(7).every(done) || store().scenes['w7-out'] ? [h('span', { class: 'gi-sep' }, `🕰️ ${T('greatClock')}:`),
@@ -1077,7 +1085,7 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
   // opt-in (Para familias): one friendly line about a sibling who solved this level on this device
   const sibling = testing || lv.id === TUTORIAL.id ? null : siblingLineFor(lv.id);
   // a reward opens the notebook ON TOP of the level; its back button returns to this same win screen
-  const goNotebook = (tab: NotebookTab) => {
+  const goNotebook = (tab: NotebookDest) => {
     const back = box.closest('.modal-back') as HTMLElement | null;
     back?.classList.add('hidden');
     notebookOverlay(tab, () => { back?.classList.remove('hidden'); });
@@ -1113,7 +1121,7 @@ function winModal(lv: LevelData, stars: number, g: GameView, next: LevelData | n
       h('div', { class: 'win-title' },
         h('div', { class: 'win-stars' }, starsRow(stars),
           // the stars that go to the shop: a small "+N" next to the level's stars
-          unlocks.gained ? h('button', { class: 'win-gain', title: T('shop'), 'aria-label': `${T('starsEarned', { n: String(unlocks.gained) })} · ${T('shop')}`, onclick: () => goNotebook('chispa') }, `+${unlocks.gained}`, h('span', { html: icon('star') })) : null),
+          unlocks.gained ? h('button', { class: 'win-gain', title: T('shop'), 'aria-label': `${T('starsEarned', { n: String(unlocks.gained) })} · ${T('shop')}`, onclick: () => goNotebook('shop') }, `+${unlocks.gained}`, h('span', { html: icon('star') })) : null),
         h('h2', {}, praise),
         sub ? h('p', { class: 'win-sub' }, sub) : null)),
     chips.length ? h('div', { class: 'win-chips' }, ...chips) : null,
@@ -1169,12 +1177,12 @@ function starsToWallet(box: HTMLElement, gained: number) {
 }
 
 /** The notebook shown over the current screen (used from the win screen so "back" returns to it). */
-function notebookOverlay(tab: NotebookTab, onBack: () => void) {
+function notebookOverlay(tab: NotebookDest, onBack: () => void) {
   const layer = h('div', { class: 'screen-overlay' });
   document.body.append(layer);
   const mountHere = (el: HTMLElement) => { layer.innerHTML = ''; layer.append(el); };
   const back = () => { layer.remove(); onBack(); };
-  void loading(Promise.all([notebookModule(), loadLevels()])).then(([m]) => m.notebookScreen(mountHere, back, tab));
+  openNotebookModule(tab, mountHere, back);
 }
 
 /** "Más ▾" on the win screen: the ways to watch the invention again (big buttons, never tiny). */

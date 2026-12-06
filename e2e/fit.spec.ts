@@ -310,6 +310,13 @@ test.describe('game', () => {
   });
 });
 
+async function toShop(page: Page) {
+  await open(page, SEED());
+  await (await titleItem(page, /Tienda|Shop/i)).click();
+  await expect(page.locator('.screen.shop-screen')).toBeVisible();
+  await settle(page, 250);
+}
+
 async function toNotebook(page: Page, tab = 0, extra: Save = {}) {
   await open(page, SEED(extra));
   await (await titleItem(page, /Cuaderno|Notebook/i)).click();
@@ -386,16 +393,40 @@ test.describe('Português', () => {
 });
 
 test.describe('notebook', () => {
-  ['experiments', 'story', 'badges', 'shop'].forEach((name, i) => {
+  // the notebook is only what the player achieved: experiments and badges
+  test('notebook: only experiments and badges', async ({ page }) => {
+    await toNotebook(page);
+    await expect(page.locator('.screen.notebook .tabs .tab')).toHaveCount(2);
+    await expect(page.locator('.screen.notebook .shop')).toHaveCount(0);
+  });
+
+  ['experiments', 'badges'].forEach((name, i) => {
     test(`notebook: ${name}`, async ({ page }) => {
       await toNotebook(page, i);
       await expectFits(page, `notebook tab "${name}"`);
     });
   });
 
+  // the story has its own screen, from the strip of the Great Invention on the worlds screen
+  test('story: from the worlds screen', async ({ page }) => {
+    await toWorlds(page);
+    await page.locator('button.gi-strip').click();
+    await expect(page.locator('.screen.story-screen')).toBeVisible();
+    await expect(page.locator('.screen.story-screen button.xcard').first()).toBeVisible();
+    await expectFits(page, 'story');
+    expect(await page.evaluate(() => (window as any).__back())).toBe(true);
+    await expect(page.locator('.screen .worlds, .screen .pager').first()).toBeVisible();
+  });
+
+  test('shop: its own screen from the title', async ({ page }) => {
+    await toShop(page);
+    await expect(page.locator('.screen.shop-screen .tabs')).toHaveCount(0);
+    await expectFits(page, 'shop');
+  });
+
   ['colors', 'accessories', 'part skins'].forEach((name, i) => {
     test(`shop: ${name}`, async ({ page }) => {
-      await toNotebook(page, 3);
+      await toShop(page);
       const cats = page.locator('.shop-cats .chip');
       await expect(cats).toHaveCount(3);
       await cats.nth(i).click();
@@ -405,7 +436,7 @@ test.describe('notebook', () => {
 
   // a Chispa that does not wave keeps its arm raised at the shoulder (it once hung below the body)
   test('shop: Chispa\'s arm is at the shoulder', async ({ page }) => {
-    await toNotebook(page, 3);
+    await toShop(page);
     const svg = page.locator('.shop-preview svg.chispa');
     await expect(svg).toBeVisible();
     const [s, a] = await Promise.all([svg.boundingBox(), svg.locator('.ch-arm').boundingBox()]);
