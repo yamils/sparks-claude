@@ -1154,6 +1154,8 @@ export class GameView {
     // after a run that didn't make it, the stop button says what to do next and calls attention
     const retry = this.running && this.toldNotYet && !this.won;
     this.playBtn.innerHTML = this.running ? `${icon(retry ? 'reset' : 'stop')}<span>${retry ? L(RETRY) : T('stop')}</span>` : `${icon('play')}<span>${T('start')}</span>`;
+    // the label can be hidden on small screens (just the icon): screen readers still get the name
+    this.playBtn.setAttribute('aria-label', this.running ? (retry ? L(RETRY) : T('stop')) : T('start'));
     this.playBtn.classList.toggle('stopping', this.running);
     this.playBtn.classList.toggle('retry', retry);
   }
