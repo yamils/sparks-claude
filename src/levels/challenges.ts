@@ -193,9 +193,9 @@ const EXTRA: Record<string, Challenge[]> = {
     { id: 'no-mirror', rule: {kind: 'without', part: 'mirror'}, solution: [{t: 'cable', x: 860, y: 706, x2: 1150, y2: 436},{t: 'barmagnet', x: 610, y: 190},{t: 'lens', x: 630, y: 500, a: 285}] },
   ],
   'w9-3': [
-    { id: 'no-barmagnet', rule: {kind: 'without', part: 'barmagnet'}, solution: [{t: 'mirror', x: 1150, y: 110, a: 45},{t: 'mirror', x: 1150, y: 280, a: 315},{t: 'cable', x: 996, y: 300, x2: 380, y2: 515},{t: 'steelball', x: 1120, y: 160}] },
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'barmagnet', x: 450, y: 450, f: true},{t: 'mirror', x: 1130, y: 80, a: 45},{t: 'mirror', x: 1150, y: 280, a: 315},{t: 'cable', x: 996, y: 300, x2: 380, y2: 515},{t: 'steelball', x: 950, y: 150}] },
-    { id: 'budget', rule: {kind: 'budget', max: 3}, solution: [{t: 'barmagnet', x: 990, y: 470, f: true},{t: 'mirror', x: 1170, y: 100, a: 45},{t: 'mirror', x: 1160, y: 300, a: 315}] },
+    { id: 'no-barmagnet', rule: {kind: 'without', part: 'barmagnet'}, solution: [{t: 'mirror', x: 1150, y: 110, a: 45},{t: 'mirror', x: 1150, y: 280, a: 315},{t: 'cable', x: 996, y: 300, x2: 380, y2: 515},{t: 'steelball', x: 1120, y: 160},{t: 'pendulum', x: 190, y: 505, w: 220, a: 300}] },
+    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'barmagnet', x: 450, y: 450, f: true},{t: 'mirror', x: 1130, y: 80, a: 45},{t: 'mirror', x: 1150, y: 280, a: 315},{t: 'cable', x: 996, y: 300, x2: 380, y2: 515},{t: 'steelball', x: 950, y: 150},{t: 'pendulum', x: 190, y: 505, w: 220, a: 300}] },
+    { id: 'budget', rule: {kind: 'budget', max: 4}, solution: [{t: 'barmagnet', x: 990, y: 470, f: true},{t: 'mirror', x: 1170, y: 100, a: 45},{t: 'mirror', x: 1160, y: 300, a: 315},{t: 'pendulum', x: 190, y: 505, w: 220, a: 300}] },
   ],
   'w9-4': [
     { id: 'budget', rule: {kind: 'budget', max: 2}, solution: [{t: 'rocket', x: 640, y: 40, a: 180},{t: 'mirror', x: 570, y: 330, a: 285}] },
