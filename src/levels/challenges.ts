@@ -167,11 +167,7 @@ const EXTRA: Record<string, Challenge[]> = {
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'trampoline', x: 80, y: 730, a: 30}] },
   ],
 
-  'w7-3': [
-    { id: 'no-plank', rule: {kind: 'without', part: 'plank'}, solution: [{t: 'cable', x: 980, y: 764, x2: 400, y2: 262},{t: 'trampoline', x: 160, y: 590, a: 45}] },
-    { id: 'jupiter', rule: {kind: 'gravity', g: 2.5}, solution: [{t: 'cable', x: 980, y: 764, x2: 420, y2: 282},{t: 'trampoline', x: 150, y: 470, a: 45},{t: 'conveyor', x: 570, y: 220, w: 160},{t: 'plank', x: 140, y: 610, a: 45, w: 60}] },
-    { id: 'fast', rule: {kind: 'fast', sec: 5}, solution: [{t: 'conveyor', x: 340, y: 410, w: 480},{t: 'plank', x: 690, y: 640, a: 45, w: 240},{t: 'cable', x: 980, y: 764, x2: 420, y2: 282},{t: 'trampoline', x: 150, y: 330, a: 60}] },
-  ],
+
   'w7-2': [
     { id: 'no-magnet', rule: {kind: 'without', part: 'magnet'}, solution: [{t: 'plank', x: 390, y: 400, a: 15, w: 240},{t: 'trampoline', x: 970, y: 320, a: 330},{t: 'fan', x: 220, y: 480, a: 180, f: true}] },
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'plank', x: 320, y: 410, a: 15, w: 240},{t: 'magnet', x: 690, y: 490, a: 180, f: false},{t: 'trampoline', x: 980, y: 360, a: 285},{t: 'plank', x: 320, y: 540, a: 195, w: 200}] },
