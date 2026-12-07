@@ -166,29 +166,30 @@ export const WORLD10_LEVELS: LevelData[] = [
     id: 'w10-4', world: 10,
     title: T('El martillo de la campana', 'The bell hammer', 'O martelo do sino', 'Le marteau de la cloche', 'Il martello della campana'),
     intro: T(
-      '¡Llegamos a la Torre del Reloj, {n}! El reloj del pueblo se paró y la campana de las horas está muda. La cuerda del martillo está vacía: lo que cuelgues va a golpear la caja contra el botón, y el botón arranca la cinta que lleva la pelota hasta la campana de las horas. ¿Cualquier cosa sirve como martillo?',
-      'We made it to the Clock Tower, {n}! The town clock has stopped and the hour bell is silent. The hammer rope is empty: whatever you hang on it will smash the crate into the button, and the button starts the belt that carries the ball to the hour bell. Will anything work as a hammer?',
-      'Chegamos à Torre do Relógio, {n}! O relógio da cidade parou e o sino das horas está mudo. A corda do martelo está vazia: o que você pendurar nela vai bater na caixa e jogá-la contra o botão, e o botão liga a esteira que leva a bola até o sino das horas. Qualquer coisa serve como martelo?',
-      'Nous voilà à la Tour de l’Horloge, {n} ! L’horloge du village s’est arrêtée et la cloche des heures est muette. La corde du marteau est vide : ce que tu y accroches va frapper la caisse et la projeter contre le bouton, et le bouton met en marche le tapis qui emmène la balle jusqu’à la cloche des heures. Est-ce que n’importe quoi peut servir de marteau ?',
-      'Siamo arrivati alla Torre dell’Orologio, {n}! L’orologio del paese si è fermato e la campana delle ore è muta. La corda del martello è vuota: quello che ci appendi colpirà la cassa e la spingerà contro il pulsante, e il pulsante accende il nastro che porta la palla fino alla campana delle ore. Qualsiasi cosa va bene come martello?',
+      '¡Llegamos a la Torre del Reloj, {n}! El reloj del pueblo se paró y la campana de las horas está muda: se perdió el péndulo que hacía de martillo. Colgá uno nuevo: al hamacarse va a golpear la caja contra el botón, y el botón arranca la cinta que lleva la pelota hasta la campana. ¿Desde dónde lo soltás?',
+      'We made it to the Clock Tower, {n}! The town clock has stopped and the hour bell is silent: the pendulum that worked as a hammer is lost. Hang a new one: as it swings it will knock the crate against the button, and the button starts the belt that carries the ball to the bell. Where do you let it go from?',
+      'Chegamos à Torre do Relógio, {n}! O relógio da cidade parou e o sino das horas está mudo: sumiu o pêndulo que servia de martelo. Pendure um novo: quando balançar, ele vai bater a caixa contra o botão, e o botão liga a esteira que leva a bola até o sino. De onde você solta?',
+      'Nous voilà à la Tour de l’Horloge, {n} ! L’horloge du village s’est arrêtée et la cloche des heures est muette : le pendule qui servait de marteau a disparu. Accroches-en un nouveau : en se balançant, il va pousser la caisse contre le bouton, et le bouton démarre le tapis qui emmène la balle jusqu’à la cloche. D’où le lâches-tu ?',
+      'Siamo arrivati alla Torre dell’Orologio, {n}! L’orologio del paese si è fermato e la campana delle ore è muta: si è perso il pendolo che faceva da martello. Appendine uno nuovo: oscillando colpirà la cassa contro il pulsante, e il pulsante fa partire il nastro che porta la palla fino alla campana. Da dove lo lasci andare?',
     ),
+
     goals: [{ type: 'lampOn' }, { type: 'ringBell' }],
     parts: [
-      { t: 'rope', x: 300, y: 60, a: 60, w: 300, lock: true },
       { t: 'plank', x: 350, y: 402, w: 60, lock: true }, { t: 'crate', x: 350, y: 365 },
       { t: 'button', x: 406, y: 375, a: 270, lock: true }, { t: 'wall', x: 440, y: 300, w: 200, a: 90, lock: true }, { t: 'plank', x: 373, y: 316, w: 90, lock: true },
       { t: 'conveyor', x: 820, y: 400, w: 280, off: true, lock: true },
       { t: 'bell', x: 790, y: 690, lock: true }, { t: 'lamp', x: 140, y: 732, lock: true },
       S(160, 320), S(1000, 420),
     ],
-    inventory: { steelball: 1, ball: 1, balloon: 1, plank: 1 },
+    inventory: { pendulum: 1, ball: 1, balloon: 1, plank: 1 },
     hint: T(
-      'Colgá la bola de acero en la punta de la cuerda: la pelota de goma es muy liviana para mover la caja. Poné la pelota sobre la cinta y una tabla inclinada después de la cinta que la haga rebotar de vuelta contra la campana.',
-      'Hang the steel ball on the end of the rope: the rubber ball is too light to move the crate. Put the ball on the belt, and a tilted plank past the belt that bounces it back into the bell.',
-      'Pendure a bola de aço na ponta da corda: a bola de borracha é leve demais para mover a caixa. Coloque a bola de borracha em cima da esteira e uma tábua inclinada depois da esteira, para ela quicar de volta contra o sino.',
-      'Accroche la bille d’acier au bout de la corde : la balle en caoutchouc est trop légère pour faire bouger la caisse. Pose la balle sur le tapis, et une planche inclinée après le tapis pour la faire rebondir vers la cloche.',
-      'Appendi la biglia d’acciaio in fondo alla corda: la palla di gomma è troppo leggera per muovere la cassa. Metti la palla sul nastro e un’asse inclinata dopo il nastro, che la faccia rimbalzare indietro contro la campana.',
+      'Clavá el péndulo arriba a la izquierda de la caja, con una varilla larga, y giralo para que la bola arranque levantada hacia la izquierda: abajo de todo va a golpear la caja. Poné la pelota sobre la cinta y una tabla inclinada después de la cinta, hacia la campana.',
+      'Pin the pendulum up and to the left of the crate, with a long rod, and turn it so the ball starts raised to the left: at the very bottom it will hit the crate. Put the ball on the belt, and a tilted plank past the end of the belt, toward the bell.',
+      'Prenda o pêndulo no alto, à esquerda da caixa, com uma vareta comprida, e gire para a bola começar levantada para a esquerda: lá embaixo ela vai bater na caixa. Coloque a bola de borracha em cima da esteira e uma tábua inclinada depois da esteira, na direção do sino.',
+      'Fixe le pendule en haut à gauche de la caisse, avec une longue tige, et tourne-le pour que la bille parte levée vers la gauche : tout en bas, elle va frapper la caisse. Pose la balle sur le tapis, et une planche penchée après le tapis, vers la cloche.',
+      'Fissa il pendolo in alto a sinistra della cassa, con un’asta lunga, e giralo perché la biglia parta sollevata verso sinistra: in fondo colpirà la cassa. Metti la palla sul nastro e un’asse inclinata dopo il nastro, verso la campana.',
     ),
+
     concept: {
       title: T('Cantidad de movimiento', 'Momentum', 'Quantidade de movimento', 'Quantité de mouvement', 'Quantità di moto'),
       text: T(
@@ -206,7 +207,7 @@ export const WORLD10_LEVELS: LevelData[] = [
         'Metti una scatola di fiammiferi vuota sul tavolo. Fai rotolare verso di lei una pallina di carta e poi una biglia, dalla stessa rampa di libri. Quale la spinge più lontano?',
       ),
     },
-    solution: [{ t: 'steelball', x: 40, y: 210 }, { t: 'ball', x: 740, y: 360 }, { t: 'plank', x: 1020, y: 540, a: 330, w: 280 }],
+    solution: [{ t: 'pendulum', x: 300, y: 100, w: 260, a: 60 }, { t: 'ball', x: 740, y: 360 }, { t: 'plank', x: 1020, y: 540, a: 330, w: 280 }],
   },
   {
     // grand finale: light -> solar -> motor -> gear train -> paddle -> ball -> ramp -> bell; the fan pops the balloon
@@ -281,7 +282,7 @@ export const WORLD10_BRIEFS: Record<string, Brief> = {
   },
   'w10-4': {
     idea: T('Lo pesado que se mueve empuja más fuerte: lleva más cantidad de movimiento.', 'Heavy moving things push harder: they carry more momentum.', 'O que é pesado e está em movimento empurra com mais força: leva mais quantidade de movimento.', 'Un objet lourd qui bouge pousse plus fort : il a plus de quantité de mouvement.', 'Una cosa pesante in movimento spinge più forte: ha più quantità di moto.'),
-    ask: T('Una pelota de goma y una bola de acero se balancean desde la misma altura. ¿Cuál llega más rápido abajo? ¿Cuál golpea más fuerte?', 'A rubber ball and a steel ball swing from the same height. Which reaches the bottom faster? Which hits harder?', 'Uma bola de borracha e uma bola de aço balançam da mesma altura. Qual chega mais rápido lá embaixo? Qual bate com mais força?', 'Une balle en caoutchouc et une bille d’acier se balancent depuis la même hauteur. Laquelle arrive en bas le plus vite ? Laquelle frappe le plus fort ?', 'Una palla di gomma e una biglia d’acciaio dondolano dalla stessa altezza. Quale arriva in basso più veloce? Quale colpisce più forte?'),
+    ask: T('Si soltás el péndulo desde más alto, ¿llega más rápido abajo? ¿Golpea más fuerte la caja?', 'If you let the pendulum go from higher up, is it faster at the bottom? Does it hit the crate harder?', 'Se você soltar o pêndulo de mais alto, ele chega mais rápido lá embaixo? Bate mais forte na caixa?', 'Si tu lâches le pendule de plus haut, va-t-il plus vite en bas ? Frappe-t-il la caisse plus fort ?', 'Se lasci andare il pendolo da più in alto, arriva più veloce in fondo? Colpisce più forte la cassa?'),
     fact: T('Las campanas grandes se tocan con un badajo pesado de metal: ¡la Campana de la Libertad de Filadelfia pesa casi una tonelada!', 'Big bells are rung with a heavy metal clapper: the Liberty Bell in Philadelphia weighs almost a ton!', 'Os sinos grandes são tocados com um badalo pesado de metal: o Sino da Liberdade, na Filadélfia, pesa quase uma tonelada!', 'On fait sonner les grosses cloches avec un battant en métal très lourd : la Cloche de la Liberté, à Philadelphie, pèse presque une tonne !', 'Le campane grandi si suonano con un batacchio pesante di metallo: la Campana della Libertà di Filadelfia pesa quasi una tonnellata!'),
     diff: 4,
   },
@@ -311,8 +312,8 @@ export const WORLD10_CLUES: Record<string, [LStr, LStr, LStr]> = {
     T('Primero hay que liberar el globo. Después, los dos espejos tienen que trabajar en equipo: uno baja la luz y el otro la dobla.', 'First you have to free the balloon. Then both mirrors must work as a team: one brings the light down and the other turns it.', 'Primeiro é preciso soltar o balão. Depois, os dois espelhos têm que trabalhar em equipe: um leva a luz para baixo e o outro faz a luz dobrar.', 'D’abord, il faut libérer le ballon. Ensuite, les deux miroirs doivent faire équipe : l’un fait descendre la lumière et l’autre la fait tourner.', 'Prima bisogna liberare il palloncino. Poi i due specchi devono lavorare in squadra: uno porta giù la luce e l’altro la fa girare.'),
   ],
   'w10-4': [
-    T('¿Qué hay en la punta de la cuerda del martillo? ¿Qué pasa si la dejás así?', 'What’s on the end of the hammer rope? What happens if you leave it like that?', 'O que tem na ponta da corda do martelo? O que acontece se você deixar assim?', 'Qu’y a-t-il au bout de la corde du marteau ? Que se passe-t-il si tu la laisses comme ça ?', 'Cosa c’è in fondo alla corda del martello? Cosa succede se la lasci così?'),
-    T('Algo liviano rebota contra la caja; algo pesado la empuja. ¿Cuál de tus objetos tiene más masa?', 'Something light bounces off the crate; something heavy pushes it. Which of your objects has the most mass?', 'Algo leve rebate na caixa; algo pesado empurra a caixa. Qual dos seus objetos tem mais massa?', 'Un objet léger rebondit sur la caisse ; un objet lourd la pousse. Lequel de tes objets a le plus de masse ?', 'Una cosa leggera rimbalza contro la cassa; una cosa pesante la spinge. Quale dei tuoi oggetti ha più massa?'),
+    T('¿Qué hay arriba de la caja? ¿Qué podría golpearla fuerte desde un costado?', 'What is above the crate? What could hit it hard from the side?', 'O que tem em cima da caixa? O que poderia bater forte nela de lado?', 'Qu’y a-t-il au-dessus de la caisse ? Qu’est-ce qui pourrait la frapper fort par le côté ?', 'Cosa c’è sopra la cassa? Cosa potrebbe colpirla forte di lato?'),
+    T('Un péndulo va más rápido abajo de todo. ¿Dónde tiene que estar la caja: arriba o abajo del arco?', 'A pendulum is fastest at the very bottom. Where should the crate be: high or low on the arc?', 'Um pêndulo vai mais rápido lá embaixo. Onde a caixa tem que estar: no alto ou embaixo do arco?', 'Un pendule va le plus vite tout en bas. Où doit être la caisse : en haut ou en bas de l’arc ?', 'Un pendolo va più veloce in fondo. Dove deve stare la cassa: in alto o in basso nell’arco?'),
     T('El botón enciende la cinta. ¿Qué querés que lleve la cinta, y adónde cae cuando se termina? La campana está del otro lado.', 'The button turns on the belt. What do you want the belt to carry, and where does it fall when the belt ends? The bell is back the other way.', 'O botão liga a esteira. O que você quer que a esteira leve, e onde isso cai quando a esteira acaba? O sino está do outro lado.', 'Le bouton allume le tapis. Qu’est-ce que tu veux que le tapis transporte, et où ça tombe au bout du tapis ? La cloche est de l’autre côté.', 'Il pulsante accende il nastro. Cosa vuoi che porti il nastro, e dove cade quando il nastro finisce? La campana è dall’altra parte.'),
   ],
   'w10-5': [

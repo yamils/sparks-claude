@@ -47,7 +47,7 @@ const EXTRA: Record<string, Challenge[]> = {
     { id: 'budget', rule: {kind: 'budget', max: 1}, solution: [{t: 'trampoline', x: 170, y: 680, a: 15}] },
   ],
   'w2-5': [
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'trampoline', x: 150, y: 590, a: 15},{t: 'trampoline', x: 490, y: 700, a: 30}] },
+    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'funnel', x: 640, y: 400},{t: 'trampoline', x: 620, y: 730, a: 15}] },
   ],
   'w3-1': [
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'cactus', x: 700, y: 370, a: 0}] },
@@ -161,18 +161,12 @@ const EXTRA: Record<string, Challenge[]> = {
     { id: 'jupiter', rule: {kind: 'gravity', g: 2.5}, solution: [{t: 'magnet', x: 470, y: 290, a: 180, f: true},{t: 'trampoline', x: 710, y: 620, a: 195}] },
     { id: 'earth', rule: {kind: 'gravity', g: 1}, solution: [{t: 'magnet', x: 520, y: 310, a: 0, f: false},{t: 'spring', x: 290, y: 500, a: 270}] },
   ],
-  'w7-6': [
-    { id: 'no-plank', rule: {kind: 'without', part: 'plank'}, solution: [{t: 'fan', x: 200, y: 150, a: 135}] },
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'plank', x: 300, y: 460, a: 30, w: 300},{t: 'fan', x: 770, y: 280, a: 0},{t: 'plank', x: 670, y: 550, a: 0, w: 160}] },
-  ],
+
   'w7-5': [
     { id: 'no-trampoline', rule: {kind: 'without', part: 'trampoline'}, solution: [{t: 'plank', x: 190, y: 230, a: 30, w: 240},{t: 'conveyor', x: 290, y: 350, w: 240}] },
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'trampoline', x: 80, y: 730, a: 30}] },
   ],
-  'w7-4': [
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'trampoline', x: 70, y: 470, a: 45},{t: 'trampoline', x: 660, y: 390, a: 30}] },
-    { id: 'earth', rule: {kind: 'gravity', g: 1}, solution: [{t: 'trampoline', x: 80, y: 480, a: 15},{t: 'trampoline', x: 640, y: 370, a: 0}] },
-  ],
+
   'w7-3': [
     { id: 'no-plank', rule: {kind: 'without', part: 'plank'}, solution: [{t: 'cable', x: 980, y: 764, x2: 400, y2: 262},{t: 'trampoline', x: 160, y: 590, a: 45}] },
     { id: 'jupiter', rule: {kind: 'gravity', g: 2.5}, solution: [{t: 'cable', x: 980, y: 764, x2: 420, y2: 282},{t: 'trampoline', x: 150, y: 470, a: 45},{t: 'conveyor', x: 570, y: 220, w: 160},{t: 'plank', x: 140, y: 610, a: 45, w: 60}] },
@@ -190,9 +184,7 @@ const EXTRA: Record<string, Challenge[]> = {
   'w8-8': [
     { id: 'fast', rule: {kind: 'fast', sec: 4}, solution: [{t: 'bell', x: 510, y: 340},{t: 'belt', x: 870, y: 560, x2: 833, y2: 260},{t: 'ball', x: 540, y: 120},{t: 'plank', x: 680, y: 410, a: 15, w: 200}] },
   ],
-  'w8-2': [
-    { id: 'fast', rule: {kind: 'fast', sec: 6}, solution: [{t: 'steelball', x: 290, y: 80},{t: 'cord', x: 240, y: 744, px: 280, py: 100, x2: 290, y2: 80},{t: 'plank', x: 930, y: 460, a: 315, w: 400}] },
-  ],
+
   'w8-4': [
     { id: 'fast', rule: {kind: 'fast', sec: 6}, solution: [{t: 'scissors', x: 410, y: 90, a: 45, f: true},{t: 'plank', x: 1150, y: 410, a: 300, w: 280},{t: 'plank', x: 1030, y: 650, a: 270, w: 120},{t: 'fan', x: 370, y: 460, a: 135}] },
   ],
@@ -234,10 +226,9 @@ const EXTRA: Record<string, Challenge[]> = {
     { id: 'budget', rule: {kind: 'budget', max: 2}, solution: [{t: 'mirror', x: 430, y: 710, a: 15},{t: 'cable', x: 640, y: 768, x2: 99, y2: 321}] },
   ],
   'w10-4': [
-    { id: 'no-plank', rule: {kind: 'without', part: 'plank'}, solution: [{t: 'steelball', x: 40, y: 200},{t: 'ball', x: 480, y: 170},{t: 'balloon', x: 490, y: 600}] },
-    { id: 'budget', rule: {kind: 'budget', max: 2}, solution: [{t: 'steelball', x: 20, y: 210},{t: 'ball', x: 820, y: 590}] },
-    { id: 'fast', rule: {kind: 'fast', sec: 2}, solution: [{t: 'steelball', x: 40, y: 210},{t: 'ball', x: 1020, y: 380},{t: 'plank', x: 1020, y: 540, a: 330, w: 280},{t: 'balloon', x: 130, y: 190}] },
+    { id: 'budget', rule: {kind: 'budget', max: 2}, solution: [{t: 'pendulum', x: 300, y: 100, w: 260, a: 60},{t: 'ball', x: 820, y: 590}] },
   ],
+
   'w10-6': [
     { id: 'fast', rule: {kind: 'fast', sec: 3}, solution: [{t: 'bone', x: 390, y: 660},{t: 'belt', x: 1170, y: 703, x2: 960, y2: 720},{t: 'cable', x: 982, y: 760, x2: 800, y2: 768}] },
   ],

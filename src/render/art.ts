@@ -785,8 +785,9 @@ export function drawPart(c: C, p: Placement, pose: Pose, t: number, inst?: PartI
       c.restore();
       setLight(pose.angle, !!p.f);
       // rotor: tyre, disc, spokes and a crank knob
-      const tyre = disc(0, 0, 27);
-      fillS(c, tyre, '#3d405b');
+      // a toothed rim, like the gears it meshes with
+      const tyre = gearShape(26);
+      fillS(c, tyre, '#8d99ae');
       fillS(c, disc(0, 0, 21), '#4cc9f0');
       c.strokeStyle = '#1d6fa5'; c.lineWidth = 3.5;
       c.beginPath();
@@ -895,9 +896,10 @@ export function drawPart(c: C, p: Placement, pose: Pose, t: number, inst?: PartI
 function shineAt(c: C, x: number, y: number, rx: number, ry: number, a: number) { shine(c, x, y, rx, ry, a); }
 
 /** A brass gear with soft teeth, a recessed web and a hub (rotates with the frame). */
-function drawGearWheel(c: C, r: number, fill: string) {
+/** the outline of a toothed wheel of pitch radius r (teeth stick out to r + 6) */
+function gearShape(r: number): Shape {
   const teeth = Math.max(8, Math.round(r / 6));
-  const gs: Shape = (k) => {
+  return (k) => {
     const st = TAU / teeth, root = r - 1, tip = r + 6;
     for (let i = 0; i < teeth; i++) {
       const a = i * st;
@@ -909,6 +911,10 @@ function drawGearWheel(c: C, r: number, fill: string) {
     }
     k.closePath();
   };
+}
+
+function drawGearWheel(c: C, r: number, fill: string) {
+  const gs = gearShape(r);
   fillS(c, gs, fill);
   // the web: an orange disc with a ring of rivets around the hub
   const web = disc(0, 0, r * 0.58);
