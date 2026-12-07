@@ -18,6 +18,10 @@ const one = (s: Sim, t: PartType) => of(s, t)[0];
  * of a headless run (true at any moment counts).
  */
 const PROOF: Record<string, (s: Sim, start: Map<number, { x: number; y: number }>) => boolean> = {
+  ice: (s, st) => { const [wood, ice] = of(s, 'crate'); return ice.main.position.x - st.get(ice.id)!.x > 150 && wood.main.position.x - st.get(wood.id)!.x < 80; },
+  funnel: (s) => [one(s, 'ball'), one(s, 'steelball')].every((b) => b.main.position.y > 650 && Math.abs(b.main.position.x - 640) < 40),
+  halfpipe: (s, st) => one(s, 'ball').main.position.x - st.get(one(s, 'ball').id)!.x > 250 && one(s, 'ball').main.position.y < 560,
+  pendulum: (s, st) => one(s, 'ball').main.position.x - st.get(one(s, 'ball').id)!.x > 150,
   spring: (s) => of(s, 'spring').every((p) => (p.s.maxc ?? 0) > 1),
   conveyor: (s, st) => one(s, 'crate').main.position.x - st.get(one(s, 'crate').id)!.x > 80,
   cable: (s) => one(s, 'lamp').on,

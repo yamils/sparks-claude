@@ -58,7 +58,7 @@ export const SPRING = { k: 0.5, max: 30, stiffen: 4 };
 /** magnifier: distance from the lens to its focus, and how close to it things get warm */
 export const LENS = { focal: 150, spot: 46, popHeat: 36 };
 /** rough rug: the share of its speed something keeps each step while it touches the rug's top */
-export const MAT_BRAKE = 0.94;
+export const MAT_BRAKE = 0.9;
 
 export interface PartInstance {
   id: number;

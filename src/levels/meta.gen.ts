@@ -6,7 +6,7 @@ export const LEVEL_ROWS: [string, number, string, string, string, string, string
   ["w1-6", 1, "El hueso de Tornillo", "Tornillo’s bone", "O osso do Tornillo", "L’os de Tornillo", "L’osso di Tornillo"],
   ["w1-5", 1, "La caja testaruda", "The stubborn crate", "A caixa teimosa", "La caisse têtue", "La cassa testarda"],
   ["w1-7", 1, "¡Arreglá el invento! La pista de la campana", "Fix the invention! The bell run", "Conserte a invenção! A pista do sino", "Répare l’invention ! Le circuit de la cloche", "Ripara l’invenzione! La pista della campana"],
-  ["w1-8", 1, "Rueda o se arrastra", "Roll or slide", "Rola ou arrasta", "Rouler ou glisser", "Rotola o striscia"],
+  ["w1-8", 1, "Hielo y alfombra", "Ice and rug", "Gelo e tapete", "Glace et moquette", "Ghiaccio e tappeto"],
   ["w1-2", 1, "Zigzag", "Zigzag", "Zigue-zague", "Zigzag", "Zigzag"],
   ["w1-3", 1, "Pesado y liviano", "Heavy and light", "Pesado e leve", "Lourd et léger", "Pesante e leggero"],
   ["w2-1", 2, "¡Boing!", "Boing!", "Boing!", "Boing !", "Boing!"],

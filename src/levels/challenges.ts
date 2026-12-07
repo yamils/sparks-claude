@@ -19,10 +19,10 @@ const EXTRA: Record<string, Challenge[]> = {
     { id: 'fast', rule: {kind: 'fast', sec: 6}, solution: [{t: 'plank', x: 370, y: 240, a: 15, w: 480}] },
   ],
   'w1-8': [
-    { id: 'fast', rule: {kind: 'fast', sec: 3}, solution: [{t: 'plank', x: 230, y: 530, a: 45, w: 400}] },
+    { id: 'fast', rule: {kind: 'fast', sec: 4}, solution: [{t: 'ice', x: 330, y: 330, a: 30, w: 400},{t: 'mat', x: 820, y: 531, w: 240}] },
   ],
   'w1-3': [
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'plank', x: 180, y: 380, a: 15, w: 280},{t: 'plank', x: 1080, y: 540, a: 330, w: 240}] },
+    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'funnel', x: 630, y: 500}] },
   ],
   'w2-1': [
     { id: 'fast', rule: {kind: 'fast', sec: 3}, solution: [{t: 'trampoline', x: 210, y: 590, a: 30}] },
@@ -45,9 +45,6 @@ const EXTRA: Record<string, Challenge[]> = {
   'w2-4': [
     { id: 'jupiter', rule: {kind: 'gravity', g: 2.5}, solution: [{t: 'trampoline', x: 180, y: 510, a: 15}] },
     { id: 'budget', rule: {kind: 'budget', max: 1}, solution: [{t: 'trampoline', x: 170, y: 680, a: 15}] },
-  ],
-  'w2-3': [
-    { id: 'jupiter', rule: {kind: 'gravity', g: 2.5}, solution: [{t: 'plank', x: 230, y: 510, a: 45, w: 400},{t: 'plank', x: 780, y: 700, a: 345, w: 400}] },
   ],
   'w2-5': [
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'trampoline', x: 150, y: 590, a: 15},{t: 'trampoline', x: 490, y: 700, a: 30}] },
@@ -123,10 +120,7 @@ const EXTRA: Record<string, Challenge[]> = {
   'w5-2': [
     { id: 'no-steelball', rule: {kind: 'without', part: 'steelball'}, solution: [{t: 'feather', x: 530, y: 440},{t: 'ball', x: 560, y: 300}] },
   ],
-  'w5-6': [
-    { id: 'no-ball', rule: {kind: 'without', part: 'ball'}, solution: [{t: 'balloon', x: 590, y: 510}] },
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'ball', x: 100, y: 100},{t: 'cord', x: 100, y: 100, x2: 420, y2: 147}] },
-  ],
+
   'w5-8': [
     { id: 'no-cactus', rule: {kind: 'without', part: 'cactus'}, solution: [{t: 'belt', x: 820, y: 650, x2: 1060, y2: 680},{t: 'wheel', x: 190, y: 100, w: 80}] },
     { id: 'fast', rule: {kind: 'fast', sec: 2}, solution: [{t: 'cactus', x: 500, y: 600, a: 270},{t: 'belt', x: 820, y: 650, x2: 1060, y2: 680}] },

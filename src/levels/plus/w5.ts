@@ -11,12 +11,13 @@ export const PLUS_W5_LEVELS: LevelData[] = [
     id: 'w5-6', world: 5,
     title: { es: 'La campana del péndulo', en: 'The pendulum bell', pt: 'O sino do pêndulo', fr: 'La cloche du pendule', it: 'La campana del pendolo' },
     intro: {
-      es: '¡Que suene la campana de la feria, {n}! Si soltás la pelota sola, cae derecho. Con una soga podés atar dos cosas: arrastrá la soga hasta la pelota y después tocá la viga de arriba.',
-      en: 'Let’s ring the fair’s bell, {n}! If you let the ball go on its own, it falls straight down. A cord ties two things together: drag the cord onto the ball, then tap the beam above.',
-      pt: 'Vamos fazer o sino do parque tocar, {n}! Se você soltar a bola sozinha, ela cai reto. Com uma corda você pode amarrar duas coisas: arraste a corda até a bola e depois toque na viga lá de cima.',
-      fr: 'Fais sonner la cloche de la fête foraine, {n} ! Si tu lâches la balle toute seule, elle tombe tout droit. Avec une corde, tu peux attacher deux choses : fais glisser la corde jusqu’à la balle, puis touche la poutre du haut.',
-      it: 'Facciamo suonare la campana del luna park, {n}! Se lasci andare la palla da sola, cade dritta. Con una corda puoi legare due cose: trascina la corda fino alla palla e poi tocca la trave in alto.',
+      es: '¡Que suene la campana de la feria, {n}! Pieza nueva: el péndulo, una bola de acero colgada de una varilla. Clavalo en la viga y elegí desde qué costado arranca: al soltarse, se hamaca.',
+      en: 'Let’s ring the fair’s bell, {n}! New part: the pendulum, a steel ball hanging from a rod. Pin it to the beam and choose which side it starts from: when it lets go, it swings.',
+      pt: 'Vamos fazer o sino do parque tocar, {n}! Peça nova: o pêndulo, uma bola de aço pendurada numa vareta. Prenda ele na viga e escolha de que lado ele começa: quando soltar, ele balança.',
+      fr: 'Fais sonner la cloche de la fête foraine, {n} ! Nouvelle pièce : le pendule, une bille d’acier accrochée à une tige. Fixe-le à la poutre et choisis de quel côté il part : une fois lâché, il se balance.',
+      it: 'Facciamo suonare la campana del luna park, {n}! Pezzo nuovo: il pendolo, una biglia d’acciaio appesa a un’asta. Fissalo alla trave e scegli da che lato parte: quando si libera, oscilla.',
     },
+
     goals: [{ type: 'ringBell' }],
     parts: [
       { t: 'plank', x: 500, y: 140, w: 480, lock: true },
@@ -24,22 +25,23 @@ export const PLUS_W5_LEVELS: LevelData[] = [
       { t: 'bell', x: 610, y: 380, lock: true },
       S(230, 380), S(420, 440),
     ],
-    inventory: { ball: 1, cord: 1, balloon: 1, scissors: 1 },
+    inventory: { pendulum: 1, ball: 1, balloon: 1 },
     hint: {
-      es: 'Poné la pelota a la izquierda, lejos de la viga y a su misma altura. Atala con la soga a la viga: al caer va a hamacarse hasta la campana.',
-      en: 'Put the ball on the left, away from the beam and at the same height. Tie it to the beam with the cord: as it falls it will swing over to the bell.',
-      pt: 'Coloque a bola à esquerda, longe da viga e na mesma altura dela. Amarre a bola na viga com a corda: quando cair, ela vai balançar até o sino.',
-      fr: 'Pose la balle à gauche, loin de la poutre et à la même hauteur. Attache-la à la poutre avec la corde : en tombant, elle va se balancer jusqu’à la cloche.',
-      it: 'Metti la palla a sinistra, lontano dalla trave e alla sua stessa altezza. Legala alla trave con la corda: cadendo, oscillerà fino alla campana.',
+      es: 'Clavá el péndulo debajo de la viga, a la izquierda de la campana, y giralo para que la bola arranque bien levantada hacia la izquierda. Si no llega, alargá la varilla.',
+      en: 'Pin the pendulum under the beam, to the left of the bell, and turn it so the ball starts raised well up to the left. If it doesn’t reach, make the rod longer.',
+      pt: 'Prenda o pêndulo embaixo da viga, à esquerda do sino, e gire para a bola começar bem levantada para a esquerda. Se não chegar, aumente a vareta.',
+      fr: 'Fixe le pendule sous la poutre, à gauche de la cloche, et tourne-le pour que la bille parte bien levée vers la gauche. Si elle n’arrive pas, allonge la tige.',
+      it: 'Fissa il pendolo sotto la trave, a sinistra della campana, e giralo perché la biglia parta ben sollevata verso sinistra. Se non arriva, allunga l’asta.',
     },
+
     concept: {
       title: { es: 'El péndulo', en: 'The pendulum', pt: 'O pêndulo', fr: 'Le pendule', it: 'Il pendolo' },
       text: {
-        es: 'La soga no deja que la pelota caiga derecho: la obliga a moverse en un arco. Al bajar, la altura se convierte en velocidad, y abajo de todo va más rápido que nunca. ¡Por eso golpea fuerte la campana!',
-        en: 'The cord won’t let the ball fall straight down: it makes it move along an arc. As it drops, height turns into speed, and at the very bottom it is at its fastest. That’s why it hits the bell hard!',
-        pt: 'A corda não deixa a bola cair reto: obriga a bola a se mover num arco. Descendo, a altura vira velocidade, e lá embaixo ela está mais rápida do que nunca. Por isso bate forte no sino!',
-        fr: 'La corde empêche la balle de tomber tout droit : elle l’oblige à bouger en arc de cercle. En descendant, la hauteur se transforme en vitesse, et tout en bas elle va plus vite que jamais. C’est pour ça qu’elle frappe fort la cloche !',
-        it: 'La corda non lascia cadere la palla dritta: la obbliga a muoversi lungo un arco. Scendendo, l’altezza si trasforma in velocità, e in fondo va più veloce che mai. Per questo colpisce forte la campana!',
+        es: 'La varilla no deja que la bola caiga derecho: la obliga a moverse en un arco. Al bajar, la altura se convierte en velocidad, y abajo de todo va más rápido que nunca. ¡Por eso golpea fuerte la campana!',
+        en: 'The rod won’t let the ball fall straight down: it makes it move along an arc. As it drops, height turns into speed, and at the very bottom it is at its fastest. That’s why it hits the bell hard!',
+        pt: 'A vareta não deixa a bola cair reto: obriga a bola a se mover num arco. Descendo, a altura vira velocidade, e lá embaixo ela está mais rápida do que nunca. Por isso bate forte no sino!',
+        fr: 'La tige empêche la bille de tomber tout droit : elle l’oblige à bouger en arc de cercle. En descendant, la hauteur se transforme en vitesse, et tout en bas elle va plus vite que jamais. C’est pour ça qu’elle frappe fort la cloche !',
+        it: 'L’asta non lascia cadere la biglia dritta: la obbliga a muoversi lungo un arco. Scendendo, l’altezza si trasforma in velocità, e in fondo va più veloce che mai. Per questo colpisce forte la campana!',
       },
       home: {
         es: 'Atá una goma de borrar a un hilo, sostené la punta y soltá la goma desde un costado. ¿Dónde va más rápido? Probá con un hilo más corto.',
@@ -49,7 +51,7 @@ export const PLUS_W5_LEVELS: LevelData[] = [
         it: 'Lega una gomma per cancellare a un filo, tieni la punta e lascia andare la gomma da un lato. Dove va più veloce? Prova con un filo più corto.',
       },
     },
-    solution: [{ t: 'ball', x: 140, y: 170 }, { t: 'cord', x: 140, y: 170, x2: 420, y2: 147 }],
+    solution: [{ t: 'pendulum', x: 500, y: 180, w: 220, a: 60 }],
   },
   {
     id: 'w5-7', world: 5,

@@ -35,6 +35,24 @@ const lamp = (x: number): Placement => ({ t: 'lamp', x, y: 732 });
 
 export const PLAYGROUNDS: Playground[] = [
   {
+    level: 'w1-8', part: 'ice', icon: '🧊',
+    say: { es: 'Dos rampas igual de inclinadas: una de madera y una de hielo. En la madera la caja casi no se mueve; en el hielo, ¡se desliza! Probá también la alfombra, que frena todo.', en: 'Two ramps with the same slope: one wooden, one icy. On the wood the crate barely moves; on the ice, it slides! Try the rug too: it slows everything down.', pt: 'Duas rampas com a mesma inclinação: uma de madeira e uma de gelo. Na madeira a caixa quase não se mexe; no gelo, ela desliza! Teste também o tapete, que freia tudo.', fr: 'Deux rampes aussi penchées l’une que l’autre : une en bois et une en glace. Sur le bois, la caisse bouge à peine ; sur la glace, elle glisse ! Essaie aussi la moquette, qui freine tout.', it: 'Due rampe con la stessa pendenza: una di legno e una di ghiaccio. Sul legno la cassa quasi non si muove; sul ghiaccio, scivola! Prova anche il tappeto, che frena tutto.' },
+    tools: ['ice', 'mat', 'plank', 'crate', 'ball'],
+    setup: [{ t: 'plank', x: 340, y: 420, a: 15, w: 320 }, { t: 'crate', x: 300, y: 330 }, { t: 'ice', x: 820, y: 420, a: 15, w: 320 }, { t: 'crate', x: 780, y: 330 }],
+  },
+  {
+    level: 'w1-3', part: 'funnel', icon: '🔻',
+    say: { es: 'El embudo junta todo lo que cae en un solo chorrito, justo debajo del agujero. ¡Soltá cosas desde cualquier lado de la boca!', en: 'The funnel gathers everything that falls into one narrow stream, right under the hole. Drop things anywhere over its mouth!', pt: 'O funil junta tudo o que cai num fiozinho só, bem embaixo do buraco. Solte coisas de qualquer lado da boca dele!', fr: 'L’entonnoir rassemble tout ce qui tombe en un seul petit filet, juste sous le trou. Lâche des choses n’importe où au-dessus de son ouverture !', it: 'L’imbuto raccoglie tutto quello che cade in un solo filo stretto, proprio sotto il buco. Lascia cadere le cose da qualsiasi punto sopra la sua bocca!' },
+    tools: ['funnel', 'ball', 'steelball', 'crate', 'basket'],
+    setup: [{ t: 'funnel', x: 640, y: 460 }, { t: 'ball', x: 584, y: 200 }, { t: 'steelball', x: 696, y: 200 }, { t: 'basket', x: 640, y: 740 }],
+  },
+  {
+    level: 'w2-3', part: 'halfpipe', icon: '🛹',
+    say: { es: 'En la rampa curva la pelota baja, gana velocidad y sube del otro lado casi hasta la misma altura. ¡Probá soltarla desde más arriba!', en: 'On the curved ramp the ball goes down, speeds up and climbs the other side almost to the same height. Try dropping it from higher up!', pt: 'Na rampa curva a bola desce, ganha velocidade e sobe do outro lado quase até a mesma altura. Teste soltar de mais alto!', fr: 'Sur la rampe courbe, la balle descend, prend de la vitesse et remonte de l’autre côté presque à la même hauteur. Essaie de la lâcher de plus haut !', it: 'Sulla rampa curva la palla scende, prende velocità e risale dall’altra parte quasi alla stessa altezza. Prova a lasciarla cadere da più in alto!' },
+    tools: ['halfpipe', 'ball', 'steelball', 'plank'],
+    setup: [{ t: 'halfpipe', x: 560, y: 640 }, { t: 'ball', x: 440, y: 300 }],
+  },
+  {
     level: 'w2-6', part: 'spring', icon: '🌀',
     say: { es: 'El resorte se aplasta y devuelve el golpe: cuanto más pesado lo que cae, más se aplasta. ¡Probá con la caja y con la bola!', en: 'The spring squashes and gives the bump back: the heavier what lands, the more it squashes. Try the crate and the steel ball!', pt: 'A mola se amassa e devolve o empurrão: quanto mais pesado o que cai, mais ela se amassa. Teste com a caixa e com a bola de aço!', fr: 'Le ressort s’écrase et renvoie le choc : plus ce qui tombe est lourd, plus il s’écrase. Essaie avec la caisse et avec la bille d’acier !', it: 'La molla si schiaccia e restituisce il colpo: più è pesante quello che cade, più si schiaccia. Prova con la cassa e con la biglia d’acciaio!' },
     tools: ['spring', 'ball', 'steelball', 'crate', 'plank'],
@@ -105,6 +123,12 @@ export const PLAYGROUNDS: Playground[] = [
     say: { es: 'El cohete empuja el aire para abajo y el aire lo empuja para arriba. Uno sale solo; el apagado espera un botón.', en: 'The rocket pushes gas down and the gas pushes it up. One goes by itself; the switched-off one waits for a button.', pt: 'O foguete empurra o gás para baixo e o gás empurra o foguete para cima. Um sai sozinho; o desligado espera um botão.', fr: 'La fusée pousse des gaz vers le bas, et les gaz la poussent vers le haut. L’une part toute seule ; celle qui est éteinte attend un bouton.', it: 'Il razzo spinge il gas verso il basso e il gas spinge il razzo verso l’alto. Uno parte da solo; quello spento aspetta un pulsante.' },
     tools: ['rocket', 'button', 'ball', 'plank'],
     setup: [{ t: 'rocket', x: 300, y: 740 }, { t: 'rocket', x: 760, y: 740, off: true }, { t: 'button', x: 920, y: 758 }, { t: 'ball', x: 920, y: 520 }],
+  },
+  {
+    level: 'w5-6', part: 'pendulum', icon: '🕰️',
+    say: { es: 'El péndulo se hamaca de un lado al otro, siempre al mismo ritmo. Abajo de todo va más rápido: ¡ahí golpea más fuerte! Probá alargar la varilla.', en: 'The pendulum swings from side to side, always at the same pace. At the very bottom it is fastest: that is where it hits hardest! Try a longer rod.', pt: 'O pêndulo balança de um lado para o outro, sempre no mesmo ritmo. Lá embaixo ele vai mais rápido: é ali que bate mais forte! Teste aumentar a vareta.', fr: 'Le pendule se balance d’un côté à l’autre, toujours au même rythme. Tout en bas, il va le plus vite : c’est là qu’il frappe le plus fort ! Essaie une tige plus longue.', it: 'Il pendolo oscilla da una parte all’altra, sempre allo stesso ritmo. In fondo va più veloce: è lì che colpisce più forte! Prova ad allungare l’asta.' },
+    tools: ['pendulum', 'ball', 'plank', 'bell'],
+    setup: [{ t: 'pendulum', x: 640, y: 160, w: 220, a: 60 }, { t: 'plank', x: 840, y: 421, w: 240 }, { t: 'ball', x: 724, y: 390 }],
   },
   {
     level: 'w5-8', part: 'hamster', icon: '🐹',
