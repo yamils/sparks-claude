@@ -2,16 +2,6 @@
   "_doc": "What's new, per update (newest first). The game shows the newest release once to returning players (src/ui/whatsNew.ts) and scripts/store-listing.py takes the store's 'what's new' text from here: `store` when set, otherwise the item titles. Up to 3 items are shown per profile; `who` limits an item to kids or adults. `try` opens the novelty (see tryNews in src/ui/screens.ts): story | space | sandbox | engineer.",
   "releases": [
     {
-      "id": "2026-12-07",
-      "items": [
-        {
-          "id": "parts5", "icon": "🧊", "try": "sandbox",
-          "title": { "es": "Cinco piezas nuevas", "en": "Five new parts", "pt": "Cinco peças novas", "fr": "Cinq nouvelles pièces", "it": "Cinque pezzi nuovi" },
-          "text": { "es": "Hielo, alfombra, rampa curva, embudo y péndulo. Cuatro niveles se rediseñaron para usarlas, y cada una tiene su taller para probarla antes.", "en": "Ice, rug, curved ramp, funnel and pendulum. Four levels were redesigned to use them, and each one has its own workshop to try it first.", "pt": "Gelo, tapete, rampa curva, funil e pêndulo. Quatro fases foram redesenhadas para usar essas peças, e cada uma tem sua oficina para testar antes.", "fr": "Glace, moquette, rampe courbe, entonnoir et pendule. Quatre niveaux ont été repensés pour les utiliser, et chacune a son atelier pour l’essayer avant.", "it": "Ghiaccio, tappeto, rampa curva, imbuto e pendolo. Quattro livelli sono stati ridisegnati per usarli, e ognuno ha il suo laboratorio per provarlo prima." }
-        }
-      ]
-    },
-    {
       "id": "2026-12-05",
       "store": {
         "es": "Primera versión de El Taller de Yamil: 113 niveles (80 en 10 mundos, 20 relámpago, 10 grandes finales y 3 de fiestas, del 1/12 al 6/1), historia narrada, cuaderno de experimentos para hacer en casa y desafío de la semana. Además: modo de a dos, creador de niveles, clip vertical del momento clave, «Seguí armando» para retomar tu invento, vibración distinta para cada material y 5 idiomas. Gratis, sin anuncios y sin compras.",
@@ -25,6 +15,11 @@
           "id": "engineer", "icon": "🛠️", "who": "adult", "try": "engineer",
           "title": { "es": "Modo ingeniero", "en": "Engineer mode", "pt": "Modo engenheiro", "fr": "Mode ingénieur", "it": "Modalità ingegnere" },
           "text": { "es": "El mismo nivel con piezas de la máquina desarmadas: las armás vos también. Está en la ficha de cada nivel.", "en": "The same level with parts of the machine taken apart: you build them too. It’s on every level’s card.", "pt": "A mesma fase com peças da máquina desmontadas: você monta elas também. Está na ficha de cada fase.", "fr": "Le même niveau, avec des pièces de la machine démontées : à toi de les monter aussi. C’est sur la fiche de chaque niveau.", "it": "Lo stesso livello con alcuni pezzi della macchina smontati: li monti anche tu. Lo trovi nella scheda di ogni livello." }
+        },
+        {
+          "id": "parts5", "icon": "🧊", "try": "sandbox",
+          "title": { "es": "Cinco piezas nuevas", "en": "Five new parts", "pt": "Cinco peças novas", "fr": "Cinq nouvelles pièces", "it": "Cinque pezzi nuovi" },
+          "text": { "es": "Hielo, alfombra, rampa curva, embudo y péndulo. Cuatro niveles se rediseñaron para usarlas, y cada una tiene su taller para probarla antes.", "en": "Ice, rug, curved ramp, funnel and pendulum. Four levels were redesigned to use them, and each one has its own workshop to try it first.", "pt": "Gelo, tapete, rampa curva, funil e pêndulo. Quatro fases foram redesenhadas para usar essas peças, e cada uma tem sua oficina para testar antes.", "fr": "Glace, moquette, rampe courbe, entonnoir et pendule. Quatre niveaux ont été repensés pour les utiliser, et chacune a son atelier pour l’essayer avant.", "it": "Ghiaccio, tappeto, rampa curva, imbuto e pendolo. Quattro livelli sono stati ridisegnati per usarli, e ognuno ha il suo laboratorio per provarlo prima." }
         },
         {
           "id": "story", "icon": "📖", "try": "story",

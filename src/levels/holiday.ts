@@ -9,18 +9,18 @@ const TEXT: Record<string, { title: LStr; intro: LStr; hint: LStr }> = {
   x1: {
     title: { es: 'Regalos a tiempo', en: 'Presents on time', pt: 'Presentes na hora', fr: 'Cadeaux à l’heure', it: 'Regali in tempo' },
     intro: {
-      es: '¡Se viene la Nochebuena, {n}! Hay que llevar el regalo a su lugar y hacer sonar la campana. ¿Lo armamos?',
-      en: 'Christmas Eve is coming, {n}! The present has to get to its spot and the bell has to ring. Shall we build it?',
-      pt: 'A véspera de Natal está chegando, {n}! O presente tem que chegar ao seu lugar e o sino tem que tocar. Vamos montar?',
-      fr: 'Le réveillon arrive, {n} ! Le cadeau doit arriver à sa place et la cloche doit sonner. On le construit ?',
-      it: 'Arriva la vigilia di Natale, {n}! Il regalo deve arrivare al suo posto e la campana deve suonare. Lo costruiamo?',
+      es: '¡Se viene la Nochebuena, {n}! El regalo tiene que deslizarse hasta su lugar y la pelota, quedarse quieta arriba del estante. ¿Lo armamos?',
+      en: 'Christmas Eve is coming, {n}! The present has to slide to its spot and the ball has to stay still on top of the shelf. Shall we build it?',
+      pt: 'A véspera de Natal está chegando, {n}! O presente tem que deslizar até o seu lugar e a bola tem que ficar parada em cima da prateleira. Vamos montar?',
+      fr: 'Le réveillon arrive, {n} ! Le cadeau doit glisser jusqu’à sa place et la balle doit rester immobile sur l’étagère. On le construit ?',
+      it: 'Arriva la vigilia di Natale, {n}! Il regalo deve scivolare fino al suo posto e la palla deve restare ferma sopra la mensola. Lo costruiamo?',
     },
     hint: {
-      es: 'Mirá por dónde baja el regalo y poné la pieza para que siga hasta la zona de la estrella.',
-      en: 'Watch where the present goes down and place the part so it carries on to the star zone.',
-      pt: 'Veja por onde o presente desce e coloque a peça para ele seguir até a zona da estrela.',
-      fr: 'Regarde par où descend le cadeau et place la pièce pour qu’il continue jusqu’à la zone de l’étoile.',
-      it: 'Guarda da dove scende il regalo e metti il pezzo perché arrivi fino alla zona della stella.',
+      es: 'Mirá por dónde baja el regalo y poné las piezas para que siga hasta la zona de la estrella.',
+      en: 'Watch where the present goes down and place the parts so it carries on to the star zone.',
+      pt: 'Veja por onde o presente desce e coloque as peças para ele seguir até a zona da estrela.',
+      fr: 'Regarde par où descend le cadeau et place les pièces pour qu’il continue jusqu’à la zone de l’étoile.',
+      it: 'Guarda da dove scende il regalo e metti i pezzi perché arrivi fino alla zona della stella.',
     },
   },
   x2: {
