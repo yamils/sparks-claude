@@ -56,7 +56,7 @@ export const LEVEL_ROWS: [string, number, string, string, string, string, string
   ["w7-6", 7, "Rebotes en Marte", "Bounces on Mars", "Quiques em Marte", "Rebonds sur Mars", "Rimbalzi su Marte"],
   ["w7-7", 7, "El despertador de Rulo", "Rulo’s alarm clock", "O despertador do Rulo", "Le réveil de Rulo", "La sveglia di Rulo"],
   ["w7-3", 7, "La caja eléctrica", "The electric crate", "A caixa elétrica", "La caisse électrique", "La cassa elettrica"],
-  ["w7-2", 7, "Cada cual a su canasta", "Each ball to its basket", "Cada uma na sua cesta", "Chacune son panier", "Ognuna nel suo cesto"],
+  ["w7-2", 7, "Cada cual a su canasta", "Each to its basket", "Cada uma na sua cesta", "Chacune son panier", "Ognuna nel suo cesto"],
   ["w8-1", 8, "Luces de la mina", "Mine lights", "Luzes da mina", "Lumières de la mine", "Luci della miniera"],
   ["w8-3", 8, "El péndulo del túnel", "The tunnel swing", "O pêndulo do túnel", "Le pendule du tunnel", "Il pendolo del tunnel"],
   ["w8-4", 8, "La catapulta de la galería", "The gallery catapult", "A catapulta da galeria", "La catapulte de la galerie", "La catapulta della galleria"],

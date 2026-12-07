@@ -153,8 +153,7 @@ const EXTRA: Record<string, Challenge[]> = {
     { id: 'fast', rule: {kind: 'fast', sec: 2}, solution: [{t: 'mirror', x: 430, y: 170, a: 315},{t: 'mirror', x: 410, y: 80, a: 315},{t: 'gear', x: 630, y: 430, w: 60},{t: 'plank', x: 450, y: 330, a: 15, w: 200}] },
   ],
   'w7-1': [
-    { id: 'earth', rule: {kind: 'gravity', g: 1}, solution: [{t: 'trampoline', x: 130, y: 290, a: 60}] },
-    { id: 'fast', rule: {kind: 'fast', sec: 8}, solution: [{t: 'trampoline', x: 90, y: 320, a: 45},{t: 'plank', x: 760, y: 590, a: 0, w: 200},{t: 'fan', x: 620, y: 220, a: 0},{t: 'plank', x: 270, y: 170, a: 180, w: 200}] },
+    { id: 'earth', rule: {kind: 'gravity', g: 1}, solution: [{t: 'trampoline', x: 130, y: 290, a: 60},{t: 'rocket', x: 780, y: 500, a: 15}] },
   ],
   'w7-8': [
     { id: 'no-spring', rule: {kind: 'without', part: 'spring'}, solution: [{t: 'magnet', x: 750, y: 370, a: 180, f: false},{t: 'trampoline', x: 860, y: 370, a: 150}] },
@@ -169,9 +168,8 @@ const EXTRA: Record<string, Challenge[]> = {
 
 
   'w7-2': [
-    { id: 'no-magnet', rule: {kind: 'without', part: 'magnet'}, solution: [{t: 'plank', x: 390, y: 400, a: 15, w: 240},{t: 'trampoline', x: 970, y: 320, a: 330},{t: 'fan', x: 220, y: 480, a: 180, f: true}] },
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'plank', x: 320, y: 410, a: 15, w: 240},{t: 'magnet', x: 690, y: 490, a: 180, f: false},{t: 'trampoline', x: 980, y: 360, a: 285},{t: 'plank', x: 320, y: 540, a: 195, w: 200}] },
-    { id: 'budget', rule: {kind: 'budget', max: 2}, solution: [{t: 'plank', x: 400, y: 420, a: 15, w: 240},{t: 'trampoline', x: 970, y: 300, a: 330}] },
+    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'plank', x: 370, y: 400, a: 15, w: 240},{t: 'fan', x: 1200, y: 300, a: 0, f: true}] },
+    { id: 'budget', rule: {kind: 'budget', max: 2}, solution: [{t: 'plank', x: 370, y: 400, a: 15, w: 240},{t: 'fan', x: 1140, y: 340, a: 0, f: true}] },
   ],
   'w8-3': [
     { id: 'no-plank', rule: {kind: 'without', part: 'plank'}, solution: [{t: 'scissors', x: 300, y: 270, a: 90},{t: 'trampoline', x: 480, y: 470, a: 45}] },
