@@ -52,6 +52,8 @@ export default defineConfig({
     // sharing: challenge links that another family opens on the web
     { name: 'share', testMatch: /share\.spec\.ts/, use: { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } },
     // touching the board: two-finger gestures on a part, red (misplaced) parts
+    // the end-user review tour (.claude/skills/revision-usuarios): only with REVISION=1
+    ...(process.env.REVISION ? [{ name: 'revision', testMatch: /revision\.spec\.ts/, use: { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } }] : []),
     // recording videos: offered only where the device can (canvas.captureStream + MediaRecorder)
     { name: 'video', testMatch: /video\.spec\.ts/, use: { viewport: { width: 844, height: 390 } } },
     { name: 'touch', testMatch: /touch\.spec\.ts/, use: { viewport: { width: 844, height: 390 }, hasTouch: true } },
