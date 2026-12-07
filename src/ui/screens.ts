@@ -41,7 +41,7 @@ import { confirmBox, focusForKeys, h, icon, modal, toast } from './dom';
 import { fitPanel, pager } from './fit';
 import { isOtherWay } from '../core/creative';
 import { buildChallenge, challengeCheck, challengeDraftKey, challengeKey, challengeLevel, winTime, type Challenge, type ChallengeFail } from '../core/challenge';
-import { editorModule, gameModule, loading, notebookModule, settingsModule, storyModule } from './lazy';
+import { editorModule, gameModule, loading, notebookModule, settingsModule, shopModule, storyModule } from './lazy';
 import type { NotebookTab } from './notebook';
 
 const app = () => document.getElementById('app')!;
@@ -114,8 +114,10 @@ const showScenes = (ids: string[], onDone: () => void) => { void loading(storyMo
 /** where a reward or a tile leads: a notebook tab (experiments, badges), the shop or the story (their own screens) */
 type NotebookDest = NotebookTab | 'shop' | 'story';
 const openNotebookModule = (dest: NotebookDest | undefined, mountHere: (el: HTMLElement) => void, back: () => void) =>
-  void loading(Promise.all([notebookModule(), loadLevels()])).then(([m]) =>
-    dest === 'shop' ? m.shopScreen(mountHere, back) : dest === 'story' ? m.storyScreen(mountHere, back) : m.notebookScreen(mountHere, back, dest));
+  dest === 'shop'
+    ? void loading(shopModule()).then((m) => m.shopScreen(mountHere, back))
+    : void loading(Promise.all([notebookModule(), loadLevels()])).then(([m]) =>
+      dest === 'story' ? m.storyScreen(mountHere, back) : m.notebookScreen(mountHere, back, dest));
 const notebookScreen = (back: () => void, tab?: NotebookDest) => openNotebookModule(tab, mount, back);
 export const settingsModal = (tab = 0) => { void loading(settingsModule()).then((m) => m.settingsModal(tab)); };
 const familiesModal = () => { void loading(settingsModule()).then((m) => m.familiesModal()); };

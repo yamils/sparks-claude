@@ -8,6 +8,7 @@ import { h, toast } from './dom';
  */
 export const gameModule = () => import('../game');
 export const notebookModule = () => import('./notebook');
+export const shopModule = () => import('./shopScreen');
 export const storyModule = () => import('./story');
 export const settingsModule = () => import('./settings');
 export const editorModule = () => import('./editor');

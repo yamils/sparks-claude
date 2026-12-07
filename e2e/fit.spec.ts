@@ -556,6 +556,9 @@ test.describe('notebook', () => {
   test('shop: its own screen from the title', async ({ page }) => {
     await toShop(page);
     await expect(page.locator('.screen.shop-screen .tabs')).toHaveCount(0);
+    // not a page of the notebook: no notebook look, no notebook download
+    await expect(page.locator('.screen.notebook')).toHaveCount(0);
+    expect(await page.evaluate(() => performance.getEntriesByType('resource').some((r) => /\/notebook[-.][^/]*\.js/.test(r.name)))).toBe(false);
     await expectFits(page, 'shop');
   });
 

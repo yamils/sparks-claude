@@ -1529,7 +1529,7 @@ svg.chispa { overflow: visible; }
 @keyframes wlspark { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(.5); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-90px) scale(1.2); } }
 @keyframes wunlock { 0%, 55% { box-shadow: 0 0 0 0 rgba(255, 214, 10, 0); } 70% { box-shadow: 0 0 0 10px rgba(255, 214, 10, .55); transform: scale(1.04); } 100% { box-shadow: 0 0 0 22px rgba(255, 214, 10, 0); transform: none; } }
 
-/* ---------------------------------------------------------------- Chispa tries on a new hat or colour (notebook.ts tryOn) */
+/* ---------------------------------------------------------------- Chispa tries on a new hat or colour (shopScreen.ts tryOn) */
 .tryon { position: fixed; inset: 0; z-index: 140; display: grid; place-items: center; background: radial-gradient(circle, rgba(255, 248, 234, .92), rgba(45, 35, 71, .45) 70%); animation: fade .2s; cursor: pointer; }
 .tryon.out { opacity: 0; transition: opacity .3s; }
 .tryon > * { grid-area: 1 / 1; }
