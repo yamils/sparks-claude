@@ -171,20 +171,10 @@ const EXTRA: Record<string, Challenge[]> = {
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'plank', x: 370, y: 400, a: 15, w: 240},{t: 'fan', x: 1200, y: 300, a: 0, f: true}] },
     { id: 'budget', rule: {kind: 'budget', max: 2}, solution: [{t: 'plank', x: 370, y: 400, a: 15, w: 240},{t: 'fan', x: 1140, y: 340, a: 0, f: true}] },
   ],
-  'w8-3': [
-    { id: 'no-plank', rule: {kind: 'without', part: 'plank'}, solution: [{t: 'scissors', x: 300, y: 270, a: 90},{t: 'trampoline', x: 480, y: 470, a: 45}] },
-    { id: 'budget', rule: {kind: 'budget', max: 1}, solution: [{t: 'scissors', x: 380, y: 240, a: 0, f: false}] },
-  ],
   'w8-8': [
     { id: 'fast', rule: {kind: 'fast', sec: 4}, solution: [{t: 'bell', x: 510, y: 340},{t: 'belt', x: 870, y: 560, x2: 833, y2: 260},{t: 'ball', x: 540, y: 120},{t: 'plank', x: 680, y: 410, a: 15, w: 200}] },
   ],
 
-  'w8-4': [
-    { id: 'fast', rule: {kind: 'fast', sec: 6}, solution: [{t: 'scissors', x: 410, y: 90, a: 45, f: true},{t: 'plank', x: 1150, y: 410, a: 300, w: 280},{t: 'plank', x: 1030, y: 650, a: 270, w: 120},{t: 'fan', x: 370, y: 460, a: 135}] },
-  ],
-  'w8-6': [
-    { id: 'jupiter', rule: {kind: 'gravity', g: 2.5}, solution: [{t: 'ball', x: 450, y: 420},{t: 'belt', x: 250, y: 703, x2: 560, y2: 720},{t: 'cable', x: 582, y: 760, x2: 760, y2: 768},{t: 'cable', x: 760, y: 768, x2: 860, y2: 304},{t: 'magnet', x: 340, y: 340, a: 0, f: false},{t: 'fan', x: 990, y: 380, a: 135}] },
-  ],
   'w8-7': [
     { id: 'no-pipe', rule: {kind: 'without', part: 'pipe'}, solution: [{t: 'belt', x: 330, y: 200, x2: 520, y2: 730},{t: 'cable', x: 542, y: 770, x2: 616, y2: 160},{t: 'plank', x: 950, y: 290, a: 225, w: 280},{t: 'wheel', x: 660, y: 210, w: 50}] },
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'belt', x: 330, y: 200, x2: 560, y2: 720},{t: 'cable', x: 582, y: 760, x2: 616, y2: 160},{t: 'pipe', x: 730, y: 400, a: 345, w: 120},{t: 'pipe', x: 1000, y: 410, a: 330, w: 200},{t: 'plank', x: 750, y: 570, a: 135, w: 80}] },
