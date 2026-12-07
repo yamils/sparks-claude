@@ -40,7 +40,7 @@ export const feedbackUrl = (nextLevel = '') =>
   `mailto:${CONTACT}?subject=${encodeURIComponent(`${tx('fbSubject')} · ${__APP_VERSION__}`)}&body=${encodeURIComponent(feedbackBody(nextLevel))}`;
 
 export async function sendFeedback(nextLevel = '') {
-  if (!(await adultGate())) return;
+  if (!(await adultGate('mail'))) return;
   // a mailto link opens the mail app (in the Android app too: the web view hands it over)
   location.href = feedbackUrl(nextLevel);
 }

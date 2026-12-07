@@ -37,7 +37,7 @@ export function backupNudge() {
       h('button', { class: 'btn ghost', onclick: () => close() }, tx('nudgeLater')),
       h('button', { class: 'btn primary', onclick: async () => {
         close();
-        if (!(await adultGate())) return;
+        if (!(await adultGate('backup'))) return;
         try { (await import('./backup')).openBackup(); } catch { toast(T('backupSoon')); }
       } }, tx('nudgeSave'))));
   close = modal(box);

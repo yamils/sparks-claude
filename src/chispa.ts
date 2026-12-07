@@ -30,6 +30,14 @@ export const LINES = {
     fr: ['Presque{n,}. Regarde ce qui s’est passé et change une seule chose.', 'Les inventeurs se trompent tout le temps. On essaie quoi maintenant{n,} ?', 'Intéressant… ça n’a pas marché, mais on a appris quelque chose. On déplace une pièce ?', 'Essaie le ralenti pour bien voir ce qui se passe{n,}.'],
     it: ['Quasi{n,}. Guarda cosa è successo e cambia una cosa sola.', 'Gli inventori sbagliano un sacco di volte. Cosa proviamo adesso{n,}?', 'Interessante… non è andata, ma abbiamo imparato qualcosa. Spostiamo un pezzo?', 'Prova il rallentatore per vedere bene cosa succede{n,}.'],
   },
+  // the run failed and the player hadn't placed any part yet: the box of parts is where to start
+  noPart: {
+    es: ['¡Falta tu pieza{n,}! Arrastrá una de la caja al tablero 👈', '¡Primero poné una pieza{n,}! Agarrala de la caja 👈'],
+    en: ['Your part is missing{n,}! Drag one from the box onto the board 👈', 'Put a part in first{n,}! Grab it from the box 👈'],
+    pt: ['Falta a sua peça{n,}! Arraste uma da caixa para o tabuleiro 👈', 'Primeiro coloque uma peça{n,}! Pegue na caixa 👈'],
+    fr: ['Il manque ta pièce{n,} ! Fais-en glisser une de la boîte vers le plateau 👈', 'Pose d’abord une pièce{n,} ! Prends-la dans la boîte 👈'],
+    it: ['Manca il tuo pezzo{n,}! Trascinane uno dalla scatola al tavolo 👈', 'Prima metti un pezzo{n,}! Prendilo dalla scatola 👈'],
+  },
   // the run failed but something got really close to a goal (see core/learn.ts): where it passed, not the answer
   nearMiss: {
     es: ['¡Uy, estuvo cerquita! Pasó por acá 👀', '¡Casi, casi{n,}! Mirá por dónde pasó 👀', '¡Faltó un poquito nomás! Fijate por dónde pasó 👀', '¡Cerquísima{n,}! Un cambio chiquito y capaz que sale 👀'],

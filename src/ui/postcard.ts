@@ -242,7 +242,7 @@ export async function postcardModal(g: GameView, info: PostcardInfo, share?: { t
   } }, uic('share'), T('postcardShare'));
   // in the Android app the share sheet is also how the picture gets saved (Gallery, Files…)
   const saveBtn = native
-    ? h('button', { class: 'btn', onclick: async () => { if (!(await adultGate())) return; if (!(await shareImageNative(name, blob))) toast(T('postcardFail')); } }, uic('backup'), T('postcardSave'))
+    ? h('button', { class: 'btn', onclick: async () => { if (!(await adultGate('share'))) return; if (!(await shareImageNative(name, blob))) toast(T('postcardFail')); } }, uic('backup'), T('postcardSave'))
     : h('a', { class: 'btn', href: url, download: name }, uic('backup'), T('postcardSave'));
   const box = h('div', { class: 'panel postcard' },
     h('h3', { class: 'with-uic' }, uic('share'), T('postcardTitle')),

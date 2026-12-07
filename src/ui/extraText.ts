@@ -42,7 +42,7 @@ const X = {
   rate3: { es: '¡Me encantó!', en: 'I loved it!', pt: 'Adorei!', fr: 'J’ai adoré !', it: 'Mi è piaciuto un sacco!' },
   rate2: { es: 'Más o menos', en: 'It was OK', pt: 'Mais ou menos', fr: 'Moyen', it: 'Così così' },
   rate1: { es: 'No mucho', en: 'Not much', pt: 'Não muito', fr: 'Pas trop', it: 'Non molto' },
-  classSetting: { es: 'Modo aula', en: 'Classroom mode', pt: 'Modo sala de aula', fr: 'Mode classe', it: 'Modalità classe' },
+  classSetting: { es: 'Modo aula: ¿cuántos grupos?', en: 'Classroom mode: how many groups?', pt: 'Modo sala de aula: quantos grupos?', fr: 'Mode classe : combien de groupes ?', it: 'Modalità classe: quanti gruppi?' },
   classOff: { es: 'No', en: 'Off', pt: 'Não', fr: 'Non', it: 'No' },
   classGroups: { es: '{n} grupos', en: '{n} groups', pt: '{n} grupos', fr: '{n} groupes', it: '{n} gruppi' },
   classHelp: { es: 'Para proyectar en clase: todo más grande, sin recordatorios de pausa y con turnos por grupo.', en: 'For a class on a projector: everything bigger, no break reminders, and turns by group.', pt: 'Para projetar na aula: tudo maior, sem lembretes de pausa e com turnos por grupo.', fr: 'Pour projeter en classe : tout en plus grand, sans rappels de pause et avec des tours par groupe.', it: 'Per proiettare in classe: tutto più grande, senza promemoria delle pause e con turni a gruppi.' },

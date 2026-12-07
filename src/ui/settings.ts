@@ -204,6 +204,7 @@ const F = {
     fr: 'Mes enfants jouent à L’Atelier de Yamil : ils construisent des inventions et apprennent la physique en s’amusant. Sans publicité et sans collecte de données. Essayez-le !',
     it: 'I miei figli giocano alla Bottega di Yamil: costruiscono invenzioni e imparano la fisica giocando. Senza pubblicità e senza dati. Provatelo!',
   },
+  teachers: { es: 'Guía para docentes', en: 'Teachers’ guide (in Spanish)', pt: 'Guia para professores (em espanhol)', fr: 'Guide pour les enseignants (en espagnol)', it: 'Guida per insegnanti (in spagnolo)' },
   privacyLink: { es: 'Leer la política de privacidad completa', en: 'Read the full privacy policy', pt: 'Ler a política de privacidade completa', fr: 'Lire la politique de confidentialité complète', it: 'Leggi l’informativa sulla privacy completa' },
 };
 
@@ -252,6 +253,8 @@ export async function familiesModal(tab = 0, player = familyPlayer) {
           const { shareOut } = await import('./shareOut');
           void shareOut({ title: T('families'), text: L(F.recommendText), url: PUBLIC_URL });
         } }, uic('letter'), L(F.recommend))),
+      // for classrooms: the teachers' page (what each world teaches, a 40-minute class); it leaves the app
+      h('button', { class: 'btn small fam-teachers', onclick: () => void openExternal('./docentes.html') }, `🍎 ${L(F.teachers)}`),
     ]],
     [L(F.privacyTab), () => [
       h('p', {}, L(F.privacy1)),

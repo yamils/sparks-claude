@@ -10,7 +10,7 @@ import { tx } from './extraText';
  * uploaded anywhere by us. Without a share sheet the picture is saved and the text copied.
  */
 export async function shareOut(o: { title: string; text: string; url?: string; file?: File }): Promise<boolean> {
-  if (!(await adultGate())) return false;
+  if (!(await adultGate('share'))) return false;
   const text = o.url ? `${o.text} ${o.url}` : o.text;
   if (isNative()) {
     try {

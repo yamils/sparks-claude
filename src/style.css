@@ -1067,6 +1067,7 @@ body.a11y-cb .btn.danger { background: #d55e00; }
 .gate-head h3 { margin: 0; }
 .gate-lock { font-size: 28px; }
 .gate-why { color: var(--muted); font-weight: 700; margin: 6px 0; }
+.gate-for { font-weight: 800; margin: 2px 0 8px; }
 .gate-q { font-family: var(--font-display); font-size: 28px; font-weight: 800; margin: 6px 0 12px; }
 .gate-opts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 10px; }
 .gate-opt.btn.big { min-width: 0; font-size: 28px; }
@@ -1613,3 +1614,7 @@ h1.gname { margin: 0; line-height: inherit; letter-spacing: inherit; }
 .btn.rec-format:has(.rf-shape.moment) { grid-column: 1 / -1; }
 .rf-shape.moment { display: grid; place-items: center; font-size: 18px; line-height: 1; }
 @media (max-height: 520px) and (orientation: landscape) { .btn.rec-format { min-height: 64px; } }
+.tool.pulse { animation: hintpulse .9s ease-in-out 4; position: relative; z-index: 2; }
+/* the small ✕ buttons are drawn at 32 px but take a finger's 48 px (end-user review: kids and parents missed them) */
+.bubble .btn.tiny::after, .modal-x::after, .bk-x::after { content: ''; position: absolute; inset: -8px; border-radius: 50%; }
+.goals .goal.turn { background: #2ec4b6; color: #fff; font-weight: 900; }

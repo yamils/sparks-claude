@@ -47,6 +47,16 @@
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .lead { margin-top: 24px; }
   footer .flogo { display: block; height: 54px; width: auto; margin: 0 auto 10px; }
+  .facts { margin: -12px 0 20px; font-weight: 800; font-size: 17px; }
+  /* a phone on its side: what it is, for whom, that it's free, and the button, without scrolling */
+  @media (max-height: 500px) and (orientation: landscape) {
+    header { padding: 12px 0 18px; }
+    header img { max-height: 46vh; width: auto; }
+    .lead { margin: 10px 0 6px; font-size: 19px; }
+    .facts { margin: 0 0 10px; font-size: 15px; }
+    .btn { font-size: 18px; padding: 8px 24px; }
+    .soon { margin-top: 6px; font-size: 13px; }
+  }
   @media (max-width: 720px) { .row { grid-template-columns: 1fr; } .row.rev img { order: -1; } }
 </style>
 </head>
@@ -56,6 +66,7 @@
     <img src="presentacion/portada.webp" width="1024" height="500" alt="Chispa, un robot naranja, junto a un invento con rampa, engranajes y una campana">
     <h1 class="sr">El Taller de Yamil</h1>
     <p class="lead">Armá inventos locos y aprendé física de verdad.</p>
+    <p class="facts">Gratis · Sin anuncios · Sin datos personales · Desde 7 años</p>
     <a class="btn" href="./">▶ Jugar ahora</a>
     <span class="soon">Se juega en el navegador · Muy pronto en Google Play</span>
   </div>

@@ -42,8 +42,12 @@ export function modal(content: HTMLElement, opts: { onClose?: () => void; dismis
   // a visible way out: a ✕ in the corner of every dialog that can be dismissed
   // (tapping outside still works; dialogs that bring their own ✕ keep it)
   let close = () => {};
-  if (opts.dismissable !== false && !content.querySelector('.bk-x, .modal-x')) {
-    box.append(h('button', { class: 'btn icon tiny modal-x', 'aria-label': L(CLOSE), title: L(CLOSE), html: '✕', onclick: () => close() }));
+  const own = () => !!content.querySelector('.bk-x, .modal-x');
+  if (opts.dismissable !== false && !own()) {
+    const x = h('button', { class: 'btn icon tiny modal-x', 'aria-label': L(CLOSE), title: L(CLOSE), html: '✕', onclick: () => close() });
+    box.append(x);
+    // a dialog that draws its contents (and its own ✕) right after opening keeps only its own
+    new MutationObserver((_, mo) => { if (own()) { x.remove(); mo.disconnect(); } }).observe(content, { childList: true, subtree: true });
   }
   // every dialog shrinks to fit small screens instead of scrolling
   queueMicrotask(() => import('./fit').then((f) => f.fitPanel(box, { min: 0.45, margin: 8 })));

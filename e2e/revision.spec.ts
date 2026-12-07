@@ -130,7 +130,8 @@ test('kid, first level after the tutorial', async ({ page }) => {
     const skip = page.locator('.predict-skip');
     if (await skip.count()) await skip.click();
     await page.locator('.modal .win').waitFor({ timeout: 20000 });
-    await page.waitForTimeout(1500);
+    // after the stars have flown to the wallet (an animation that, caught halfway, looks like a broken star)
+    await page.waitForTimeout(4000);
     await shot(page, J, 'gano', 0, 'the win screen');
   });
 });

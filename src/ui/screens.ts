@@ -828,7 +828,7 @@ function optionsSheet() {
   if (canInstall()) items.push(item(uic('install'), T('installApp'), async () => { if (await install()) toast(`📲 ${T('installed')}`); }, 'install-btn'));
   // backup can share files out of the app and overwrite progress: grown-ups only
   items.push(item(uic('backup'), T('backup'), async () => {
-    if (!(await adultGate())) return;
+    if (!(await adultGate('backup'))) return;
     try { (await import('./backup')).openBackup(); } catch { toast(T('backupSoon')); }
   }));
   items.push(item(uic('family'), T('families'), () => familiesModal()));
@@ -1055,6 +1055,7 @@ async function startLevel(lv: LevelData, opts: { custom?: CustomLevel; onBack?: 
     // grown-ups can go straight to the harder version: the same machine with more of it to build
     engineer: engineer ? { name: challengeName(engineer), desc: challengeDesc(engineer), done: challengeDone(lv.id, engineer), onClick: () => void playChallenge(lv, engineer, { back }) } : undefined,
     turn: classGroup() && !opts.tutorial ? tx('classTurn', { n: classGroup() }) : undefined,
+    turnGroup: classGroup() && !opts.tutorial ? classGroup() : undefined,
     coach: opts.tutorial ? TUTORIAL_STEPS : undefined,
     // the tutorial can always be skipped (e.g. kids who already know how to play)
     headerExtra: opts.tutorial ? h('button', { class: 'btn small ghost skip-tut', onclick: async () => {

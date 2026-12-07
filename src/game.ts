@@ -72,6 +72,8 @@ export interface GameOptions {
   skipLine?: string;
   /** classroom mode: whose turn it is ("Le toca al grupo 2"), shown on the briefing */
   turn?: string;
+  /** classroom mode: the group whose turn it is, kept on the board too (projected, the briefing is gone) */
+  turnGroup?: number;
   /** "Modo ingeniero" offered on the briefing (grown-ups): the same level with more of the machine to build */
   engineer?: { name: string; desc: string; done: boolean; onClick: () => void };
 }
@@ -798,6 +800,8 @@ export class GameView {
     const clues = this.o.challenge ? undefined : CLUES[this.o.level.id];
     if (!clues) return this.legacyHint();
     if (this.clueEl) { this.closeClues(); return; }
+    // one card at a time: Chispa's last bubble makes way for her clues
+    this.bubble.classList.add('hidden');
     if (this.clueStep === 0) { this.clueStep = 1; speak(personalize(L(clues[0]))); }
     this.renderClues();
   }
@@ -907,6 +911,7 @@ export class GameView {
     const goals = this.o.level.goals;
     this.goalsEl.classList.toggle('many', goals.length >= 3);
     const status = this.sim && this.running ? this.sim.goalStatus() : goals.map(() => false);
+    if (this.o.turnGroup) this.goalsEl.append(h('span', { class: 'goal turn', title: this.o.turn, 'aria-label': this.o.turn }, `👥 ${this.o.turnGroup}`));
     if (goals.length === 0) this.goalsEl.append(h('span', { class: 'goal' }, this.o.tools?.length ? `🧪 ${T('pgTitle')}` : T('gFree')));
     goals.forEach((g, i) => {
       // water goals show how much has been caught so far
@@ -1510,6 +1515,15 @@ export class GameView {
         // the adaptive help comes first: no "¡casi!" on top of it
         setTimeout(() => { if (!this.running) this.ghostHelp(); }, 1200);
         this.say(T('autoGhost'), 5000);
+        return;
+      }
+      // nothing placed yet: the advice is the box of parts, which wiggles (not "watch it in slow motion")
+      const firstTool = this.o.mode === 'puzzle' && !this.mine.length ? this.toolbox.querySelector<HTMLElement>('.tool:not(.used)') : null;
+      if (firstTool && !met.some(Boolean)) {
+        this.say(chispa('noPart'), 6000, false, 'oops');
+        audio.react('oops');
+        firstTool.classList.remove('pulse'); void firstTool.offsetWidth; firstTool.classList.add('pulse');
+        firstTool.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
         return;
       }
       // "¡Casi!": where the run passed closest to a goal (not the answer, just where it went)
