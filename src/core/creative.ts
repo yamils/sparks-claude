@@ -14,7 +14,7 @@ export const OTHER_DIST = 120;
 export const OTHER_ANGLE = 40;
 
 /** parts that look and work the same turned half a turn (a plank at 10° is a plank at 190°) */
-const HALF_TURN = new Set(['plank', 'wall', 'trampoline', 'seesaw', 'mirror', 'lens']);
+const HALF_TURN = new Set(['plank', 'wall', 'trampoline', 'seesaw', 'mirror', 'lens', 'ice', 'mat']);
 
 /** where a placement is: links (belt, cord, cable) by the middle of their two ends */
 const where = (p: Placement) => (p.x2 !== undefined && p.y2 !== undefined ? { x: (p.x + p.x2) / 2, y: (p.y + p.y2) / 2 } : { x: p.x, y: p.y });

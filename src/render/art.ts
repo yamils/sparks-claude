@@ -3,6 +3,7 @@ import type { PartInstance } from '../core/simulation';
 import { DEG, WATER_DROPS } from '../core/simulation';
 import { beltPath, cableCurve } from '../core/links';
 import type { Placement } from '../core/types';
+import { FUNNEL, HALFPIPE, PENDULUM } from '../core/catalog';
 import { drawBird, drawBone, drawHamster, drawPuppy } from './characters';
 export { chispaLook, chispaSVG } from './characters';
 
@@ -864,6 +865,11 @@ export function drawPart(c: C, p: Placement, pose: Pose, t: number, inst?: PartI
     case 'zone': drawZone(c, p, t, inst); break;
     case 'spring': drawSpring(c, inst); break;
     case 'lens': drawLens(c); break;
+    case 'ice': drawIce(c, p.w ?? 200); break;
+    case 'mat': drawMat(c, p.w ?? 160, inst); break;
+    case 'halfpipe': drawHalfpipe(c); break;
+    case 'funnel': drawFunnel(c); break;
+    case 'pendulum': drawPendulum(c, 0, 0, 0, p.w ?? 180); break;
     case 'puppy': drawPuppy(c, p, t, inst); break;
     case 'bone': drawBone(c); break;
     case 'hamster': drawHamster(c, p, pose.angle, t, inst); break;
@@ -1660,5 +1666,124 @@ function drawLens(c: C) {
   });
   fillStroke(c, g, 2);
   shine(c, -2, -16, 1.5, 9, 0.9);
+}
+/** Ice: a pale-blue slab, glassy, with a couple of cracks and a long shine. */
+function drawIce(c: C, w: number) {
+  const s = box(-w / 2, -9, w, 18, 6);
+  const g = cached(c, `ice${w}`, () => {
+    const gr = c.createLinearGradient(0, -9, 0, 9);
+    gr.addColorStop(0, '#e8f8ff'); gr.addColorStop(0.55, '#a8dcf5'); gr.addColorStop(1, '#7cc4e8');
+    return gr;
+  });
+  fillS(c, s, g);
+  c.save(); clipS(c, s);
+  c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.4;
+  c.beginPath();
+  for (let x = -w / 2 + 26, k = 0; x < w / 2 - 20; x += 58 + (k % 2) * 17, k++) {
+    c.moveTo(x, -9); c.lineTo(x + 5, -2); c.lineTo(x + 1, 4); c.lineTo(x + 7, 9);
+  }
+  c.stroke();
+  c.restore();
+  shade(c, s, 3, 'rgba(45,90,140,.25)');
+  edge(c, s);
+  streak(c, -w / 2 + 8, -4, Math.min(-w / 2 + 8 + w * 0.55, w / 2 - 10), -4, 2.6, 0.95);
+}
+
+/** The rough rug: a woven strip with a zigzag pattern and fringes at both ends (they wiggle while something rubs it). */
+function drawMat(c: C, w: number, inst?: PartInstance) {
+  const rub = (inst?.s.rub ?? 0) > 0 ? 1 : 0;
+  c.strokeStyle = INK; c.lineWidth = 2;
+  c.beginPath();
+  for (const sx of [-1, 1]) for (let y = -6; y <= 6; y += 4) { const x = sx * (w / 2 - 6); c.moveTo(x, y); c.lineTo(x + sx * 7, y + (rub ? Math.sin(y + x) * 1.5 : 1)); }
+  c.stroke();
+  const s = box(-w / 2 + 6, -9, w - 12, 18, 3);
+  fillS(c, s, '#b5446e');
+  c.save(); clipS(c, s);
+  c.fillStyle = '#ffd166';
+  c.beginPath();
+  for (let x = -w / 2 + 6; x < w / 2; x += 16) { c.moveTo(x, 2); c.lineTo(x + 8, -4); c.lineTo(x + 16, 2); c.lineTo(x + 16, 5); c.lineTo(x + 8, -1); c.lineTo(x, 5); c.closePath(); }
+  c.fill();
+  // the rough weave: tiny dots all over
+  c.fillStyle = 'rgba(45,35,71,.28)';
+  for (let x = -w / 2 + 9; x < w / 2 - 6; x += 5) for (const y of [-6, 7]) c.fillRect(x + (y > 0 ? 2 : 0), y, 1.6, 1.6);
+  c.restore();
+  shade(c, s, 3);
+  edge(c, s, 2.5);
+}
+
+/** The curved half-pipe: a wooden U on two legs (the inner face is the curve balls roll on). */
+function drawHalfpipe(c: C) {
+  const { r, t: th, span, cy, h } = HALFPIPE;
+  const a0 = (90 - span) * DEG, a1 = (90 + span) * DEG;
+  for (const sx of [-1, 1]) {
+    const lx = sx * (r + th) * Math.sin(48 * DEG);
+    const ly = cy + (r + th) * Math.cos(48 * DEG) - 4;
+    solid(c, box(lx - 5, ly, 10, h / 2 - ly, 3), '#8e7dff', 2.5, 2);
+  }
+  solid(c, box(-r * 0.55, h / 2 - 7, r * 1.1, 7, 3), '#5b5f97', 2.5, 2);
+  const band: Shape = (k) => { k.arc(0, cy, r + th, a0, a1); k.arc(0, cy, r, a1, a0, true); k.closePath(); };
+  fillS(c, band, '#ecb878');
+  c.save(); clipS(c, band);
+  c.strokeStyle = 'rgba(140,80,30,.4)'; c.lineWidth = 1.5;
+  for (let d = -span + 12; d < span; d += 22) {
+    const q0 = { x: (r + 3) * Math.sin(d * DEG), y: cy + (r + 3) * Math.cos(d * DEG) };
+    const q1 = { x: (r + th - 3) * Math.sin(d * DEG), y: cy + (r + th - 3) * Math.cos(d * DEG) };
+    c.beginPath(); c.moveTo(q0.x, q0.y); c.lineTo(q1.x, q1.y); c.stroke();
+  }
+  c.restore();
+  shade(c, band, 4);
+  edge(c, band);
+  // the shiny riding surface
+  c.beginPath(); c.arc(0, cy, r + 2.5, (90 - span + 8) * DEG, (90 + span - 40) * DEG);
+  c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2.2; c.stroke();
+  // rims
+  for (const sx of [-1, 1]) {
+    const q = { x: (r + th / 2) * Math.sin(sx * span * DEG), y: cy + (r + th / 2) * Math.cos(span * DEG) };
+    solid(c, disc(q.x, q.y, 8), '#ef476f', 2.5, 2);
+  }
+}
+
+/** The funnel: a teal cone seen from the front, with its back face in shadow and a short spout. */
+function drawFunnel(c: C) {
+  const { topX, holeX, h, t: th, spout } = FUNNEL;
+  const y0 = -h / 2, y1 = h / 2 - spout, y2 = h / 2;
+  // the inside (back) of the cone
+  c.beginPath(); c.moveTo(-topX, y0 + 4); c.lineTo(topX, y0 + 4); c.lineTo(holeX, y1); c.lineTo(-holeX, y1); c.closePath();
+  c.fillStyle = 'rgba(45,35,71,.16)'; c.fill();
+  for (const sx of [-1, 1]) {
+    const wall = poly(sx * (topX + th / 2), y0, sx * (topX - th / 2), y0, sx * holeX, y1, sx * holeX, y2, sx * (holeX + th), y2, sx * (holeX + th), y1 + 2);
+    solid(c, wall, '#2ec4b6', 3, 3);
+    streak(c, sx * (topX - 6), y0 + 8, sx * (holeX + 10), y1 - 8, 2, 0.55);
+  }
+  // the rolled rim on top
+  solid(c, box(-topX - th / 2 - 2, y0 - 5, 2 * topX + th + 4, 9, 4.5), '#ffd166', 2.5, 2);
+  rivet(c, -topX + 2, y0 - 0.5, 2); rivet(c, topX - 2, y0 - 0.5, 2);
+}
+
+/** The pendulum: a brass nail plate, a rod and the steel weight at (bx, by). Coordinates in the current frame. */
+export function drawPendulum(c: C, ax: number, ay: number, bx: number, by: number) {
+  c.save();
+  c.lineCap = 'round';
+  c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by);
+  c.lineWidth = 8; c.strokeStyle = INK; c.stroke();
+  c.lineWidth = 4.5; c.strokeStyle = '#c9a227'; c.stroke();
+  c.lineWidth = 1.4; c.strokeStyle = 'rgba(255,255,255,.6)';
+  const ux = (bx - ax) / (Math.hypot(bx - ax, by - ay) || 1), uy = (by - ay) / (Math.hypot(bx - ax, by - ay) || 1);
+  c.beginPath(); c.moveTo(ax + ux * 14 - uy * 1.2, ay + uy * 14 + ux * 1.2); c.lineTo(bx - ux * 30 - uy * 1.2, by - uy * 30 + ux * 1.2); c.stroke();
+  // the nail plate
+  solid(c, box(ax - 14, ay - 10, 28, 20, 6), '#5b5f97', 2.5, 2);
+  screw(c, ax, ay, 5.5, '#ffd166');
+  // the weight
+  const r = PENDULUM.r;
+  const s = disc(bx, by, r);
+  fillS(c, s, '#d5dde8');
+  c.save(); clipS(c, s);
+  c.fillStyle = '#aab6c6'; c.beginPath(); c.ellipse(bx, by + 13, r + 6, 13, 0, 0, TAU); c.fill();
+  c.restore();
+  shade(c, s, 7, 'rgba(45,35,71,.3)');
+  edge(c, s);
+  solid(c, disc(bx, by, 6), '#c9a227', 2, 1.5);
+  shine(c, bx - 8, by - 9, 5, 3.4, 0.9);
+  c.restore();
 }
 export { partSkins } from './prefs';

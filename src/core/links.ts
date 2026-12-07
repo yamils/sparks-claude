@@ -47,6 +47,8 @@ export function linkEligible(kind: LinkKind, q: Placement) {
   if (isLink(q)) return false;
   if (kind === 'belt') return BELT_PARTS.has(q.t);
   if (kind === 'cable') return isElectric(q.t);
+  // the pendulum's weight swings on its own rod: a cord would only tangle it
+  if (q.t === 'pendulum') return false;
   return CATALOG[q.t].dynamic || !CORD_NO.has(q.t);
 }
 

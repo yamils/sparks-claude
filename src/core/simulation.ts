@@ -1,5 +1,5 @@
 import Matter from 'matter-js';
-import { CATALOG, labBounce, labWeight } from './catalog';
+import { CATALOG, FUNNEL, HALFPIPE, PENDULUM, halfpipePoint, labBounce, labWeight } from './catalog';
 import { CREATURES, Critters, HAMSTER, PUPPY, BIRD } from './creatures';
 import { POWERED_DEVICES, beltWheel, linkPoints, linkProblem, resolveLink, segDist } from './links';
 import type { Goal, PartType, Placement } from './types';
@@ -57,6 +57,8 @@ export const BELL_MIN = 3;
 export const SPRING = { k: 0.5, max: 30, stiffen: 4 };
 /** magnifier: distance from the lens to its focus, and how close to it things get warm */
 export const LENS = { focal: 150, spot: 46, popHeat: 36 };
+/** rough rug: the share of its speed something keeps each step while it touches the rug's top */
+export const MAT_BRAKE = 0.94;
 
 export interface PartInstance {
   id: number;
@@ -466,6 +468,59 @@ export class Simulation {
       case 'pin':
         inst.main = add(Bodies.rectangle(p.x, p.y, 20, 62, { density: 0.0012, friction: 0.35, frictionStatic: 0.6, restitution: 0.15, frictionAir: 0.004, angle: a, chamfer: { radius: [9, 9, 4, 4] } }), 'wood');
         break;
+      case 'ice':
+        // no friction at all: crates, pins and animals slide on it as if it were oiled
+        inst.main = add(Bodies.rectangle(p.x, p.y, p.w ?? 200, 18, { isStatic: true, angle: a, restitution: 0.05, chamfer: { radius: 6 } }), 'glass');
+        // (Matter gives every static body friction 1 when it makes it static: set it after)
+        inst.main.friction = 0; inst.main.frictionStatic = 0;
+        break;
+      case 'mat':
+        // a rough top: whatever rolls or slides on it is braked (see MAT_BRAKE in afterUpdate)
+        inst.main = add(Bodies.rectangle(p.x, p.y, p.w ?? 160, 18, { isStatic: true, angle: a, friction: 1, frictionStatic: 1, restitution: 0, chamfer: { radius: 4 } }), 'fur');
+        break;
+      case 'halfpipe': {
+        // the arc is built from short slabs whose inner faces follow the curve (one static compound body)
+        const n = 16, { span, t: th, r } = HALFPIPE;
+        const slabs: MBody[] = [];
+        for (let i = 0; i < n; i++) {
+          const d0 = -span + (2 * span * i) / n, d1 = -span + (2 * span * (i + 1)) / n, dm = (d0 + d1) / 2;
+          const c = halfpipePoint(dm, r + th / 2), w = W(c.x, c.y);
+          const len = 2 * (r + th) * Math.sin(((d1 - d0) / 2) * DEG) + 3;
+          slabs.push(Bodies.rectangle(w.x, w.y, len, th, { angle: a - dm * DEG }));
+        }
+        const body = Body.create({ parts: slabs, restitution: 0.02 });
+        Body.setStatic(body, true);
+        for (const b of body.parts) { b.friction = 0; b.frictionStatic = 0; }
+        inst.main = add(body, 'wood');
+        break;
+      }
+      case 'funnel': {
+        // two sloping walls that meet a hole wide enough for a crate
+        const { topX, holeX, h: fh, t: th, spout } = FUNNEL;
+        const walls: MBody[] = [];
+        for (const sx of [-1, 1]) {
+          const x0 = sx * topX, y0 = -fh / 2 + th / 2, x1 = sx * (holeX + th / 2), y1 = fh / 2 - spout;
+          const c = W((x0 + x1) / 2, (y0 + y1) / 2);
+          walls.push(Bodies.rectangle(c.x, c.y, Math.hypot(x1 - x0, y1 - y0) + th, th, { angle: a + Math.atan2(y1 - y0, x1 - x0), chamfer: { radius: th / 2 - 1 } }));
+          // the straight spout: what comes out falls straight down
+          const sp = W(sx * (holeX + th / 2), fh / 2 - spout / 2);
+          walls.push(Bodies.rectangle(sp.x, sp.y, th, spout + 4, { angle: a, chamfer: { radius: th / 2 - 1 } }));
+        }
+        const body = Body.create({ parts: walls, restitution: 0.05 });
+        Body.setStatic(body, true);
+        for (const b of body.parts) { b.friction = 0.05; b.frictionStatic = 0.05; }
+        inst.main = add(body, 'metal');
+        break;
+      }
+      case 'pendulum': {
+        // a steel weight on a rod that hangs from a nail: it starts where the part is turned to
+        const L = p.w ?? 180, bob = W(0, L);
+        const group = GROUP_SEQ.n--;
+        add(Bodies.circle(p.x, p.y, 7, { isStatic: true, collisionFilter: { group } }), 'metal', 'nail');
+        inst.main = add(Bodies.circle(bob.x, bob.y, PENDULUM.r, { density: 0.006, friction: 0, frictionStatic: 0, frictionAir: 0.0004, restitution: 0.3, collisionFilter: { group } }), 'steel');
+        Composite.add(this.engine.world, Constraint.create({ bodyA: inst.main, pointB: { x: p.x, y: p.y }, length: L, stiffness: 1, damping: 0 }));
+        break;
+      }
       case 'zone': {
         const w = p.w ?? 160;
         inst.main = add(Bodies.rectangle(p.x, p.y, w, Math.round(w * 0.7), { isStatic: true, isSensor: true, collisionFilter: { mask: 0 } }), 'metal', 'zone');
@@ -832,6 +887,38 @@ export class Simulation {
     }
   }
 
+  /**
+   * Matter builds balls as polygons, and a polygon rolling round a curve of slabs loses a lot of
+   * energy at every joint, so a ball would barely climb the other side. While a round body rolls
+   * on the half-pipe we keep its height + speed (its energy) as it was when it came in, minus a
+   * little friction each step: it climbs almost back to where it started, and settles in the end.
+   */
+  private keepPipeEnergy(inst: PartInstance, dyn: MBody[]) {
+    const k = this.gravity * this.engine.gravity.scale * (1000 / 60) ** 2;
+    const { r, span } = HALFPIPE;
+    const c = toWorld(inst.p, 0, HALFPIPE.cy);
+    const bottom = toWorld(inst.p, 0, HALFPIPE.cy + r).y;
+    for (const b of dyn) {
+      const rad = (b as any).circleRadius as number | undefined;
+      const mem = (b.plugin as any).pipe as { id: number; e: number; at: number } | undefined;
+      if (!rad) continue;
+      const dx = b.position.x - c.x, dy = b.position.y - c.y, d = Math.hypot(dx, dy);
+      const off = Math.abs(Math.atan2(dx, dy)) / DEG;
+      const on = dy > 0 && off <= span + 2 && Math.abs(d - (r - rad)) < 4;
+      if (!on) { if (mem?.id === inst.id && this.steps - mem.at > 12) delete (b.plugin as any).pipe; continue; }
+      const v = vel(b), sp = Math.hypot(v.x, v.y);
+      // energy measured from the bottom of the pipe (height is "up", so bottom - y)
+      const e = 0.5 * sp * sp + k * (bottom - b.position.y);
+      if (!mem || mem.id !== inst.id) { (b.plugin as any).pipe = { id: inst.id, e, at: this.steps }; continue; }
+      mem.at = this.steps;
+      mem.e *= 0.9995;
+      const want = 2 * (mem.e - k * (bottom - b.position.y));
+      if (want <= 0 || sp < 0.05 || e >= mem.e) continue;
+      const f = Math.sqrt(want) / sp;
+      Body.setVelocity(b, { x: v.x * f, y: v.y * f });
+    }
+  }
+
   private afterUpdate() {
     const dyn = this.dynamic.filter((b) => extraOf(b)?.inst.alive);
     for (const inst of this.parts) {
@@ -861,6 +948,32 @@ export class Simulation {
             if (bottom < top - 6 || bottom > top + 8 || b.position.y > top) continue;
             const vx = b.velocity.x + (target - b.velocity.x) * 0.12;
             Body.setVelocity(b, { x: vx, y: b.velocity.y });
+          }
+          break;
+        }
+        case 'halfpipe':
+          this.keepPipeEnergy(inst, dyn);
+          break;
+        case 'funnel': {
+          // a catcher: inside its mouth things stop bouncing around and slide down to the hole
+          for (const b of dyn) {
+            const l = toLocal(inst.p, b.position.x, b.position.y);
+            if (Math.abs(l.x) > FUNNEL.topX || l.y < -FUNNEL.h / 2 - 10 || l.y > FUNNEL.h / 2) continue;
+            const v = vel(b), inSpout = l.y > FUNNEL.h / 2 - FUNNEL.spout - 4;
+            Body.setVelocity(b, { x: v.x * (inSpout ? 0.5 : 0.9), y: v.y < 0 ? v.y * 0.7 : v.y });
+          }
+          break;
+        }
+        case 'mat': {
+          // rough: everything touching its top loses a share of its speed every step (rolling and sliding)
+          if (inst.s.rub) inst.s.rub--;
+          const zp = toWorld(inst.p, 0, -12);
+          const zone = Bodies.rectangle(zp.x, zp.y, (inst.p.w ?? 160) - 4, 12, { angle: (inst.p.a ?? 0) * DEG });
+          for (const b of new Set(Query.collides(zone, dyn).map((q) => (q.bodyA === zone ? q.bodyB : q.bodyA).parent))) {
+            const k = MAT_BRAKE;
+            Body.setVelocity(b, { x: b.velocity.x * k, y: b.velocity.y * (b.velocity.y < 0 ? k : 1) });
+            Body.setAngularVelocity(b, b.angularVelocity * k);
+            inst.s.rub = 10;
           }
           break;
         }

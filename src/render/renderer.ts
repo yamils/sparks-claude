@@ -3,7 +3,7 @@ import { BALL_LAB, CATALOG } from '../core/catalog';
 import { BOARD_H, BOARD_W, FLOOR_Y, Simulation, pipeOutlet, toWorld, type FxEvent, type PartInstance } from '../core/simulation';
 import type { Placement } from '../core/types';
 import { corners } from '../core/geometry';
-import { INK, bolt, deg, drawBelt, drawCable, drawCord, drawPart, drawSeesaw, drawTie, star } from './art';
+import { INK, bolt, deg, drawBelt, drawCable, drawCord, drawPart, drawPendulum, drawSeesaw, drawTie, star } from './art';
 import { POWERED_DEVICES, beltWheel, cableCurve, linkPoints, resolveLink } from '../core/links';
 import { mulberry } from './renderer.math';
 import { alpha, frameTile, mix, paintBackground, paintGround } from './backgrounds';
@@ -366,6 +366,7 @@ export class Renderer {
     const p = inst.p;
     if (CATALOG[p.t].link) return this.drawLink(inst, t);
     if (p.t === 'seesaw') return drawSeesaw(this.c, p, inst.main.angle, inst.main.position);
+    if (p.t === 'pendulum') return drawPendulum(this.c, p.x, p.y, inst.main.position.x, inst.main.position.y);
     if (p.t === 'gear' || p.t === 'motor' || p.t === 'wheel' || p.t === 'generator' || p.t === 'windmill' || p.t === 'hamster') return drawPart(this.c, p, { x: p.x, y: p.y, angle: inst.main.angle }, t, inst);
     if (inst.tie) {
       const tie = inst.tie;

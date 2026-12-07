@@ -25,6 +25,26 @@ export interface PartMeta {
 
 const M = (m: PartMeta) => m;
 
+/**
+ * The curved half-pipe: an arc of radius r (centre (0, cy) in the part's frame) from -span to
+ * +span degrees off straight down, `t` thick. Shared by the physics and the drawing.
+ */
+export const HALFPIPE = (() => {
+  const r = 160, span = 70, t = 14, h = 120;
+  const cy = h / 2 - t - r;
+  const s = Math.sin((span * Math.PI) / 180);
+  return { r, span, t, h, cy, outerX: Math.ceil((r + t) * s) + 2 };
+})();
+/** a point on the half-pipe's inner surface, `deg` degrees off straight down */
+export const halfpipePoint = (deg: number, r = HALFPIPE.r) => {
+  const a = (deg * Math.PI) / 180;
+  return { x: r * Math.sin(a), y: HALFPIPE.cy + r * Math.cos(a) };
+};
+/** The funnel: two sloping walls from the wide mouth (±topX at the top) to the hole (±holeX), `t` thick, then a straight spout. */
+export const FUNNEL = { topX: 80, holeX: 37, h: 104, t: 10, spout: 22 };
+/** The pendulum: a steel weight of radius r hanging from its nail on a rod (the placement's w). */
+export const PENDULUM = { r: 22 };
+
 export const CATALOG: Record<PartType, PartMeta> = {
   ball: M({
     type: 'ball', short: { es: 'Pelota', en: 'Ball', pt: 'Bola', fr: 'Balle', it: 'Palla' }, category: 'object', dynamic: true, rotStep: 0, flippable: false,
@@ -652,6 +672,70 @@ export const CATALOG: Record<PartType, PartMeta> = {
     },
     size: () => ({ w: 26, h: 96, oy: 8 }),
   }),
+  ice: M({
+    type: 'ice', short: { es: 'Hielo', en: 'Ice', pt: 'Gelo', fr: 'Glace', it: 'Ghiaccio' }, category: 'structure', dynamic: false, rotStep: 15, flippable: false,
+    resizable: { min: 80, max: 480, step: 40, def: 200 },
+    name: { es: 'Rampa de hielo', en: 'Ice ramp', pt: 'Rampa de gelo', fr: 'Rampe de glace', it: 'Rampa di ghiaccio' },
+    fact: {
+      es: 'El hielo casi no tiene rozamiento: lo que apoyás encima se desliza y no frena. ¡Por eso es tan difícil caminar en una pista de patinaje!',
+      en: 'Ice has almost no friction: whatever you put on it slides and doesn’t slow down. That’s why walking on an ice rink is so hard!',
+      pt: 'O gelo quase não tem atrito: o que você coloca em cima desliza e não freia. Por isso é tão difícil andar numa pista de patinação!',
+      fr: 'La glace n’a presque pas de frottement : ce que tu poses dessus glisse sans freiner. C’est pour ça qu’il est si difficile de marcher sur une patinoire !',
+      it: 'Il ghiaccio non ha quasi attrito: quello che ci appoggi sopra scivola e non frena. Per questo è così difficile camminare su una pista di pattinaggio!',
+    },
+    size: (p) => ({ w: p.w ?? 200, h: 18 }),
+  }),
+  mat: M({
+    type: 'mat', short: { es: 'Alfombra', en: 'Rug', pt: 'Tapete', fr: 'Moquette', it: 'Tappeto' }, category: 'structure', dynamic: false, rotStep: 15, flippable: false,
+    resizable: { min: 80, max: 400, step: 40, def: 160 },
+    name: { es: 'Alfombra rugosa', en: 'Rough rug', pt: 'Tapete áspero', fr: 'Moquette rugueuse', it: 'Tappeto ruvido' },
+    fact: {
+      es: 'La alfombra es rugosa: roza mucho con lo que pasa por encima y le saca velocidad. El rozamiento frena las cosas (y las calienta un poquito).',
+      en: 'The rug is rough: it rubs hard against whatever crosses it and takes its speed away. Friction slows things down (and warms them up a tiny bit).',
+      pt: 'O tapete é áspero: ele raspa muito no que passa por cima e tira a velocidade. O atrito freia as coisas (e as esquenta um pouquinho).',
+      fr: 'La moquette est rugueuse : elle frotte fort contre ce qui passe dessus et lui enlève sa vitesse. Le frottement freine les choses (et les réchauffe un tout petit peu).',
+      it: 'Il tappeto è ruvido: sfrega forte contro quello che ci passa sopra e gli toglie velocità. L’attrito frena le cose (e le scalda un pochino).',
+    },
+    size: (p) => ({ w: p.w ?? 160, h: 18 }),
+  }),
+  halfpipe: M({
+    type: 'halfpipe', short: { es: 'Curva', en: 'Half-pipe', pt: 'Curva', fr: 'Courbe', it: 'Curva' }, category: 'structure', dynamic: false, rotStep: 0, flippable: false,
+    name: { es: 'Rampa curva (en U)', en: 'Curved half-pipe', pt: 'Rampa curva (em U)', fr: 'Rampe courbe (en U)', it: 'Rampa curva (a U)' },
+    fact: {
+      es: 'Al bajar, la altura se convierte en velocidad; al subir del otro lado, la velocidad vuelve a ser altura. Por eso la pelota sube casi hasta donde la soltaste.',
+      en: 'Going down, height turns into speed; climbing the other side, speed turns back into height. That’s why the ball rises almost as high as where you let it go.',
+      pt: 'Descendo, a altura vira velocidade; subindo do outro lado, a velocidade volta a ser altura. Por isso a bola sobe quase até onde você soltou.',
+      fr: 'En descendant, la hauteur devient de la vitesse ; en remontant de l’autre côté, la vitesse redevient de la hauteur. C’est pour ça que la balle remonte presque aussi haut que là où tu l’as lâchée.',
+      it: 'Scendendo, l’altezza diventa velocità; risalendo dall’altra parte, la velocità torna altezza. Per questo la palla risale quasi fin dove l’hai lasciata.',
+    },
+    size: () => ({ w: 2 * HALFPIPE.outerX, h: HALFPIPE.h }),
+  }),
+  funnel: M({
+    type: 'funnel', short: { es: 'Embudo', en: 'Funnel', pt: 'Funil', fr: 'Entonnoir', it: 'Imbuto' }, category: 'structure', dynamic: false, rotStep: 0, flippable: false,
+    name: { es: 'Embudo', en: 'Funnel', pt: 'Funil', fr: 'Entonnoir', it: 'Imbuto' },
+    fact: {
+      es: 'Las paredes inclinadas guían todo lo que cae hacia el agujero del medio: no importa dónde caiga, sale siempre por el mismo lugar.',
+      en: 'The sloping sides guide everything that falls toward the hole in the middle: wherever it lands, it always comes out at the same spot.',
+      pt: 'As paredes inclinadas guiam tudo o que cai para o buraco do meio: não importa onde caia, sempre sai no mesmo lugar.',
+      fr: 'Les parois en pente guident tout ce qui tombe vers le trou du milieu : peu importe où ça tombe, ça sort toujours au même endroit.',
+      it: 'Le pareti inclinate guidano tutto quello che cade verso il buco in mezzo: non importa dove cada, esce sempre nello stesso punto.',
+    },
+    size: () => ({ w: 2 * FUNNEL.topX + 12, h: FUNNEL.h }),
+  }),
+  pendulum: M({
+    type: 'pendulum', short: { es: 'Péndulo', en: 'Pendulum', pt: 'Pêndulo', fr: 'Pendule', it: 'Pendolo' }, category: 'machine', dynamic: true, rotStep: 15, flippable: false,
+    resizable: { min: 100, max: 300, step: 40, def: 180 },
+    name: { es: 'Péndulo de acero', en: 'Steel pendulum', pt: 'Pêndulo de aço', fr: 'Pendule en acier', it: 'Pendolo d’acciaio' },
+    fact: {
+      es: 'Un péndulo va y viene siempre al mismo ritmo, aunque lo sueltes más alto o más bajo: por eso se usaba en los relojes. Abajo de todo va más rápido y golpea más fuerte.',
+      en: 'A pendulum swings back and forth at the same pace, whether you let it go high or low: that’s why clocks used them. At the very bottom it moves fastest and hits hardest.',
+      pt: 'Um pêndulo vai e volta sempre no mesmo ritmo, mesmo que você solte mais alto ou mais baixo: por isso era usado nos relógios. Lá embaixo ele vai mais rápido e bate mais forte.',
+      fr: 'Un pendule va et vient toujours au même rythme, que tu le lâches haut ou bas : c’est pour ça qu’on l’utilisait dans les horloges. Tout en bas, il va le plus vite et frappe le plus fort.',
+      it: 'Un pendolo va avanti e indietro sempre allo stesso ritmo, che lo lasci in alto o in basso: per questo si usava negli orologi. In fondo va più veloce e colpisce più forte.',
+    },
+    // the box hangs from the nail (x, y) down to the weight; turning it sets where the weight starts
+    size: (p) => ({ w: 2 * PENDULUM.r + 8, h: (p.w ?? 180) + PENDULUM.r + 18, oy: ((p.w ?? 180) + PENDULUM.r - 18) / 2 }),
+  }),
 };
 
 /**
@@ -682,7 +766,7 @@ export const labBounce = (p: Placement, def: number) => { const e = BALL_LAB.bou
 
 export const TOOLBOX_ORDER: PartType[] = [
   'ball', 'steelball', 'balloon', 'crate', 'domino', 'pin', 'feather', 'rocket', 'barmagnet',
-  'plank', 'wall', 'trampoline', 'spring', 'seesaw', 'rope', 'pulley', 'cord', 'scissors', 'conveyor', 'fan', 'magnet',
+  'plank', 'ice', 'mat', 'halfpipe', 'funnel', 'wall', 'trampoline', 'spring', 'seesaw', 'pendulum', 'rope', 'pulley', 'cord', 'scissors', 'conveyor', 'fan', 'magnet',
   'water', 'tap', 'pipe', 'gear', 'motor', 'wheel', 'belt', 'flashlight', 'mirror', 'lens', 'solar',
   'battery', 'generator', 'windmill', 'cable', 'switch', 'cannon',
   'puppy', 'bone', 'hamster', 'bird',

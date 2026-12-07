@@ -8,7 +8,7 @@ import { BOARD_H, BOARD_W, DEG, FLOOR_Y, STEPS_PER_SEC, Simulation, toLocal, toW
 import { isLink, linkEligible, linkKind, linkPoints, linkProblem, linkValid, resolveLink, snapEnd, type LinkKind, type LinkProblem } from './core/links';
 import type { Goal, LevelData, PartType, Placement } from './core/types';
 import { L, NOUN, T } from './i18n';
-import { drawLinkIcon, drawPart, drawSeesaw, drawTie, chispaSVG } from './render/art';
+import { drawLinkIcon, drawPart, drawPendulum, drawSeesaw, drawTie, chispaSVG } from './render/art';
 import { chispaScene, type ChispaMood } from './render/mascot';
 import { partSkins } from './render/prefs';
 import { ft, type FtKey } from './ui/featureText';
@@ -2681,6 +2681,13 @@ export function partIcon(t: PartType, size = 56): HTMLCanvasElement {
     else drawTie(c, p, [{ x: -26, y: L }, { x: 26, y: L }], 0);
     return cv;
   }
+  if (t === 'pendulum') {
+    // a short rod, swung to one side: the board's long rod would make the weight a dot
+    const k = (size * 0.82) / 96;
+    c.scale(dpr, dpr); c.translate(size / 2, size / 2); c.scale(k, k);
+    drawPendulum(c, -14, -40, 16, 22);
+    return cv;
+  }
   if (t === 'lens') {
     // the board shows the lens side-on (thin); the icon shows the magnifying glass from the front
     const k = (size * 0.82) / 100;
@@ -2707,7 +2714,7 @@ export function partIcon(t: PartType, size = 56): HTMLCanvasElement {
   else if (t === 'fan') { c.translate(-10, 0); drawPart(c, { ...p, off: true }, { x: 0, y: 0, angle: 0 }, 0); }
   // the mirror tilted, as it's used to send light around (flat it's just a line)
   else if (t === 'mirror') { c.scale(1.35, 1.35); drawPart(c, p, { x: 0, y: 0, angle: -Math.PI / 4 }, 0); }
-  else drawPart(c, p, { x: 0, y: 0, angle: t === 'plank' ? -0.35 : t === 'solar' ? -0.4 : 0 }, 0);
+  else drawPart(c, p, { x: 0, y: 0, angle: t === 'plank' || t === 'ice' || t === 'mat' ? -0.35 : t === 'solar' ? -0.4 : 0 }, 0);
   return cv;
 }
 

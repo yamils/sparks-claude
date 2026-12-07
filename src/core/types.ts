@@ -13,7 +13,9 @@ export type PartType =
   | 'generator' | 'windmill' | 'switch' | 'battery' | 'cable'
   | 'puppy' | 'bone' | 'hamster' | 'bird'
   // party & garden workshop: sound, water, aim, springs and focused light
-  | 'bell' | 'bucket' | 'tap' | 'pipe' | 'plant' | 'cannon' | 'pin' | 'zone' | 'spring' | 'lens';
+  | 'bell' | 'bucket' | 'tap' | 'pipe' | 'plant' | 'cannon' | 'pin' | 'zone' | 'spring' | 'lens'
+  // friction, energy and swing: two floors, a curved ramp, a funnel and a pendulum
+  | 'ice' | 'mat' | 'halfpipe' | 'funnel' | 'pendulum';
 
 /** the workshop's animal friends (see core/creatures.ts) */
 export type Creature = 'puppy' | 'hamster' | 'bird';
