@@ -252,9 +252,9 @@ export async function familiesModal(tab = 0, player = familyPlayer) {
         h('button', { class: 'btn small primary', onclick: async () => {
           const { shareOut } = await import('./shareOut');
           void shareOut({ title: T('families'), text: L(F.recommendText), url: PUBLIC_URL });
-        } }, uic('letter'), L(F.recommend))),
-      // for classrooms: the teachers' page (what each world teaches, a 40-minute class); it leaves the app
-      h('button', { class: 'btn small fam-teachers', onclick: () => void openExternal('./docentes.html') }, `🍎 ${L(F.teachers)}`),
+        } }, uic('letter'), L(F.recommend)),
+        // for classrooms: the teachers' page (what each world teaches, a 40-minute class); it leaves the app
+        h('button', { class: 'btn small fam-teachers', onclick: () => void openExternal('./docentes.html') }, `🍎 ${L(F.teachers)}`)),
     ]],
     [L(F.privacyTab), () => [
       h('p', {}, L(F.privacy1)),
