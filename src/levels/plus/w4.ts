@@ -154,7 +154,7 @@ export const PLUS_W4_BRIEFS: Record<string, Brief> = {
     idea: { es: 'Una correa pasa el giro de una rueda a otra, y las dos giran para el mismo lado.', en: 'A belt passes spin from one wheel to another, and both turn the same way.', pt: 'Uma correia passa o giro de uma roda para outra, e as duas giram para o mesmo lado.', fr: 'Une courroie passe le mouvement d’une roue à l’autre, et les deux tournent dans le même sens.', it: 'Una cinghia passa il giro da una ruota all’altra, e tutte e due girano nello stesso verso.' },
     ask: { es: 'Si el motor gira como las agujas del reloj, ¿para qué lado va a llevar la cinta a la pelota?', en: 'If the motor turns clockwise, which way will the conveyor carry the ball?', pt: 'Se o motor girar no sentido dos ponteiros do relógio, para que lado a esteira vai levar a bola?', fr: 'Si le moteur tourne dans le sens des aiguilles d’une montre, de quel côté le tapis va-t-il emmener la balle ?', it: 'Se il motore gira in senso orario, da che parte il nastro porterà la palla?' },
     fact: { es: 'Las primeras fábricas tenían un solo motor enorme y decenas de correas que llevaban el giro a todas las máquinas a la vez.', en: 'The first factories had one huge engine and dozens of belts carrying its spin to every machine at once.', pt: 'As primeiras fábricas tinham um único motor enorme e dezenas de correias que levavam o giro para todas as máquinas ao mesmo tempo.', fr: 'Les premières usines avaient un seul moteur énorme et des dizaines de courroies qui emmenaient le mouvement à toutes les machines en même temps.', it: 'Le prime fabbriche avevano un solo motore enorme e decine di cinghie che portavano il giro a tutte le macchine insieme.' },
-    diff: 1,
+    diff: 3,
   },
   'w4-7': {
     idea: { es: 'Un generador solo da electricidad mientras gira, y la corriente necesita un cable para llegar.', en: 'A generator only makes electricity while it turns, and the current needs a cable to get anywhere.', pt: 'Um gerador só dá eletricidade enquanto gira, e a corrente precisa de um fio para chegar aonde vai.', fr: 'Un générateur ne donne de l’électricité que pendant qu’il tourne, et le courant a besoin d’un câble pour arriver.', it: 'Un generatore dà elettricità solo mentre gira, e la corrente ha bisogno di un cavo per arrivare.' },
@@ -189,4 +189,4 @@ export const PLUS_W4_CLUES: Record<string, [LStr, LStr, LStr]> = {
 };
 
 /** Play order of world 4 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
-export const ORDER_W4: string[] = ['w4-1', 'w4-6', 'w4-3', 'w4-2', 'w4-4', 'w4-7', 'w4-8', 'w4-5'];
+export const ORDER_W4: string[] = ['w4-1', 'w4-2', 'w4-4', 'w4-3', 'w4-6', 'w4-5', 'w4-7', 'w4-8'];

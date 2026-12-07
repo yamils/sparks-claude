@@ -155,7 +155,7 @@ export const PLUS_W5_BRIEFS: Record<string, Brief> = {
     idea: { es: 'Una soga atada no deja caer derecho: convierte la caída en un vaivén.', en: 'A tied cord won’t let things fall straight: it turns the fall into a swing.', pt: 'Uma corda amarrada não deixa a coisa cair reto: transforma a queda num vaivém.', fr: 'Une corde attachée empêche de tomber tout droit : elle transforme la chute en balancement.', it: 'Una corda legata non lascia cadere dritto: trasforma la caduta in un’oscillazione.' },
     ask: { es: 'Si soltás la pelota atada desde un costado, ¿dónde va a ir más rápido: arriba o abajo del arco?', en: 'If you let the tied ball go from one side, where will it be fastest: high up or at the bottom of the arc?', pt: 'Se você soltar a bola amarrada de um lado, onde ela vai mais rápido: no alto ou lá embaixo do arco?', fr: 'Si tu lâches la balle attachée depuis le côté, où va-t-elle aller le plus vite : en haut ou en bas de l’arc ?', it: 'Se lasci andare la palla legata da un lato, dove andrà più veloce: in alto o in basso nell’arco?' },
     fact: { es: 'Las campanas grandes de las iglesias tienen adentro un badajo: un péndulo pesado que golpea el metal cuando la campana se hamaca.', en: 'Big church bells have a clapper inside: a heavy pendulum that strikes the metal when the bell swings.', pt: 'Os sinos grandes das igrejas têm um badalo por dentro: um pêndulo pesado que bate no metal quando o sino balança.', fr: 'Les grosses cloches des églises ont à l’intérieur un battant : un pendule lourd qui frappe le métal quand la cloche se balance.', it: 'Le grandi campane delle chiese hanno dentro un batacchio: un pendolo pesante che colpisce il metallo quando la campana oscilla.' },
-    diff: 3,
+    diff: 2,
   },
   'w5-7': {
     idea: { es: 'En una polea, lo que baja de un lado sube del otro, y gana el lado más pesado.', en: 'On a pulley, what goes down on one side goes up on the other, and the heavier side wins.', pt: 'Numa polia, o que desce de um lado sobe do outro, e ganha o lado mais pesado.', fr: 'Dans une poulie, ce qui descend d’un côté monte de l’autre, et c’est le côté le plus lourd qui gagne.', it: 'In una carrucola, quello che scende da una parte sale dall’altra, e vince il lato più pesante.' },
@@ -167,7 +167,7 @@ export const PLUS_W5_BRIEFS: Record<string, Brief> = {
     idea: { es: 'Un ruido fuerte despierta a Rulo; su carrera mueve el generador y el generador hace la luz.', en: 'A loud noise wakes Rulo; his running turns the generator and the generator makes light.', pt: 'Um barulho forte acorda o Rulo; a corrida dele faz o gerador girar e o gerador faz a luz.', fr: 'Un grand bruit réveille Rulo ; sa course fait tourner le générateur et le générateur fait la lumière.', it: 'Un rumore forte sveglia Rulo; la sua corsa muove il generatore e il generatore fa la luce.' },
     ask: { es: 'Si el globo sube y nadie lo revienta, ¿se va a despertar Rulo?', en: 'If the balloon floats up and nobody pops it, will Rulo wake up?', pt: 'Se o balão subir e ninguém estourar, o Rulo vai acordar?', fr: 'Si le ballon monte et que personne ne le fait éclater, Rulo va-t-il se réveiller ?', it: 'Se il palloncino sale e nessuno lo fa scoppiare, Rulo si sveglierà?' },
     fact: { es: 'Un hámster puede correr varios kilómetros en una sola noche dentro de su rueda… ¡sin moverse de su jaula!', en: 'A hamster can run several kilometers in a single night inside its wheel… without leaving its cage!', pt: 'Um hamster pode correr vários quilômetros numa única noite dentro da rodinha… sem sair da gaiola!', fr: 'Un hamster peut courir plusieurs kilomètres en une seule nuit dans sa roue… sans bouger de sa cage !', it: 'Un criceto può correre diversi chilometri in una sola notte dentro la sua ruota… senza muoversi dalla gabbia!' },
-    diff: 3,
+    diff: 4,
   },
 };
 
@@ -190,4 +190,4 @@ export const PLUS_W5_CLUES: Record<string, [LStr, LStr, LStr]> = {
 };
 
 /** Play order of world 5 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
-export const ORDER_W5: string[] = ['w5-1', 'w5-3', 'w5-2', 'w5-6', 'w5-7', 'w5-8', 'w5-4', 'w5-5'];
+export const ORDER_W5: string[] = ['w5-6', 'w5-3', 'w5-1', 'w5-2', 'w5-7', 'w5-4', 'w5-8', 'w5-5'];

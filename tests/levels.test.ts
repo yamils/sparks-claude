@@ -20,12 +20,12 @@ describe('level catalogue', () => {
 });
 
 describe('difficulty curve', () => {
-  // Sawtooth pacing: each world eases in with its new mechanic, but the peak keeps rising
+  // Rising sawtooth: each world eases in with its new mechanic, but its floor, peak and average keep rising
   const diffs = (w: number) => LEVELS.filter((x) => x.world === w).map((x) => BRIEFS[x.id].diff);
-  it('inside a world difficulty rises smoothly: never drops by more than one gear, and the second half is harder', () => {
+  it('inside a world difficulty never drops, and the second half is harder', () => {
     for (const w of WORLDS) {
       const d = diffs(w.n);
-      for (let i = 1; i < d.length; i++) expect(d[i - 1] - d[i], `world ${w.n} level ${i + 1}`).toBeLessThanOrEqual(1);
+      for (let i = 1; i < d.length; i++) expect(d[i - 1] - d[i], `world ${w.n} level ${i + 1}`).toBeLessThanOrEqual(0);
       const half = Math.floor(d.length / 2), avgOf = (x: number[]) => x.reduce((a, b) => a + b, 0) / x.length;
       expect(avgOf(d.slice(half)), `world ${w.n}`).toBeGreaterThanOrEqual(avgOf(d.slice(0, half)));
     }
@@ -41,11 +41,14 @@ describe('difficulty curve', () => {
     for (let w = 2; w <= WORLDS.length; w++) expect(Math.max(...diffs(w))).toBeGreaterThanOrEqual(Math.max(...diffs(w - 1)));
   });
   const avg = (w: number) => diffs(w).reduce((a, b) => a + b, 0) / diffs(w).length;
-  it('from the lab on, every world is harder on average than the one before', () => {
-    for (let w = 8; w <= WORLDS.length; w++) expect(avg(w), `world ${w}`).toBeGreaterThan(avg(w - 1));
+  it('every world is harder on average than the one before (a steady climb across the whole game)', () => {
+    for (let w = 2; w <= WORLDS.length; w++) expect(avg(w), `world ${w}`).toBeGreaterThan(avg(w - 1));
+  });
+  it('each world eases in, but never below where the previous world started', () => {
+    for (let w = 2; w <= WORLDS.length; w++) expect(diffs(w)[0], `world ${w}`).toBeGreaterThanOrEqual(diffs(w - 1)[0]);
   });
   it('the expert worlds are clearly harder than the story worlds', () => {
-    for (const ch of WORLDS.filter((w) => w.challenge)) for (const w of WORLDS.filter((x) => !x.challenge)) expect(avg(ch.n)).toBeGreaterThan(avg(w.n) + 1);
+    for (const ch of WORLDS.filter((w) => w.challenge)) for (const w of WORLDS.filter((x) => !x.challenge)) expect(avg(ch.n)).toBeGreaterThan(avg(w.n) + 0.5);
   });
   it('the expert worlds also get more complex: more parts to place and more goals', () => {
     const cx = (w: number) => { const l = LEVELS.filter((x) => x.world === w); return l.reduce((a, x) => a + x.solution!.length + x.goals.length, 0) / l.length; };

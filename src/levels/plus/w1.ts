@@ -86,7 +86,7 @@ export const PLUS_W1_BRIEFS: Record<string, Brief> = {
     idea: { es: 'Lo liso roza poco y deja deslizar; lo áspero roza mucho y frena.', en: 'Smooth things rub little and let things slide; rough things rub a lot and slow them down.', pt: 'O que é liso esfrega pouco e deixa deslizar; o que é áspero esfrega muito e freia.', fr: 'Ce qui est lisse frotte peu et laisse glisser ; ce qui est rugueux frotte beaucoup et freine.', it: 'Ciò che è liscio sfrega poco e lascia scivolare; ciò che è ruvido sfrega tanto e frena.' },
     ask: { es: 'Si la caja baja por una tabla de madera poco inclinada, ¿se desliza o se queda? ¿Y si es de hielo?', en: 'If the crate goes down a gently sloping wooden plank, does it slide or stay? And if it is ice?', pt: 'Se a caixa descer por uma tábua de madeira pouco inclinada, ela desliza ou fica? E se for de gelo?', fr: 'Si la caisse descend sur une planche en bois peu penchée, est-ce qu’elle glisse ou reste ? Et si c’est de la glace ?', it: 'Se la cassa scende su un’asse di legno poco inclinata, scivola o resta ferma? E se è di ghiaccio?' },
     fact: { es: 'Los patinadores se deslizan sobre el hielo porque debajo de la cuchilla se forma una capita de agua que lo hace todavía más resbaloso.', en: 'Skaters glide on ice because a thin layer of water forms under the blade and makes it even more slippery.', pt: 'Os patinadores deslizam no gelo porque embaixo da lâmina se forma uma camadinha de água que deixa tudo ainda mais escorregadio.', fr: 'Les patineurs glissent sur la glace parce qu’une fine couche d’eau se forme sous la lame et la rend encore plus glissante.', it: 'I pattinatori scivolano sul ghiaccio perché sotto la lama si forma un velo d’acqua che lo rende ancora più scivoloso.' },
-    diff: 2,
+    diff: 3,
   },
 
 };
@@ -111,4 +111,4 @@ export const PLUS_W1_CLUES: Record<string, [LStr, LStr, LStr]> = {
 };
 
 /** Play order of world 1 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
-export const ORDER_W1: string[] = ['w1-1', 'w1-4', 'w1-6', 'w1-5', 'w1-7', 'w1-8', 'w1-2', 'w1-3'];
+export const ORDER_W1: string[] = ['w1-1', 'w1-4', 'w1-6', 'w1-5', 'w1-7', 'w1-3', 'w1-2', 'w1-8'];

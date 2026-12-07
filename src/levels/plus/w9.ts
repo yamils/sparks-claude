@@ -204,7 +204,7 @@ export const PLUS_W9_BRIEFS: Record<string, Brief> = {
     idea: { es: 'Un electroimán solo es imán mientras le pasa corriente. Seguí la luz y la corriente para ver dónde se corta.', en: 'An electromagnet is only a magnet while current flows through it. Follow the light and the current to see where they stop.', pt: 'Um eletroímã só é ímã enquanto passa corrente por ele. Siga a luz e a corrente para ver onde elas param.', fr: 'Un électroaimant n’est un aimant que pendant que le courant passe. Suis la lumière et le courant pour voir où ils s’arrêtent.', it: 'Un’elettrocalamita è una calamita solo mentre ci passa la corrente. Segui la luce e la corrente per vedere dove si interrompono.' },
     ask: { es: 'Mirá el rayo de luz cuando arranca el invento. ¿Hasta dónde llega? ¿Llega al panel solar?', en: 'Watch the beam when the invention starts. How far does it get? Does it reach the solar panel?', pt: 'Olhe o raio de luz quando a invenção começa. Até onde ele chega? Ele chega ao painel solar?', fr: 'Regarde le rayon de lumière quand l’invention démarre. Jusqu’où arrive-t-il ? Arrive-t-il au panneau solaire ?', it: 'Guarda il raggio di luce quando parte l’invenzione. Fin dove arriva? Arriva al pannello solare?' },
     fact: { es: 'Los trenes maglev de Japón y China flotan sobre las vías gracias a electroimanes gigantes, ¡y pueden ir a más de 500 km por hora!', en: 'Maglev trains in Japan and China float above their tracks thanks to giant electromagnets, and they can go faster than 500 km per hour!', pt: 'Os trens maglev do Japão e da China flutuam sobre os trilhos graças a eletroímãs gigantes, e podem andar a mais de 500 km por hora!', fr: 'Les trains maglev du Japon et de Chine flottent au-dessus des rails grâce à des électroaimants géants, et ils peuvent rouler à plus de 500 km à l’heure !', it: 'I treni maglev del Giappone e della Cina galleggiano sopra i binari grazie a elettrocalamite giganti, e possono andare a più di 500 km all’ora!' },
-    diff: 4,
+    diff: 5,
   },
 };
 
@@ -227,4 +227,4 @@ export const PLUS_W9_CLUES: Record<string, [LStr, LStr, LStr]> = {
 };
 
 /** Play order of world 9 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
-export const ORDER_W9: string[] = ['w9-2', 'w9-8', 'w9-1', 'w9-3', 'w9-4', 'w9-6', 'w9-5', 'w9-7'];
+export const ORDER_W9: string[] = ['w9-2', 'w9-1', 'w9-4', 'w9-5', 'w9-8', 'w9-7', 'w9-3', 'w9-6'];

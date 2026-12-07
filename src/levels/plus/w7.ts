@@ -157,13 +157,13 @@ export const PLUS_W7_BRIEFS: Record<string, Brief> = {
     idea: { es: 'Un generador convierte movimiento en electricidad, pero solo mientras alguien lo hace girar.', en: 'A generator turns motion into electricity, but only while something keeps it turning.', pt: 'Um gerador transforma movimento em eletricidade, mas só enquanto alguém faz ele girar.', fr: 'Un générateur transforme le mouvement en électricité, mais seulement pendant que quelqu’un le fait tourner.', it: 'Un generatore trasforma il movimento in elettricità, ma solo mentre qualcuno lo fa girare.' },
     ask: { es: '¿Qué tiene que girar para que haya electricidad? ¿Y quién puede hacerlo girar en este tablero?', en: 'What has to turn for there to be electricity? And who on this board can make it turn?', pt: 'O que tem que girar para ter eletricidade? E quem pode fazer isso girar neste tabuleiro?', fr: 'Qu’est-ce qui doit tourner pour qu’il y ait de l’électricité ? Et qui peut le faire tourner dans ce niveau ?', it: 'Cosa deve girare perché ci sia elettricità? E chi può farlo girare in questo livello?' },
     fact: { es: 'Hay gimnasios con bicicletas fijas conectadas a generadores: ¡la gente pedalea y ayuda a prender las luces del lugar!', en: 'Some gyms have exercise bikes connected to generators: people pedal and help power the lights!', pt: 'Tem academias com bicicletas ergométricas ligadas a geradores: as pessoas pedalam e ajudam a acender as luzes do lugar!', fr: 'Il existe des salles de sport avec des vélos d’appartement reliés à des générateurs : les gens pédalent et aident à allumer les lumières de la salle !', it: 'Ci sono palestre con cyclette collegate a generatori: la gente pedala e aiuta ad accendere le luci della palestra!' },
-    diff: 3,
+    diff: 4,
   },
   'w7-8': {
     idea: { es: 'Un resorte guarda la energía del golpe y la devuelve; con poca gravedad, ese empujón te lleva más lejos.', en: 'A spring stores the energy of a hit and gives it back; with little gravity, that push carries you farther.', pt: 'Uma mola guarda a energia da batida e devolve; com pouca gravidade, esse empurrão leva você mais longe.', fr: 'Un ressort garde l’énergie du choc et la rend ; avec peu de gravité, cette poussée t’emmène plus loin.', it: 'Una molla conserva l’energia dell’urto e la restituisce; con poca gravità, quella spinta ti porta più lontano.' },
     ask: { es: 'En la Luna, ¿la bola va a caer más rápido o más despacio que en la Tierra cuando salga de la rampa?', en: 'On the Moon, will the ball fall faster or slower than on Earth when it leaves the ramp?', pt: 'Na Lua, a bola vai cair mais rápido ou mais devagar do que na Terra quando sair da rampa?', fr: 'Sur la Lune, la bille va-t-elle tomber plus vite ou plus lentement que sur la Terre quand elle sortira de la rampe ?', it: 'Sulla Luna, la biglia cadrà più veloce o più lenta che sulla Terra quando uscirà dalla rampa?' },
     fact: { es: 'En 1971 el astronauta Alan Shepard jugó al golf en la Luna: con un golpe de una sola mano mandó la pelota mucho más lejos de lo que podría en la Tierra.', en: 'In 1971 astronaut Alan Shepard played golf on the Moon: with a one-handed swing he sent the ball much farther than he could on Earth.', pt: 'Em 1971, o astronauta Alan Shepard jogou golfe na Lua: com uma tacada de uma mão só, mandou a bola muito mais longe do que conseguiria na Terra.', fr: 'En 1971, l’astronaute Alan Shepard a joué au golf sur la Lune : d’un coup à une seule main, il a envoyé la balle beaucoup plus loin qu’il n’aurait pu sur la Terre.', it: 'Nel 1971 l’astronauta Alan Shepard ha giocato a golf sulla Luna: con un colpo a una mano sola ha mandato la pallina molto più lontano di quanto avrebbe potuto sulla Terra.' },
-    diff: 4,
+    diff: 3,
   },
 };
 export const PLUS_W7_CLUES: Record<string, [LStr, LStr, LStr]> = {
@@ -185,4 +185,4 @@ export const PLUS_W7_CLUES: Record<string, [LStr, LStr, LStr]> = {
 };
 
 /** Play order of world 7 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
-export const ORDER_W7: string[] = ['w7-7', 'w7-1', 'w7-8', 'w7-6', 'w7-5', 'w7-4', 'w7-3', 'w7-2'];
+export const ORDER_W7: string[] = ['w7-1', 'w7-8', 'w7-4', 'w7-5', 'w7-6', 'w7-7', 'w7-3', 'w7-2'];

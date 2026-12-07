@@ -166,7 +166,7 @@ export const PLUS_W6_BRIEFS: Record<string, Brief> = {
     idea: { es: 'La corriente necesita un camino completo: un solo corte apaga todo lo que viene después.', en: 'Current needs a complete path: a single break switches off everything after it.', pt: 'A corrente precisa de um caminho completo: uma única interrupção apaga tudo o que vem depois.', fr: 'Le courant a besoin d’un chemin complet : une seule coupure éteint tout ce qui vient après.', it: 'La corrente ha bisogno di un percorso completo: una sola interruzione spegne tutto quello che viene dopo.' },
     ask: { es: 'Si la corriente pasa por la canilla antes de llegar a la lámpara, ¿qué pasa con la lámpara si la canilla no recibe corriente?', en: 'If the current goes through the tap before reaching the lamp, what happens to the lamp when the tap gets no current?', pt: 'Se a corrente passa pela torneira antes de chegar à lâmpada, o que acontece com a lâmpada se a torneira não recebe corrente?', fr: 'Si le courant passe par le robinet avant d’arriver à la lampe, que se passe-t-il pour la lampe si le robinet ne reçoit pas de courant ?', it: 'Se la corrente passa per il rubinetto prima di arrivare alla lampada, cosa succede alla lampada se il rubinetto non riceve corrente?' },
     fact: { es: 'Muchas aves migran de noche y usan las luces para orientarse. Por eso hoy muchos faros y edificios cambian sus luces en época de migración, para no confundirlas.', en: 'Many birds migrate at night and use lights to find their way. That’s why today many lighthouses and buildings change their lights during migration season, so the birds don’t get confused.', pt: 'Muitas aves migram à noite e usam as luzes para se orientar. Por isso, hoje muitos faróis e prédios mudam as luzes na época da migração, para não confundir as aves.', fr: 'Beaucoup d’oiseaux migrent la nuit et se servent des lumières pour s’orienter. C’est pour ça qu’aujourd’hui beaucoup de phares et de bâtiments changent leurs lumières pendant les migrations, pour ne pas les perdre.', it: 'Molti uccelli migrano di notte e usano le luci per orientarsi. Per questo oggi molti fari ed edifici cambiano le loro luci nel periodo delle migrazioni, per non confonderli.' },
-    diff: 3,
+    diff: 4,
   },
 };
 export const PLUS_W6_CLUES: Record<string, [LStr, LStr, LStr]> = {
@@ -188,4 +188,4 @@ export const PLUS_W6_CLUES: Record<string, [LStr, LStr, LStr]> = {
 };
 
 /** Play order of world 6 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
-export const ORDER_W6: string[] = ['w6-1', 'w6-3', 'w6-2', 'w6-6', 'w6-8', 'w6-4', 'w6-7', 'w6-5'];
+export const ORDER_W6: string[] = ['w6-3', 'w6-1', 'w6-2', 'w6-6', 'w6-4', 'w6-8', 'w6-7', 'w6-5'];
