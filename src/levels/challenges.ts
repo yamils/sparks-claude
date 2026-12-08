@@ -149,8 +149,7 @@ const EXTRA: Record<string, Challenge[]> = {
     { id: 'fast', rule: {kind: 'fast', sec: 4}, solution: [{t: 'mirror', x: 110, y: 250, a: 315},{t: 'lens', x: 740, y: 250},{t: 'fan', x: 270, y: 700, a: 0}] },
   ],
   'w6-5': [
-    { id: 'no-gear', rule: {kind: 'without', part: 'gear'}, solution: [{t: 'mirror', x: 420, y: 170, a: 315},{t: 'mirror', x: 400, y: 90, a: 315},{t: 'plank', x: 450, y: 650, a: 135, w: 200}] },
-    { id: 'fast', rule: {kind: 'fast', sec: 2}, solution: [{t: 'mirror', x: 430, y: 170, a: 315},{t: 'mirror', x: 410, y: 80, a: 315},{t: 'gear', x: 630, y: 430, w: 60},{t: 'plank', x: 450, y: 330, a: 15, w: 200}] },
+    { id: 'no-gear', rule: {kind: 'without', part: 'gear'}, solution: [{t: 'mirror', x: 420, y: 170, a: 315},{t: 'mirror', x: 400, y: 90, a: 315},{t: 'plank', x: 450, y: 650, a: 135, w: 200},{t: 'pipe', x: 1060, y: 400, w: 200}] },
   ],
   'w7-1': [
     { id: 'earth', rule: {kind: 'gravity', g: 1}, solution: [{t: 'trampoline', x: 130, y: 290, a: 60},{t: 'rocket', x: 780, y: 500, a: 15}] },
@@ -225,9 +224,9 @@ const EXTRA: Record<string, Challenge[]> = {
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'steelball', x: 700, y: 190},{t: 'cord', x: 700, y: 190, px: 600, py: 120, x2: 640, y2: 750},{t: 'belt', x: 600, y: 120, x2: 900, y2: 720},{t: 'cable', x: 922, y: 760, x2: 1060, y2: 768}] },
   ],
   'w10-1': [
-    { id: 'no-gear', rule: {kind: 'without', part: 'gear'}, solution: [{t: 'ball', x: 710, y: 200},{t: 'domino', x: 730, y: 120}] },
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'gear', x: 390, y: 310, w: 30},{t: 'gear', x: 450, y: 310, w: 70},{t: 'domino', x: 760, y: 210},{t: 'ball', x: 660, y: 420}] },
-    { id: 'budget', rule: {kind: 'budget', max: 2}, solution: [{t: 'gear', x: 590, y: 280, w: 60},{t: 'domino', x: 340, y: 310}] },
+    { id: 'no-gear', rule: {kind: 'without', part: 'gear'}, solution: [{t: 'ball', x: 710, y: 200},{t: 'domino', x: 730, y: 120},{t: 'pulley', x: 206, y: 420, w: 200},{t: 'steelball', x: 232, y: 620}] },
+    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'gear', x: 390, y: 310, w: 30},{t: 'gear', x: 450, y: 310, w: 70},{t: 'domino', x: 760, y: 210},{t: 'pulley', x: 206, y: 420, w: 200},{t: 'steelball', x: 232, y: 620}] },
+    { id: 'budget', rule: {kind: 'budget', max: 4}, solution: [{t: 'gear', x: 590, y: 280, w: 60},{t: 'domino', x: 340, y: 310},{t: 'pulley', x: 206, y: 420, w: 200},{t: 'steelball', x: 232, y: 620}] },
   ],
   'w10-5': [
     { id: 'no-plank', rule: {kind: 'without', part: 'plank'}, solution: [{t: 'mirror', x: 770, y: 90, a: 45},{t: 'gear', x: 250, y: 460, w: 50},{t: 'gear', x: 350, y: 460, w: 40},{t: 'cactus', x: 1200, y: 220, a: 270},{t: 'gear', x: 450, y: 480, w: 90}] },
