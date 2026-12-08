@@ -39,8 +39,8 @@ const EXTRA: Record<string, Challenge[]> = {
     { id: 'jupiter', rule: {kind: 'gravity', g: 2.5}, solution: [{t: 'trampoline', x: 840, y: 680}] },
   ],
   'w2-2': [
-    { id: 'no-plank', rule: {kind: 'without', part: 'plank'}, solution: [{t: 'trampoline', x: 200, y: 700, a: 15}] },
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'trampoline', x: 200, y: 720, a: 15},{t: 'plank', x: 980, y: 600, a: 90, w: 120}] },
+    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'trampoline', x: 200, y: 720, a: 15},{t: 'mat', x: 1160, y: 763, w: 200}] },
+    { id: 'jupiter', rule: {kind: 'gravity', g: 2.5}, solution: [{t: 'trampoline', x: 180, y: 560, a: 15},{t: 'mat', x: 1060, y: 763, w: 280}] },
   ],
   'w2-4': [
     { id: 'jupiter', rule: {kind: 'gravity', g: 2.5}, solution: [{t: 'trampoline', x: 180, y: 510, a: 15}] },
@@ -161,8 +161,8 @@ const EXTRA: Record<string, Challenge[]> = {
   ],
 
   'w7-5': [
-    { id: 'no-trampoline', rule: {kind: 'without', part: 'trampoline'}, solution: [{t: 'plank', x: 190, y: 230, a: 30, w: 240},{t: 'conveyor', x: 290, y: 350, w: 240}] },
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'trampoline', x: 80, y: 730, a: 30}] },
+    { id: 'no-halfpipe', rule: {kind: 'without', part: 'halfpipe'}, solution: [{t: 'plank', x: 190, y: 230, a: 30, w: 240},{t: 'conveyor', x: 290, y: 350, w: 240}] },
+    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'halfpipe', x: 220, y: 470}] },
   ],
 
 

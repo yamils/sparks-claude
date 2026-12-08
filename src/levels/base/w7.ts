@@ -94,14 +94,14 @@ export const BASE_W7_LEVELS: LevelData[] = [
       { t: 'conveyor', x: 1040, y: 330, w: 240, off: true, lock: true }, { t: 'crate', x: 960, y: 289 },
       { ...B, x: 1214, y: 740 }, { t: 'lamp', x: 960, y: 732, lock: true }, S(330, 300), S(1220, 560),
     ],
-    inventory: { trampoline: 1, plank: 2, conveyor: 1 },
+    inventory: { halfpipe: 1, plank: 2, conveyor: 1 },
     hint: { es: 'Un solo botón prende el ventilador, la cinta Y la lámpara. Hacé que la pelota caiga desde arriba sobre los dominós.', en: 'A single button turns on the fan, the belt AND the lamp. Make the ball drop onto the dominoes from above.', pt: 'Um só botão liga o ventilador, a esteira E a lâmpada. Faça a bola cair lá de cima sobre os dominós.', fr: 'Un seul bouton allume le ventilateur, le tapis ET la lampe. Fais tomber la balle d’en haut sur les dominos.', it: 'Un solo pulsante accende il ventilatore, il nastro E la lampada. Fai cadere la palla dall’alto sulle tessere del domino.' },
     concept: {
       title: { es: 'Sistemas: muchas partes, un objetivo', en: 'Systems: many parts, one goal', pt: 'Sistemas: muitas partes, um objetivo', fr: 'Les systèmes : beaucoup de pièces, un seul but', it: 'Sistemi: tante parti, un solo obiettivo' },
       text: { es: 'Una sola acción (apretar un botón) activó tres cosas a la vez. Así funcionan los sistemas reales: una casa, un auto o una fábrica son muchas máquinas simples conectadas.', en: 'One single action (pressing a button) triggered three things at once. That’s how real systems work: a house, a car or a factory is many simple machines connected together.', pt: 'Uma única ação (apertar um botão) ativou três coisas ao mesmo tempo. Os sistemas reais funcionam assim: uma casa, um carro ou uma fábrica são muitas máquinas simples conectadas.', fr: 'Une seule action (appuyer sur un bouton) a déclenché trois choses à la fois. C’est comme ça que marchent les vrais systèmes : une maison, une voiture ou une usine, ce sont plein de machines simples reliées entre elles.', it: 'Una sola azione (premere un pulsante) ha attivato tre cose alla volta. Così funzionano i sistemi veri: una casa, un’auto o una fabbrica sono tante macchine semplici collegate tra loro.' },
       home: { es: 'Dibujá en un papel tu propio invento imposible de 5 pasos. Después intentá armarla en el Taller libre.', en: 'Draw your own 5-step impossible invention on paper. Then try to build it in the Free workshop.', pt: 'Desenhe num papel a sua própria invenção impossível de 5 passos. Depois tente montá-la na Oficina livre.', fr: 'Dessine sur une feuille ta propre invention impossible en 5 étapes. Ensuite, essaie de la construire dans l’Atelier libre.', it: 'Disegna su un foglio la tua invenzione impossibile in 5 passi. Poi prova a costruirla nella Bottega libera.' },
     },
-    solution: [{ t: 'trampoline', x: 100, y: 490, a: 30 }],
+    solution: [{ t: 'halfpipe', x: 200, y: 500 }],
   },
 ];
 
