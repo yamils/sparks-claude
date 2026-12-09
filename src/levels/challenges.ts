@@ -149,7 +149,7 @@ const EXTRA: Record<string, Challenge[]> = {
     { id: 'fast', rule: {kind: 'fast', sec: 4}, solution: [{t: 'mirror', x: 110, y: 250, a: 315},{t: 'lens', x: 740, y: 250},{t: 'fan', x: 270, y: 700, a: 0}] },
   ],
   'w6-5': [
-    { id: 'no-gear', rule: {kind: 'without', part: 'gear'}, solution: [{t: 'mirror', x: 420, y: 170, a: 315},{t: 'mirror', x: 400, y: 90, a: 315},{t: 'plank', x: 450, y: 650, a: 135, w: 200},{t: 'pipe', x: 1060, y: 400, w: 200}] },
+    { id: 'no-gear', rule: {kind: 'without', part: 'gear'}, solution: [{t: 'mirror', x: 420, y: 170, a: 315},{t: 'mirror', x: 400, y: 90, a: 315},{t: 'plank', x: 450, y: 650, a: 135, w: 200},{t: 'pipe', x: 1060, y: 400, w: 200},{t: 'plank', x: 170, y: 630, a: 30, w: 120}] },
   ],
   'w7-1': [
     { id: 'earth', rule: {kind: 'gravity', g: 1}, solution: [{t: 'trampoline', x: 130, y: 290, a: 60},{t: 'rocket', x: 780, y: 500, a: 15}] },
