@@ -1,4 +1,5 @@
 const { chromium } = require('playwright');
+const CONTENT_V = +require('fs').readFileSync(require('path').join(__dirname, '../../src/storage.ts'), 'utf8').match(/CONTENT_VERSION = (\d+)/)[1];
 const fs = require('fs');
 const path = require('path');
 // the newest "what's new" (src/news.json): already seen, so it doesn't cover the screens
@@ -12,7 +13,7 @@ const NEWS_ID = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'src
   const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 });
   const p = await ctx.newPage();
   await p.goto('http://localhost:5173/');
-  await p.evaluate(([sc, stars, lang, newsSeen]) => { localStorage.setItem('chispa.players.v1', JSON.stringify({ current: 'p1', ids: ['p1'] })); localStorage.setItem('chispa.save.v1:p1', JSON.stringify({ lang, contentV: 2, tutorialDone: true, newsSeen, scenes: sc, seen: { 'pg:w4-8': true, 'pg:w9-1': true, 'pg:w1-4': true }, profile: { name: 'Sol', onboarded: true, g: 'a' }, stars, stats: { prevOff: 1 } }));
+  await p.evaluate(([sc, stars, lang, newsSeen]) => { localStorage.setItem('chispa.players.v1', JSON.stringify({ current: 'p1', ids: ['p1'] })); localStorage.setItem('chispa.save.v1:p1', JSON.stringify({ lang, contentV: CONTENT_V, tutorialDone: true, newsSeen, scenes: sc, seen: { 'pg:w4-8': true, 'pg:w9-1': true, 'pg:w1-4': true }, profile: { name: 'Sol', onboarded: true, g: 'a' }, stars, stats: { prevOff: 1 } }));
     // a backup reminder was just shown on this device (it would cover the screens)
     localStorage.setItem('chispa.device.v1', JSON.stringify({ backupAskAt: Date.now() }));
     sessionStorage.setItem('chispa.intro', '1');

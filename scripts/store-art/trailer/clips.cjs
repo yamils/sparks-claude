@@ -1,11 +1,12 @@
 // records the solved run of a few levels as raw video clips (Playwright page video), board only
 const { chromium } = require('playwright');
+const CONTENT_V = +require('fs').readFileSync(require('path').join(__dirname, '../../../src/storage.ts'), 'utf8').match(/CONTENT_VERSION = (\d+)/)[1];
 const fs = require('fs');
 const path = require('path');
 // the newest "what's new" (src/news.json): already seen, so it doesn't cover the board
 const NEWS_ID = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'src', 'news.json'), 'utf8')).releases[0].id;
 const LEVELS = (process.argv[2] || 'g1,g5,g6,g9,g10,w8-8').split(',');
-const SAVE = { lang: 'es', contentV: 2, tutorialDone: true, newsSeen: NEWS_ID, voice: false, music: false, scenes: Object.fromEntries(['prologue', ...Array.from({ length: 10 }, (_, i) => `w${i + 1}-in`)].map((id) => [id, true])),
+const SAVE = { lang: 'es', contentV: CONTENT_V, tutorialDone: true, newsSeen: NEWS_ID, voice: false, music: false, scenes: Object.fromEntries(['prologue', ...Array.from({ length: 10 }, (_, i) => `w${i + 1}-in`)].map((id) => [id, true])),
   profile: { name: 'Clara', mode: 'explorer', onboarded: true, age: 'adult' }, stars: {}, tries: {} };
 (async () => {
   const b = await chromium.launch();
