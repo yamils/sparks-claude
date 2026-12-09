@@ -262,6 +262,10 @@ Las tomas se pueden grabar con el propio botón **🎬 Grabar** del juego, o con
 - [ ] Revisión de textos en inglés por un hablante nativo.
 - [ ] Prueba en al menos dos tablets Android y un celular.
 - [ ] Precio: pago único sugerido de USD 4,99 a 7,99 (ver `COMERCIALIZACION.md`).
+- [ ] **Reinicio a v1.0.** Como en la tienda todavía no hay jugadores con partidas guardadas, la primera publicación en Android arranca todo desde cero:
+  - `CONTENT_VERSION` vuelve a `1` en `src/storage.ts` (sin la oferta de «empezar de nuevo», que solo tiene sentido para quien ya jugaba), y los `contentV` fijos de las pruebas (`grep -rn contentV e2e tests`) pasan a `1`.
+  - `version` `1.0.0` en `package.json` y, en `android/app/build.gradle`, `versionName "1.0.0"` con `versionCode` 1.
+  - `src/news.json` queda con una sola entrada: la de la versión 1.0.
 
 ## 6. Control automático de pantallas
 
