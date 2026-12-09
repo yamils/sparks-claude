@@ -44,26 +44,27 @@ export const PLUS_W8_LEVELS: LevelData[] = [
     id: 'w8-6', world: 8,
     title: { es: 'La rueda de Rulo', en: 'Rulo’s wheel', pt: 'A roda do Rulo', fr: 'La roue de Rulo', it: 'La ruota di Rulo' },
     intro: {
-      es: '¡Rulo nos acompaña en la mina, {n}! Duerme en su rueda, pero si algo lo despierta corre como loco. Una correa lleva el giro de su rueda al generador, y con cables (de un enchufe a otro) la electricidad viaja a la lámpara y a la cinta de la vagoneta. Ojo: la vagoneta sale volando lejos de la canasta. ¿Por dónde la hacés volver?',
-      en: 'Rulo is keeping us company in the mine, {n}! He’s asleep in his wheel, but if something wakes him he runs like crazy. A belt carries his wheel’s spin to the generator, and with cables (from one plug to another) the electricity travels to the lamp and the cart’s conveyor. Careful: the cart flies off far from the basket. How will you bring it back?',
-      pt: 'O Rulo está com a gente na mina, {n}! Ele dorme na rodinha, mas, se alguma coisa acordar ele, ele corre feito doido. Uma correia leva o giro da roda dele até o gerador, e com fios (de uma tomada a outra) a eletricidade viaja até a lâmpada e até a esteira do vagonete. Cuidado: o vagonete sai voando para longe da cesta. Por onde você vai fazê-lo voltar?',
-      fr: 'Rulo nous accompagne dans la mine, {n} ! Il dort dans sa roue, mais si quelque chose le réveille, il court comme un fou. Une courroie emmène le mouvement de sa roue au générateur, et avec des câbles (d’une prise à l’autre), l’électricité voyage jusqu’à la lampe et au tapis roulant du wagonnet. Attention : le wagonnet s’envole loin du panier. Par où vas-tu le faire revenir ?',
-      it: 'Rulo ci accompagna nella miniera, {n}! Dorme nella sua ruota, ma se qualcosa lo sveglia corre come un matto. Una cinghia porta il giro della sua ruota al generatore, e con i cavi (da una presa all’altra) l’elettricità viaggia fino alla lampada e al nastro trasportatore del carrello. Attenzione: il carrello vola via lontano dal cesto. Da dove lo farai tornare?',
+      es: '¡Rulo nos acompaña en la mina, {n}! Duerme en su rueda, pero si algo lo despierta corre como loco. ¡Pero la pelota que lo despierta se cayó a un pozo! Una correa lleva el giro de su rueda al generador, y con cables (de un enchufe a otro) la electricidad viaja a la lámpara y a la cinta de la vagoneta. Ojo: la vagoneta sale volando lejos de la canasta. ¿Por dónde la hacés volver?',
+      en: 'Rulo is keeping us company in the mine, {n}! He’s asleep in his wheel, but if something wakes him he runs like crazy. But the ball that wakes him fell into a pit! A belt carries his wheel’s spin to the generator, and with cables (from one plug to another) the electricity travels to the lamp and the cart’s conveyor. Careful: the cart flies off far from the basket. How will you bring it back?',
+      pt: 'O Rulo está com a gente na mina, {n}! Ele dorme na rodinha, mas, se alguma coisa acordar ele, ele corre feito doido. Mas a bola que acorda ele caiu num poço! Uma correia leva o giro da roda dele até o gerador, e com fios (de uma tomada a outra) a eletricidade viaja até a lâmpada e até a esteira do vagonete. Cuidado: o vagonete sai voando para longe da cesta. Por onde você vai fazê-lo voltar?',
+      fr: 'Rulo nous accompagne dans la mine, {n} ! Il dort dans sa roue, mais si quelque chose le réveille, il court comme un fou. Mais la balle qui le réveille est tombée dans un puits ! Une courroie emmène le mouvement de sa roue au générateur, et avec des câbles (d’une prise à l’autre), l’électricité voyage jusqu’à la lampe et au tapis roulant du wagonnet. Attention : le wagonnet s’envole loin du panier. Par où vas-tu le faire revenir ?',
+      it: 'Rulo ci accompagna nella miniera, {n}! Dorme nella sua ruota, ma se qualcosa lo sveglia corre come un matto. Ma la palla che lo sveglia è caduta in un pozzo! Una cinghia porta il giro della sua ruota al generatore, e con i cavi (da una presa all’altra) l’elettricità viaggia fino alla lampada e al nastro trasportatore del carrello. Attenzione: il carrello vola via lontano dal cesto. Da dove lo farai tornare?',
     },
     goals: [{ type: 'happy', who: 'hamster' }, { type: 'lampOn' }, { type: 'inBasket', target: 'crate' }],
     parts: [
       r6.ham, r6.gen, r6.lamp, r6.conv, { t: 'crate', x: 760, y: 259 },
       { t: 'wall', x: 420, y: 520, w: 160, a: 90, lock: true },
       { t: 'basket', x: 840, y: 740, lock: true },
-      S(258, 520), S(1130, 470),
+      { t: 'wall', x: 340, y: 720, w: 100, a: 90, lock: true }, { t: 'wall', x: 480, y: 720, w: 100, a: 90, lock: true }, { t: 'ball', x: 410, y: 745 },
+      S(320, 615), S(1130, 470),
     ],
-    inventory: { ball: 1, belt: 1, cable: 2, ice: 1, fan: 1, magnet: 1 },
+    inventory: { water: 1, belt: 1, cable: 2, ice: 1, fan: 1, magnet: 1 },
     hint: {
-      es: 'Soltá la pelota justo arriba de la rueda de Rulo para despertarlo. Después: una correa de su rueda al generador, un cable del generador a la lámpara y otro de la lámpara a la cinta. Al final, poné el hielo donde cae la vagoneta, bajando hacia la canasta: sobre el hielo la caja se desliza sin frenar.',
-      en: 'Drop the ball right above Rulo’s wheel to wake him up. Then: a belt from his wheel to the generator, a cable from the generator to the lamp and another from the lamp to the conveyor. Finally, put the ice where the cart lands, sloping down toward the basket: on ice the crate slides without stopping.',
-      pt: 'Solte a bola bem em cima da roda do Rulo para acordar ele. Depois: uma correia da roda dele até o gerador, um fio do gerador até a lâmpada e outro da lâmpada até a esteira. No fim, coloque o gelo onde o vagonete cai, descendo para a cesta: no gelo a caixa desliza sem frear.',
-      fr: 'Lâche la balle juste au-dessus de la roue de Rulo pour le réveiller. Ensuite : une courroie de sa roue au générateur, un câble du générateur à la lampe et un autre de la lampe au tapis roulant. Pour finir, pose la glace là où tombe le wagonnet, en descente vers le panier : sur la glace, la caisse glisse sans freiner.',
-      it: 'Lascia cadere la palla proprio sopra la ruota di Rulo per svegliarlo. Poi: una cinghia dalla sua ruota al generatore, un cavo dal generatore alla lampada e un altro dalla lampada al nastro. Alla fine, metti il ghiaccio dove cade il carrello, in discesa verso il cesto: sul ghiaccio la cassa scivola senza frenare.',
+      es: 'Llená el pozo con la pileta de agua: la pelota flota y sube. Un ventilador mirando hacia Rulo la sopla hasta su rueda. Después: una correa de su rueda al generador, un cable del generador a la lámpara y otro de la lámpara a la cinta. Al final, poné el hielo donde cae la vagoneta, bajando hacia la canasta: sobre el hielo la caja se desliza sin frenar.',
+      en: 'Fill the pit with the water tank: the ball floats and rises. A fan facing Rulo blows it onto his wheel. Then: a belt from his wheel to the generator, a cable from the generator to the lamp and another from the lamp to the conveyor. Finally, put the ice where the cart lands, sloping down toward the basket: on ice the crate slides without stopping.',
+      pt: 'Encha o poço com o tanque de água: a bola flutua e sobe. Um ventilador virado para o Rulo sopra a bola até a roda dele. Depois: uma correia da roda dele até o gerador, um fio do gerador até a lâmpada e outro da lâmpada até a esteira. No fim, coloque o gelo onde o vagonete cai, descendo para a cesta: no gelo a caixa desliza sem frear.',
+      fr: 'Remplis le puits avec le bassin d’eau : la balle flotte et remonte. Un ventilateur tourné vers Rulo la souffle jusqu’à sa roue. Ensuite : une courroie de sa roue au générateur, un câble du générateur à la lampe et un autre de la lampe au tapis roulant. Pour finir, pose la glace là où tombe le wagonnet, en descente vers le panier : sur la glace, la caisse glisse sans freiner.',
+      it: 'Riempi il pozzo con la vasca d’acqua: la palla galleggia e sale. Un ventilatore rivolto verso Rulo la soffia fino alla sua ruota. Poi: una cinghia dalla sua ruota al generatore, un cavo dal generatore alla lampada e un altro dalla lampada al nastro. Alla fine, metti il ghiaccio dove cade il carrello, in discesa verso il cesto: sul ghiaccio la cassa scivola senza frenare.',
     },
     concept: {
       title: { es: 'Músculos que se vuelven luz', en: 'Muscles that turn into light', pt: 'Músculos que viram luz', fr: 'Des muscles qui deviennent lumière', it: 'Muscoli che diventano luce' },
@@ -83,7 +84,7 @@ export const PLUS_W8_LEVELS: LevelData[] = [
       },
     },
     solution: [
-      { t: 'ball', x: 262, y: 420 },
+      { t: 'water', x: 410, y: 700, w: 120 }, { t: 'fan', x: 490, y: 610, f: true },
       { t: 'belt', x: 250, y: 703, x2: 560, y2: 720 },
       wire(r6.gen, r6.lamp, false),
       wire(r6.lamp, r6.conv, false),
@@ -216,7 +217,7 @@ export const PLUS_W8_BRIEFS: Record<string, Brief> = {
 
 export const PLUS_W8_CLUES: Record<string, [LStr, LStr, LStr]> = {
   'w8-6': [
-    { es: 'Rulo está dormido. ¿Qué cosas lo despiertan? ¿Hay algo en tu caja que pueda caerle encima?', en: 'Rulo is asleep. What wakes him up? Is there anything in your toolbox that could land on him?', pt: 'O Rulo está dormindo. O que acorda ele? Tem alguma coisa na sua caixa que possa cair em cima dele?', fr: 'Rulo est endormi. Qu’est-ce qui le réveille ? Y a-t-il quelque chose dans ta boîte à outils qui pourrait lui tomber dessus ?', it: 'Rulo dorme. Cosa lo sveglia? C’è qualcosa nella tua cassetta degli attrezzi che potrebbe cadergli addosso?' },
+    { es: 'Rulo está dormido y la pelota quedó en el fondo del pozo. ¿Qué le pasa a una pelota de goma cuando la rodea el agua?', en: 'Rulo is asleep and the ball is stuck at the bottom of the pit. What happens to a rubber ball when water surrounds it?', pt: 'O Rulo está dormindo e a bola ficou no fundo do poço. O que acontece com uma bola de borracha quando a água fica em volta dela?', fr: 'Rulo est endormi et la balle est restée au fond du puits. Que se passe-t-il pour une balle en caoutchouc quand l’eau l’entoure ?', it: 'Rulo dorme e la palla è rimasta in fondo al pozzo. Cosa succede a una palla di gomma quando l’acqua la circonda?' },
     { es: 'Seguí el camino de la energía: rueda → ¿qué? → electricidad → luz → cinta. ¿Qué pieza falta entre cada paso?', en: 'Follow the energy’s path: wheel → what? → electricity → light → conveyor. Which part is missing between each step?', pt: 'Siga o caminho da energia: roda → o quê? → eletricidade → luz → esteira. Que peça falta entre cada passo?', fr: 'Suis le chemin de l’énergie : roue → quoi ? → électricité → lumière → tapis. Quelle pièce manque entre chaque étape ?', it: 'Segui il percorso dell’energia: ruota → cosa? → elettricità → luce → nastro. Quale pezzo manca tra un passo e l’altro?' },
     { es: 'Las lámparas dejan pasar la corriente al siguiente cable. Una sola cadena de cables puede prender dos cosas.', en: 'Lamps let the current through to the next cable. A single chain of cables can switch on two things.', pt: 'As lâmpadas deixam a corrente passar para o próximo fio. Uma única corrente de fios pode ligar duas coisas.', fr: 'Les lampes laissent passer le courant jusqu’au câble suivant. Une seule chaîne de câbles peut allumer deux choses.', it: 'Le lampade lasciano passare la corrente al cavo successivo. Una sola catena di cavi può accendere due cose.' },
   ],

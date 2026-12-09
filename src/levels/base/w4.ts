@@ -47,14 +47,14 @@ export const BASE_W4_LEVELS: LevelData[] = [
       ...[560, 610, 660, 710, 760, 810].map((x) => ({ t: 'domino' as const, x, y: 737, lock: true })),
       { t: 'button', x: 880, y: 760, lock: true }, { t: 'lamp', x: 1140, y: 732, lock: true }, S(250, 560), S(480, 600),
     ],
-    inventory: { ball: 1, plank: 1 },
-    hint: { es: 'Soltá la pelota desde arriba sobre una rampa que apunte a los dominós.', en: 'Drop the ball from up high onto a ramp aimed at the dominoes.', pt: 'Solte a bola lá de cima numa rampa apontada para os dominós.', fr: 'Lâche la balle d’en haut sur une rampe qui vise les dominos.', it: 'Lascia cadere la palla dall’alto su una rampa che punta verso i domino.' },
+    inventory: { ball: 1, halfpipe: 1 },
+    hint: { es: 'Soltá la pelota desde arriba sobre un costado de la rampa curva: baja, sube por el otro lado y sale volando hacia los dominós.', en: 'Drop the ball from up high onto one side of the curved ramp: it rolls down, climbs the other side and flies off toward the dominoes.', pt: 'Solte a bola lá de cima num lado da rampa curva: ela desce, sobe pelo outro lado e sai voando na direção dos dominós.', fr: 'Lâche la balle d’en haut sur un côté de la rampe courbe : elle descend, remonte de l’autre côté et s’envole vers les dominos.', it: 'Lascia cadere la palla dall’alto su un lato della rampa curva: scende, risale dall’altra parte e vola verso i domino.' },
     concept: {
       title: { es: 'Causa y efecto', en: 'Cause and effect', pt: 'Causa e efeito', fr: 'Cause et effet', it: 'Causa ed effetto' },
       text: { es: 'En un invento en cadena, cada cosa provoca la siguiente: la pelota tira el dominó, el último dominó aprieta el botón y el botón prende la luz. ¡Los inventores piensan así, paso a paso!', en: 'In a chain invention, each thing causes the next: the ball knocks the domino, the last domino presses the button, and the button turns on the light. Inventors think like this, step by step!', pt: 'Numa invenção em cadeia, cada coisa provoca a seguinte: a bola derruba o dominó, o último dominó aperta o botão e o botão acende a luz. Os inventores pensam assim, passo a passo!', fr: 'Dans une invention en chaîne, chaque chose provoque la suivante : la balle fait tomber le domino, le dernier domino appuie sur le bouton, et le bouton allume la lumière. Les inventeurs pensent comme ça, étape par étape !', it: 'In un’invenzione a catena, ogni cosa provoca la successiva: la palla fa cadere il domino, l’ultimo domino preme il pulsante e il pulsante accende la luce. Gli inventori pensano così, passo dopo passo!' },
       home: { es: 'Inventá con tu familia un invento en cadena de 3 pasos con cosas de la casa. ¡Dibujala primero!', en: 'Invent a 3-step chain invention with your family using things from home. Draw it first!', pt: 'Invente com a sua família uma invenção em cadeia de 3 passos com coisas da casa. Desenhe ela primeiro!', fr: 'Avec ta famille, imagine une invention en chaîne en 3 étapes avec des objets de la maison. Dessine-la d’abord !', it: 'Con la tua famiglia, inventa un’invenzione a catena in 3 passi con cose di casa. Prima disegnala!' },
     },
-    solution: [{ t: 'ball', x: 200, y: 200 }, { t: 'plank', x: 320, y: 560, a: 30, w: 400 }],
+    solution: [{ t: 'ball', x: 160, y: 150 }, { t: 'halfpipe', x: 230, y: 640 }],
   },
   {
     id: 'w4-4', world: 4,
