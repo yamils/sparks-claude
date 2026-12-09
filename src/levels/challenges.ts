@@ -180,9 +180,9 @@ const EXTRA: Record<string, Challenge[]> = {
     { id: 'fast', rule: {kind: 'fast', sec: 3}, solution: [{t: 'belt', x: 330, y: 200, x2: 560, y2: 720},{t: 'cable', x: 582, y: 760, x2: 616, y2: 160},{t: 'pipe', x: 761, y: 420, a: 15, w: 160},{t: 'wheel', x: 950, y: 400, w: 30},{t: 'plank', x: 500, y: 660, a: 30, w: 200}] },
   ],
   'w8-5': [
-    { id: 'no-scissors', rule: {kind: 'without', part: 'scissors'}, solution: [{t: 'magnet', x: 720, y: 70, a: 0, f: false},{t: 'plank', x: 380, y: 460, a: 30, w: 160}] },
-    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'scissors', x: 110, y: 250, a: 0, f: true},{t: 'trampoline', x: 120, y: 690, a: 15},{t: 'plank', x: 1200, y: 480, a: 315, w: 160},{t: 'magnet', x: 660, y: 650, a: 270, f: true}] },
-    { id: 'fast', rule: {kind: 'fast', sec: 8}, solution: [{t: 'scissors', x: 110, y: 220, a: 180, f: false},{t: 'trampoline', x: 80, y: 720, a: 15},{t: 'plank', x: 1150, y: 500, a: 345, w: 240},{t: 'magnet', x: 1150, y: 350, a: 270}] },
+    { id: 'no-scissors', rule: {kind: 'without', part: 'scissors'}, solution: [{t: 'magnet', x: 720, y: 70, a: 0, f: false},{t: 'plank', x: 380, y: 460, a: 30, w: 160},{t: 'windmill', x: 820, y: 640},{t: 'belt', x: 820, y: 640, x2: 250, y2: 720}] },
+    { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'scissors', x: 110, y: 250, a: 0, f: true},{t: 'trampoline', x: 120, y: 690, a: 15},{t: 'plank', x: 1200, y: 480, a: 315, w: 160},{t: 'magnet', x: 660, y: 650, a: 270, f: true},{t: 'windmill', x: 820, y: 640},{t: 'belt', x: 820, y: 640, x2: 250, y2: 720}] },
+    { id: 'fast', rule: {kind: 'fast', sec: 8}, solution: [{t: 'scissors', x: 110, y: 220, a: 180, f: false},{t: 'trampoline', x: 80, y: 720, a: 15},{t: 'plank', x: 1150, y: 500, a: 345, w: 240},{t: 'magnet', x: 1150, y: 350, a: 270},{t: 'windmill', x: 820, y: 640},{t: 'belt', x: 820, y: 640, x2: 250, y2: 720}] },
   ],
   'w9-2': [
     { id: 'moon', rule: {kind: 'gravity', g: 0.17}, solution: [{t: 'mirror', x: 1120, y: 100, a: 315},{t: 'mirror', x: 1080, y: 690, a: 315},{t: 'fan', x: 440, y: 300, a: 90, f: true}] },
