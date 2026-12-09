@@ -228,4 +228,4 @@ export const PLUS_W10_CLUES: Record<string, [LStr, LStr, LStr]> = {
 };
 
 /** Play order of world 10 (all its level ids, first to last). Reordering or remodelling existing levels is a big change: bump CONTENT_VERSION in src/storage.ts. */
-export const ORDER_W10: string[] = ['w10-4', 'w10-3', 'w10-1', 'w10-2', 'w10-6', 'w10-7', 'w10-5', 'w10-8'];
+export const ORDER_W10: string[] = ['w10-4', 'w10-2', 'w10-6', 'w10-7', 'w10-1', 'w10-3', 'w10-5', 'w10-8'];
