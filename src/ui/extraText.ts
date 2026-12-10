@@ -7,6 +7,15 @@ import type { LStr } from '../core/types';
 const X = {
   chipWorld: { es: '¡Mundo completo!', en: 'World complete!', pt: 'Mundo completo!', fr: 'Monde terminé !', it: 'Mondo completato!' },
   chipElegant: { es: 'Elegante', en: 'Elegant', pt: 'Elegante', fr: 'Élégant', it: 'Elegante' },
+  // the small line under each medal of the win screen: what it is, so nobody takes it for a mystery button
+  chipElegantSub: { es: 'con pocas piezas', en: 'with few parts', pt: 'com poucas peças', fr: 'avec peu de pièces', it: 'con pochi pezzi' },
+  chipOtherWaySub: { es: 'otra forma de resolverlo', en: 'another way to solve it', pt: 'outro jeito de resolver', fr: 'une autre façon de réussir', it: 'un altro modo di risolverlo' },
+  chipBadgeSub: { es: 'logro nuevo', en: 'new badge', pt: 'conquista nova', fr: 'nouveau badge', it: 'nuovo traguardo' },
+  chipRankSub: { es: 'rango nuevo', en: 'new rank', pt: 'nível novo', fr: 'nouveau rang', it: 'nuovo grado' },
+  chipExperimentSub: { es: 'para hacer en casa', en: 'to try at home', pt: 'para fazer em casa', fr: 'à faire à la maison', it: 'da fare a casa' },
+  chipChallengeSub: { es: 'en este mismo nivel', en: 'on this same level', pt: 'nesta mesma fase', fr: 'dans ce même niveau', it: 'in questo stesso livello' },
+  chipChallengeDoneSub: { es: 'desafío superado', en: 'challenge beaten', pt: 'desafio vencido', fr: 'défi réussi', it: 'sfida superata' },
+  chipWorldWhy: { es: '🏆 ¡Resolviste todos los niveles de este mundo!', en: '🏆 You solved every level in this world!', pt: '🏆 Você resolveu todas as fases deste mundo!', fr: '🏆 Tu as réussi tous les niveaux de ce monde !', it: '🏆 Hai risolto tutti i livelli di questo mondo!' },
   videoTitle: { es: 'Grabar el invento', en: 'Record the invention', pt: 'Gravar a invenção', fr: 'Filmer l’invention', it: 'Registra l’invenzione' },
   videoNote: { es: 'El video se arma en este dispositivo y no se guarda solo: lo guardás o lo compartís si querés.', en: 'The video is made on this device and isn’t saved by itself: you save or share it if you want.', pt: 'O vídeo é feito neste aparelho e não fica salvo sozinho: você salva ou compartilha se quiser.', fr: 'La vidéo est créée sur cet appareil et ne s’enregistre pas toute seule : tu l’enregistres ou tu la partages si tu veux.', it: 'Il video si crea su questo dispositivo e non si salva da solo: lo salvi o lo condividi se vuoi.' },
   videoWide: { es: 'Horizontal', en: 'Landscape', pt: 'Horizontal', fr: 'Horizontal', it: 'Orizzontale' },

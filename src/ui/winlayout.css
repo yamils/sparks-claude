@@ -21,8 +21,12 @@
 .win .win-chips > .chip { flex: 1 1 auto; justify-content: center; }
 .win .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 14px 4px 6px; min-height: 44px; border: 2.5px solid rgba(45, 35, 71, .35); border-radius: 99px;
   background: #fff7e8; font: inherit; color: var(--ink); text-align: left; }
-.win button.chip { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
-.win button.chip:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.win button.chip { cursor: pointer; }
+/* the ones that open something look raised; the ones that only tell something stay flat (a tap explains them) */
+.win button.chip.opens { border-color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.win .chip .chip-t { display: flex; flex-direction: column; line-height: 1.1; }
+.win .chip .chip-t small { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.win button.chip.opens:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
 .win .chip .r-icon { display: grid; place-items: center; width: 32px; height: 32px; font-size: 22px; flex: none; }
 .win .chip .r-icon .uic { width: 30px; height: 30px; }
 .win .chip strong { font-size: 15px; white-space: nowrap; }
